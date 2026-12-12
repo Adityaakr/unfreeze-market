@@ -2,6 +2,8 @@
 
 Weekend risk desk for stock-backed loans on Solana.
 
+Live: **https://unfreeze-market.vercel.app** (works without a wallet; see [docs/deploy.md](docs/deploy.md)).
+
 Lending markets on Kamino and Jupiter Lend hold Friday's stock price from Friday 20:00 ET to Sunday 20:00 ET while tokenized stocks and equity perps keep trading. Unfreeze shows a live CoinGecko-built shadow price next to the frozen oracle price, projects each loan at the unfreeze (T1 Sunday 20:00 ET, T2 Monday 09:30 ET), builds a one-signature fix, prices weekend gap cover settled by a devnet Anchor program, stresses whole markets for lenders and replays past weekends.
 
 Built for the CoinGecko x Superteam "Long Tail" Solana hackathon, Trading & Financial Markets track.

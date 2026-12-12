@@ -34,3 +34,5 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 lending: Jupiter Lend vault positions are decoded from chain in batches (exact tick-math port), owners via token-account gPA; public mainnet RPC with backoff, no paid RPC needed.
 - 2026-12-13 lending: Jupiter Lend fix builder kept (not cut): repay, add collateral and flash repay-with-collateral all simulate during the freeze.
 - 2026-12-13 lending: fixes return unsigned base64 v0 transactions simulated with sigVerify off; swaps via Jupiter swap/v2/build (lite-api without key).
+- 2026-12-13 deploy: Vercel project `unfreeze` (team adityaakrs-projects), root apps/web, auto-deploys from GitHub main; live at https://unfreeze-market.vercel.app; Vercel Authentication on previews only so production is public.
+- 2026-12-13 deploy: no DATABASE_URL on Vercel; the web app reads recorded data through RECORDER_API_URL (the recorder's read-only API) because Railway Postgres has no public proxy.
