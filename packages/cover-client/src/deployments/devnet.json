@@ -1,0 +1,12 @@
+{
+  "cluster": "devnet",
+  "programId": "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc",
+  "usdcMint": null,
+  "pool": null,
+  "vault": null,
+  "admin": null,
+  "settler": null,
+  "quoteSigner": null,
+  "faucet": null,
+  "series": []
+}

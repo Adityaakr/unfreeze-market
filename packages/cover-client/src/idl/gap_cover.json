@@ -1,0 +1,1608 @@
+{
+  "address": "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc",
+  "metadata": {
+    "name": "gap_cover",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Unfreeze weekend gap cover: fully collateralised cover against a tokenized stock reopening below a strike, settled on Solana"
+  },
+  "instructions": [
+    {
+      "name": "buy_cover",
+      "discriminator": [
+        43,
+        59,
+        234,
+        123,
+        199,
+        21,
+        0,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "series"
+          ]
+        },
+        {
+          "name": "series",
+          "writable": true
+        },
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "series"
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              },
+              {
+                "kind": "arg",
+                "path": "args.nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "BuyCoverArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "signer": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "series",
+            "policy"
+          ]
+        },
+        {
+          "name": "series",
+          "writable": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "source",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "expire",
+      "docs": [
+        "Close a policy after settlement and return its rent to the buyer. An",
+        "in-the-money policy that was never claimed can be expired only after the",
+        "claim window; its reserve then returns to underwriters."
+      ],
+      "discriminator": [
+        243,
+        83,
+        205,
+        58,
+        57,
+        201,
+        247,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "series",
+            "policy"
+          ]
+        },
+        {
+          "name": "series",
+          "writable": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "writable": true,
+          "relations": [
+            "policy"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_pool",
+      "discriminator": [
+        116,
+        233,
+        199,
+        204,
+        115,
+        159,
+        171,
+        36
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "usdc_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "InitPoolArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "mark_freeze",
+      "docs": [
+        "Record the oracle's price at the freeze. Blocks withdrawals until settled."
+      ],
+      "discriminator": [
+        16,
+        196,
+        15,
+        155,
+        95,
+        232,
+        111,
+        57
+      ],
+      "accounts": [
+        {
+          "name": "settler",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "series"
+          ]
+        },
+        {
+          "name": "series",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "reference_close",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "open_series",
+      "discriminator": [
+        73,
+        68,
+        8,
+        212,
+        30,
+        76,
+        206,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "series",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  114,
+                  105,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "arg",
+                "path": "stock"
+              },
+              {
+                "kind": "arg",
+                "path": "freeze_ts"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stock",
+          "type": {
+            "array": [
+              "u8",
+              8
+            ]
+          }
+        },
+        {
+          "name": "freeze_ts",
+          "type": "i64"
+        },
+        {
+          "name": "settle_ts",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "set_roles",
+      "docs": [
+        "Rotate the settler and quote-signer keys."
+      ],
+      "discriminator": [
+        119,
+        86,
+        129,
+        161,
+        55,
+        23,
+        250,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "settler",
+          "type": "pubkey"
+        },
+        {
+          "name": "quote_signer",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_stock_cap",
+      "docs": [
+        "List a stock or change its exposure cap. A cap below current exposure",
+        "only stops new sales."
+      ],
+      "discriminator": [
+        220,
+        185,
+        181,
+        229,
+        136,
+        196,
+        212,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "stock",
+          "type": {
+            "array": [
+              "u8",
+              8
+            ]
+          }
+        },
+        {
+          "name": "cap",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "settle_series",
+      "docs": [
+        "Record the oracle's first price at or after the open."
+      ],
+      "discriminator": [
+        117,
+        139,
+        23,
+        250,
+        111,
+        55,
+        22,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "settler",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "series"
+          ]
+        },
+        {
+          "name": "series",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "settlement_price",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Policy",
+      "discriminator": [
+        222,
+        135,
+        7,
+        163,
+        235,
+        177,
+        33,
+        68
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    },
+    {
+      "name": "Series",
+      "discriminator": [
+        240,
+        97,
+        8,
+        183,
+        139,
+        77,
+        250,
+        162
+      ]
+    },
+    {
+      "name": "UnderwriterPosition",
+      "discriminator": [
+        33,
+        87,
+        62,
+        126,
+        208,
+        123,
+        202,
+        22
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "CoverBought",
+      "discriminator": [
+        128,
+        196,
+        83,
+        24,
+        47,
+        194,
+        179,
+        102
+      ]
+    },
+    {
+      "name": "Deposited",
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ]
+    },
+    {
+      "name": "Expired",
+      "discriminator": [
+        197,
+        227,
+        104,
+        103,
+        133,
+        50,
+        207,
+        161
+      ]
+    },
+    {
+      "name": "SeriesFrozen",
+      "discriminator": [
+        190,
+        201,
+        198,
+        137,
+        165,
+        1,
+        200,
+        185
+      ]
+    },
+    {
+      "name": "SeriesOpened",
+      "discriminator": [
+        203,
+        170,
+        78,
+        184,
+        137,
+        221,
+        220,
+        207
+      ]
+    },
+    {
+      "name": "SeriesSettled",
+      "discriminator": [
+        119,
+        185,
+        208,
+        158,
+        40,
+        59,
+        197,
+        235
+      ]
+    },
+    {
+      "name": "Withdrawn",
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotAdmin",
+      "msg": "Signer is not the pool admin"
+    },
+    {
+      "code": 6001,
+      "name": "NotSettler",
+      "msg": "Signer is not the pool settler"
+    },
+    {
+      "code": 6002,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6004,
+      "name": "PoolInsolvent",
+      "msg": "Pool has shares but no capital; deposits are closed"
+    },
+    {
+      "code": 6005,
+      "name": "InsufficientShares",
+      "msg": "Not enough shares in this position"
+    },
+    {
+      "code": 6006,
+      "name": "LockedUp",
+      "msg": "Position is still locked up"
+    },
+    {
+      "code": 6007,
+      "name": "SeriesFrozen",
+      "msg": "Withdrawals are blocked while a series is frozen"
+    },
+    {
+      "code": 6008,
+      "name": "CapitalLocked",
+      "msg": "Withdrawal would take capital that backs open policies"
+    },
+    {
+      "code": 6009,
+      "name": "StockNotListed",
+      "msg": "Stock is not listed in the pool's exposure caps"
+    },
+    {
+      "code": 6010,
+      "name": "CapTableFull",
+      "msg": "Pool exposure cap table is full"
+    },
+    {
+      "code": 6011,
+      "name": "BadSchedule",
+      "msg": "Settlement time must be after freeze time"
+    },
+    {
+      "code": 6012,
+      "name": "WrongSeriesState",
+      "msg": "Series is not in the required state"
+    },
+    {
+      "code": 6013,
+      "name": "TooEarly",
+      "msg": "Too early for this step"
+    },
+    {
+      "code": 6014,
+      "name": "SalesClosed",
+      "msg": "Series no longer sells cover"
+    },
+    {
+      "code": 6015,
+      "name": "ZeroPrice",
+      "msg": "Price must be greater than zero"
+    },
+    {
+      "code": 6016,
+      "name": "BadTerms",
+      "msg": "Strike and width must be in (0, 10000] bps and strike + width <= 10000"
+    },
+    {
+      "code": 6017,
+      "name": "QuoteExpired",
+      "msg": "Quote has expired"
+    },
+    {
+      "code": 6018,
+      "name": "MissingSignature",
+      "msg": "Missing ed25519 signature instruction before buy_cover"
+    },
+    {
+      "code": 6019,
+      "name": "MalformedSignature",
+      "msg": "ed25519 instruction is malformed"
+    },
+    {
+      "code": 6020,
+      "name": "WrongQuoteSigner",
+      "msg": "Quote was not signed by the pool's quote signer"
+    },
+    {
+      "code": 6021,
+      "name": "QuoteMismatch",
+      "msg": "Signed quote does not match the purchase"
+    },
+    {
+      "code": 6022,
+      "name": "OverCapacity",
+      "msg": "Pool capital cannot back this policy"
+    },
+    {
+      "code": 6023,
+      "name": "OverStockCap",
+      "msg": "Stock exposure cap reached"
+    },
+    {
+      "code": 6024,
+      "name": "AlreadyClaimed",
+      "msg": "Policy already claimed"
+    },
+    {
+      "code": 6025,
+      "name": "NothingToClaim",
+      "msg": "Policy pays nothing"
+    },
+    {
+      "code": 6026,
+      "name": "ClaimWindowOpen",
+      "msg": "Claim window still open for an unpaid in-the-money policy"
+    }
+  ],
+  "types": [
+    {
+      "name": "BuyCoverArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "notional",
+            "type": "u64"
+          },
+          {
+            "name": "strike_bps",
+            "type": "u16"
+          },
+          {
+            "name": "width_bps",
+            "type": "u16"
+          },
+          {
+            "name": "premium",
+            "type": "u64"
+          },
+          {
+            "name": "expiry",
+            "docs": [
+              "Unix seconds after which the quote is refused."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Per-buyer quote number; part of the policy address, so a quote buys once."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoverBought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "series",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "notional",
+            "type": "u64"
+          },
+          {
+            "name": "strike_bps",
+            "type": "u16"
+          },
+          {
+            "name": "width_bps",
+            "type": "u16"
+          },
+          {
+            "name": "premium",
+            "type": "u64"
+          },
+          {
+            "name": "max_payout",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Expired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitPoolArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "settler",
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "lockup_secs",
+            "type": "i64"
+          },
+          {
+            "name": "claim_window_secs",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Policy",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "series",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "notional",
+            "docs": [
+              "Collateral value covered, USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "strike_bps",
+            "docs": [
+              "Drop the buyer absorbs before cover pays, bps of the reference close."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "width_bps",
+            "docs": [
+              "Range of drop covered beyond the strike, bps."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "premium",
+            "type": "u64"
+          },
+          {
+            "name": "max_payout",
+            "docs": [
+              "notional * width: the most this policy can pay, reserved at purchase."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "bought_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "settler",
+            "docs": [
+              "Posts reference close and settlement prices (stated trust on devnet)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "quote_signer",
+            "docs": [
+              "ed25519 key whose signature every quote must carry."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "capital",
+            "docs": [
+              "Underwriter capital owned by shareholders: deposits + premiums - payouts - withdrawals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "total_shares",
+            "type": "u64"
+          },
+          {
+            "name": "locked",
+            "docs": [
+              "Sum of max payouts of every policy not yet claimed or expired."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "frozen_series",
+            "docs": [
+              "Series between mark_freeze and settle_series. Withdrawals need zero."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "lockup_secs",
+            "type": "i64"
+          },
+          {
+            "name": "claim_window_secs",
+            "docs": [
+              "Seconds after settlement an in-the-money policy may still be claimed before expire."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "caps",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "StockCap"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Series",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "stock",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "freeze_ts",
+            "docs": [
+              "Friday 20:00 ET, unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "docs": [
+              "Monday 09:30 ET (or the calendar's next open), unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "reference_close",
+            "docs": [
+              "Oracle price at the freeze, USD with 6 decimals per share."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "settlement_price",
+            "docs": [
+              "First oracle price at or after the open, USD with 6 decimals per share."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "SeriesStatus"
+              }
+            }
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "policies",
+            "type": "u32"
+          },
+          {
+            "name": "total_notional",
+            "type": "u64"
+          },
+          {
+            "name": "total_premium",
+            "type": "u64"
+          },
+          {
+            "name": "locked",
+            "docs": [
+              "Sum of max payouts of this series' open policies."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeriesFrozen",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "series",
+            "type": "pubkey"
+          },
+          {
+            "name": "reference_close",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeriesOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "series",
+            "type": "pubkey"
+          },
+          {
+            "name": "stock",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "freeze_ts",
+            "type": "i64"
+          },
+          {
+            "name": "settle_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeriesSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "series",
+            "type": "pubkey"
+          },
+          {
+            "name": "reference_close",
+            "type": "u64"
+          },
+          {
+            "name": "settlement_price",
+            "type": "u64"
+          },
+          {
+            "name": "drop_ppb",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeriesStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Frozen"
+          },
+          {
+            "name": "Settled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StockCap",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stock",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "cap",
+            "docs": [
+              "Most the pool may owe on this stock at once (sum of max payouts), USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "exposure",
+            "docs": [
+              "Sum of max payouts of open policies on this stock."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UnderwriterPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "lockup_end",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}
