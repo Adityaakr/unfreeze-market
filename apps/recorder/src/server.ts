@@ -76,14 +76,20 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       return { asset, minute: m, rows: r.rows, attribution: "Data by CoinGecko API" };
     },
     "/api/loans": async (u) => {
+      // Kamino and Jupiter snapshot on different cadences: return the latest snapshot of each.
       const market = u.searchParams.get("market");
-      const minute = (await db.query<{ minute: Date }>("select max(minute) as minute from loans")).rows[0]?.minute;
+      const protocol = u.searchParams.get("protocol");
       const r = await db.query(
-        `select minute, protocol, market, account, owner, collateral, debt, deposited_value_usd, debt_value_usd, bf_adjusted_debt_usd, allowed_borrow_usd, liquidation_borrow_usd, last_update_slot
-         from loans where minute = $1 ${market ? "and market = $2" : ""} order by debt_value_usd desc nulls last limit 5000`,
-        market ? [minute, market] : [minute],
+        `with latest as (select protocol, max(minute) as minute from loans where minute > now() - interval '2 days' group by protocol)
+         select l.minute, l.protocol, l.market, l.account, l.owner, l.collateral, l.debt, l.deposited_value_usd, l.debt_value_usd,
+                l.bf_adjusted_debt_usd, l.allowed_borrow_usd, l.liquidation_borrow_usd, l.last_update_slot, l.extra
+         from loans l join latest on l.protocol = latest.protocol and l.minute = latest.minute
+         where ($1::text is null or l.market = $1) and ($2::text is null or l.protocol = $2)
+         order by l.debt_value_usd desc nulls last limit 5000`,
+        [market, protocol],
       );
-      return { minute, rows: r.rows };
+      const snapshots = (await db.query("select protocol, max(minute) as minute, count(*)::int as rows from loans where minute > now() - interval '2 days' group by protocol")).rows;
+      return { snapshots, rows: r.rows };
     },
     "/api/ticks": async (u) => {
       const limit = Math.min(1440, Math.max(1, Number(u.searchParams.get("limit") ?? 60)));

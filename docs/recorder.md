@@ -91,7 +91,7 @@ Base `https://recorder-production-0e34e716.up.railway.app`. Times accept ISO str
 | `/api/shadow?asset=NVDA&from=&to=` | shadow series (default last 24h) |
 | `/api/oracle?asset=NVDA&from=&to=` | oracle price series per market |
 | `/api/quotes?asset=NVDA&minute=` | every input quote at a minute (default latest) |
-| `/api/loans?market=` | latest loan snapshot, largest debt first |
+| `/api/loans?market=&protocol=` | latest loan snapshot of each protocol, largest debt first |
 | `/api/ticks?limit=60` | tick log |
 | `/api/assets` | asset universe with mints and pools |
 
