@@ -18,7 +18,7 @@ import {
   quoteMessage,
   signedQuoteFromJson,
   signedQuoteToJson,
-  weekendSchedule,
+  seriesWindow,
   type InstructionName,
 } from "../src";
 import idl from "../src/idl/gap_cover.json" with { type: "json" };
@@ -197,26 +197,26 @@ describe("tickers", () => {
   });
 });
 
-describe("weekend schedule", () => {
+describe("series window (engine calendar)", () => {
   const u = (s: string) => Date.parse(s) / 1000;
   it("finds the weekend in progress (EST)", () => {
     // Sunday 13 Dec 2026: frozen since Fri 11 Dec 20:00 EST.
-    expect(weekendSchedule(u("2026-12-13T12:00:00Z"))).toEqual({
+    expect(seriesWindow(u("2026-12-13T12:00:00Z"))).toEqual({
       freezeTs: u("2026-12-12T01:00:00Z"),
       t1Ts: u("2026-12-14T01:00:00Z"),
       settleTs: u("2026-12-14T14:30:00Z"),
     });
   });
   it("rolls to the next weekend after Monday's open, and handles EDT", () => {
-    expect(weekendSchedule(u("2026-12-14T15:00:00Z")).freezeTs).toBe(u("2026-12-19T01:00:00Z"));
-    expect(weekendSchedule(u("2026-07-08T12:00:00Z"))).toEqual({
+    expect(seriesWindow(u("2026-12-14T15:00:00Z")).freezeTs).toBe(u("2026-12-19T01:00:00Z"));
+    expect(seriesWindow(u("2026-07-08T12:00:00Z"))).toEqual({
       freezeTs: u("2026-07-11T00:00:00Z"),
       t1Ts: u("2026-07-13T00:00:00Z"),
       settleTs: u("2026-07-13T13:30:00Z"),
     });
   });
   it("Friday before the freeze belongs to that weekend", () => {
-    expect(weekendSchedule(u("2026-12-11T20:00:00Z")).freezeTs).toBe(u("2026-12-12T01:00:00Z"));
+    expect(seriesWindow(u("2026-12-11T20:00:00Z")).freezeTs).toBe(u("2026-12-12T01:00:00Z"));
   });
 });
 

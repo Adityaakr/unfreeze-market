@@ -1,12 +1,61 @@
 {
   "cluster": "devnet",
   "programId": "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc",
-  "usdcMint": null,
-  "pool": null,
-  "vault": null,
-  "admin": null,
-  "settler": null,
-  "quoteSigner": null,
-  "faucet": null,
-  "series": []
+  "usdcMint": "5mPH9VPDKBFgQqbFG2eso5xaNLyuBjCtM9wjjFDYBsie",
+  "pool": "D3xqND2kuTgbtCi8KqEX5QCbme9keUMrPkQH4JY3dQyG",
+  "vault": "8FsjskrF98eeczopbtKFy2pcb6BU8WRVfiFoEVW6tPd8",
+  "admin": "A6psJNQHMRZeJKrb33FpR6Po9K3QUwmnXjkwZMZMJP9g",
+  "settler": "2Uva7SaWbFrybcFjHnN6yvCpZrFqxae7FgRyD1FroxwB",
+  "quoteSigner": "BVddnFwH1m3i4otRqVZRXWoY8qLf4p6S6ShPjypy7PR3",
+  "faucet": "Aa6LHgcYd6cHCmTrZBYttDHhPHL4NieromMwXvcaA4NJ",
+  "series": [
+    {
+      "stock": "NVDA",
+      "address": "EhGcRNk5gPt2FAqnGyY2paxUF8pKPFTE3Braf4jaN45K",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "TSLA",
+      "address": "4oygCugrUkvARHo6LccJN7fcXqXue3pkXKVLT7MQpU93",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "SPY",
+      "address": "791QvGQyiBHUvWBamMeKWGQwfwLur4Mp3Wffqa25Amzn",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "QQQ",
+      "address": "56panrgJtWvxim6HQNHnVRC7CeUVFiDVmUpN25Wtdg5p",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "AAPL",
+      "address": "P7TYgxx49MYxJ6NExz1FNBsxJyazB9MoQAMKeMRKx54",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "GOOGL",
+      "address": "9jrXRxX3KhCwY6eK2H3ZuFnijU4oWrc41d7jN6HQnkea",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "MSTR",
+      "address": "Eohv5FBq6Sq2pT3C2wtHTb7NnqT3EJ7ZnN3s9uNstiZE",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    },
+    {
+      "stock": "META",
+      "address": "5evxopNCNT9gz5SUFF3QqPCpLTSX23D1XtsiUP78483A",
+      "freezeTs": 1797037200,
+      "settleTs": 1797258600
+    }
+  ]
 }

@@ -134,10 +134,16 @@ importers:
       '@solana/kit':
         specifier: ^8.6.0
         version: 8.6.0(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.1.0)
+      '@unfreeze/engine':
+        specifier: workspace:*
+        version: link:../engine
     devDependencies:
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
+      '@unfreeze/lending':
+        specifier: workspace:*
+        version: link:../lending
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)
