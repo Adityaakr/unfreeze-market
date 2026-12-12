@@ -169,8 +169,10 @@ Drop `d = max(0, 1 − settlement / reference close)`. Payout (put spread):
   `largestGaps` (three largest drops on record).
 - Capacity (`capacityCheck`): exposure + max payout ≤ capital, and ≤ the stock's cap.
 - `buildQuotePayload`: stock, series, strike and width in bps, notional, premium and max payout in USDC
-  base units (6 decimals, decimal strings), expiry, nonce. `canonicalQuoteJson` (sorted keys) is the
-  byte string to sign until the cover program fixes a binary layout.
+  base units (6 decimals, decimal strings), expiry, nonce (a u64 as a decimal string). These are the
+  integer fields of the program's `BuyCoverArgs`; the signed bytes are the program's binary message
+  (domain `UNFRZCV1`, `programs/gap-cover/src/quote.rs`), built by the cover client with the pool,
+  series and buyer keys. `canonicalQuoteJson` (sorted keys) is only for logging and off-chain checks.
 
 ## Tests
 
