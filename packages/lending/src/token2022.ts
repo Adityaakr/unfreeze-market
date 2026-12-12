@@ -27,7 +27,11 @@ interface ParsedMint {
         decimals: number;
         extensions?: Array<{
           extension: string;
-          state?: { multiplier?: string; newMultiplier?: string; newMultiplierEffectiveTimestamp?: number };
+          state?: {
+            multiplier?: string;
+            newMultiplier?: string;
+            newMultiplierEffectiveTimestamp?: number;
+          };
         }>;
       };
     };
@@ -64,7 +68,10 @@ export function parseScaledUiConfig(mint: string, acc: ParsedMint, nowSec: numbe
 }
 
 /** Reads the Scaled UI multiplier for each mint (1 for mints without the extension). */
-export async function getScaledUiConfigs(mints: string[], url = rpcUrl()): Promise<Map<string, ScaledUiConfig>> {
+export async function getScaledUiConfigs(
+  mints: string[],
+  url = rpcUrl(),
+): Promise<Map<string, ScaledUiConfig>> {
   const out = new Map<string, ScaledUiConfig>();
   const nowSec = Math.floor(Date.now() / 1000);
   for (let i = 0; i < mints.length; i += 100) {
@@ -81,7 +88,8 @@ export async function getScaledUiConfigs(mints: string[], url = rpcUrl()): Promi
     });
     res.result.value.forEach((acc, j) => {
       const mint = batch[j]!;
-      if (acc && "parsed" in (acc.data as object)) out.set(mint, parseScaledUiConfig(mint, acc, nowSec));
+      if (acc && "parsed" in (acc.data as object))
+        out.set(mint, parseScaledUiConfig(mint, acc, nowSec));
     });
   }
   return out;

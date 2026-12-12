@@ -14,7 +14,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function isRetryable(err: unknown): boolean {
   const msg = String((err as { message?: string })?.message ?? err);
-  return /429|Too Many Requests|rate limit|ECONNRESET|ETIMEDOUT|fetch failed|503|502|504/i.test(msg);
+  return /429|Too Many Requests|rate limit|ECONNRESET|ETIMEDOUT|fetch failed|503|502|504/i.test(
+    msg,
+  );
 }
 
 /** Wraps a transport with exponential backoff on rate limits and transient network errors. */
@@ -40,9 +42,24 @@ export function createRpc(url = rpcUrl()) {
 
 export type KitRpc = ReturnType<typeof createRpc>;
 
-/** A web3.js v1 Connection (used by the Jupiter Lend SDKs). web3.js retries 429s itself. */
+/** fetch that retries 429/5xx with exponential backoff (public RPCs throttle per method). */
+export const patientFetch: typeof fetch = async (input, init) => {
+  let delay = 500;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(input, init);
+    if (res.ok || attempt >= 8 || !(res.status === 429 || res.status >= 500)) return res;
+    await sleep(delay + Math.random() * 250);
+    delay = Math.min(delay * 2, 20_000);
+  }
+};
+
+/** A web3.js v1 Connection (used by the Jupiter Lend SDKs) with patient backoff. */
 export function createConnection(url = rpcUrl()): Connection {
-  return new Connection(url, { commitment: "confirmed", disableRetryOnRateLimit: false });
+  return new Connection(url, {
+    commitment: "confirmed",
+    disableRetryOnRateLimit: true,
+    fetch: patientFetch as never,
+  });
 }
 
 /** fetch JSON with backoff on 429/5xx. */

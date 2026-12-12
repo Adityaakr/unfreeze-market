@@ -12,13 +12,17 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:live": "LIVE=1 vitest run test/live"
+    "oracle-probe": "tsx scripts/oracle-probe.ts",
+    "reconcile": "tsx scripts/reconcile.ts",
+    "find-wallets": "tsx scripts/find-wallets.ts",
+    "simulate-fix": "tsx scripts/simulate-fix.ts"
   },
   "dependencies": {
     "@jup-ag/lend": "^1.0.0",
     "@jup-ag/lend-read": "^0.0.14",
     "@kamino-finance/klend-sdk": "14.0.2",
     "@kamino-finance/scope-sdk": "14.0.0",
+    "@solana-program/address-lookup-table": "0.14.1",
     "@solana/compat": "8.3.0",
     "@solana/kit": "8.3.0",
     "@solana/spl-token": "^0.4.15",

@@ -84,7 +84,8 @@ export function lastPriceChangeFromHistory(
   if (!history.length) return null;
   const sorted = [...history].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
   const last = sorted[sorted.length - 1]!;
-  if (currentPrice !== undefined && !samePrice(currentPrice, last.metrics.assetOraclePriceUSD)) return nowSec;
+  if (currentPrice !== undefined && !samePrice(currentPrice, last.metrics.assetOraclePriceUSD))
+    return nowSec;
   let firstSame = last;
   for (let i = sorted.length - 2; i >= 0; i--) {
     if (!samePrice(sorted[i]!.metrics.assetOraclePriceUSD, last.metrics.assetOraclePriceUSD)) break;
@@ -109,8 +110,13 @@ export interface KaminoApiObligation {
 }
 
 /** A wallet's obligations in one market, as Kamino's API computes them. */
-export function getKaminoWalletObligationsApi(market: string, wallet: string): Promise<KaminoApiObligation[]> {
-  return fetchJson(`${KAMINO_API}/kamino-market/${market}/users/${wallet}/obligations?env=mainnet-beta`);
+export function getKaminoWalletObligationsApi(
+  market: string,
+  wallet: string,
+): Promise<KaminoApiObligation[]> {
+  return fetchJson(
+    `${KAMINO_API}/kamino-market/${market}/users/${wallet}/obligations?env=mainnet-beta`,
+  );
 }
 
 export interface KaminoObligationHistoryPoint {
@@ -126,8 +132,8 @@ export async function getKaminoObligationHistory(
   end: Date,
 ): Promise<KaminoObligationHistoryPoint[]> {
   const q = `env=mainnet-beta&start=${start.toISOString()}&end=${end.toISOString()}`;
-  const res = await fetchJson<{ history: KaminoObligationHistoryPoint[] } | KaminoObligationHistoryPoint[]>(
-    `${KAMINO_API}/v2/kamino-market/${market}/obligations/${obligation}/metrics/history?${q}`,
-  );
+  const res = await fetchJson<
+    { history: KaminoObligationHistoryPoint[] } | KaminoObligationHistoryPoint[]
+  >(`${KAMINO_API}/v2/kamino-market/${market}/obligations/${obligation}/metrics/history?${q}`);
   return Array.isArray(res) ? res : res.history;
 }

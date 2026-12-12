@@ -15,14 +15,40 @@ export interface KaminoMarketRef {
   address: string;
   name: string;
   kind: MarketKind;
+  /** Market address lookup table (from the Kamino API). */
+  lookupTable: string;
 }
 
 /** Kamino lending markets with tokenized-stock collateral (found via GET /v2/kamino-market, Dec 2026). */
 export const KAMINO_STOCK_MARKETS: KaminoMarketRef[] = [
-  { protocol: "kamino", address: "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua", name: "xStocks Market", kind: "xstocks" },
-  { protocol: "kamino", address: "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr", name: "Sentora xStocks Market", kind: "xstocks" },
-  { protocol: "kamino", address: "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw", name: "Superstate Opening Bell Market", kind: "opening-bell" },
-  { protocol: "kamino", address: "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD", name: "STRCx Market", kind: "single-stock" },
+  {
+    protocol: "kamino",
+    address: "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+    name: "xStocks Market",
+    kind: "xstocks",
+    lookupTable: "8ofreL6hKfEet1DnhHVGvCTnSdz4pg85PpbuCUHnEcKm",
+  },
+  {
+    protocol: "kamino",
+    address: "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+    name: "Sentora xStocks Market",
+    kind: "xstocks",
+    lookupTable: "4kWGZx51U4RqnjtBVaLVmENnuhMi5cDddxV5MEAsmJ3o",
+  },
+  {
+    protocol: "kamino",
+    address: "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+    name: "Superstate Opening Bell Market",
+    kind: "opening-bell",
+    lookupTable: "EDGGH4ZrHDgX44F7ZmipZ2SdGKiJR7Jc8jm2ZfvHj8MD",
+  },
+  {
+    protocol: "kamino",
+    address: "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
+    name: "STRCx Market",
+    kind: "single-stock",
+    lookupTable: "364yzKPF3mRWfAjgur9f9i2RWECzRq1Fyye14PEttRsx",
+  },
 ];
 
 /** Jupiter Lend vault ids whose collateral is an xStock (found via GET /lend/v1/borrow/vaults, Dec 2026). */

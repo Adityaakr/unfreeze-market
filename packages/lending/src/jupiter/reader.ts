@@ -5,7 +5,7 @@ import { PublicKey, type Connection } from "@solana/web3.js";
 import Decimal from "decimal.js";
 import { isStockMint, JUPITER_STOCK_VAULT_IDS } from "../config.js";
 import { classifyOracle } from "../oracle-mode.js";
-import { createConnection } from "../rpc.js";
+import { createConnection, fetchJson, rpcUrl } from "../rpc.js";
 import { getScaledUiConfigs, type ScaledUiConfig } from "../token2022.js";
 import type { Loan, OracleReading } from "../types.js";
 import {
@@ -33,7 +33,10 @@ export async function getJupiterStockVaults(): Promise<JupVault[]> {
 }
 
 /** Vault oracle price as borrow-token per collateral unit (≈ USD for stablecoin debt). */
-export function vaultOraclePrice(v: JupVault, which: "oraclePrice" | "oraclePriceLiquidate" = "oraclePriceLiquidate"): Decimal {
+export function vaultOraclePrice(
+  v: JupVault,
+  which: "oraclePrice" | "oraclePriceLiquidate" = "oraclePriceLiquidate",
+): Decimal {
   return new Decimal(v[which]).div(new Decimal(10).pow(JUP_ORACLE_PRICE_SCALE));
 }
 
@@ -139,7 +142,9 @@ async function multiplierMap(mints: string[]): Promise<Map<string, ScaledUiConfi
 
 /** A wallet's Jupiter Lend loans (every vault; `hasStockCollateral` marks stock vaults). */
 export async function getJupiterWalletLoans(wallet: string): Promise<Loan[]> {
-  const positions = (await getJupiterWalletPositions(wallet)).filter((p) => !p.isSupplyPosition || p.supply !== "0");
+  const positions = (await getJupiterWalletPositions(wallet)).filter(
+    (p) => !p.isSupplyPosition || p.supply !== "0",
+  );
   const mults = await multiplierMap(positions.map((p) => p.vault.supplyToken.address));
   return positions.map((p) =>
     jupiterPositionToLoan(fromApiPosition(p), mults.get(p.vault.supplyToken.address)?.multiplier),
@@ -153,7 +158,11 @@ interface VaultInternals {
   };
   program: {
     account: {
-      tick: { fetchMultiple(keys: PublicKey[]): Promise<Array<{ isLiquidated: number; totalIds: number } | null>> };
+      tick: {
+        fetchMultiple(
+          keys: PublicKey[],
+        ): Promise<Array<{ isLiquidated: number; totalIds: number } | null>>;
+      };
     };
   };
 }
@@ -168,7 +177,7 @@ export function createJupiterClient(conn: Connection = createConnection()): Clie
  */
 export async function getJupiterVaultLoans(
   vaultId: number,
-  opts: { resolveOwners?: number; client?: Client; vault?: JupVault } = {},
+  opts: { resolveOwners?: number; client?: Client; vault?: JupVault; ids?: number[] } = {},
 ): Promise<Loan[]> {
   const client = opts.client ?? createJupiterClient();
   const vault = opts.vault ?? (await getJupiterVaults()).find((v) => v.id === vaultId);
@@ -177,11 +186,16 @@ export async function getJupiterVaultLoans(
   const data = await client.vault.getVaultEntireData(vaultId);
   const supplyEx = BigInt(data.exchangePricesAndRates.vaultSupplyExchangePrice.toString());
   const borrowEx = BigInt(data.exchangePricesAndRates.vaultBorrowExchangePrice.toString());
-  const ids = Array.from({ length: data.vaultState.totalPositions }, (_, i) => i + 1);
-  const raw: Array<{ nftId: number; pos: NonNullable<Awaited<ReturnType<Client["vault"]["batchGetUserPositions"]>>[number]> }> = [];
+  const ids = opts.ids ?? Array.from({ length: data.vaultState.totalPositions }, (_, i) => i + 1);
+  const raw: Array<{
+    nftId: number;
+    pos: NonNullable<Awaited<ReturnType<Client["vault"]["batchGetUserPositions"]>>[number]>;
+  }> = [];
   for (let i = 0; i < ids.length; i += 1000) {
     const chunk = ids.slice(i, i + 1000);
-    const got = await client.vault.batchGetUserPositions(chunk.map((positionId) => ({ vaultId, positionId })));
+    const got = await client.vault.batchGetUserPositions(
+      chunk.map((positionId) => ({ vaultId, positionId })),
+    );
     got.forEach((pos, j) => {
       if (pos) raw.push({ nftId: chunk[j]!, pos });
     });
@@ -229,7 +243,9 @@ export async function getJupiterVaultLoans(
       tick: pos.tick,
     });
   }
-  const mult = (await multiplierMap([vault.supplyToken.address])).get(vault.supplyToken.address)?.multiplier ?? "1";
+  const mult =
+    (await multiplierMap([vault.supplyToken.address])).get(vault.supplyToken.address)?.multiplier ??
+    "1";
   const loans = amounts.map((a) => jupiterPositionToLoan(a, mult));
   const n = opts.resolveOwners ?? 0;
   if (n > 0) {
@@ -242,14 +258,53 @@ export async function getJupiterVaultLoans(
       const nftId = Number(l.id.split(":")[2]);
       const pos = byId.get(nftId);
       if (!pos) continue;
-      try {
-        l.owner = (await client.vault.getNftOwner(pos.positionMint)).toBase58();
-      } catch {
-        // leave owner unknown when the RPC refuses; the loan id still opens the position
-      }
+      const owner = await resolveNftOwner(pos.positionMint.toBase58());
+      if (owner) l.owner = owner;
     }
   }
   return loans;
+}
+
+/** One Jupiter Lend position read from chain, with its owner. */
+export async function getJupiterVaultLoan(vaultId: number, nftId: number): Promise<Loan | null> {
+  const loans = await getJupiterVaultLoans(vaultId, { ids: [nftId], resolveOwners: 1 });
+  return loans[0] ?? null;
+}
+
+/**
+ * Owner of a Jupiter Lend position NFT: the holder of its only token account. Uses a filtered
+ * getProgramAccounts because public RPCs throttle getTokenLargestAccounts hard.
+ */
+export async function resolveNftOwner(
+  positionMint: string,
+  url = rpcUrl(),
+): Promise<string | null> {
+  try {
+    const res = await fetchJson<{
+      result?: Array<{
+        account: { data: { parsed: { info: { owner: string; tokenAmount: { amount: string } } } } };
+      }>;
+    }>(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getProgramAccounts",
+        params: [
+          "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          {
+            encoding: "jsonParsed",
+            filters: [{ dataSize: 165 }, { memcmp: { offset: 0, bytes: positionMint } }],
+          },
+        ],
+      }),
+    });
+    const holder = res.result?.find((a) => a.account.data.parsed.info.tokenAmount.amount === "1");
+    return holder?.account.data.parsed.info.owner ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Oracle price and freeze evidence for every Jupiter Lend stock vault. */
@@ -261,7 +316,9 @@ export async function getJupiterOracleReadings(
   const sources = vaults.map((v) => v.oracleSources[0]?.source).filter((s): s is string => !!s);
   const unique = [...new Set(sources)];
   const infos = await conn.getMultipleAccountsInfo(unique.map((s) => new PublicKey(s)));
-  const reports = new Map(unique.map((s, i) => [s, infos[i] ? decodeStreamReport(infos[i]!.data) : null]));
+  const reports = new Map(
+    unique.map((s, i) => [s, infos[i] ? decodeStreamReport(infos[i]!.data) : null]),
+  );
   const mults = await multiplierMap(vaults.map((v) => v.supplyToken.address));
   return vaults.map((v) => {
     const src = v.oracleSources[0]?.source ?? "";

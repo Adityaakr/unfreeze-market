@@ -147,7 +147,8 @@ export async function getKaminoWalletLoans(
     if (!obligations.length) continue;
     const mults = await multipliersFor(market);
     for (const o of obligations) {
-      if (o.getDeposits().length || o.getBorrows().length) out.push(kaminoObligationToLoan(market, o, mults));
+      if (o.getDeposits().length || o.getBorrows().length)
+        out.push(kaminoObligationToLoan(market, o, mults));
     }
   }
   return out;
@@ -226,7 +227,10 @@ export async function getKaminoOracleReadings(
   for (const r of reserves) {
     try {
       const hist = await getKaminoReserveHistory(marketAddress, r.address.toString(), start, end);
-      changes.set(r.address.toString(), lastPriceChangeFromHistory(hist, r.getOracleMarketPrice().toString(), nowSec));
+      changes.set(
+        r.address.toString(),
+        lastPriceChangeFromHistory(hist, r.getOracleMarketPrice().toString(), nowSec),
+      );
     } catch {
       changes.set(r.address.toString(), null);
     }
@@ -250,7 +254,8 @@ export async function getKaminoOracleReadings(
       lastPriceChangeTs,
       lastRefreshTs: oracleTs > 0 ? oracleTs : null,
       mode: classifyOracle(lastPriceChangeTs, nowSec),
-      source: "kamino scope oracle (klend-sdk reserve.tokenOraclePrice); last change from reserve metrics history",
+      source:
+        "kamino scope oracle (klend-sdk reserve.tokenOraclePrice); last change from reserve metrics history",
       readAt: new Date(nowSec * 1000).toISOString(),
     } satisfies OracleReading;
   });

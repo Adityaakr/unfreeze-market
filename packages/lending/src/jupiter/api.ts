@@ -38,7 +38,14 @@ export interface JupVault {
   oraclePrice: string;
   oraclePriceOperate: string;
   oraclePriceLiquidate: string;
-  oracleSources: Array<{ source: string; invert: boolean; multiplier: string; divisor: string; sourceType: Record<string, unknown>; suspended?: boolean }>;
+  oracleSources: Array<{
+    source: string;
+    invert: boolean;
+    multiplier: string;
+    divisor: string;
+    sourceType: Record<string, unknown>;
+    suspended?: boolean;
+  }>;
   /** Milliseconds; this is the API's read time, not the feed's publish time. */
   oracleTimestamp: number;
   borrowable: string;

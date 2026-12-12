@@ -76,15 +76,31 @@ describe("chainlink data streams account", () => {
 describe("kamino price history", () => {
   const pt = (h: string, p: string): KaminoReserveHistoryPoint => ({
     timestamp: `2026-12-12T${h}:00:00.000Z`,
-    metrics: { symbol: "X", assetOraclePriceUSD: p, borrowTvl: "0", depositTvl: "0", liquidationThreshold: 0.6, loanToValue: 0.5, borrowFactor: 100 },
+    metrics: {
+      symbol: "X",
+      assetOraclePriceUSD: p,
+      borrowTvl: "0",
+      depositTvl: "0",
+      liquidationThreshold: 0.6,
+      loanToValue: 0.5,
+      borrowFactor: 100,
+    },
   });
-  const hist = [pt("18", "1.1"), pt("19", "1.2"), pt("20", "1.3"), pt("21", "1.3"), pt("22", "1.3")];
+  const hist = [
+    pt("18", "1.1"),
+    pt("19", "1.2"),
+    pt("20", "1.3"),
+    pt("21", "1.3"),
+    pt("22", "1.3"),
+  ];
   it("finds the first hour of the latest flat run", () => {
     expect(lastPriceChangeFromHistory(hist)).toBe(Date.parse("2026-12-12T20:00:00Z") / 1000);
   });
   it("returns now when the live price moved since the last point", () => {
     expect(lastPriceChangeFromHistory(hist, "1.31", 42)).toBe(42);
-    expect(lastPriceChangeFromHistory(hist, "1.3", 42)).toBe(Date.parse("2026-12-12T20:00:00Z") / 1000);
+    expect(lastPriceChangeFromHistory(hist, "1.3", 42)).toBe(
+      Date.parse("2026-12-12T20:00:00Z") / 1000,
+    );
   });
 });
 
@@ -92,7 +108,11 @@ describe("jupiter loan math", () => {
   const vault = {
     id: 80,
     address: "V",
-    supplyToken: { address: "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh", symbol: "NVDAx", decimals: 8 },
+    supplyToken: {
+      address: "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      symbol: "NVDAx",
+      decimals: 8,
+    },
     borrowToken: { address: "USDC", symbol: "USDC", decimals: 6 },
     collateralFactor: "650",
     liquidationThreshold: "750",

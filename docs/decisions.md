@@ -29,3 +29,8 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 cover: the settler reads the reference close and settlement price from Kamino's xStocks market reserve (per-share oracle price, @unfreeze/lending) and posts them on devnet; settle refuses until the oracle has printed after the open.
 - 2026-12-13 research: Kamino's NVDAx reserves stayed frozen from Fri 16:00 ET to Mon ~09:00 ET in all three November events (65 h), so for Kamino loans T2 is the binding checkpoint; recommend the simulator/Desk treat Kamino as frozen until T2 (see docs/research.md).
 - 2026-12-13 cover: after review, deposits and withdrawals wait until no series is active (frozen, or settled with unresolved policies); claims are permissionless into the buyer's own token account so the keeper pays winners and unlocks the pool; admin void_series refunds premiums if the settler fails.
+- 2026-12-13 lending: every Kamino and Jupiter Lend stock oracle is frozen on weekends (cliff mode); Kamino holds the 16:00 ET close, Jupiter the 20:00 ET overnight close, so gaps use each loan's own market oracle.
+- 2026-12-13 lending: Kamino last-price-change time comes from the hourly reserve history API, because the scope timestamp is the crank time.
+- 2026-12-13 lending: Jupiter Lend vault positions are decoded from chain in batches (exact tick-math port), owners via token-account gPA; public mainnet RPC with backoff, no paid RPC needed.
+- 2026-12-13 lending: Jupiter Lend fix builder kept (not cut): repay, add collateral and flash repay-with-collateral all simulate during the freeze.
+- 2026-12-13 lending: fixes return unsigned base64 v0 transactions simulated with sigVerify off; swaps via Jupiter swap/v2/build (lite-api without key).

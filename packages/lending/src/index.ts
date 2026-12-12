@@ -10,3 +10,4 @@ export * from "./jupiter/reader.js";
 export * from "./jupiter/oracle.js";
 export * from "./jupiter/tick-math.js";
 export * from "./kamino/api.js";
+export * from "./fix/index.js";

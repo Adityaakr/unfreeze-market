@@ -5,7 +5,8 @@ export const FROZEN_AFTER_SEC = 15 * 60;
 
 /** Frozen (cliff) when the price has not changed for 15 minutes, live (lag) otherwise. */
 export function classifyOracle(lastPriceChangeTs: number | null, nowSec: number): OracleMode {
-  if (lastPriceChangeTs === null || !Number.isFinite(lastPriceChangeTs) || lastPriceChangeTs <= 0) return "unknown";
+  if (lastPriceChangeTs === null || !Number.isFinite(lastPriceChangeTs) || lastPriceChangeTs <= 0)
+    return "unknown";
   return nowSec - lastPriceChangeTs > FROZEN_AFTER_SEC ? "frozen" : "live";
 }
 
