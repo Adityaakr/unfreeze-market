@@ -16,7 +16,7 @@ import {
 } from "@unfreeze/engine";
 import type { Loan } from "@unfreeze/lending";
 import errDist from "@/data/error-distribution.json";
-import { cached, withTimeout } from "./cache";
+import { cached, invalidate, withTimeout } from "./cache";
 import { clockAt, hoursUntil } from "./clock";
 import { shadowProvenance } from "./desk";
 import { oracleReadings, symbolToAsset, type OracleRead } from "./oracles";
@@ -538,21 +538,39 @@ export async function shadowsFor(assets: string[], now: Date): Promise<Map<strin
 }
 
 export async function readWalletLoans(wallet: string): Promise<{ loans: Loan[]; errors: string[] }> {
-  return cached(`loans:${wallet}`, 60_000, async () => {
+  const key = `loans:${wallet}`;
+  const r = await cached(key, 60_000, async () => {
     const lending = await import("@unfreeze/lending");
     const [k, j] = await Promise.allSettled([
-      withTimeout(lending.getKaminoWalletLoans(wallet), 45_000, "Kamino read"),
+      withTimeout(
+        lending.getKaminoWalletLoans(wallet).catch(async (e: unknown) => {
+          // Public RPC rate limits come in bursts: one retry after a pause.
+          if (!/429|Too Many|8100002/i.test(String((e as Error)?.message ?? e))) throw e;
+          await new Promise((r) => setTimeout(r, 3_000));
+          return lending.getKaminoWalletLoans(wallet);
+        }),
+        50_000,
+        "Kamino read",
+      ),
       withTimeout(lending.getJupiterWalletLoans(wallet), 25_000, "Jupiter Lend read"),
     ]);
     const errors: string[] = [];
     const loans: Loan[] = [];
     if (k.status === "fulfilled") loans.push(...k.value);
-    else errors.push(`Kamino: ${k.reason instanceof Error ? k.reason.message : String(k.reason)}`);
+    else
+      errors.push(
+        /429|Too Many|8100002/i.test(String(k.reason))
+          ? "Kamino: the Solana RPC is rate-limiting reads; try again in a minute"
+          : `Kamino: ${k.reason instanceof Error ? k.reason.message.slice(0, 160) : String(k.reason)}`,
+      );
     if (j.status === "fulfilled") loans.push(...j.value);
     else errors.push(`Jupiter Lend: ${j.reason instanceof Error ? j.reason.message : String(j.reason)}`);
     if (loans.length === 0 && errors.length === 2) throw new Error(errors.join("; "));
     return { loans, errors };
   });
+  // A partial read is not kept: the next request tries again.
+  if (r.errors.length) invalidate(key);
+  return r;
 }
 
 export async function buildLivePositions(wallet: string, now = new Date()): Promise<PositionData> {

@@ -47,3 +47,9 @@ export function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise
     );
   });
 }
+
+/** Drop a cached value (for example a partial read that should be retried). */
+export function invalidate(key: string): void {
+  const e = store.get(key);
+  if (e && !e.pending) store.delete(key);
+}
