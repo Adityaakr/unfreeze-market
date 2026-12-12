@@ -1,7 +1,7 @@
 {
  "meta": {
   "script": "research/scripts/calibration.ts",
-  "generatedAt": "2026-12-12T21:10:52.001Z",
+  "generatedAt": "2026-12-12T21:23:39.771Z",
   "history": {"from": "2025-06-30", "weekends": 75, "stockWeekends": 730},
   "method": [
    "Shadow proxy S: reserve-weighted (capped $2M) median of hourly closes across each wrapper's Solana pools quoted in USDC/USDT/SOL/PYUSD/USDG with at least $25k reserve (CoinGecko /onchain/networks/solana/tokens/{mint}/pools and /pools/{pool}/ohlcv/hour). A pool with no trade in the hour is stale and dropped. Token markets only: perp tickers have no history.",

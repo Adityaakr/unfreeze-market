@@ -309,6 +309,42 @@ async function main() {
     excludedWeekends: excluded,
     weekends: rows,
   });
+  // Engine-shaped error distribution: @unfreeze/engine ErrorDistribution { buckets: number[][] } over its
+  // HOUR_BUCKETS [0,2) [2,6) [6,12) [12,24) [24,48) [48,inf), each compressed to 500 quantile points
+  // (sorted), with the real sample sizes alongside.
+  const ENGINE_BUCKETS = [0, 2, 6, 12, 24, 48];
+  const engineOut: Record<string, unknown> = {};
+  for (const cp of ["T1", "T2"] as Checkpoint[]) {
+    const list = obs.filter((o) => o.checkpoint === cp);
+    const groups = ENGINE_BUCKETS.map((lo, i) => {
+      const hi = ENGINE_BUCKETS[i + 1] ?? Infinity;
+      return list.filter((o) => o.h >= lo && o.h < hi);
+    });
+    engineOut[cp] = {
+      buckets: groups.map((g) => {
+        const zs = sorted(g.map((o) => o.z));
+        if (!zs.length) return [];
+        const k = Math.min(500, zs.length);
+        return Array.from({ length: k }, (_, i) => quantileSorted(zs, k === 1 ? 0.5 : i / (k - 1)));
+      }),
+      sampleSize: groups.map((g) => g.length),
+      weekends: groups.map((g) => new Set(g.map((o) => o.weekend)).size),
+    };
+  }
+  writeOut(
+    "error-distribution.json",
+    {
+      meta: {
+        script: SCRIPT,
+        generatedAt: new Date().toISOString(),
+        note: "Drop-in for @unfreeze/engine ErrorDistribution: checkpoints.<T1|T2>.buckets[b] is the sorted z sample of engine bucket b (compressed to at most 500 evenly spaced quantiles, min and max kept). Show sampleSize[b] (observations) and weekends[b] (effective sample) as the sample size, not the array length. Method: research/out/calibration.json meta.method.",
+        hourBuckets: ENGINE_BUCKETS,
+        sigmaByStock: Object.fromEntries(Object.entries(gaps.stocks).map(([k, v]) => [k, v.sigma])),
+      },
+      checkpoints: engineOut,
+    },
+    4,
+  );
   charts(out as Record<Checkpoint, { buckets: Array<ReturnType<typeof bucketStats> & { hMin: number; hMax: number }> }>, rel as Record<Checkpoint, ReturnType<typeof reliability>>);
 }
 
