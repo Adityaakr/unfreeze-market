@@ -44,6 +44,15 @@ Method:
 3. Summary statistics use weekend and long-weekend closures (the oracle freezes over both).
 4. The Student-t fit is maximum likelihood (EM for location and scale over a df grid).
 
+Out-of-sample check (`outOfSample`): quantiles from each stock's weekends before the xStocks
+launch (2025-06-30, about 448 weekends) applied to the 75 weekends since. Pooled over 750
+stock-weekends, the 1%, 5% and 10% downside quantiles were breached 0.3%, 4.5% and 9.2% of the
+time, so ten-year history prices downside cover about right in aggregate. Upside gaps were more
+frequent than history implies (16% above the 90% quantile). Per stock it varies: MSTR (20% below
+its 10% quantile) and FWDI (15%, its weekend sigma rose from 3.6% to 8.2% after its treasury
+pivot) were under-predicted, AAPL and TSLA over-predicted. NVDA's weekend sigma rose from 2.3% to
+3.8%. Cover pricing should weight recent weekends or use `sigmaLast2y` for those names.
+
 Covered stocks are those accepted as collateral in Kamino's xStocks, Sentora xStocks and Opening
 Bell markets and in Jupiter Lend's stock vaults on 2026-12-13: NVDA, TSLA, SPY, QQQ, GOOGL, AAPL,
 MSTR, HOOD, CRCL, META, FWDI. CRCL listed in June 2025, so it has under 100 weekends and is marked

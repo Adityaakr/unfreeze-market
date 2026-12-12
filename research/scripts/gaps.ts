@@ -5,7 +5,7 @@ import { ASSETS } from "../lib/assets.ts";
 import { BAR_SOURCE, loadBars, type Bar } from "../lib/bars.ts";
 import { scriptPath, writeChart, writeOut } from "../lib/common.ts";
 import { chart, COLORS, type Panel } from "../lib/svg.ts";
-import { fitStudentT, mean, quantileTable, sorted, std, tLogPdf } from "../lib/stats.ts";
+import { fitStudentT, mean, quantileSorted, quantileTable, sorted, std, tLogPdf } from "../lib/stats.ts";
 import { daysBetween, weekdayOf } from "../lib/time.ts";
 
 const SCRIPT = scriptPath(import.meta.url);
@@ -98,6 +98,32 @@ async function main() {
     console.log(`${a.ticker}: n=${xs.length} sigma=${(sum.sigma * 100).toFixed(2)}% p5=${(sum.quantiles.p5! * 100).toFixed(2)}% worst=${(ranked[0]!.logGap * 100).toFixed(1)}% (${ranked[0]!.close})`);
   }
   const pooled = summarize(pooledZ);
+  // Out-of-sample check for cover pricing: quantiles from closures before the xStocks launch
+  // (2025-06-30), applied to the weekends since. A p-quantile should be breached about p of the time.
+  const SPLIT = "2025-06-30";
+  const levels = [0.01, 0.05, 0.1, 0.9, 0.95, 0.99];
+  const hits = levels.map(() => 0);
+  let nTest = 0;
+  const perStock: Record<string, unknown> = {};
+  for (const a of ASSETS) {
+    const st = stocks[a.ticker] as { gaps: Array<[string, string, string, number]> } | undefined;
+    if (!st) continue;
+    const rows = st.gaps.filter((g) => g[2] !== "H");
+    const train = sorted(rows.filter((g) => g[0] < SPLIT).map((g) => g[3]));
+    const test = rows.filter((g) => g[0] >= SPLIT).map((g) => g[3]);
+    if (train.length < 100 || !test.length) continue;
+    const qs = levels.map((l) => quantileSorted(train, l));
+    const h = levels.map((_, i) => test.filter((x) => x < (qs[i] as number)).length);
+    h.forEach((x, i) => (hits[i]! += x));
+    nTest += test.length;
+    perStock[a.ticker] = { nTrain: train.length, nTest: test.length, sigmaTrain: std(train), sigmaTest: std(test), breachRate: Object.fromEntries(levels.map((l, i) => [`p${l * 100}`, (h[i] as number) / test.length])) };
+  }
+  const outOfSample = {
+    split: SPLIT,
+    note: "Quantiles of each stock's weekend gaps before the split, breached on the weekends after it. Read with the per-stock sigma change: weekend volatility since mid-2025 is higher than the decade before for most names.",
+    pooled: { nTest, breachRate: Object.fromEntries(levels.map((l, i) => [`p${l * 100}`, (hits[i] as number) / nTest])) },
+    perStock,
+  };
   writeOut("gaps.json", {
     meta: {
       script: SCRIPT,
@@ -116,6 +142,7 @@ async function main() {
       units: "log returns (ln ratio); pct = exp(logGap) - 1",
       gapRows: "stocks.<T>.gaps rows follow gapColumns; kind W = weekend, L = long-weekend, H = midweek-holiday",
     },
+    outOfSample,
     pooledStandardized: { note: "logGap / sigma of its own stock, weekend and long-weekend closures of all stocks", ...pooled },
     stocks,
   });

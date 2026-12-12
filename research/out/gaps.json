@@ -1,7 +1,7 @@
 {
  "meta": {
   "script": "research/scripts/gaps.ts",
-  "generatedAt": "2026-12-12T21:00:23.687Z",
+  "generatedAt": "2026-12-12T21:28:49.939Z",
   "source": {
    "name": "Yahoo Finance chart API (daily bars, split-adjusted open/close, dividend events)",
    "url": "https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?interval=1d&events=div,split",
@@ -11,6 +11,86 @@
   "method": ["A closure is any pair of consecutive trading days more than one calendar day apart in the daily bars.", "kind: weekend = Friday close to Monday open; long-weekend = a closure that spans a Saturday and is longer than 3 days (holiday Friday or Monday); midweek-holiday = a closure without a Saturday.", "logGap = ln(open on the reopening day / (last close - cash dividend going ex on the reopening day)). The dividend adjustment matches xStocks, whose Scaled UI multiplier absorbs dividends, so the lending price does not drop on the ex-date.", "Summary statistics (sigma, quantiles, tFit, worst5pctMean) use weekend and long-weekend closures only; midweek holidays are summarised separately.", "sigma is the sample standard deviation of logGap; the engine standardises errors by it so stocks can be pooled.", "tFit is a maximum-likelihood Student-t (EM for loc/scale over a df grid 1.5-60).", "worst5pctMean is the mean of the lowest 5% of log gaps (cover pricing stress term)."],
   "units": "log returns (ln ratio); pct = exp(logGap) - 1",
   "gapRows": "stocks.<T>.gaps rows follow gapColumns; kind W = weekend, L = long-weekend, H = midweek-holiday"
+ },
+ "outOfSample": {
+  "split": "2025-06-30",
+  "note": "Quantiles of each stock's weekend gaps before the split, breached on the weekends after it. Read with the per-stock sigma change: weekend volatility since mid-2025 is higher than the decade before for most names.",
+  "pooled": {
+   "nTest": 750,
+   "breachRate": {"p1": 0.002667, "p5": 0.045333, "p10": 0.092, "p90": 0.837333, "p95": 0.917333, "p99": 0.974667}
+  },
+  "perStock": {
+   "NVDA": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.022558,
+    "sigmaTest": 0.037777,
+    "breachRate": {"p1": 0, "p5": 0.04, "p10": 0.12, "p90": 0.84, "p95": 0.933333, "p99": 0.986667}
+   },
+   "TSLA": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.027575,
+    "sigmaTest": 0.023915,
+    "breachRate": {"p1": 0.026667, "p5": 0.026667, "p10": 0.04, "p90": 0.933333, "p95": 0.973333, "p99": 0.986667}
+   },
+   "SPY": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.009821,
+    "sigmaTest": 0.007914,
+    "breachRate": {"p1": 0, "p5": 0.013333, "p10": 0.053333, "p90": 0.84, "p95": 0.933333, "p99": 0.986667}
+   },
+   "QQQ": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.010621,
+    "sigmaTest": 0.012007,
+    "breachRate": {"p1": 0, "p5": 0.053333, "p10": 0.093333, "p90": 0.733333, "p95": 0.906667, "p99": 0.973333}
+   },
+   "GOOGL": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.012425,
+    "sigmaTest": 0.014782,
+    "breachRate": {"p1": 0, "p5": 0.066667, "p10": 0.093333, "p90": 0.773333, "p95": 0.84, "p99": 0.933333}
+   },
+   "AAPL": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.01537,
+    "sigmaTest": 0.00788,
+    "breachRate": {"p1": 0, "p5": 0, "p10": 0.026667, "p90": 0.92, "p95": 0.973333, "p99": 1}
+   },
+   "MSTR": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.038106,
+    "sigmaTest": 0.03664,
+    "breachRate": {"p1": 0, "p5": 0.12, "p10": 0.2, "p90": 0.92, "p95": 0.96, "p99": 0.986667}
+   },
+   "HOOD": {
+    "nTrain": 205,
+    "nTest": 75,
+    "sigmaTrain": 0.027828,
+    "sigmaTest": 0.027343,
+    "breachRate": {"p1": 0, "p5": 0.026667, "p10": 0.093333, "p90": 0.8, "p95": 0.906667, "p99": 0.973333}
+   },
+   "META": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.013442,
+    "sigmaTest": 0.01257,
+    "breachRate": {"p1": 0, "p5": 0, "p10": 0.053333, "p90": 0.786667, "p95": 0.853333, "p99": 0.96}
+   },
+   "FWDI": {
+    "nTrain": 448,
+    "nTest": 75,
+    "sigmaTrain": 0.035931,
+    "sigmaTest": 0.082441,
+    "breachRate": {"p1": 0, "p5": 0.106667, "p10": 0.146667, "p90": 0.826667, "p95": 0.893333, "p99": 0.96}
+   }
+  }
  },
  "pooledStandardized": {
   "note": "logGap / sigma of its own stock, weekend and long-weekend closures of all stocks",
