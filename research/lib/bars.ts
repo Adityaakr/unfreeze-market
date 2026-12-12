@@ -34,7 +34,7 @@ interface YahooChart {
 
 export const BARS_FROM = "2016-01-01";
 
-export async function loadBars(ticker: string): Promise<Bar[]> {
+export async function loadBars(ticker: string, opts: { refresh?: boolean } = {}): Promise<Bar[]> {
   const p1 = Math.floor(Date.parse(`${BARS_FROM}T00:00:00Z`) / 1000);
   // A fixed end keeps the cache key stable for a run; refresh with RESEARCH_REFRESH=1.
   const p2 = Math.floor(Date.parse("2027-01-01T00:00:00Z") / 1000);
@@ -43,7 +43,7 @@ export async function loadBars(ticker: string): Promise<Bar[]> {
     cacheKey: `yahoo/${ticker}-1d`,
     headers: { "user-agent": "Mozilla/5.0 (research script)" },
     minIntervalMs: 500,
-    refresh: process.env.RESEARCH_REFRESH === "1",
+    refresh: opts.refresh || process.env.RESEARCH_REFRESH === "1",
   });
   const r = json.chart.result?.[0];
   if (!r) throw new Error(`no bars for ${ticker}`);

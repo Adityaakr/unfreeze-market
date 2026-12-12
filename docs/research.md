@@ -167,6 +167,22 @@ Question: how did loans holding NVDAx fare during the five-minute move?
   holding NVDAx as collateral got safer. Only NVDAx debt was hurt: 4.06 tokens were borrowed
   in the xStocks market (about $512 at the frozen price, $642 after the step).
 
+## Live weekend run, 11-14 Dec 2026
+
+[`research/scripts/live-weekend.ts`](../research/scripts/live-weekend.ts) writes
+`research/out/live-2026-12-11.json` and `research/charts/live-2026-12-11.svg` from the recorder's
+read API (minute shadow prices with perps, tickers and pools, and every lending oracle), plus the
+token-only proxy for the hours before the recorder started (Sat 12 Dec 21:06 UTC). Per asset it
+reports each oracle's freeze and its first step after T1 and T2, the shadow range, and the forecast
+error at 48, 24, 12, 6, 3, 1 and 0.25 hours before each checkpoint, with each z placed in the
+calibration distribution (`forecastPercentile`). Loans come from
+[`research/scripts/snapshot-live.ts`](../research/scripts/snapshot-live.ts), which samples the
+recorder's latest loan snapshot every 10 minutes into `research/.cache/live/` (the API serves only
+the latest snapshot): debt at risk, watch list and the five nearest loans per market 30 minutes
+before and 2 hours after each checkpoint, and loans that repaid debt and lost collateral within
+two hours of T1 or T2 (liquidation candidates, to confirm by transaction). The report states its
+own status (`before T1` ... `complete`); the committed version is the one run after T2.
+
 ## Charts
 
 | Chart | Made by |

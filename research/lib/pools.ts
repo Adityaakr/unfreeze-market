@@ -83,8 +83,10 @@ export async function loadCandles(
   const pageSpan = Math.floor((1000 * step) / 1000);
   before = Math.ceil(before / pageSpan) * pageSpan;
   while (before * 1000 > fromMs) {
+    // A page that ends within the last three days may have been cached before its candles existed.
     const res = await cg<OhlcvResponse>(
       `/onchain/networks/solana/pools/${pool}/ohlcv/${timeframe}?aggregate=${aggregate}&before_timestamp=${before}&limit=1000&currency=usd&token=${mint}`,
+      { refresh: before * 1000 > Date.now() - 3 * 86_400_000 },
     );
     const rows = res.data?.attributes?.ohlcv_list ?? [];
     for (const r of rows) out.set(r[0], r);
