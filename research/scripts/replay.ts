@@ -112,8 +112,8 @@ async function trades(pool: string, fromMs: number, toMs: number): Promise<Array
   const out: Array<{ t: number; price: number; usd: number }> = [];
   let cursor: string | null = null;
   for (let page = 0; page < 400; page++) {
-    const q = `/onchain/networks/solana/pools/${pool}/trades/range?from=${Math.floor(fromMs / 1000)}&to=${Math.floor(toMs / 1000)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
-    const res = await cg<{ data: TradeRow[]; meta?: { next_cursor?: string | null } }>(q);
+    const q: string = `/onchain/networks/solana/pools/${pool}/trades/range?from=${Math.floor(fromMs / 1000)}&to=${Math.floor(toMs / 1000)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const res: { data: TradeRow[]; meta?: { next_cursor?: string | null } } = await cg(q);
     for (const r of res.data ?? []) {
       const a = r.attributes;
       if (a.is_anomalous) continue;
