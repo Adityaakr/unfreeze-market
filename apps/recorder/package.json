@@ -1,0 +1,29 @@
+{
+  "name": "@unfreeze/recorder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minute recorder: CoinGecko shadow-price inputs, lending oracle prices and open stock loans into Postgres.",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "once": "tsx src/index.ts --once",
+    "migrate": "tsx src/index.ts --migrate",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unfreeze/coingecko": "workspace:*",
+    "decimal.js": "^10.6.0",
+    "pg": "^8.16.3",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.15.6",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

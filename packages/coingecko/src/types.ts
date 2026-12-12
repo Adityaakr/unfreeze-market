@@ -211,3 +211,11 @@ export interface MarketChartResponse {
   market_caps?: [number, number][];
   total_volumes?: [number, number][];
 }
+
+export interface KeyUsage {
+  plan: string;
+  rate_limit_request_per_minute: number;
+  monthly_call_credit: number;
+  current_total_monthly_calls: number;
+  current_remaining_monthly_calls: number;
+}

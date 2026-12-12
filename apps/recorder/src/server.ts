@@ -1,0 +1,147 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import type { Db } from "./db";
+import type { Recorder } from "./recorder";
+
+const ASSET_RE = /^[A-Z]{1,8}$/;
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-origin": "*",
+    "cache-control": "no-store",
+  });
+  res.end(JSON.stringify(body));
+}
+
+function parseTime(v: string | null, fallback: Date): Date {
+  if (!v) return fallback;
+  const d = new Date(/^\d+$/.test(v) ? Number(v) * (v.length <= 10 ? 1000 : 1) : v);
+  return Number.isNaN(d.getTime()) ? fallback : d;
+}
+
+/** Read-only HTTP API over the recorded data. Every row carries "Data by CoinGecko API" where it applies. */
+export function startServer(db: Db, recorder: Recorder, port: number): void {
+  const routes: Record<string, (u: URL) => Promise<unknown>> = {
+    "/health": async () => {
+      const r = await db.query<{ minute: Date; finished_at: Date | null }>("select minute, finished_at from ticks where finished_at is not null order by minute desc limit 1");
+      const last = r.rows[0];
+      const age = last ? (Date.now() - new Date(last.finished_at!).getTime()) / 1000 : null;
+      return { ok: age !== null && age < 15 * 60, lastMinute: last?.minute ?? null, ageSec: age };
+    },
+    "/status": async () => {
+      const [ticks, counts, usage, shadows] = await Promise.all([
+        db.query("select minute, mode, finished_at, cg_calls, rpc_calls, quotes, oracles, loans, jsonb_array_length(errors) as errors from ticks order by minute desc limit 15"),
+        db.query("select count(*)::int as ticks_24h, coalesce(sum(cg_calls),0)::int as cg_calls_24h, coalesce(sum(quotes),0)::int as quotes_24h, min(minute) as first_minute from ticks where minute > now() - interval '24 hours'"),
+        db.query("select * from api_usage order by at desc limit 1"),
+        latestShadows(db),
+      ]);
+      const total = await db.query("select count(*)::int as ticks, min(minute) as since from ticks");
+      return { recorder: recorder.status(), totals: total.rows[0], last24h: counts.rows[0], apiUsage: usage.rows[0] ?? null, recentTicks: ticks.rows, latest: shadows, attribution: "Data by CoinGecko API" };
+    },
+    "/api/assets": async () => (await db.query("select * from assets order by asset")).rows,
+    "/api/latest": async () => ({ rows: await latestShadows(db), attribution: "Data by CoinGecko API" }),
+    "/api/shadow": async (u) => {
+      const asset = (u.searchParams.get("asset") ?? "").toUpperCase();
+      if (!ASSET_RE.test(asset)) throw new HttpError(400, "asset required");
+      const to = parseTime(u.searchParams.get("to"), new Date());
+      const from = parseTime(u.searchParams.get("from"), new Date(to.getTime() - 24 * 3600_000));
+      const r = await db.query(
+        "select minute, method, price, band_low, band_high, grade, sources, oracle_price, oracle_protocol, gap_pct from shadow_prices where asset = $1 and minute between $2 and $3 order by minute limit 20000",
+        [asset, from, to],
+      );
+      return { asset, from, to, rows: r.rows, attribution: "Data by CoinGecko API" };
+    },
+    "/api/oracle": async (u) => {
+      const asset = (u.searchParams.get("asset") ?? "").toUpperCase();
+      if (!ASSET_RE.test(asset)) throw new HttpError(400, "asset required");
+      const to = parseTime(u.searchParams.get("to"), new Date());
+      const from = parseTime(u.searchParams.get("from"), new Date(to.getTime() - 24 * 3600_000));
+      const r = await db.query(
+        "select minute, protocol, market, account, symbol, price, oracle_updated_at from oracle_prices where asset = $1 and minute between $2 and $3 order by minute, protocol, market limit 50000",
+        [asset, from, to],
+      );
+      return { asset, from, to, rows: r.rows };
+    },
+    "/api/quotes": async (u) => {
+      const asset = (u.searchParams.get("asset") ?? "").toUpperCase();
+      if (!ASSET_RE.test(asset)) throw new HttpError(400, "asset required");
+      const at = u.searchParams.get("minute");
+      const m = at
+        ? parseTime(at, new Date())
+        : (await db.query<{ minute: Date }>("select max(minute) as minute from quotes where asset = $1", [asset])).rows[0]?.minute;
+      const r = await db.query(
+        "select minute, source, venue, instrument, coin_id, price_usd, multiplier, weight_basis, weight_usd, volume_24h_usd, observed_at, stale, anomaly, extra from quotes where asset = $1 and minute = date_trunc('minute', $2::timestamptz) order by source, weight_usd desc nulls last",
+        [asset, m],
+      );
+      return { asset, minute: m, rows: r.rows, attribution: "Data by CoinGecko API" };
+    },
+    "/api/loans": async (u) => {
+      const market = u.searchParams.get("market");
+      const minute = (await db.query<{ minute: Date }>("select max(minute) as minute from loans")).rows[0]?.minute;
+      const r = await db.query(
+        `select minute, protocol, market, account, owner, collateral, debt, deposited_value_usd, debt_value_usd, bf_adjusted_debt_usd, allowed_borrow_usd, liquidation_borrow_usd, last_update_slot
+         from loans where minute = $1 ${market ? "and market = $2" : ""} order by debt_value_usd desc nulls last limit 5000`,
+        market ? [minute, market] : [minute],
+      );
+      return { minute, rows: r.rows };
+    },
+    "/api/ticks": async (u) => {
+      const limit = Math.min(1440, Math.max(1, Number(u.searchParams.get("limit") ?? 60)));
+      return (await db.query("select * from ticks order by minute desc limit $1", [limit])).rows;
+    },
+  };
+
+  const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+    try {
+      const u = new URL(req.url ?? "/", "http://localhost");
+      if (req.method === "OPTIONS") {
+        res.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-methods": "GET", "access-control-allow-headers": "*" });
+        return res.end();
+      }
+      if (req.method !== "GET") return send(res, 405, { error: "read-only" });
+      if (u.pathname === "/") {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+        return res.end(STATUS_HTML);
+      }
+      const h = routes[u.pathname];
+      if (!h) return send(res, 404, { error: "not found", routes: Object.keys(routes) });
+      const body = await h(u);
+      const status = u.pathname === "/health" && !(body as { ok: boolean }).ok ? 503 : 200;
+      send(res, status, body);
+    } catch (e) {
+      if (e instanceof HttpError) return send(res, e.status, { error: e.message });
+      send(res, 500, { error: e instanceof Error ? e.message : String(e) });
+    }
+  });
+  server.listen(port, () => console.log(`[server] listening on :${port}`));
+}
+
+class HttpError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+async function latestShadows(db: Db): Promise<unknown[]> {
+  const r = await db.query(
+    `select distinct on (asset) asset, minute, method, price, band_low, band_high, grade, sources, oracle_price, oracle_protocol, gap_pct, detail->>'oracle_updated_at' as oracle_updated_at
+     from shadow_prices where minute > now() - interval '1 day' order by asset, minute desc`,
+  );
+  return r.rows;
+}
+
+const STATUS_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>Unfreeze recorder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:14px/1.5 ui-sans-serif,system-ui;background:#0b0d12;color:#e6e8ee;margin:0;padding:24px}h1{font-size:18px;margin:0 0 4px}
+.muted{color:#8a90a2}table{border-collapse:collapse;width:100%;margin-top:16px}td,th{padding:6px 10px;border-bottom:1px solid #1d2130;text-align:right;font-family:ui-monospace,monospace;font-size:13px}
+th:first-child,td:first-child{text-align:left}.A{color:#3ddc97}.B{color:#f5c451}.C{color:#8a90a2}.ok{color:#3ddc97}.bad{color:#ff6b6b}</style></head>
+<body><h1>Unfreeze recorder</h1><div class="muted" id="meta">loading…</div>
+<table><thead><tr><th>Asset</th><th>Oracle</th><th>Oracle updated</th><th>Shadow</th><th>Band</th><th>Gap %</th><th>Grade</th><th>Sources</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted">Shadow prices are Unfreeze's own computation (method recorder-v1), not CoinGecko fields. Data by CoinGecko API. Measures risk; not financial advice.</p>
+<script>
+const f=(v,d=2)=>v==null?'–':Number(v).toFixed(d);
+async function load(){const s=await (await fetch('/status')).json();const h=await (await fetch('/health')).json();
+document.getElementById('meta').innerHTML='<span class="'+(h.ok?'ok':'bad')+'">'+(h.ok?'recording':'stale')+'</span> · last minute '+(h.lastMinute||'–')+' · '+s.totals.ticks+' ticks since '+s.totals.since+' · ws '+s.recorder.ws.state+' ('+s.recorder.ws.trades+' trades) · CoinGecko credits left '+(s.apiUsage?s.apiUsage.remaining:'–');
+document.getElementById('rows').innerHTML=s.latest.map(r=>'<tr><td>'+r.asset+'</td><td>'+f(r.oracle_price)+'</td><td>'+(r.oracle_updated_at||'–').replace('T',' ').slice(0,16)+'</td><td>'+f(r.price)+'</td><td>'+f(r.band_low)+' – '+f(r.band_high)+'</td><td>'+f(r.gap_pct,2)+'</td><td class="'+(r.grade||'C')+'">'+(r.grade||'–')+'</td><td>'+r.sources+'</td></tr>').join('');}
+load();setInterval(load,30000);
+</script></body></html>`;

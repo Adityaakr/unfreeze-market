@@ -1,6 +1,7 @@
 import { CoinGeckoHttp, type CoinGeckoClientOptions } from "./client";
 import type {
   DerivativeTicker,
+  KeyUsage,
   EntityListItem,
   MarketChartResponse,
   OnchainOhlcvResponse,
@@ -136,6 +137,20 @@ export class CoinGecko {
   }
 
   // ---- Coins ----
+  /** Price history between two unix-second timestamps. */
+  coinMarketChartRange(id: string, opts: { from: number; to: number; vsCurrency?: string }): Promise<MarketChartResponse> {
+    return this.http.get(`/coins/${enc(id)}/market_chart/range`, {
+      vs_currency: opts.vsCurrency ?? "usd",
+      from: opts.from,
+      to: opts.to,
+    });
+  }
+
+  /** Plan, rate limit and monthly credit usage of the key. */
+  key(): Promise<KeyUsage> {
+    return this.http.get("/key");
+  }
+
   simplePrice(ids: string[], vsCurrencies: string[] = ["usd"]): Promise<SimplePriceResponse> {
     return this.http.get("/simple/price", {
       ids,
