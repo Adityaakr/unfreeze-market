@@ -36,3 +36,9 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 lending: fixes return unsigned base64 v0 transactions simulated with sigVerify off; swaps via Jupiter swap/v2/build (lite-api without key).
 - 2026-12-13 deploy: Vercel project `unfreeze` (team adityaakrs-projects), root apps/web, auto-deploys from GitHub main; live at https://unfreeze-market.vercel.app; Vercel Authentication on previews only so production is public.
 - 2026-12-13 deploy: no DATABASE_URL on Vercel; the web app reads recorded data through RECORDER_API_URL (the recorder's read-only API) because Railway Postgres has no public proxy.
+- 2026-12-13 desk: apps/web builds with webpack (`--webpack`) because Turbopack cannot resolve @unfreeze/lending's `.js`-suffixed TS imports; Kamino/Jupiter SDKs are webpack externals on the server (klend pulls Orca wasm).
+- 2026-12-13 desk: the Desk recomputes each shadow price with @unfreeze/engine from the recorder's minute quotes (ticker depth capped $2M, pool basis raw/share by the recorder's rule) and uses recorder-v1 only for thin or treasury-model assets.
+- 2026-12-13 desk: oracle price and freeze/lag mode per market come from @unfreeze/lending readOracleSnapshot (cached 5 min); pages wait at most 6 s, else show the recorder's oracle labelled as fallback.
+- 2026-12-13 desk: data mode is a `uf_mode` cookie (live default, demo) with `?mode=` override; live failures fall back to the recorded snapshot with a notice; the snapshot holds derived numbers only.
+- 2026-12-13 desk: liquidation cost uses Kamino close factor 20% and min bonus 5% (read from the xStocks market), Jupiter Lend penalty 3% on the whole debt; concession from a live Jupiter quote, omitted (shown as a dash) when no quote.
+- 2026-12-13 desk: act-when compares expected loss by T2 (max of T1 and T2) with the cheapest feasible fix at health 1.25 on the band low; Kamino loans mark T2 as the binding checkpoint (research: Kamino stays frozen to ~T2).

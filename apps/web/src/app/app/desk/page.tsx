@@ -1,37 +1,31 @@
 import type { Metadata } from "next";
-import { ScreenHeader, ScreenPanel, ScreenPlaceholder } from "@/components/app/screen";
-import { PricePair, RiskBadge } from "@/components/risk";
+import { cookies } from "next/headers";
+import { ScreenHeader } from "@/components/app/screen";
+import { ModeToggle } from "@/components/desk/bits";
+import { DeskView } from "@/components/desk/desk-view";
+import { WalletEntry } from "@/components/desk/wallet-entry";
+import { DEMO_TAKEN_AT, DEMO_WALLETS } from "@/lib/desk/demo";
+import { loadDesk } from "@/lib/desk/load";
+import { MODE_COOKIE, resolveMode } from "@/lib/desk/mode";
+import { DEMO_WALLETS as ALL_WALLETS } from "@/lib/desk/wallets";
 
 export const metadata: Metadata = { title: "Desk" };
+export const dynamic = "force-dynamic";
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+  const sp = await searchParams;
+  const mode = resolveMode(sp.mode, (await cookies()).get(MODE_COOKIE)?.value);
+  const data = await loadDesk(mode);
   return (
     <>
       <ScreenHeader
         title="Desk"
-        lead="Every collateral asset on a frozen oracle: the frozen price, the live shadow price, the gap and the time left."
+        lead="Every stock that backs a loan on Kamino and Jupiter Lend: the price the lending market holds, the live shadow price built from CoinGecko data, the gap and the time left until pricing resumes."
+        actions={<ModeToggle mode={data.mode} takenAt={DEMO_TAKEN_AT} />}
       />
       <div className="flex flex-col gap-6">
-        <ScreenPanel
-          title="Row layout"
-          aside={
-            <RiskBadge level="safe" muted>
-              No data yet
-            </RiskBadge>
-          }
-        >
-          <PricePair oracle={null} shadow={null} band={null} grade={null} oracleUpdatedAt={null} />
-        </ScreenPanel>
-        <ScreenPlaceholder
-          items={[
-            "One row per asset: oracle, last update, shadow with band, gap, grade",
-            "Source mix per asset (pools, venues, perps, treasury)",
-            "Countdown to T1 Sun 20:00 ET and T2 Mon 09:30 ET",
-            "Market filter: Kamino, Jupiter Lend",
-            "NumberDrawer on every figure",
-            "Lag mode for feeds that keep publishing",
-          ]}
-        />
+        <WalletEntry demoWallets={data.mode === "demo" ? DEMO_WALLETS : ALL_WALLETS} />
+        <DeskView initial={data} />
       </div>
     </>
   );

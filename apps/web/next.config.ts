@@ -1,8 +1,46 @@
 import type { NextConfig } from "next";
 
+type ExternalFn = (
+  data: { request?: string },
+  cb: (err?: Error | null, result?: string) => void,
+) => void;
+type WebpackConfig = {
+  resolve: { extensionAlias?: Record<string, string[]> };
+  externals?: unknown;
+};
+
+/**
+ * Solana lending SDKs (wasm, native and optional modules) stay out of the server bundle. They are
+ * imported from @unfreeze/lending, a transpiled workspace package, which serverExternalPackages
+ * does not cover, so they are declared as webpack externals. Kamino SDKs are CommonJS, Jupiter's
+ * are ESM-only.
+ */
+const CJS_EXTERNAL = /^@kamino-finance\/(klend-sdk|scope-sdk)(\/|$)/;
+const ESM_EXTERNAL = /^@jup-ag\/(lend|lend-read)(\/|$)/;
+
+const lendingExternals: ExternalFn = ({ request }, cb) => {
+  if (request && CJS_EXTERNAL.test(request)) return cb(null, `commonjs ${request}`);
+  if (request && ESM_EXTERNAL.test(request)) return cb(null, `import ${request}`);
+  cb();
+};
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: [],
+  // Workspace packages ship TypeScript source.
+  transpilePackages: ["@unfreeze/engine", "@unfreeze/lending"],
+  // Built with webpack (`--webpack`): @unfreeze/lending imports its TS files with NodeNext-style
+  // `.js` extensions, which Turbopack does not map back to `.ts`.
+  webpack: (config: WebpackConfig, { isServer }: { isServer: boolean }) => {
+    config.resolve.extensionAlias = {
+      ...config.resolve.extensionAlias,
+      ".js": [".ts", ".tsx", ".js"],
+    };
+    if (isServer) {
+      const ext = config.externals;
+      config.externals = [lendingExternals, ...(Array.isArray(ext) ? ext : ext ? [ext] : [])];
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

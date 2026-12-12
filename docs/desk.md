@@ -1,0 +1,60 @@
+# Desk and Position screens
+
+`/app/desk`, `/app/desk/[asset]` and `/app/position` in `apps/web`, with their route handlers. Server
+code lives in `apps/web/src/lib/desk/` (all `server-only`); UI in `src/components/{desk,position,wallet}`.
+
+## Data flow (live mode)
+
+| Number | Where it comes from |
+|---|---|
+| Shadow price, band, grade, source mix, per-source weights | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives. |
+| Oracle price per market, last price change, freeze/lag mode | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows the recorder's latest oracle and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
+| T1, T2, freeze start | Engine `checkpoints()` (holiday-aware calendar). |
+| Loans of a wallet | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet). |
+| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`). |
+| P(liquidated at T1), P(by T2) | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit. |
+| Cost if liquidated | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price. |
+| Expected loss, fixes, act-when | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice. |
+
+Every number carries a `Provenance` (formula, inputs, source endpoint, time) and opens a `NumberDrawer`.
+
+## Routes (server-only; the CoinGecko key never leaves the server, and the Desk does not need it)
+
+| Route | Returns |
+|---|---|
+| `GET /api/desk?mode=live\|demo` | `DeskData`: clock, one `DeskRow` per asset |
+| `GET /api/desk/[asset]?mode=` | `AssetDetail`: row, every source with weight and age, shadow/oracle series |
+| `GET /api/position?wallet=&mode=` | `PositionData`: each stock-backed loan as a `LoanView`; without `wallet`, usage and the demo wallets |
+
+Types: `apps/web/src/lib/desk/types.ts`. The Fix screen is linked as `/app/fix?wallet=<owner>&loan=<loan id>`.
+
+## Demo mode
+
+`uf_mode` cookie (`live` default, `demo`), or `?mode=`. The toggle sits in each screen header. Demo
+reads `src/data/demo/snapshot.json`: derived numbers recorded from the live routes on Sat 12 Dec 2026
+mid-freeze, for 13 assets and the real wallets in `src/lib/desk/wallets.ts` (from docs/lending.md).
+If live reads fail, the screens fall back to the snapshot with a notice. Re-record:
+
+```sh
+pnpm --filter @unfreeze/web dev            # in one shell
+node apps/web/scripts/demo-snapshot.mjs http://localhost:3000
+```
+
+## Build note
+
+apps/web builds with webpack (`next dev --webpack`, `next build --webpack`): `@unfreeze/lending`
+imports its TS files with `.js` extensions, which Turbopack does not resolve; `next.config.ts` maps
+`.js` to `.ts` and keeps the Kamino/Jupiter SDKs external on the server (wasm and optional modules).
+
+## Tests
+
+```sh
+pnpm --filter @unfreeze/web exec playwright install chromium
+pnpm --filter @unfreeze/web test:e2e                         # starts next dev on :3200
+E2E_BASE_URL=https://unfreeze-market.vercel.app pnpm --filter @unfreeze/web test:e2e
+E2E_LIVE=0 pnpm --filter @unfreeze/web test:e2e              # demo only
+```
+
+Desktop (1440) and phone (Pixel 7) projects: rows, both prices, drawers, attribution, asset sources,
+position health/ladder/odds/cost/rule/Fix link, bad-address and demo-limit errors, live reads, and a
+check that `/api/desk` never carries a CoinGecko key.
