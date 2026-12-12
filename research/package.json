@@ -5,6 +5,7 @@
   "description": "Replays, gap distributions and calibration. Node 22, no dependencies.",
   "scripts": {
     "gaps": "node research/scripts/gaps.ts",
-    "calibration": "node --env-file=.env research/scripts/calibration.ts"
+    "calibration": "node --env-file=.env research/scripts/calibration.ts",
+    "replay": "node --env-file=.env research/scripts/replay.ts"
   }
 }

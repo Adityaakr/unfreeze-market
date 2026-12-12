@@ -27,3 +27,4 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 cover: devnet faucet was rate-limited, so 5 devnet SOL (no value) came from the captain's own roster devnet deployer wallet to the new cover deployer.
 - 2026-12-13 cover: demo USDC is our own 6-decimal devnet mint with a separate faucet key as mint authority, so the web app can fund judges' wallets without holding the pool admin key.
 - 2026-12-13 cover: the settler reads the reference close and settlement price from Kamino's xStocks market reserve (per-share oracle price, @unfreeze/lending) and posts them on devnet; settle refuses until the oracle has printed after the open.
+- 2026-12-13 research: Kamino's NVDAx reserves stayed frozen from Fri 16:00 ET to Mon ~09:00 ET in all three November events (65 h), so for Kamino loans T2 is the binding checkpoint; recommend the simulator/Desk treat Kamino as frozen until T2 (see docs/research.md).

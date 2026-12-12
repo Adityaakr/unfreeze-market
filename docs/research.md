@@ -23,6 +23,7 @@ statistics are committed; no raw prices are republished.
 | File | Made by | What it holds | Used by |
 |---|---|---|---|
 | `research/out/calibration.json` | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) | Standardized shadow-vs-reference error distribution by hours to each checkpoint (T1, T2), sample sizes, median absolute error of shadow vs frozen price, leave-one-weekend-out reliability, per-weekend rows | Simulator probability model (F per bucket), Replay screen, "proof it works" table |
+| `research/out/replays.json`, `research/out/replay-<id>.json` | [`research/scripts/replay.ts`](../research/scripts/replay.ts) | The three November Nvidia events: 5-minute timeline of shadow price, band, sources and the oracle price Kamino used; freeze start, end and step per Kamino market; lows by session; when the token market priced 25-100% of the Monday move; the five-minute pre-open move; NVDAx-backed loans | Replay screen |
 | `research/out/gaps.json` | [`research/scripts/gaps.ts`](../research/scripts/gaps.ts) | Ten years of closure gaps per covered stock (weekend, long weekend, midweek holiday), sigma, quantiles, Student-t fit, worst-5% mean, three largest drops and rises, and the pooled standardized distribution | Cover pricing (gap distribution, stress term, largest gaps), simulator (sigma), Cover screen histogram |
 
 ### `gaps.json`
@@ -101,10 +102,77 @@ Reliability (leave-one-weekend-out): events predicted at 10% happened 10.2% of t
 (90% interval 7.8-12.9%) and 10.3% at T1 (7.6-13.9%); at 2% they happened 2.1% and 2.4% of the
 time. The full table is `reliability.<T1|T2>.levels`.
 
+## Replays of the November Nvidia events
+
+Inputs: NVDAx Solana pool minute candles and trades (CoinGecko onchain), the price each Kamino
+NVDAx reserve actually used, hour by hour (`assetPriceUSD` from Kamino's reserve history API),
+daily bars, and NVDAx-backed Kamino loans (`kamino-nvdax-loans.json`). The shadow price here is
+token markets only, because CoinGecko keeps no perp history; the live run records perps.
+
+**Finding that changes the product: on Kamino the freeze runs to the Monday open, not to Sunday
+20:00 ET.** In all three events both Kamino markets with an NVDAx reserve (xStocks and Sentora
+xStocks) held one price from the Friday 16:00 ET hourly sample through Monday 08:00 ET (65
+hours), and moved by the 09:00 ET sample (Sentora by 10:00 ET). So for Kamino loans the
+checkpoint that matters is T2, and the overnight and pre-market sessions are priced while the
+oracle is still frozen. The published 50-hour figure describes Morpho and Aave feeds.
+
+### Nov 7-8, the drop (`replay-2026-11-07-drop.json`)
+
+Question: how far below the frozen price did NVDAx-backed loans sit on Sunday, and what happened
+at the unfreeze?
+
+- NVDA closed Friday at 186.64 and opened Monday at 173.07: -7.27%. Kamino held 187.22.
+- At T1 (Sunday 20:00 ET) the shadow price was 182.24, 2.7% below the frozen price. Its weekend
+  low was 178.88 (Sunday 19:03 ET). Just before the open it was 173.42, 7.4% below the frozen
+  price; the open was 0.2% from it, while the frozen price was 7.6% off.
+- At the unfreeze the xStocks market stepped -5.7% (to 176.61 at the 09:00 ET sample), Sentora
+  -7.4% (173.40 at 10:00 ET).
+- During the freeze, NVDAx debt in the xStocks market rose from 35.8 to 137.2 tokens (borrowed
+  on Saturday about 00:00-01:00 ET, while the frozen price sat above the market), and fell back
+  after the open.
+- **The Defiant's figure, reproduced on Solana:** "tokens had priced 80-88% of the drop at their
+  lows". The NVDAx shadow price first priced 80% of the drop at 02:14 ET Monday, and its low
+  before the pre-market (overnight session, Sunday 20:00 to Monday 04:00 ET) was 174.79, **87.3%
+  of the drop**; the deepest single pool reached 93.8%. Over the weekend proper (to Sunday 20:00
+  ET) the token market had priced only 57% (68% in the deepest pool). The 80-88% figure holds
+  once the overnight session is included, which is exactly the window Kamino keeps frozen.
+
+### Nov 14-15, rally then reversal (`replay-2026-11-14-rally.json`)
+
+Question: did the frozen price hide borrowing room, and was any of it drawn?
+
+- NVDA closed Friday at 162.85 and opened Monday at 159.02 (-2.35%). Kamino held 162.92.
+- The token market rallied to 167.18 on Sunday at 19:05 ET, 2.6% above the frozen price: the
+  frozen price hid about 2.6% of collateral value (borrowing room). At T1 it was still 2.2% above.
+  It then reversed to 155.76 (Monday 07:28 ET, 4.4% below the frozen price) and opened at 159.02.
+- Kamino's feed did **not** step up into the rally: it stayed frozen through T1 and stepped down
+  0.8% (xStocks) and 2.0% (Sentora) at the open. The hidden room was never available to draw on
+  Kamino, so no Kamino borrower was exposed to the step-up-then-reversal path the published
+  account describes for other markets.
+- NVDAx debt in the xStocks market rose from 46.6 to 127.0 tokens during the freeze and was back
+  at 52.1 by the open.
+
+### Nov 23, the pre-open jump (`replay-2026-11-23-preopen.json`)
+
+Question: how did loans holding NVDAx fare during the five-minute move?
+
+- NVDA closed Friday at 125.53 and opened Monday at 167.04 (+33.1%). Kamino held 126.09.
+- The shadow price moved from 136.24 to 159.63 between 08:55 and 09:00 ET (+17.2%), on 9,246
+  trades and $2.23M volume in the deepest pool (NVDAx/USDC Raydium CLMM). This matches the
+  reported $136 to $158 move.
+- The xStocks market's oracle went from 126.09 to 158.17 in the same hour (it reads 158.17 at
+  the 09:00 ET sample); Sentora stayed at 126.09 until the 10:00 ET sample (165.28).
+- NVDAx collateral gained 25% (xStocks) to 31% (Sentora) in value at the step, so every loan
+  holding NVDAx as collateral got safer. Only NVDAx debt was hurt: 4.06 tokens were borrowed
+  in the xStocks market (about $512 at the frozen price, $642 after the step).
+
 ## Charts
 
 | Chart | Made by |
 |---|---|
 | [`calibration-error.svg`](../research/charts/calibration-error.svg) | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) |
 | [`calibration-reliability.svg`](../research/charts/calibration-reliability.svg) | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) |
+| [`replay-2026-11-07-drop.svg`](../research/charts/replay-2026-11-07-drop.svg) | [`research/scripts/replay.ts`](../research/scripts/replay.ts) |
+| [`replay-2026-11-14-rally.svg`](../research/charts/replay-2026-11-14-rally.svg) | [`research/scripts/replay.ts`](../research/scripts/replay.ts) |
+| [`replay-2026-11-23-preopen.svg`](../research/charts/replay-2026-11-23-preopen.svg) | [`research/scripts/replay.ts`](../research/scripts/replay.ts) |
 | [`gaps-histograms.svg`](../research/charts/gaps-histograms.svg) | [`research/scripts/gaps.ts`](../research/scripts/gaps.ts) |

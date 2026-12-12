@@ -1,0 +1,193 @@
+{
+ "meta": {
+  "script": "research/scripts/replay.ts",
+  "generatedAt": "2026-12-12T21:21:33.573Z",
+  "method": [
+   "Shadow: per-minute reserve-weighted (capped $2M) median of NVDAx Solana pool minute closes (CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv/minute, token=NVDAx mint, USD), pools quoted in USDC/USDT/SOL with at least $25k reserve and created before the window; a pool quote is carried for 30 minutes after its last trade, then stale. Band: weighted 10th-90th percentile across live pools. Token markets only (perps have no history).",
+   "CoinGecko USD prices for NVDAx track the per-share price (docs/data-checks.md), so no multiplier is applied.",
+   "Oracle: the price Kamino's NVDAx reserves used each hour (assetPriceUSD from api.kamino.finance /kamino-market/{market}/reserves/{reserve}/metrics/history). The freeze is the longest run of an unchanged price in the window.",
+   "Reference: Friday close and Monday open from daily bars (docs/research.md).",
+   "shareOfMondayMove = (price / Friday close - 1) / (Monday open / Friday close - 1): the part of the Monday gap a price had already priced.",
+   "Loans: research/out/kamino-nvdax-loans.json (research/scripts/kamino-loans.ts)."
+  ]
+ },
+ "events": [
+  {
+   "id": "2026-11-07-drop",
+   "title": "Nov 7-8: the Nvidia drop",
+   "question": "How far below the frozen price did NVDAx-backed loans sit on Sunday, and what happened at the unfreeze?",
+   "file": "research/out/replay-2026-11-07-drop.json",
+   "chart": "research/charts/replay-2026-11-07-drop.svg",
+   "reference": {"fridayClose": 186.639999, "mondayOpen": 173.070007, "gapPct": -0.072707, "mondayHigh": 179.919998, "mondayLow": 170.240005, "mondayClose": 178.669998},
+   "oracle": {
+    "frozenPriceXstocks": 187.217954,
+    "freezeByMarket": {
+     "xstocks": {
+      "market": "Kamino xStocks Market",
+      "frozenPrice": 187.217954,
+      "firstHourAtPrice": "2026-11-06T21:00:00.000Z",
+      "lastHourAtPrice": "2026-11-09T13:00:00.000Z",
+      "hoursHeld": 65,
+      "unfreezeHour": "2026-11-09T14:00:00.000Z",
+      "unfreezePrice": 176.614947,
+      "stepPct": -0.056635,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 35.845466, "maxTokens": 137.162614, "endTokens": 137.162614, "afterUnfreezeTokens": 112.194846},
+      "nvdaxDepositsUsdAtFreeze": 2166886.785582,
+      "liquidationThreshold": 0.65,
+      "liquidationBonus": [0.05, 0.1]
+     },
+     "sentora": {
+      "market": "Kamino Sentora xStocks Market",
+      "frozenPrice": 187.217954,
+      "firstHourAtPrice": "2026-11-06T21:00:00.000Z",
+      "lastHourAtPrice": "2026-11-09T13:00:00.000Z",
+      "hoursHeld": 65,
+      "unfreezeHour": "2026-11-09T14:00:00.000Z",
+      "unfreezePrice": 173.404494,
+      "stepPct": -0.073783,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 0, "maxTokens": 0, "endTokens": 0, "afterUnfreezeTokens": 0},
+      "nvdaxDepositsUsdAtFreeze": 737893.968495,
+      "liquidationThreshold": 0.73,
+      "liquidationBonus": [0.1, 0.1]
+     }
+    }
+   },
+   "shadow": {
+    "sources": [
+     {"pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6", "name": "NVDAx / USDC", "dex": "raydium-clmm", "reserveUsd": 2356084.1786, "weight": 2000000},
+     {"pool": "38rXq2BuwdNcfnwydw6S2srpNK9N4gVzf39f69suPMsF", "name": "NVDAx / SOL", "dex": "raydium-clmm", "reserveUsd": 320868.4973, "weight": 320868.4973},
+     {"pool": "2fNPNNwJmQdnDJJbNCQ24SwQj78gVJGtgdvD4MM21aaP", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 279879.2935, "weight": 279879.2935},
+     {"pool": "GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg", "name": "NVDAx / USDC", "dex": "byreal", "reserveUsd": 195532.8868, "weight": 195532.8868},
+     {"pool": "FCn5zw4gAcfRpQgst5ThFuzBGXbbJ6RocVErgC4vJ9j1", "name": "NVDAx / SOL", "dex": "meteora", "reserveUsd": 152296.7098, "weight": 152296.7098},
+     {"pool": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo", "name": "NVDAx / USDC", "dex": "orca", "reserveUsd": 123357.9699, "weight": 123357.9699},
+     {"pool": "8Vy5Rjb9vg5nLb8L1r4Di8p9py5BTkp8UJSMHG8AD2zs", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 118909.3563, "weight": 118909.3563},
+     {"pool": "8Xx3VeN92DsZksHs2nXMiJUcR5JBofqmbXqacoeUTj2g", "name": "NVDAx / USDC", "dex": "meteora", "reserveUsd": 63936.3412, "weight": 63936.3412}
+    ],
+    "atT1": {"t": "2026-11-09T01:00:00Z", "price": 182.237394, "vsOraclePct": -0.026603, "vsClosePct": -0.023589},
+    "atT2": {"t": "2026-11-09T14:30:00Z", "price": 173.422504, "vsOraclePct": -0.073687, "errorVsOpenPct": -0.002033},
+    "freezeLow": {"t": "2026-11-09T14:30:00Z", "price": 173.422504, "vsClosePct": -0.070818, "vsOraclePct": -0.073687, "shareOfMondayMove": 0.974024},
+    "freezeHigh": {"t": "2026-11-07T09:40:00Z", "price": 190.779451, "vsClosePct": 0.022179, "vsOraclePct": 0.019023, "shareOfMondayMove": -0.305044},
+    "weekendRange": {"low": 178.877033, "high": 190.779451},
+    "frozenErrorVsOpenPct": -0.075569
+   }
+  },
+  {
+   "id": "2026-11-14-rally",
+   "title": "Nov 14-15: rally then reversal",
+   "question": "Did the frozen price hide borrowing room, and was any of it drawn?",
+   "file": "research/out/replay-2026-11-14-rally.json",
+   "chart": "research/charts/replay-2026-11-14-rally.svg",
+   "reference": {"fridayClose": 162.850006, "mondayOpen": 159.020004, "gapPct": -0.023519, "mondayHigh": 163.199997, "mondayLow": 155.009995, "mondayClose": 156.139999},
+   "oracle": {
+    "frozenPriceXstocks": 162.921691,
+    "freezeByMarket": {
+     "xstocks": {
+      "market": "Kamino xStocks Market",
+      "frozenPrice": 162.921691,
+      "firstHourAtPrice": "2026-11-13T21:00:00.000Z",
+      "lastHourAtPrice": "2026-11-16T13:00:00.000Z",
+      "hoursHeld": 65,
+      "unfreezeHour": "2026-11-16T14:00:00.000Z",
+      "unfreezePrice": 161.604454,
+      "stepPct": -0.008085,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 46.550439, "maxTokens": 126.991998, "endTokens": 52.120966, "afterUnfreezeTokens": 52.121415},
+      "nvdaxDepositsUsdAtFreeze": 2112500.792623,
+      "liquidationThreshold": 0.65,
+      "liquidationBonus": [0.05, 0.1]
+     },
+     "sentora": {
+      "market": "Kamino Sentora xStocks Market",
+      "frozenPrice": 162.921691,
+      "firstHourAtPrice": "2026-11-13T22:00:00.000Z",
+      "lastHourAtPrice": "2026-11-16T14:00:00.000Z",
+      "hoursHeld": 65,
+      "unfreezeHour": "2026-11-16T15:00:00.000Z",
+      "unfreezePrice": 159.651137,
+      "stepPct": -0.020074,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 0, "maxTokens": 0, "endTokens": 0, "afterUnfreezeTokens": 0},
+      "nvdaxDepositsUsdAtFreeze": 714742.809607,
+      "liquidationThreshold": 0.73,
+      "liquidationBonus": [0.1, 0.1]
+     }
+    }
+   },
+   "shadow": {
+    "sources": [
+     {"pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6", "name": "NVDAx / USDC", "dex": "raydium-clmm", "reserveUsd": 2356084.1786, "weight": 2000000},
+     {"pool": "38rXq2BuwdNcfnwydw6S2srpNK9N4gVzf39f69suPMsF", "name": "NVDAx / SOL", "dex": "raydium-clmm", "reserveUsd": 320868.4973, "weight": 320868.4973},
+     {"pool": "2fNPNNwJmQdnDJJbNCQ24SwQj78gVJGtgdvD4MM21aaP", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 279879.2935, "weight": 279879.2935},
+     {"pool": "GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg", "name": "NVDAx / USDC", "dex": "byreal", "reserveUsd": 195532.8868, "weight": 195532.8868},
+     {"pool": "FCn5zw4gAcfRpQgst5ThFuzBGXbbJ6RocVErgC4vJ9j1", "name": "NVDAx / SOL", "dex": "meteora", "reserveUsd": 152296.7098, "weight": 152296.7098},
+     {"pool": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo", "name": "NVDAx / USDC", "dex": "orca", "reserveUsd": 123357.9699, "weight": 123357.9699},
+     {"pool": "8Vy5Rjb9vg5nLb8L1r4Di8p9py5BTkp8UJSMHG8AD2zs", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 118909.3563, "weight": 118909.3563},
+     {"pool": "8Xx3VeN92DsZksHs2nXMiJUcR5JBofqmbXqacoeUTj2g", "name": "NVDAx / USDC", "dex": "meteora", "reserveUsd": 63936.3412, "weight": 63936.3412}
+    ],
+    "atT1": {"t": "2026-11-16T01:00:00Z", "price": 166.488566, "vsOraclePct": 0.021893, "vsClosePct": 0.022343},
+    "atT2": {"t": "2026-11-16T14:30:00Z", "price": 159.322396, "vsOraclePct": -0.022092, "errorVsOpenPct": -0.001898},
+    "freezeLow": {"t": "2026-11-16T12:28:00Z", "price": 155.76422, "vsClosePct": -0.043511, "vsOraclePct": -0.043932, "shareOfMondayMove": 1.850074},
+    "freezeHigh": {"t": "2026-11-16T00:05:00Z", "price": 167.178798, "vsClosePct": 0.026581, "vsOraclePct": 0.02613, "shareOfMondayMove": -1.130232},
+    "weekendRange": {"low": 157.83174, "high": 167.178798},
+    "frozenErrorVsOpenPct": -0.023948
+   }
+  },
+  {
+   "id": "2026-11-23-preopen",
+   "title": "Nov 23: the pre-open jump",
+   "question": "How did loans holding NVDAx fare during the five-minute move?",
+   "file": "research/out/replay-2026-11-23-preopen.json",
+   "chart": "research/charts/replay-2026-11-23-preopen.svg",
+   "reference": {"fridayClose": 125.529999, "mondayOpen": 167.039993, "gapPct": 0.330678, "mondayHigh": 171.5, "mondayLow": 156.929993, "mondayClose": 165.050003},
+   "oracle": {
+    "frozenPriceXstocks": 126.094147,
+    "freezeByMarket": {
+     "xstocks": {
+      "market": "Kamino xStocks Market",
+      "frozenPrice": 126.094147,
+      "firstHourAtPrice": "2026-11-20T21:00:00.000Z",
+      "lastHourAtPrice": "2026-11-23T13:00:00.000Z",
+      "hoursHeld": 65,
+      "unfreezeHour": "2026-11-23T14:00:00.000Z",
+      "unfreezePrice": 158.168619,
+      "stepPct": 0.254369,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 4.056201, "maxTokens": 4.058266, "endTokens": 4.058266, "afterUnfreezeTokens": 4.05445},
+      "nvdaxDepositsUsdAtFreeze": 1641781.38962,
+      "liquidationThreshold": 0.65,
+      "liquidationBonus": [0.05, 0.1]
+     },
+     "sentora": {
+      "market": "Kamino Sentora xStocks Market",
+      "frozenPrice": 126.094147,
+      "firstHourAtPrice": "2026-11-20T21:00:00.000Z",
+      "lastHourAtPrice": "2026-11-23T14:00:00.000Z",
+      "hoursHeld": 66,
+      "unfreezeHour": "2026-11-23T15:00:00.000Z",
+      "unfreezePrice": 165.280697,
+      "stepPct": 0.310772,
+      "nvdaxBorrowedDuringFreeze": {"startTokens": 0, "maxTokens": 0, "endTokens": 0, "afterUnfreezeTokens": 0},
+      "nvdaxDepositsUsdAtFreeze": 894987.142031,
+      "liquidationThreshold": 0.73,
+      "liquidationBonus": [0.1, 0.1]
+     }
+    }
+   },
+   "shadow": {
+    "sources": [
+     {"pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6", "name": "NVDAx / USDC", "dex": "raydium-clmm", "reserveUsd": 2356084.1786, "weight": 2000000},
+     {"pool": "38rXq2BuwdNcfnwydw6S2srpNK9N4gVzf39f69suPMsF", "name": "NVDAx / SOL", "dex": "raydium-clmm", "reserveUsd": 320868.4973, "weight": 320868.4973},
+     {"pool": "2fNPNNwJmQdnDJJbNCQ24SwQj78gVJGtgdvD4MM21aaP", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 279879.2935, "weight": 279879.2935},
+     {"pool": "GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg", "name": "NVDAx / USDC", "dex": "byreal", "reserveUsd": 195532.8868, "weight": 195532.8868},
+     {"pool": "FCn5zw4gAcfRpQgst5ThFuzBGXbbJ6RocVErgC4vJ9j1", "name": "NVDAx / SOL", "dex": "meteora", "reserveUsd": 152296.7098, "weight": 152296.7098},
+     {"pool": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo", "name": "NVDAx / USDC", "dex": "orca", "reserveUsd": 123357.9699, "weight": 123357.9699},
+     {"pool": "8Vy5Rjb9vg5nLb8L1r4Di8p9py5BTkp8UJSMHG8AD2zs", "name": "NVDAx / SOL", "dex": "orca", "reserveUsd": 118909.3563, "weight": 118909.3563},
+     {"pool": "8Xx3VeN92DsZksHs2nXMiJUcR5JBofqmbXqacoeUTj2g", "name": "NVDAx / USDC", "dex": "meteora", "reserveUsd": 63936.3412, "weight": 63936.3412}
+    ],
+    "atT1": {"t": "2026-11-23T01:00:00Z", "price": 134.341823, "vsOraclePct": 0.065409, "vsClosePct": 0.070197},
+    "atT2": {"t": "2026-11-23T14:30:00Z", "price": 167.747856, "vsOraclePct": 0.330338, "errorVsOpenPct": -0.00422},
+    "freezeLow": {"t": "2026-11-20T21:01:00Z", "price": 126.300113, "vsClosePct": 0.006135, "vsOraclePct": 0.001633, "shareOfMondayMove": 0.018553},
+    "freezeHigh": {"t": "2026-11-23T14:29:00Z", "price": 168.605732, "vsClosePct": 0.343151, "vsOraclePct": 0.337142, "shareOfMondayMove": 1.03772},
+    "weekendRange": {"low": 127.353978, "high": 136.391377},
+    "frozenErrorVsOpenPct": 0.324724
+   }
+  }
+ ]
+}
