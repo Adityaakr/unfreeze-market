@@ -1,0 +1,26 @@
+{
+  "name": "@unfreeze/coingecko",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Server-only CoinGecko Pro client: typed REST endpoints, rate limiting, retries and WebSocket stream.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ws": "./src/ws.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.1",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
