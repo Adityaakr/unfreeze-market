@@ -37,9 +37,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Button href="/app/desk" className="hidden md:inline-flex" size="md">
-            Launch app
-          </Button>
+          <span className="hidden md:block">
+            <Button href="/app/desk" size="md">
+              Launch app
+            </Button>
+          </span>
           <button
             type="button"
             className="grid size-11 place-items-center rounded-[14px] border border-line bg-white lg:hidden"
