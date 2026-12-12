@@ -1,0 +1,8 @@
+node_modules
+.next
+dist
+target
+.anchor
+test-ledger
+pnpm-lock.yaml
+research/data
