@@ -10,3 +10,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 engine: weighted median uses the step definition (average only at an exact 50% tie) so thin sources cannot pull it; grade B = two or more sources and a band of at most 3%.
 - 2026-12-13 engine: P(liquidation) solves one common standardised move z* for all stocks in a loan; P(by T2) = max(P(T1), P(T2)); empty buckets use a Student-t prior (nu 4, variance h/65.5).
 - 2026-12-13 engine: cover premium = max(empirical, Student-t) expected payout + lambda x worst-5% mean payout, lambda = 0.25 x (1 + utilisation)^2.
+- 2026-12-13 web: Satoshi for all text (replaces the template's Onest/Inter), JetBrains Mono for every number; template colours, radii, shadows and motion kept.
+- 2026-12-13 web: risk colours safe #12b76a / watch #f79009 / at-risk #f04438 are used only inside RiskBadge; charts use the brand purple; grade C renders grey.
+- 2026-12-13 web: breakpoints md 768 / lg 1200 to match the Framer template; app sidebar from lg, tab bar below.
+- 2026-12-13 web: template testimonials, logos and metrics replaced with dated, sourced events and real integrations; marketing mocks carry a "Sample data" label and /app placeholders show no numbers.
