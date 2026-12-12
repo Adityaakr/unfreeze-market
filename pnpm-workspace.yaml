@@ -5,3 +5,5 @@ onlyBuiltDependencies:
   - sharp
   - esbuild
   - unrs-resolver
+overrides:
+  "rpc-websockets>uuid": "^11.1.0"

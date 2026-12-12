@@ -42,3 +42,4 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 desk: data mode is a `uf_mode` cookie (live default, demo) with `?mode=` override; live failures fall back to the recorded snapshot with a notice; the snapshot holds derived numbers only.
 - 2026-12-13 desk: liquidation cost uses Kamino close factor 20% and min bonus 5% (read from the xStocks market), Jupiter Lend penalty 3% on the whole debt; concession from a live Jupiter quote, omitted (shown as a dash) when no quote.
 - 2026-12-13 desk: act-when compares expected loss by T2 (max of T1 and T2) with the cheapest feasible fix at health 1.25 on the band low; Kamino loans mark T2 as the binding checkpoint (research: Kamino stays frozen to ~T2).
+- 2026-12-13 desk: pnpm override `rpc-websockets>uuid` to ^11 (CJS build): uuid 14 is ESM-only and Vercel's Node rejects the require from @solana/web3.js, which broke every chain read in production.
