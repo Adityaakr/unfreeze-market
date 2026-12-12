@@ -46,7 +46,8 @@ function disc(list: { name: string; discriminator: number[] }[], name: string): 
   return Uint8Array.from(found.discriminator);
 }
 
-export const instructionDiscriminator = (name: InstructionName): Uint8Array => disc(idl.instructions, name);
+export const instructionDiscriminator = (name: InstructionName): Uint8Array =>
+  disc(idl.instructions, name);
 export const accountDiscriminator = (name: AccountName): Uint8Array => disc(idl.accounts, name);
 
 const bytes8Enc = fixEncoderSize(getBytesEncoder(), 8);

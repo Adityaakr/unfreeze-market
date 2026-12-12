@@ -9,16 +9,7 @@
   "instructions": [
     {
       "name": "buy_cover",
-      "discriminator": [
-        43,
-        59,
-        234,
-        123,
-        199,
-        21,
-        0,
-        167
-      ],
+      "discriminator": [43, 59, 234, 123, 199, 21, 0, 167],
       "accounts": [
         {
           "name": "buyer",
@@ -28,9 +19,7 @@
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "series"
-          ]
+          "relations": ["series"]
         },
         {
           "name": "series",
@@ -43,14 +32,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  112,
-                  111,
-                  108,
-                  105,
-                  99,
-                  121
-                ]
+                "value": [112, 111, 108, 105, 99, 121]
               },
               {
                 "kind": "account",
@@ -69,16 +51,12 @@
         },
         {
           "name": "usdc_mint",
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "vault",
           "writable": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "source",
@@ -110,38 +88,22 @@
     },
     {
       "name": "claim",
-      "discriminator": [
-        62,
-        198,
-        214,
-        193,
-        213,
-        159,
-        108,
-        210
-      ],
+      "discriminator": [62, 198, 214, 193, 213, 159, 108, 210],
       "accounts": [
         {
           "name": "buyer",
           "signer": true,
-          "relations": [
-            "policy"
-          ]
+          "relations": ["policy"]
         },
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "series",
-            "policy"
-          ]
+          "relations": ["series", "policy"]
         },
         {
           "name": "series",
           "writable": true,
-          "relations": [
-            "policy"
-          ]
+          "relations": ["policy"]
         },
         {
           "name": "policy",
@@ -149,16 +111,12 @@
         },
         {
           "name": "usdc_mint",
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "vault",
           "writable": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "destination",
@@ -173,16 +131,7 @@
     },
     {
       "name": "deposit",
-      "discriminator": [
-        242,
-        35,
-        198,
-        137,
-        82,
-        225,
-        242,
-        182
-      ],
+      "discriminator": [242, 35, 198, 137, 82, 225, 242, 182],
       "accounts": [
         {
           "name": "owner",
@@ -195,16 +144,12 @@
         },
         {
           "name": "usdc_mint",
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "vault",
           "writable": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "source",
@@ -217,16 +162,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110
-                ]
+                "value": [112, 111, 115, 105, 116, 105, 111, 110]
               },
               {
                 "kind": "account",
@@ -262,31 +198,17 @@
         "in-the-money policy that was never claimed can be expired only after the",
         "claim window; its reserve then returns to underwriters."
       ],
-      "discriminator": [
-        243,
-        83,
-        205,
-        58,
-        57,
-        201,
-        247,
-        146
-      ],
+      "discriminator": [243, 83, 205, 58, 57, 201, 247, 146],
       "accounts": [
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "series",
-            "policy"
-          ]
+          "relations": ["series", "policy"]
         },
         {
           "name": "series",
           "writable": true,
-          "relations": [
-            "policy"
-          ]
+          "relations": ["policy"]
         },
         {
           "name": "policy",
@@ -295,25 +217,14 @@
         {
           "name": "buyer",
           "writable": true,
-          "relations": [
-            "policy"
-          ]
+          "relations": ["policy"]
         }
       ],
       "args": []
     },
     {
       "name": "init_pool",
-      "discriminator": [
-        116,
-        233,
-        199,
-        204,
-        115,
-        159,
-        171,
-        36
-      ],
+      "discriminator": [116, 233, 199, 204, 115, 159, 171, 36],
       "accounts": [
         {
           "name": "admin",
@@ -330,12 +241,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  112,
-                  111,
-                  111,
-                  108
-                ]
+                "value": [112, 111, 111, 108]
               },
               {
                 "kind": "account",
@@ -351,13 +257,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  118,
-                  97,
-                  117,
-                  108,
-                  116
-                ]
+                "value": [118, 97, 117, 108, 116]
               },
               {
                 "kind": "account",
@@ -388,33 +288,18 @@
     },
     {
       "name": "mark_freeze",
-      "docs": [
-        "Record the oracle's price at the freeze. Blocks withdrawals until settled."
-      ],
-      "discriminator": [
-        16,
-        196,
-        15,
-        155,
-        95,
-        232,
-        111,
-        57
-      ],
+      "docs": ["Record the oracle's price at the freeze. Blocks withdrawals until settled."],
+      "discriminator": [16, 196, 15, 155, 95, 232, 111, 57],
       "accounts": [
         {
           "name": "settler",
           "signer": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "series"
-          ]
+          "relations": ["series"]
         },
         {
           "name": "series",
@@ -430,24 +315,13 @@
     },
     {
       "name": "open_series",
-      "discriminator": [
-        73,
-        68,
-        8,
-        212,
-        30,
-        76,
-        206,
-        3
-      ],
+      "discriminator": [73, 68, 8, 212, 30, 76, 206, 3],
       "accounts": [
         {
           "name": "admin",
           "writable": true,
           "signer": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "pool"
@@ -459,14 +333,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  115,
-                  101,
-                  114,
-                  105,
-                  101,
-                  115
-                ]
+                "value": [115, 101, 114, 105, 101, 115]
               },
               {
                 "kind": "account",
@@ -492,10 +359,7 @@
         {
           "name": "stock",
           "type": {
-            "array": [
-              "u8",
-              8
-            ]
+            "array": ["u8", 8]
           }
         },
         {
@@ -510,26 +374,13 @@
     },
     {
       "name": "set_roles",
-      "docs": [
-        "Rotate the settler and quote-signer keys."
-      ],
-      "discriminator": [
-        119,
-        86,
-        129,
-        161,
-        55,
-        23,
-        250,
-        12
-      ],
+      "docs": ["Rotate the settler and quote-signer keys."],
+      "discriminator": [119, 86, 129, 161, 55, 23, 250, 12],
       "accounts": [
         {
           "name": "admin",
           "signer": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "pool",
@@ -553,23 +404,12 @@
         "List a stock or change its exposure cap. A cap below current exposure",
         "only stops new sales."
       ],
-      "discriminator": [
-        220,
-        185,
-        181,
-        229,
-        136,
-        196,
-        212,
-        129
-      ],
+      "discriminator": [220, 185, 181, 229, 136, 196, 212, 129],
       "accounts": [
         {
           "name": "admin",
           "signer": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "pool",
@@ -580,10 +420,7 @@
         {
           "name": "stock",
           "type": {
-            "array": [
-              "u8",
-              8
-            ]
+            "array": ["u8", 8]
           }
         },
         {
@@ -594,33 +431,18 @@
     },
     {
       "name": "settle_series",
-      "docs": [
-        "Record the oracle's first price at or after the open."
-      ],
-      "discriminator": [
-        117,
-        139,
-        23,
-        250,
-        111,
-        55,
-        22,
-        125
-      ],
+      "docs": ["Record the oracle's first price at or after the open."],
+      "discriminator": [117, 139, 23, 250, 111, 55, 22, 125],
       "accounts": [
         {
           "name": "settler",
           "signer": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "series"
-          ]
+          "relations": ["series"]
         },
         {
           "name": "series",
@@ -636,43 +458,26 @@
     },
     {
       "name": "withdraw",
-      "discriminator": [
-        183,
-        18,
-        70,
-        156,
-        148,
-        109,
-        161,
-        34
-      ],
+      "discriminator": [183, 18, 70, 156, 148, 109, 161, 34],
       "accounts": [
         {
           "name": "owner",
           "signer": true,
-          "relations": [
-            "position"
-          ]
+          "relations": ["position"]
         },
         {
           "name": "pool",
           "writable": true,
-          "relations": [
-            "position"
-          ]
+          "relations": ["position"]
         },
         {
           "name": "usdc_mint",
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "vault",
           "writable": true,
-          "relations": [
-            "pool"
-          ]
+          "relations": ["pool"]
         },
         {
           "name": "destination",
@@ -685,16 +490,7 @@
             "seeds": [
               {
                 "kind": "const",
-                "value": [
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110
-                ]
+                "value": [112, 111, 115, 105, 116, 105, 111, 110]
               },
               {
                 "kind": "account",
@@ -723,161 +519,53 @@
   "accounts": [
     {
       "name": "Policy",
-      "discriminator": [
-        222,
-        135,
-        7,
-        163,
-        235,
-        177,
-        33,
-        68
-      ]
+      "discriminator": [222, 135, 7, 163, 235, 177, 33, 68]
     },
     {
       "name": "Pool",
-      "discriminator": [
-        241,
-        154,
-        109,
-        4,
-        17,
-        177,
-        109,
-        188
-      ]
+      "discriminator": [241, 154, 109, 4, 17, 177, 109, 188]
     },
     {
       "name": "Series",
-      "discriminator": [
-        240,
-        97,
-        8,
-        183,
-        139,
-        77,
-        250,
-        162
-      ]
+      "discriminator": [240, 97, 8, 183, 139, 77, 250, 162]
     },
     {
       "name": "UnderwriterPosition",
-      "discriminator": [
-        33,
-        87,
-        62,
-        126,
-        208,
-        123,
-        202,
-        22
-      ]
+      "discriminator": [33, 87, 62, 126, 208, 123, 202, 22]
     }
   ],
   "events": [
     {
       "name": "Claimed",
-      "discriminator": [
-        217,
-        192,
-        123,
-        72,
-        108,
-        150,
-        248,
-        33
-      ]
+      "discriminator": [217, 192, 123, 72, 108, 150, 248, 33]
     },
     {
       "name": "CoverBought",
-      "discriminator": [
-        128,
-        196,
-        83,
-        24,
-        47,
-        194,
-        179,
-        102
-      ]
+      "discriminator": [128, 196, 83, 24, 47, 194, 179, 102]
     },
     {
       "name": "Deposited",
-      "discriminator": [
-        111,
-        141,
-        26,
-        45,
-        161,
-        35,
-        100,
-        57
-      ]
+      "discriminator": [111, 141, 26, 45, 161, 35, 100, 57]
     },
     {
       "name": "Expired",
-      "discriminator": [
-        197,
-        227,
-        104,
-        103,
-        133,
-        50,
-        207,
-        161
-      ]
+      "discriminator": [197, 227, 104, 103, 133, 50, 207, 161]
     },
     {
       "name": "SeriesFrozen",
-      "discriminator": [
-        190,
-        201,
-        198,
-        137,
-        165,
-        1,
-        200,
-        185
-      ]
+      "discriminator": [190, 201, 198, 137, 165, 1, 200, 185]
     },
     {
       "name": "SeriesOpened",
-      "discriminator": [
-        203,
-        170,
-        78,
-        184,
-        137,
-        221,
-        220,
-        207
-      ]
+      "discriminator": [203, 170, 78, 184, 137, 221, 220, 207]
     },
     {
       "name": "SeriesSettled",
-      "discriminator": [
-        119,
-        185,
-        208,
-        158,
-        40,
-        59,
-        197,
-        235
-      ]
+      "discriminator": [119, 185, 208, 158, 40, 59, 197, 235]
     },
     {
       "name": "Withdrawn",
-      "discriminator": [
-        20,
-        89,
-        223,
-        198,
-        194,
-        124,
-        219,
-        13
-      ]
+      "discriminator": [20, 89, 223, 198, 194, 124, 219, 13]
     }
   ],
   "errors": [
@@ -1041,16 +729,12 @@
           },
           {
             "name": "expiry",
-            "docs": [
-              "Unix seconds after which the quote is refused."
-            ],
+            "docs": ["Unix seconds after which the quote is refused."],
             "type": "i64"
           },
           {
             "name": "nonce",
-            "docs": [
-              "Per-buyer quote number; part of the policy address, so a quote buys once."
-            ],
+            "docs": ["Per-buyer quote number; part of the policy address, so a quote buys once."],
             "type": "u64"
           }
         ]
@@ -1203,23 +887,17 @@
           },
           {
             "name": "notional",
-            "docs": [
-              "Collateral value covered, USDC base units."
-            ],
+            "docs": ["Collateral value covered, USDC base units."],
             "type": "u64"
           },
           {
             "name": "strike_bps",
-            "docs": [
-              "Drop the buyer absorbs before cover pays, bps of the reference close."
-            ],
+            "docs": ["Drop the buyer absorbs before cover pays, bps of the reference close."],
             "type": "u16"
           },
           {
             "name": "width_bps",
-            "docs": [
-              "Range of drop covered beyond the strike, bps."
-            ],
+            "docs": ["Range of drop covered beyond the strike, bps."],
             "type": "u16"
           },
           {
@@ -1228,9 +906,7 @@
           },
           {
             "name": "max_payout",
-            "docs": [
-              "notional * width: the most this policy can pay, reserved at purchase."
-            ],
+            "docs": ["notional * width: the most this policy can pay, reserved at purchase."],
             "type": "u64"
           },
           {
@@ -1263,16 +939,12 @@
           },
           {
             "name": "settler",
-            "docs": [
-              "Posts reference close and settlement prices (stated trust on devnet)."
-            ],
+            "docs": ["Posts reference close and settlement prices (stated trust on devnet)."],
             "type": "pubkey"
           },
           {
             "name": "quote_signer",
-            "docs": [
-              "ed25519 key whose signature every quote must carry."
-            ],
+            "docs": ["ed25519 key whose signature every quote must carry."],
             "type": "pubkey"
           },
           {
@@ -1296,16 +968,12 @@
           },
           {
             "name": "locked",
-            "docs": [
-              "Sum of max payouts of every policy not yet claimed or expired."
-            ],
+            "docs": ["Sum of max payouts of every policy not yet claimed or expired."],
             "type": "u64"
           },
           {
             "name": "frozen_series",
-            "docs": [
-              "Series between mark_freeze and settle_series. Withdrawals need zero."
-            ],
+            "docs": ["Series between mark_freeze and settle_series. Withdrawals need zero."],
             "type": "u32"
           },
           {
@@ -1355,38 +1023,27 @@
           {
             "name": "stock",
             "type": {
-              "array": [
-                "u8",
-                8
-              ]
+              "array": ["u8", 8]
             }
           },
           {
             "name": "freeze_ts",
-            "docs": [
-              "Friday 20:00 ET, unix seconds."
-            ],
+            "docs": ["Friday 20:00 ET, unix seconds."],
             "type": "i64"
           },
           {
             "name": "settle_ts",
-            "docs": [
-              "Monday 09:30 ET (or the calendar's next open), unix seconds."
-            ],
+            "docs": ["Monday 09:30 ET (or the calendar's next open), unix seconds."],
             "type": "i64"
           },
           {
             "name": "reference_close",
-            "docs": [
-              "Oracle price at the freeze, USD with 6 decimals per share."
-            ],
+            "docs": ["Oracle price at the freeze, USD with 6 decimals per share."],
             "type": "u64"
           },
           {
             "name": "settlement_price",
-            "docs": [
-              "First oracle price at or after the open, USD with 6 decimals per share."
-            ],
+            "docs": ["First oracle price at or after the open, USD with 6 decimals per share."],
             "type": "u64"
           },
           {
@@ -1415,9 +1072,7 @@
           },
           {
             "name": "locked",
-            "docs": [
-              "Sum of max payouts of this series' open policies."
-            ],
+            "docs": ["Sum of max payouts of this series' open policies."],
             "type": "u64"
           },
           {
@@ -1463,10 +1118,7 @@
           {
             "name": "stock",
             "type": {
-              "array": [
-                "u8",
-                8
-              ]
+              "array": ["u8", 8]
             }
           },
           {
@@ -1529,10 +1181,7 @@
           {
             "name": "stock",
             "type": {
-              "array": [
-                "u8",
-                8
-              ]
+              "array": ["u8", 8]
             }
           },
           {
@@ -1544,9 +1193,7 @@
           },
           {
             "name": "exposure",
-            "docs": [
-              "Sum of max payouts of open policies on this stock."
-            ],
+            "docs": ["Sum of max payouts of open policies on this stock."],
             "type": "u64"
           }
         ]

@@ -2,7 +2,12 @@
 // and seed underwriter capital. Idempotent: rerunning skips what exists.
 //   pnpm --filter @unfreeze/cover-client devnet:bootstrap
 // Optional: COVER_USDC_MINT_KEYPAIR (fixed mint address), COVER_SEED_CAPITAL (USDC, default 1000000).
-import { fetchEncodedAccount, generateKeyPairSigner, lamports, type KeyPairSigner } from "@solana/kit";
+import {
+  fetchEncodedAccount,
+  generateKeyPairSigner,
+  lamports,
+  type KeyPairSigner,
+} from "@solana/kit";
 import { getCreateAccountInstruction, getTransferSolInstruction } from "@solana-program/system";
 import {
   findAssociatedTokenPda,
@@ -27,7 +32,16 @@ import {
 } from "../src";
 import type { CoverDeployment } from "../src/deployment";
 import { sendInstructions, signerFromSecret } from "../src/server";
-import { adminSigner, clients, explorer, faucetSigner, quoteSigner, readDeployment, settlerSigner, writeDeployment } from "./env";
+import {
+  adminSigner,
+  clients,
+  explorer,
+  faucetSigner,
+  quoteSigner,
+  readDeployment,
+  settlerSigner,
+  writeDeployment,
+} from "./env";
 
 /** Stocks with weekend data in research/ and a lending market on Solana. */
 const STOCKS = ["NVDA", "TSLA", "SPY", "QQQ", "AAPL", "GOOGL", "MSTR", "META"];
@@ -35,12 +49,19 @@ const STOCK_CAP = 250_000n * USDC;
 
 async function main() {
   const c = clients();
-  const [admin, settler, faucet, qs] = await Promise.all([adminSigner(), settlerSigner(), faucetSigner(), quoteSigner()]);
+  const [admin, settler, faucet, qs] = await Promise.all([
+    adminSigner(),
+    settlerSigner(),
+    faucetSigner(),
+    quoteSigner(),
+  ]);
   const mintKey: KeyPairSigner = process.env.COVER_USDC_MINT_KEYPAIR
     ? await signerFromSecret(readFileSync(process.env.COVER_USDC_MINT_KEYPAIR, "utf8"))
     : await generateKeyPairSigner();
   const mint = mintKey.address;
-  console.log(`admin ${admin.address}\nsettler ${settler.address}\nfaucet ${faucet.address}\nquote signer ${qs.address}\nmint ${mint}`);
+  console.log(
+    `admin ${admin.address}\nsettler ${settler.address}\nfaucet ${faucet.address}\nquote signer ${qs.address}\nmint ${mint}`,
+  );
 
   if (!(await fetchEncodedAccount(c.rpc, mint)).exists) {
     const space = BigInt(getMintSize());
@@ -49,8 +70,18 @@ async function main() {
       c,
       admin,
       [
-        getCreateAccountInstruction({ payer: admin, newAccount: mintKey, lamports: rent, space, programAddress: TOKEN_PROGRAM_ADDRESS }),
-        getInitializeMint2Instruction({ mint, decimals: USDC_DECIMALS, mintAuthority: faucet.address }),
+        getCreateAccountInstruction({
+          payer: admin,
+          newAccount: mintKey,
+          lamports: rent,
+          space,
+          programAddress: TOKEN_PROGRAM_ADDRESS,
+        }),
+        getInitializeMint2Instruction({
+          mint,
+          decimals: USDC_DECIMALS,
+          mintAuthority: faucet.address,
+        }),
       ],
       [mintKey],
     );
@@ -73,12 +104,16 @@ async function main() {
   }
 
   let state = (await fetchPool(c.rpc, pool))!;
-  const missing = STOCKS.filter((s) => !state.caps.some((x) => x.stock === s && x.cap === STOCK_CAP));
+  const missing = STOCKS.filter(
+    (s) => !state.caps.some((x) => x.stock === s && x.cap === STOCK_CAP),
+  );
   if (missing.length) {
     const sig = await sendInstructions(
       c,
       admin,
-      missing.map((stock) => getSetStockCapInstruction({ admin: admin.address, pool, stock, cap: STOCK_CAP })),
+      missing.map((stock) =>
+        getSetStockCapInstruction({ admin: admin.address, pool, stock, cap: STOCK_CAP }),
+      ),
     );
     console.log(`listed ${missing.join(", ")}: ${explorer(sig)}`);
   }
@@ -87,14 +122,28 @@ async function main() {
   state = (await fetchPool(c.rpc, pool))!;
   if (state.capital < seed) {
     const top = seed - state.capital;
-    const [ata] = await findAssociatedTokenPda({ owner: admin.address, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
+    const [ata] = await findAssociatedTokenPda({
+      owner: admin.address,
+      mint,
+      tokenProgram: TOKEN_PROGRAM_ADDRESS,
+    });
     const sig = await sendInstructions(
       c,
       admin,
       [
-        getCreateAssociatedTokenIdempotentInstruction({ payer: admin, ata, owner: admin.address, mint }),
+        getCreateAssociatedTokenIdempotentInstruction({
+          payer: admin,
+          ata,
+          owner: admin.address,
+          mint,
+        }),
         getMintToInstruction({ mint, token: ata, mintAuthority: faucet, amount: top }),
-        await getDepositInstruction({ owner: admin.address, usdcMint: mint, source: ata, amount: top }),
+        await getDepositInstruction({
+          owner: admin.address,
+          usdcMint: mint,
+          source: ata,
+          amount: top,
+        }),
       ],
       [faucet],
     );
@@ -108,7 +157,13 @@ async function main() {
   ] as const) {
     const { value } = await c.rpc.getBalance(who.address).send();
     if (value < want / 2n) {
-      const sig = await sendInstructions(c, admin, [getTransferSolInstruction({ source: admin, destination: who.address, amount: lamports(want) })]);
+      const sig = await sendInstructions(c, admin, [
+        getTransferSolInstruction({
+          source: admin,
+          destination: who.address,
+          amount: lamports(want),
+        }),
+      ]);
       console.log(`funded ${who.address} with ${Number(want) / 1e9} SOL: ${explorer(sig)}`);
     }
   }

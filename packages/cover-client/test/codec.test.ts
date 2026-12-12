@@ -62,7 +62,9 @@ describe("quote message", () => {
   });
 
   it("signs, verifies and survives the JSON round trip", async () => {
-    const signer = await createQuoteSigner(JSON.stringify(Array.from({ length: 32 }, (_, i) => i + 1)));
+    const signer = await createQuoteSigner(
+      JSON.stringify(Array.from({ length: 32 }, (_, i) => i + 1)),
+    );
     const terms = {
       pool: k(2),
       series: k(3),
@@ -78,15 +80,25 @@ describe("quote message", () => {
     const q = await signQuote(signer, terms);
     const back = signedQuoteFromJson(JSON.parse(JSON.stringify(signedQuoteToJson(q))));
     expect(back).toEqual(q);
-    const pub = await crypto.subtle.importKey("raw", Uint8Array.from(getAddressEncoder().encode(signer.address)), "Ed25519", true, ["verify"]);
+    const pub = await crypto.subtle.importKey(
+      "raw",
+      Uint8Array.from(getAddressEncoder().encode(signer.address)),
+      "Ed25519",
+      true,
+      ["verify"],
+    );
     expect(await verifySignature(pub, q.signature as never, quoteMessage(terms))).toBe(true);
 
     const ix = ed25519VerifyInstruction(q.signer, q.signature, quoteMessage(terms));
     const d = ix.data!;
     const v = new DataView(d.buffer, d.byteOffset);
     expect(d[0]).toBe(1);
-    expect([2, 4, 6, 8, 10, 12, 14].map((o) => v.getUint16(o, true))).toEqual([48, 0xffff, 16, 0xffff, 112, 180, 0xffff]);
-    expect(hex(d.slice(16, 48))).toBe(hex(Uint8Array.from(getAddressEncoder().encode(signer.address))));
+    expect([2, 4, 6, 8, 10, 12, 14].map((o) => v.getUint16(o, true))).toEqual([
+      48, 0xffff, 16, 0xffff, 112, 180, 0xffff,
+    ]);
+    expect(hex(d.slice(16, 48))).toBe(
+      hex(Uint8Array.from(getAddressEncoder().encode(signer.address))),
+    );
     expect(hex(d.slice(48, 112))).toBe(hex(q.signature));
     expect(d.length).toBe(112 + 180);
   });
@@ -113,7 +125,10 @@ describe("IDL agreement", () => {
   // field, then decode it with the hand-written decoder: any order or width
   // mismatch shows up as a wrong value.
   type T = string | { array: [T, number] } | { defined: { name: string } };
-  const types = Object.fromEntries(idl.types.map((t) => [t.name, t.type])) as Record<string, { kind: string; fields?: { name: string; type: T }[] }>;
+  const types = Object.fromEntries(idl.types.map((t) => [t.name, t.type])) as Record<
+    string,
+    { kind: string; fields?: { name: string; type: T }[] }
+  >;
   let counter = 0;
   function enc(t: T, out: number[]): unknown {
     counter++;
@@ -126,11 +141,11 @@ describe("IDL agreement", () => {
       out.push(...b);
       return getAddressDecoder().decode(b);
     }
-    if (t === "u64" || t === "i64") return le(BigInt(n) * 1_000_003n, 8), BigInt(n) * 1_000_003n;
-    if (t === "u32") return le(BigInt(n), 4), n;
-    if (t === "u16") return le(BigInt(n), 2), n;
-    if (t === "u8") return le(BigInt(n), 1), n;
-    if (t === "bool") return out.push(1), true;
+    if (t === "u64" || t === "i64") return (le(BigInt(n) * 1_000_003n, 8), BigInt(n) * 1_000_003n);
+    if (t === "u32") return (le(BigInt(n), 4), n);
+    if (t === "u16") return (le(BigInt(n), 2), n);
+    if (t === "u8") return (le(BigInt(n), 1), n);
+    if (t === "bool") return (out.push(1), true);
     if (typeof t === "object" && "array" in t) {
       const [inner, len] = t.array;
       if (inner === "u8") {
@@ -143,7 +158,7 @@ describe("IDL agreement", () => {
     }
     if (typeof t === "object" && "defined" in t) {
       const def = types[t.defined.name]!;
-      if (def.kind === "enum") return out.push(1), "frozen";
+      if (def.kind === "enum") return (out.push(1), "frozen");
       return Object.fromEntries(def.fields!.map((f) => [camel(f.name), enc(f.type, out)]));
     }
     throw new Error(`type ${JSON.stringify(t)}`);

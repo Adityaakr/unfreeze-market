@@ -56,6 +56,102 @@
       "address": "5evxopNCNT9gz5SUFF3QqPCpLTSX23D1XtsiUP78483A",
       "freezeTs": 1797037200,
       "settleTs": 1797258600
+    },
+    {
+      "stock": "NVDA",
+      "address": "6kHDqUa2mfxzTDL7xkCSjgBFHWLV9iMu1LFkvs7sTHF4",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "TSLA",
+      "address": "GfVPpQhHf3XymehMqSS15JCwEeacTd5DptMEAZhKizFp",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "SPY",
+      "address": "3rNfjyPuU5NW5bcDGQUCCYSjnyxfJbPKgFH3ZgJjsSpE",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "QQQ",
+      "address": "3PRLfZXbsw5VmjwNixnEt6S3T2MXgrB8WSa7sy8ZPsZu",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "AAPL",
+      "address": "3zH8j4KLQHZ8zmYeZv6jLybxK9iDKrmvmSxsLwbgy2SY",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "GOOGL",
+      "address": "AThkUoUjTRQ8trkqNVcTSCDf3KbaRiYVzWpPtEepJN6Z",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "MSTR",
+      "address": "D495WfwqGgDSwNrxbyKhhXxjdvh5MGUvcpjjNCRV2m4B",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "META",
+      "address": "EdE48Ad9WAqSj9VmPyr3LiAyW8oe4kMxRr3AtV792rNU",
+      "freezeTs": 1797642000,
+      "settleTs": 1797863400
+    },
+    {
+      "stock": "NVDA",
+      "address": "F7RWAHCaZuji4FGEegMm6fAKar6stAv7XwmDjhj7G9cV",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "TSLA",
+      "address": "CmMXTif9No8yVHoG5e9LBBkS7eKwFc85QEjXc7EbmRNs",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "SPY",
+      "address": "44uSKrKeXwbvufvuaXPGUV7jtGemV8JUoAtVqe9vSf3F",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "QQQ",
+      "address": "BZ9VudXapPktBwYBPjZKAdML8Ufwp3cFGWYpEnK9mCAJ",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "AAPL",
+      "address": "Fwe1QbpHoho7eQ9Qyk7diBnkG5yyheAd1U2EsoDqiF2k",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "GOOGL",
+      "address": "HSfWNijm3YFjevKu2PRhUoHrKVtngza1n7xby3RxCQn",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "MSTR",
+      "address": "24xC2HKb3qucC1HLTcGuC4YbEAje7TupzHZ1H9jhVpqx",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
+    },
+    {
+      "stock": "META",
+      "address": "5XK95WYV9znuGCMyHukRM3toWgRTFEdNC2Nioz4dxZds",
+      "freezeTs": 1798160400,
+      "settleTs": 1798468200
     }
   ]
 }

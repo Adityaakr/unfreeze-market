@@ -11,7 +11,12 @@ import { fileURLToPath } from "node:url";
 import type { KeyPairSigner } from "@solana/kit";
 
 import type { CoverDeployment } from "../src/deployment";
-import { createQuoteSigner, devnetClients, signerFromSecret, type QuoteSigner } from "../src/server";
+import {
+  createQuoteSigner,
+  devnetClients,
+  signerFromSecret,
+  type QuoteSigner,
+} from "../src/server";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 for (const f of [process.env.COVER_ENV_FILE, `${ROOT}.env`, `${ROOT}apps/web/.env.local`]) {
@@ -26,10 +31,14 @@ function secret(secretVar: string, fileVar: string): string {
   throw new Error(`set ${secretVar} or ${fileVar}`);
 }
 
-export const adminSigner = (): Promise<KeyPairSigner> => signerFromSecret(secret("COVER_ADMIN_SECRET", "COVER_ADMIN_KEYPAIR"));
-export const settlerSigner = (): Promise<KeyPairSigner> => signerFromSecret(secret("COVER_SETTLER_SECRET", "COVER_SETTLER_KEYPAIR"));
-export const faucetSigner = (): Promise<KeyPairSigner> => signerFromSecret(secret("COVER_FAUCET_SECRET", "COVER_FAUCET_KEYPAIR"));
-export const quoteSigner = (): Promise<QuoteSigner> => createQuoteSigner(secret("QUOTE_SIGNER_SECRET", "QUOTE_SIGNER_KEYPAIR"));
+export const adminSigner = (): Promise<KeyPairSigner> =>
+  signerFromSecret(secret("COVER_ADMIN_SECRET", "COVER_ADMIN_KEYPAIR"));
+export const settlerSigner = (): Promise<KeyPairSigner> =>
+  signerFromSecret(secret("COVER_SETTLER_SECRET", "COVER_SETTLER_KEYPAIR"));
+export const faucetSigner = (): Promise<KeyPairSigner> =>
+  signerFromSecret(secret("COVER_FAUCET_SECRET", "COVER_FAUCET_KEYPAIR"));
+export const quoteSigner = (): Promise<QuoteSigner> =>
+  createQuoteSigner(secret("QUOTE_SIGNER_SECRET", "QUOTE_SIGNER_KEYPAIR"));
 
 export const clients = () => devnetClients();
 
@@ -54,4 +63,5 @@ export function parseUsd6(s: string): bigint {
   return BigInt(m[1]!) * 1_000_000n + BigInt((m[2] ?? "").padEnd(6, "0"));
 }
 
-export const fmtUsd6 = (v: bigint) => `${v / 1_000_000n}.${(v % 1_000_000n).toString().padStart(6, "0")}`;
+export const fmtUsd6 = (v: bigint) =>
+  `${v / 1_000_000n}.${(v % 1_000_000n).toString().padStart(6, "0")}`;

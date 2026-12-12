@@ -16,7 +16,10 @@ export interface QuoteTerms extends BuyCoverArgs {
  * | notional u64 | strike_bps u16 | width_bps u16 | premium u64 | expiry i64 | nonce u64,
  * little-endian. Mirrors programs/gap-cover/src/quote.rs.
  */
-export function quoteMessage(t: QuoteTerms, program: Address = GAP_COVER_PROGRAM_ADDRESS): Uint8Array {
+export function quoteMessage(
+  t: QuoteTerms,
+  program: Address = GAP_COVER_PROGRAM_ADDRESS,
+): Uint8Array {
   const a = getAddressEncoder();
   const parts: Uint8Array[] = [
     DOMAIN,

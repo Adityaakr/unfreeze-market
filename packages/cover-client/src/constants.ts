@@ -1,9 +1,15 @@
 import { address, type Address } from "@solana/kit";
 
 /** The gap-cover program, deployed on devnet (see docs/cover.md). */
-export const GAP_COVER_PROGRAM_ADDRESS: Address = address("8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc");
-export const ED25519_PROGRAM_ADDRESS: Address = address("Ed25519SigVerify111111111111111111111111111");
-export const SYSVAR_INSTRUCTIONS_ADDRESS: Address = address("Sysvar1nstructions1111111111111111111111111");
+export const GAP_COVER_PROGRAM_ADDRESS: Address = address(
+  "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc",
+);
+export const ED25519_PROGRAM_ADDRESS: Address = address(
+  "Ed25519SigVerify111111111111111111111111111",
+);
+export const SYSVAR_INSTRUCTIONS_ADDRESS: Address = address(
+  "Sysvar1nstructions1111111111111111111111111",
+);
 
 /** Demo USDC has 6 decimals, like USDC. */
 export const USDC_DECIMALS = 6;

@@ -37,7 +37,12 @@ import {
   TOKEN_PROGRAM_ADDRESS,
 } from "@solana-program/token";
 
-import { priceCoverConditional, priceCoverUnconditional, type CoverPrice, type ErrorDistribution } from "@unfreeze/engine";
+import {
+  priceCoverConditional,
+  priceCoverUnconditional,
+  type CoverPrice,
+  type ErrorDistribution,
+} from "@unfreeze/engine";
 
 import type { Pool, Series } from "./codec";
 import { BPS, DEVNET_RPC_URL } from "./constants";
@@ -50,14 +55,18 @@ import { capacity, type WithAddress } from "./read";
 /** A 64-byte secret key (or 32-byte seed) as base58 or a JSON byte array (solana-keygen format). */
 export function parseSecret(secret: string): Uint8Array {
   const s = secret.trim();
-  const bytes = s.startsWith("[") ? Uint8Array.from(JSON.parse(s) as number[]) : Uint8Array.from(getBase58Encoder().encode(s));
+  const bytes = s.startsWith("[")
+    ? Uint8Array.from(JSON.parse(s) as number[])
+    : Uint8Array.from(getBase58Encoder().encode(s));
   if (bytes.length !== 64 && bytes.length !== 32) throw new Error("secret must be 32 or 64 bytes");
   return bytes;
 }
 
 export async function signerFromSecret(secret: string): Promise<KeyPairSigner> {
   const b = parseSecret(secret);
-  return b.length === 64 ? createKeyPairSignerFromBytes(b) : createKeyPairSignerFromPrivateKeyBytes(b);
+  return b.length === 64
+    ? createKeyPairSignerFromBytes(b)
+    : createKeyPairSignerFromPrivateKeyBytes(b);
 }
 
 function requireEnv(name: string): string {
@@ -75,7 +84,8 @@ export interface QuoteSigner {
 
 export async function createQuoteSigner(secret: string): Promise<QuoteSigner> {
   const b = parseSecret(secret);
-  const kp = b.length === 64 ? await createKeyPairFromBytes(b) : await createKeyPairFromPrivateKeyBytes(b);
+  const kp =
+    b.length === 64 ? await createKeyPairFromBytes(b) : await createKeyPairFromPrivateKeyBytes(b);
   const address = await getAddressFromPublicKey(kp.publicKey);
   return { address, sign: async (m) => Uint8Array.from(await signBytes(kp.privateKey, m)) };
 }
@@ -118,14 +128,24 @@ export interface CoverPricing {
 export type CoverPricer = (input: CoverPricingInput) => Promise<CoverPricing> | CoverPricing;
 
 const usd = (base: bigint) => (Number(base) / 1e6).toFixed(6);
-const termsFor = (i: CoverPricingInput) => ({ notionalUsd: usd(i.notional), strike: i.strikeBps / BPS, width: i.widthBps / BPS });
+const termsFor = (i: CoverPricingInput) => ({
+  notionalUsd: usd(i.notional),
+  strike: i.strikeBps / BPS,
+  width: i.widthBps / BPS,
+});
 const utilisation = (i: CoverPricingInput) => {
   const after = i.pool.locked + maxPayout(i.notional, i.widthBps);
   return i.pool.capital > 0n ? Number(after) / Number(i.pool.capital) : 1;
 };
 function toPricing(p: CoverPrice, method: string): CoverPricing {
-  const base = (d: { mul(n: number): { toFixed(dp: number): string } }) => BigInt(d.mul(1e6).toFixed(0));
-  return { premium: base(p.premiumUsd), probAnyPayout: p.probabilityOfPayout, expectedPayout: base(p.fairUsd), method };
+  const base = (d: { mul(n: number): { toFixed(dp: number): string } }) =>
+    BigInt(d.mul(1e6).toFixed(0));
+  return {
+    premium: base(p.premiumUsd),
+    probAnyPayout: p.probabilityOfPayout,
+    expectedPayout: base(p.fairUsd),
+    method,
+  };
 }
 
 /**
@@ -133,9 +153,16 @@ function toPricing(p: CoverPrice, method: string): CoverPricing {
  * of Friday-close to Monday-open log returns (research/out/gaps.json).
  */
 export function historyPricer(logGaps: readonly number[], lambda0?: string): CoverPricer {
-  const history = logGaps.map((r, i) => ({ date: String(i), fridayClose: "1", mondayOpen: Math.exp(r).toString() }));
+  const history = logGaps.map((r, i) => ({
+    date: String(i),
+    fridayClose: "1",
+    mondayOpen: Math.exp(r).toString(),
+  }));
   return (i) =>
-    toPricing(priceCoverUnconditional(termsFor(i), history, { utilisation: utilisation(i), lambda0 }), `history n=${history.length}`);
+    toPricing(
+      priceCoverUnconditional(termsFor(i), history, { utilisation: utilisation(i), lambda0 }),
+      `history n=${history.length}`,
+    );
 }
 
 /**
@@ -188,10 +215,13 @@ export async function issueQuote(input: {
   if (!(input.widthBps > 0 && input.strikeBps >= 0 && input.strikeBps + input.widthBps <= BPS)) {
     throw new QuoteRefused("strike and width must satisfy 0 < width, strike + width <= 100%");
   }
-  if (series.status === "settled" || now >= Number(series.settleTs)) throw new QuoteRefused("this series no longer sells cover");
+  if (series.status === "settled" || now >= Number(series.settleTs))
+    throw new QuoteRefused("this series no longer sells cover");
   const room = capacity(pool, series.stock);
   if (maxPayout(input.notional, input.widthBps) > room.maxNewPayout) {
-    throw new QuoteRefused(`pool can back at most ${room.maxNewPayout} USDC base units of max payout on ${series.stock}`);
+    throw new QuoteRefused(
+      `pool can back at most ${room.maxNewPayout} USDC base units of max payout on ${series.stock}`,
+    );
   }
   const pricing = await input.pricer({
     stock: series.stock,
@@ -236,7 +266,10 @@ function withBackoff(transport: RpcTransport, maxRetries = 6): RpcTransport {
       } catch (err) {
         const msg = String((err as { message?: string })?.message ?? err);
         const status = (err as { context?: { statusCode?: number } })?.context?.statusCode;
-        const retry = status === 429 || (status !== undefined && status >= 500) || /429|Too Many|ECONNRESET|ETIMEDOUT|fetch failed/i.test(msg);
+        const retry =
+          status === 429 ||
+          (status !== undefined && status >= 500) ||
+          /429|Too Many|ECONNRESET|ETIMEDOUT|fetch failed/i.test(msg);
         if (attempt >= maxRetries || !retry) throw err;
         await new Promise((r) => setTimeout(r, delay + Math.random() * 250));
         delay = Math.min(delay * 2, 10_000);
@@ -256,16 +289,27 @@ export type Clients = ReturnType<typeof devnetClients>;
  * Send a signed transaction and poll until it is confirmed (no websocket, so it
  * works in serverless route handlers). Throws on a failed transaction.
  */
-export async function sendAndPoll(rpc: Rpc<SolanaRpcApi>, tx: Transaction, timeoutMs = 60_000): Promise<Signature> {
+export async function sendAndPoll(
+  rpc: Rpc<SolanaRpcApi>,
+  tx: Transaction,
+  timeoutMs = 60_000,
+): Promise<Signature> {
   const signature = await rpc
-    .sendTransaction(getBase64EncodedWireTransaction(tx), { encoding: "base64", preflightCommitment: "confirmed" })
+    .sendTransaction(getBase64EncodedWireTransaction(tx), {
+      encoding: "base64",
+      preflightCommitment: "confirmed",
+    })
     .send();
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
     const { value } = await rpc.getSignatureStatuses([signature]).send();
     const st = value[0];
-    if (st?.err) throw new Error(`transaction ${signature} failed: ${JSON.stringify(st.err, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v))}`);
-    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return signature;
+    if (st?.err)
+      throw new Error(
+        `transaction ${signature} failed: ${JSON.stringify(st.err, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v))}`,
+      );
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized"))
+      return signature;
     await new Promise((r) => setTimeout(r, 1_500));
   }
   throw new Error(`transaction ${signature} not confirmed within ${timeoutMs / 1000}s`);
@@ -298,15 +342,41 @@ export async function sendInstructions(
  */
 export async function fundDemoWallet(
   c: Clients,
-  input: { faucet: KeyPairSigner; usdcMint: Address; wallet: Address; usdc: bigint; solLamports?: bigint },
+  input: {
+    faucet: KeyPairSigner;
+    usdcMint: Address;
+    wallet: Address;
+    usdc: bigint;
+    solLamports?: bigint;
+  },
 ): Promise<{ signature: Signature; ata: Address }> {
-  const [ata] = await findAssociatedTokenPda({ owner: input.wallet, mint: input.usdcMint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
+  const [ata] = await findAssociatedTokenPda({
+    owner: input.wallet,
+    mint: input.usdcMint,
+    tokenProgram: TOKEN_PROGRAM_ADDRESS,
+  });
   const ixs: Instruction[] = [
-    getCreateAssociatedTokenIdempotentInstruction({ payer: input.faucet, ata, owner: input.wallet, mint: input.usdcMint }),
-    getMintToInstruction({ mint: input.usdcMint, token: ata, mintAuthority: input.faucet, amount: input.usdc }),
+    getCreateAssociatedTokenIdempotentInstruction({
+      payer: input.faucet,
+      ata,
+      owner: input.wallet,
+      mint: input.usdcMint,
+    }),
+    getMintToInstruction({
+      mint: input.usdcMint,
+      token: ata,
+      mintAuthority: input.faucet,
+      amount: input.usdc,
+    }),
   ];
   if (input.solLamports && input.solLamports > 0n) {
-    ixs.push(getTransferSolInstruction({ source: input.faucet, destination: input.wallet, amount: lamports(input.solLamports) }));
+    ixs.push(
+      getTransferSolInstruction({
+        source: input.faucet,
+        destination: input.wallet,
+        amount: lamports(input.solLamports),
+      }),
+    );
   }
   return { signature: await sendInstructions(c, input.faucet, ixs), ata };
 }

@@ -4,18 +4,18 @@ Weekend gap cover pays a borrower or lender when a tokenized stock reopens below
 
 ## Live on devnet
 
-| What | Address |
-| --- | --- |
-| Program `gap_cover` | `8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc` |
-| Pool (demo USDC) | `D3xqND2kuTgbtCi8KqEX5QCbme9keUMrPkQH4JY3dQyG` |
-| Pool vault | `8FsjskrF98eeczopbtKFy2pcb6BU8WRVfiFoEVW6tPd8` |
-| Demo USDC mint (6 decimals) | `5mPH9VPDKBFgQqbFG2eso5xaNLyuBjCtM9wjjFDYBsie` |
-| Admin / upgrade authority | `A6psJNQHMRZeJKrb33FpR6Po9K3QUwmnXjkwZMZMJP9g` |
-| Settler | `2Uva7SaWbFrybcFjHnN6yvCpZrFqxae7FgRyD1FroxwB` |
-| Quote signer | `BVddnFwH1m3i4otRqVZRXWoY8qLf4p6S6ShPjypy7PR3` |
+| What                              | Address                                        |
+| --------------------------------- | ---------------------------------------------- |
+| Program `gap_cover`               | `8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc` |
+| Pool (demo USDC)                  | `D3xqND2kuTgbtCi8KqEX5QCbme9keUMrPkQH4JY3dQyG` |
+| Pool vault                        | `8FsjskrF98eeczopbtKFy2pcb6BU8WRVfiFoEVW6tPd8` |
+| Demo USDC mint (6 decimals)       | `5mPH9VPDKBFgQqbFG2eso5xaNLyuBjCtM9wjjFDYBsie` |
+| Admin / upgrade authority         | `A6psJNQHMRZeJKrb33FpR6Po9K3QUwmnXjkwZMZMJP9g` |
+| Settler                           | `2Uva7SaWbFrybcFjHnN6yvCpZrFqxae7FgRyD1FroxwB` |
+| Quote signer                      | `BVddnFwH1m3i4otRqVZRXWoY8qLf4p6S6ShPjypy7PR3` |
 | Faucet (demo USDC mint authority) | `Aa6LHgcYd6cHCmTrZBYttDHhPHL4NieromMwXvcaA4NJ` |
 
-The pool holds 1,000,000 demo USDC of underwriter capital. NVDA, TSLA, SPY, QQQ, AAPL, GOOGL, MSTR and META are listed with a 250,000 USDC exposure cap each. Series for the weekend of 11 to 14 December 2026 (freeze Fri 20:00 ET, settlement Mon 09:30 ET) are open and frozen at the Kamino xStocks oracle's held prices. Every address and series is in `packages/cover-client/src/deployments/devnet.json`, which the app imports as `DEVNET_DEPLOYMENT`.
+The pool holds 1,000,000 demo USDC of underwriter capital. NVDA, TSLA, SPY, QQQ, AAPL, GOOGL, MSTR and META are listed with a 250,000 USDC exposure cap each. Series for the weekend of 11 to 14 December 2026 (freeze Fri 20:00 ET, settlement Mon 09:30 ET) are open and frozen at the Kamino xStocks oracle's held prices; series for the weekends of 18 to 21 December and 24 to 28 December (Christmas: freeze Thursday) are open for sale. Every address and series is in `packages/cover-client/src/deployments/devnet.json`, which the app imports as `DEVNET_DEPLOYMENT`.
 
 Explorer: https://explorer.solana.com/address/8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc?cluster=devnet
 
@@ -31,18 +31,18 @@ Explorer: https://explorer.solana.com/address/8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQ
 
 Accounts: `Pool` (vault, capital, shares, locked reserves, frozen-series count, per-stock caps, admin / settler / quote-signer keys), `Series` (stock, freeze and settlement times, reference close, settlement price, status), `Policy` (buyer, notional, strike, width, premium, max payout, claimed flag, payout), `UnderwriterPosition` (shares, lock-up end).
 
-| Instruction | Signer | Effect |
-| --- | --- | --- |
-| `init_pool` | admin | Creates the pool PDA `["pool", mint]` and its vault `["vault", pool]` |
-| `set_stock_cap`, `set_roles` | admin | Lists a stock / changes its cap (8 slots); rotates settler and quote signer |
-| `deposit` | underwriter | Mints shares at pool value; starts a 1 h lock-up |
-| `withdraw` | underwriter | Burns shares; refused while any series is frozen, during lock-up, or beyond free capital |
-| `open_series` | admin | `["series", pool, stock, freeze_ts]` |
-| `mark_freeze` | settler | Records the reference close; blocks withdrawals |
-| `buy_cover` | buyer | Verifies the signed quote, checks capacity, takes the premium, creates `["policy", series, buyer, nonce]` |
-| `settle_series` | settler | Records the settlement price after `settle_ts` |
-| `claim` | buyer | Pays the payout from the vault, once |
-| `expire` | anyone | Closes a settled policy (rent back to the buyer); an unpaid winner only after the 7-day claim window |
+| Instruction                  | Signer      | Effect                                                                                                    |
+| ---------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `init_pool`                  | admin       | Creates the pool PDA `["pool", mint]` and its vault `["vault", pool]`                                     |
+| `set_stock_cap`, `set_roles` | admin       | Lists a stock / changes its cap (8 slots); rotates settler and quote signer                               |
+| `deposit`                    | underwriter | Mints shares at pool value; starts a 1 h lock-up                                                          |
+| `withdraw`                   | underwriter | Burns shares; refused while any series is frozen, during lock-up, or beyond free capital                  |
+| `open_series`                | admin       | `["series", pool, stock, freeze_ts]`                                                                      |
+| `mark_freeze`                | settler     | Records the reference close; blocks withdrawals                                                           |
+| `buy_cover`                  | buyer       | Verifies the signed quote, checks capacity, takes the premium, creates `["policy", series, buyer, nonce]` |
+| `settle_series`              | settler     | Records the settlement price after `settle_ts`                                                            |
+| `claim`                      | buyer       | Pays the payout from the vault, once                                                                      |
+| `expire`                     | anyone      | Closes a settled policy (rent back to the buyer); an unpaid winner only after the 7-day claim window      |
 
 Rules enforced on chain:
 
@@ -87,12 +87,22 @@ Scripts in `packages/cover-client/scripts`, keys from env or a gitignored env fi
 
 ```sh
 pnpm --filter @unfreeze/cover-client devnet:bootstrap            # mint, pool, caps, seed capital (idempotent)
-pnpm --filter @unfreeze/cover-client devnet:series NVDA TSLA     # open series for the current/next freeze
+pnpm --filter @unfreeze/cover-client devnet:series NVDA TSLA --weeks 3  # open series for the next freezes
 pnpm --filter @unfreeze/cover-client devnet:settler freeze NVDA  # reference close from Kamino's mainnet oracle
 pnpm --filter @unfreeze/cover-client devnet:settler settle NVDA  # after Monday 09:30 ET, first price after the open
 pnpm --filter @unfreeze/cover-client devnet:faucet <wallet> 1000 # demo USDC for a judge
+pnpm --filter @unfreeze/cover-client devnet:keeper [--once]      # the settlement keeper
 pnpm --filter @unfreeze/cover-client devnet:e2e NVDA 10000 500 1000  # fund a fresh wallet, quote, buy, read back
 ```
+
+### Settlement keeper
+
+Railway service `cover-keeper` in the `unfreeze` project (`packages/cover-client/keeper.Dockerfile`, `RAILWAY_DOCKERFILE_PATH`), deploy with `railway up -s cover-keeper` from the repo root. Every minute it lists the pool's series on devnet and, using the settler key only:
+
+- marks the freeze of any open series past its freeze time with Kamino's xStocks oracle price for `<STOCK>x` (held since the freeze, so it is the reference close);
+- settles any frozen series past Monday 09:30 ET once that oracle has published at or after the open, with the price it then shows.
+
+It never back-fills a freeze after the market reopens and never acts without a price. Status (last pass as JSON): https://cover-keeper-production.up.railway.app/ Variables: `COVER_SETTLER_SECRET`, `COVER_RPC_URL`, `KEEPER_INTERVAL_SEC`, `PORT`. The planner is `planKeeperActions` in `src/keeper.ts` (unit-tested); `runKeeperOnce` can also be called from a cron route.
 
 Env: `COVER_ADMIN_KEYPAIR`, `COVER_SETTLER_KEYPAIR` or `COVER_SETTLER_SECRET`, `COVER_FAUCET_KEYPAIR` or `COVER_FAUCET_SECRET`, `QUOTE_SIGNER_SECRET` or `QUOTE_SIGNER_KEYPAIR`, `COVER_RPC_URL` (default public devnet). No key is in the repo.
 

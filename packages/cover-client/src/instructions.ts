@@ -1,4 +1,10 @@
-import { AccountRole, getAddressEncoder, type AccountMeta, type Address, type Instruction } from "@solana/kit";
+import {
+  AccountRole,
+  getAddressEncoder,
+  type AccountMeta,
+  type Address,
+  type Instruction,
+} from "@solana/kit";
 import { SYSTEM_PROGRAM_ADDRESS } from "@solana-program/system";
 import { TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
 
@@ -12,7 +18,11 @@ import {
   type InitPoolArgs,
   type InstructionName,
 } from "./codec";
-import { ED25519_PROGRAM_ADDRESS, GAP_COVER_PROGRAM_ADDRESS, SYSVAR_INSTRUCTIONS_ADDRESS } from "./constants";
+import {
+  ED25519_PROGRAM_ADDRESS,
+  GAP_COVER_PROGRAM_ADDRESS,
+  SYSVAR_INSTRUCTIONS_ADDRESS,
+} from "./constants";
 import { findPolicyPda, findPositionPda, findPoolPda, findSeriesPda, findVaultPda } from "./pda";
 import { quoteMessage, type SignedQuote } from "./quote";
 
@@ -21,7 +31,11 @@ const R = AccountRole.READONLY;
 const WS = AccountRole.WRITABLE_SIGNER;
 const RS = AccountRole.READONLY_SIGNER;
 
-function ix(name: InstructionName, accounts: [Address, AccountRole][], ...args: Uint8Array[]): Instruction {
+function ix(
+  name: InstructionName,
+  accounts: [Address, AccountRole][],
+  ...args: Uint8Array[]
+): Instruction {
   const parts = [instructionDiscriminator(name), ...args];
   const data = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let o = 0;
@@ -41,7 +55,11 @@ const i64 = (v: bigint) => Uint8Array.from(i64Encoder.encode(v));
  * (offsets point into this instruction: index 0xffff), the layout the program
  * expects directly before buy_cover.
  */
-export function ed25519VerifyInstruction(signer: Address, signature: Uint8Array, message: Uint8Array): Instruction {
+export function ed25519VerifyInstruction(
+  signer: Address,
+  signature: Uint8Array,
+  message: Uint8Array,
+): Instruction {
   if (signature.length !== 64) throw new Error("ed25519 signature must be 64 bytes");
   const pk = Uint8Array.from(getAddressEncoder().encode(signer));
   const header = new Uint8Array(16);
@@ -50,7 +68,9 @@ export function ed25519VerifyInstruction(signer: Address, signature: Uint8Array,
   const PK = 16;
   const SIG = PK + 32;
   const MSG = SIG + 64;
-  [SIG, 0xffff, PK, 0xffff, MSG, message.length, 0xffff].forEach((x, i) => v.setUint16(2 + i * 2, x, true));
+  [SIG, 0xffff, PK, 0xffff, MSG, message.length, 0xffff].forEach((x, i) =>
+    v.setUint16(2 + i * 2, x, true),
+  );
   const data = new Uint8Array(MSG + message.length);
   data.set(header, 0);
   data.set(pk, PK);
@@ -110,7 +130,12 @@ export async function getClaimInstruction(input: {
 }
 
 /** Anyone may send this; the policy's rent returns to its buyer. */
-export function getExpireInstruction(input: { pool: Address; series: Address; policy: Address; buyer: Address }): Instruction {
+export function getExpireInstruction(input: {
+  pool: Address;
+  series: Address;
+  policy: Address;
+  buyer: Address;
+}): Instruction {
   return ix("expire", [
     [input.pool, W],
     [input.series, W],
@@ -166,7 +191,9 @@ export async function getWithdrawInstruction(input: {
 
 // -- admin and settler ---------------------------------------------------------
 
-export async function getInitPoolInstruction(input: { admin: Address; usdcMint: Address } & InitPoolArgs): Promise<Instruction> {
+export async function getInitPoolInstruction(
+  input: { admin: Address; usdcMint: Address } & InitPoolArgs,
+): Promise<Instruction> {
   const pool = await findPoolPda(input.usdcMint);
   return ix(
     "init_pool",
@@ -182,15 +209,36 @@ export async function getInitPoolInstruction(input: { admin: Address; usdcMint: 
   );
 }
 
-export function getSetStockCapInstruction(input: { admin: Address; pool: Address; stock: string; cap: bigint }): Instruction {
-  return ix("set_stock_cap", [[input.admin, RS], [input.pool, W]], encodeStock(input.stock), u64(input.cap));
+export function getSetStockCapInstruction(input: {
+  admin: Address;
+  pool: Address;
+  stock: string;
+  cap: bigint;
+}): Instruction {
+  return ix(
+    "set_stock_cap",
+    [
+      [input.admin, RS],
+      [input.pool, W],
+    ],
+    encodeStock(input.stock),
+    u64(input.cap),
+  );
 }
 
-export function getSetRolesInstruction(input: { admin: Address; pool: Address; settler: Address; quoteSigner: Address }): Instruction {
+export function getSetRolesInstruction(input: {
+  admin: Address;
+  pool: Address;
+  settler: Address;
+  quoteSigner: Address;
+}): Instruction {
   const a = getAddressEncoder();
   return ix(
     "set_roles",
-    [[input.admin, RS], [input.pool, W]],
+    [
+      [input.admin, RS],
+      [input.pool, W],
+    ],
     Uint8Array.from(a.encode(input.settler)),
     Uint8Array.from(a.encode(input.quoteSigner)),
   );
@@ -219,10 +267,36 @@ export async function getOpenSeriesInstruction(input: {
   return { instruction, series };
 }
 
-export function getMarkFreezeInstruction(input: { settler: Address; pool: Address; series: Address; referenceClose: bigint }): Instruction {
-  return ix("mark_freeze", [[input.settler, RS], [input.pool, W], [input.series, W]], u64(input.referenceClose));
+export function getMarkFreezeInstruction(input: {
+  settler: Address;
+  pool: Address;
+  series: Address;
+  referenceClose: bigint;
+}): Instruction {
+  return ix(
+    "mark_freeze",
+    [
+      [input.settler, RS],
+      [input.pool, W],
+      [input.series, W],
+    ],
+    u64(input.referenceClose),
+  );
 }
 
-export function getSettleSeriesInstruction(input: { settler: Address; pool: Address; series: Address; settlementPrice: bigint }): Instruction {
-  return ix("settle_series", [[input.settler, RS], [input.pool, W], [input.series, W]], u64(input.settlementPrice));
+export function getSettleSeriesInstruction(input: {
+  settler: Address;
+  pool: Address;
+  series: Address;
+  settlementPrice: bigint;
+}): Instruction {
+  return ix(
+    "settle_series",
+    [
+      [input.settler, RS],
+      [input.pool, W],
+      [input.series, W],
+    ],
+    u64(input.settlementPrice),
+  );
 }

@@ -19,4 +19,6 @@ export interface CoverDeployment {
 }
 
 /** The live devnet deployment, or null before scripts/bootstrap.ts has run. */
-export const DEVNET_DEPLOYMENT: CoverDeployment | null = devnet.pool ? (devnet as unknown as CoverDeployment) : null;
+export const DEVNET_DEPLOYMENT: CoverDeployment | null = devnet.pool
+  ? (devnet as unknown as CoverDeployment)
+  : null;

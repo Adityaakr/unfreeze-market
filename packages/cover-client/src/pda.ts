@@ -17,14 +17,44 @@ export const findPoolPda = (usdcMint: Address, program = GAP_COVER_PROGRAM_ADDRE
 export const findVaultPda = (pool: Address, program = GAP_COVER_PROGRAM_ADDRESS) =>
   pda([utf8("vault"), Uint8Array.from(addr.encode(pool))], program);
 
-export const findSeriesPda = (pool: Address, stock: string, freezeTs: bigint, program = GAP_COVER_PROGRAM_ADDRESS) =>
-  pda([utf8("series"), Uint8Array.from(addr.encode(pool)), encodeStock(stock), Uint8Array.from(i64Encoder.encode(freezeTs))], program);
-
-export const findPolicyPda = (series: Address, buyer: Address, nonce: bigint, program = GAP_COVER_PROGRAM_ADDRESS) =>
+export const findSeriesPda = (
+  pool: Address,
+  stock: string,
+  freezeTs: bigint,
+  program = GAP_COVER_PROGRAM_ADDRESS,
+) =>
   pda(
-    [utf8("policy"), Uint8Array.from(addr.encode(series)), Uint8Array.from(addr.encode(buyer)), Uint8Array.from(u64Encoder.encode(nonce))],
+    [
+      utf8("series"),
+      Uint8Array.from(addr.encode(pool)),
+      encodeStock(stock),
+      Uint8Array.from(i64Encoder.encode(freezeTs)),
+    ],
     program,
   );
 
-export const findPositionPda = (pool: Address, owner: Address, program = GAP_COVER_PROGRAM_ADDRESS) =>
-  pda([utf8("position"), Uint8Array.from(addr.encode(pool)), Uint8Array.from(addr.encode(owner))], program);
+export const findPolicyPda = (
+  series: Address,
+  buyer: Address,
+  nonce: bigint,
+  program = GAP_COVER_PROGRAM_ADDRESS,
+) =>
+  pda(
+    [
+      utf8("policy"),
+      Uint8Array.from(addr.encode(series)),
+      Uint8Array.from(addr.encode(buyer)),
+      Uint8Array.from(u64Encoder.encode(nonce)),
+    ],
+    program,
+  );
+
+export const findPositionPda = (
+  pool: Address,
+  owner: Address,
+  program = GAP_COVER_PROGRAM_ADDRESS,
+) =>
+  pda(
+    [utf8("position"), Uint8Array.from(addr.encode(pool)), Uint8Array.from(addr.encode(owner))],
+    program,
+  );

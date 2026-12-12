@@ -10,7 +10,12 @@ export function dropPpb(referenceClose: bigint, settlementPrice: bigint): bigint
 }
 
 /** N * min(max(drop - K, 0), W). */
-export function payout(notional: bigint, strikeBps: number, widthBps: number, drop: bigint): bigint {
+export function payout(
+  notional: bigint,
+  strikeBps: number,
+  widthBps: number,
+  drop: bigint,
+): bigint {
   const k = BigInt(strikeBps) * 100_000n;
   const w = BigInt(widthBps) * 100_000n;
   let covered = drop > k ? drop - k : 0n;
@@ -24,17 +29,34 @@ export function maxPayout(notional: bigint, widthBps: number): bigint {
 }
 
 /** What a settled policy pays (0 before settlement). */
-export function policyPayout(policy: Pick<Policy, "notional" | "strikeBps" | "widthBps">, series: Series): bigint {
+export function policyPayout(
+  policy: Pick<Policy, "notional" | "strikeBps" | "widthBps">,
+  series: Series,
+): bigint {
   if (series.status !== "settled") return 0n;
-  return payout(policy.notional, policy.strikeBps, policy.widthBps, dropPpb(series.referenceClose, series.settlementPrice));
+  return payout(
+    policy.notional,
+    policy.strikeBps,
+    policy.widthBps,
+    dropPpb(series.referenceClose, series.settlementPrice),
+  );
 }
 
 /** Payout curve for charts: drop (as a fraction) -> payout in USDC base units. */
-export function payoutCurve(notional: bigint, strikeBps: number, widthBps: number, points = 41, maxDrop = 0.4) {
+export function payoutCurve(
+  notional: bigint,
+  strikeBps: number,
+  widthBps: number,
+  points = 41,
+  maxDrop = 0.4,
+) {
   const out: { drop: number; payout: bigint }[] = [];
   for (let i = 0; i < points; i++) {
     const drop = (maxDrop * i) / (points - 1);
-    out.push({ drop, payout: payout(notional, strikeBps, widthBps, BigInt(Math.round(drop * 1e9))) });
+    out.push({
+      drop,
+      payout: payout(notional, strikeBps, widthBps, BigInt(Math.round(drop * 1e9))),
+    });
   }
   return out;
 }

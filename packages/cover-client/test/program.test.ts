@@ -56,7 +56,9 @@ import {
 } from "../src";
 import { createQuoteSigner, issueQuote, QuoteRefused, type CoverPricer } from "../src/server";
 
-const SO = fileURLToPath(new URL("../../../programs/gap-cover/target/deploy/gap_cover.so", import.meta.url));
+const SO = fileURLToPath(
+  new URL("../../../programs/gap-cover/target/deploy/gap_cover.so", import.meta.url),
+);
 const T0 = 1_765_000_000n;
 
 class Harness {
@@ -85,13 +87,18 @@ class Harness {
   send(tx: Transaction): void {
     const r = this.svm.sendTransaction(tx);
     this.svm.expireBlockhash();
-    if (r instanceof FailedTransactionMetadata) throw new Error(`${r.toString()}\n${r.meta().logs().join("\n")}`);
+    if (r instanceof FailedTransactionMetadata)
+      throw new Error(`${r.toString()}\n${r.meta().logs().join("\n")}`);
   }
   async run(payer: KeyPairSigner, ixs: Instruction[], extra: KeyPairSigner[] = []) {
     const msg = pipe(
       createTransactionMessage({ version: 0 }),
       (m) => setTransactionMessageFeePayerSigner(payer, m),
-      (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: this.svm.latestBlockhash(), lastValidBlockHeight: 1_000_000n }, m),
+      (m) =>
+        setTransactionMessageLifetimeUsingBlockhash(
+          { blockhash: this.svm.latestBlockhash(), lastValidBlockHeight: 1_000_000n },
+          m,
+        ),
       (m) => appendTransactionMessageInstructions(ixs, m),
       (m) => addSignersToTransactionMessage([payer, ...extra], m),
     );
@@ -125,13 +132,18 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
   let series: Address;
   const quoteSecret = JSON.stringify(Array.from({ length: 32 }, (_, i) => 200 - i));
   // A flat 0.4% of notional: the test checks plumbing, not pricing.
-  const pricer: CoverPricer = ({ notional }) => ({ premium: (notional * 4n) / 1000n, method: "test-flat" });
+  const pricer: CoverPricer = ({ notional }) => ({
+    premium: (notional * 4n) / 1000n,
+    method: "test-flat",
+  });
 
   async function ata(owner: Address, amount: bigint) {
     const [a] = await findAssociatedTokenPda({ owner, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
     await h.run(admin, [
       getCreateAssociatedTokenIdempotentInstruction({ payer: admin, ata: a, owner, mint }),
-      ...(amount > 0n ? [getMintToInstruction({ mint, token: a, mintAuthority: admin, amount })] : []),
+      ...(amount > 0n
+        ? [getMintToInstruction({ mint, token: a, mintAuthority: admin, amount })]
+        : []),
     ]);
     return a;
   }
@@ -168,11 +180,26 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
       }),
     ]);
     pool = await findPoolPda(mint);
-    await h.run(admin, [getSetStockCapInstruction({ admin: admin.address, pool, stock: "NVDA", cap: 50_000n * USDC })]);
+    await h.run(admin, [
+      getSetStockCapInstruction({ admin: admin.address, pool, stock: "NVDA", cap: 50_000n * USDC }),
+    ]);
     const uw = await h.user();
     const src = await ata(uw.address, 20_000n * USDC);
-    await h.run(uw, [await getDepositInstruction({ owner: uw.address, usdcMint: mint, source: src, amount: 20_000n * USDC })]);
-    const open = await getOpenSeriesInstruction({ admin: admin.address, pool, stock: "NVDA", freezeTs, settleTs });
+    await h.run(uw, [
+      await getDepositInstruction({
+        owner: uw.address,
+        usdcMint: mint,
+        source: src,
+        amount: 20_000n * USDC,
+      }),
+    ]);
+    const open = await getOpenSeriesInstruction({
+      admin: admin.address,
+      pool,
+      stock: "NVDA",
+      freezeTs,
+      settleTs,
+    });
     await h.run(admin, [open.instruction]);
     series = open.series;
   });
@@ -194,7 +221,17 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
 
     // Over capacity is refused before anything is signed.
     await expect(
-      issueQuote({ signer, pricer, pool: poolState, series: seriesState, buyer: buyer.address, notional: 300_000n * USDC, strikeBps: 1000, widthBps: 1000, nowUnix: Number(T0) }),
+      issueQuote({
+        signer,
+        pricer,
+        pool: poolState,
+        series: seriesState,
+        buyer: buyer.address,
+        notional: 300_000n * USDC,
+        strikeBps: 1000,
+        widthBps: 1000,
+        nowUnix: Number(T0),
+      }),
     ).rejects.toBeInstanceOf(QuoteRefused);
 
     const { quote, pricing } = await issueQuote({
@@ -214,22 +251,53 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
 
     const policy = await findPolicyPda(series, buyer.address, quote.terms.nonce);
     const pol = decodePolicy(h.data(policy));
-    expect(pol).toMatchObject({ buyer: buyer.address, notional: 10_000n * USDC, maxPayout: 1_000n * USDC, premium: 40n * USDC, claimed: false });
+    expect(pol).toMatchObject({
+      buyer: buyer.address,
+      notional: 10_000n * USDC,
+      maxPayout: 1_000n * USDC,
+      premium: 40n * USDC,
+      claimed: false,
+    });
     expect(h.tokens(buyerAta)).toBe(960n * USDC);
     expect(h.tokens(await findVaultPda(pool))).toBe(20_040n * USDC);
 
     // Replaying the same signed quote fails: the policy address is taken.
-    await expect(h.signWire(await buildBuyCoverTransaction(h.rpc(), quote, mint), buyer)).rejects.toThrow();
+    await expect(
+      h.signWire(await buildBuyCoverTransaction(h.rpc(), quote, mint), buyer),
+    ).rejects.toThrow();
 
     h.warp(freezeTs);
-    await h.run(settler, [getMarkFreezeInstruction({ settler: settler.address, pool, series, referenceClose: 180_000_000n })]);
+    await h.run(settler, [
+      getMarkFreezeInstruction({
+        settler: settler.address,
+        pool,
+        series,
+        referenceClose: 180_000_000n,
+      }),
+    ]);
     h.warp(settleTs + 60n);
-    await h.run(settler, [getSettleSeriesInstruction({ settler: settler.address, pool, series, settlementPrice: 153_000_000n })]);
+    await h.run(settler, [
+      getSettleSeriesInstruction({
+        settler: settler.address,
+        pool,
+        series,
+        settlementPrice: 153_000_000n,
+      }),
+    ]);
     const settled = decodeSeries(h.data(series));
     expect(settled.status).toBe("settled");
     expect(policyPayout(pol, settled)).toBe(500n * USDC);
 
-    await h.signWire(await buildClaimTransaction(h.rpc(), { buyer: buyer.address, pool, series, policy, usdcMint: mint }), buyer);
+    await h.signWire(
+      await buildClaimTransaction(h.rpc(), {
+        buyer: buyer.address,
+        pool,
+        series,
+        policy,
+        usdcMint: mint,
+      }),
+      buyer,
+    );
     expect(h.tokens(buyerAta)).toBe(1_460n * USDC);
     expect(decodePolicy(h.data(policy))).toMatchObject({ claimed: true, payout: 500n * USDC });
 
@@ -243,7 +311,13 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
     const rogue = await createQuoteSigner(JSON.stringify(Array(32).fill(9)));
     const buyer = await h.user();
     await ata(buyer.address, 100n * USDC);
-    const open = await getOpenSeriesInstruction({ admin: admin.address, pool, stock: "NVDA", freezeTs: settleTs + 7n * 86_400n, settleTs: settleTs + 8n * 86_400n });
+    const open = await getOpenSeriesInstruction({
+      admin: admin.address,
+      pool,
+      stock: "NVDA",
+      freezeTs: settleTs + 7n * 86_400n,
+      settleTs: settleTs + 8n * 86_400n,
+    });
     await h.run(admin, [open.instruction]);
     const { quote } = await issueQuote({
       signer: rogue,
@@ -256,6 +330,8 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
       widthBps: 500,
       nowUnix: Number(settleTs + 120n),
     });
-    await expect(h.signWire(await buildBuyCoverTransaction(h.rpc(), quote, mint), buyer)).rejects.toThrow(/WrongQuoteSigner/);
+    await expect(
+      h.signWire(await buildBuyCoverTransaction(h.rpc(), quote, mint), buyer),
+    ).rejects.toThrow(/WrongQuoteSigner/);
   });
 });

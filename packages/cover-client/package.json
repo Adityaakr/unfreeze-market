@@ -6,31 +6,34 @@
   "description": "TypeScript client for the gap-cover program: PDAs, account readers, instruction and transaction builders, and the server-side quote signer.",
   "exports": {
     ".": "./src/index.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./keeper": "./src/keeper.ts",
+    "./oracle": "./src/oracle.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test scripts",
     "test": "vitest run",
-    "sync-idl": "cp ../../programs/gap-cover/idl/gap_cover.json src/idl/gap_cover.json",
+    "sync-idl": "cp ../../programs/gap-cover/idl/gap_cover.json src/idl/gap_cover.json && prettier --write src/idl/gap_cover.json",
     "devnet:bootstrap": "tsx scripts/bootstrap.ts",
     "devnet:series": "tsx scripts/series.ts",
     "devnet:settler": "tsx scripts/settler.ts",
     "devnet:faucet": "tsx scripts/faucet.ts",
-    "devnet:e2e": "tsx scripts/e2e.ts"
+    "devnet:e2e": "tsx scripts/e2e.ts",
+    "devnet:keeper": "tsx scripts/keeper.ts"
   },
   "dependencies": {
     "@solana-program/system": "^0.14.1",
     "@solana-program/token": "^0.16.1",
     "@solana/kit": "^8.6.0",
-    "@unfreeze/engine": "workspace:*"
+    "@unfreeze/engine": "workspace:*",
+    "@unfreeze/lending": "workspace:*",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "@unfreeze/lending": "workspace:*",
     "eslint": "^9.39.5",
     "litesvm": "^1.6.4",
-    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   }
