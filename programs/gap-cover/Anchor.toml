@@ -1,0 +1,24 @@
+# Self-contained Anchor workspace for the gap cover program (the repo root is a pnpm workspace).
+[toolchain]
+anchor_version = "1.2.0"
+
+[features]
+resolution = true
+skip-lint = false
+
+[workspace]
+members = ["."]
+
+[programs.devnet]
+gap_cover = "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc"
+
+[programs.localnet]
+gap_cover = "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc"
+
+[provider]
+cluster = "devnet"
+# Deployer keypair lives outside the repo; override with --provider.wallet.
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"

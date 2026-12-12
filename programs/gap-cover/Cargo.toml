@@ -1,0 +1,46 @@
+[package]
+name = "gap-cover"
+version = "0.1.0"
+edition = "2021"
+description = "Unfreeze weekend gap cover: fully collateralised cover against a tokenized stock reopening below a strike, settled on Solana"
+license = "MIT"
+
+# Standalone crate: the repo root is a pnpm workspace, not a Cargo one.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "gap_cover"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "1.2", features = ["init-if-needed"] }
+anchor-spl = { version = "1.2", default-features = false, features = ["token", "token_2022", "solana-v3"] }
+solana-instructions-sysvar = "3"
+
+[dev-dependencies]
+litesvm = { version = "0.18", features = ["precompiles"] }
+ed25519-dalek = "2"
+solana-keypair = "3.1.2"
+solana-signer = "3.0.1"
+solana-transaction = "4.1.5"
+solana-message = "4.2.4"
+solana-account = "4"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
