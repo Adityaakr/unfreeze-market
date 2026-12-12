@@ -64,9 +64,12 @@ export interface RecorderEnv {
   /** Minutes between ticks outside the weekend freeze window. */
   offHoursEveryMin: number;
   loansEveryMin: number;
+  jupLoansEveryMin: number;
   /** Below this many remaining monthly credits, always run at the off-hours cadence. */
   creditFloor: number;
   enableWs: boolean;
+  /** Pools at or above this reserve get a WebSocket trade subscription. */
+  wsMinReserveUsd: number;
   ratePerMinute: number;
 }
 
@@ -83,8 +86,10 @@ export function readEnv(env: Record<string, string | undefined> = process.env): 
     port: Number(env.PORT || 8080),
     offHoursEveryMin: Number(env.OFF_HOURS_EVERY_MIN || 5),
     loansEveryMin: Number(env.LOANS_EVERY_MIN || 10),
+    jupLoansEveryMin: Number(env.JUP_LOANS_EVERY_MIN || 30),
     creditFloor: Number(env.CREDIT_FLOOR || 60000),
     enableWs: env.ENABLE_WS !== "0",
+    wsMinReserveUsd: Number(env.WS_MIN_RESERVE_USD || 250_000),
     ratePerMinute: Number(env.CG_RATE_PER_MIN || 300),
   };
 }

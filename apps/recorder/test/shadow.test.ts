@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { computeShadow, gapPct, grade, treasuryShadow, weightedQuantile } from "../src/shadow";
+import { computeShadow, gapPct, grade, quoteBasis, treasuryShadow, weightedQuantile } from "../src/shadow";
 import type { QuoteRow } from "../src/types";
 
 const now = new Date("2026-12-12T21:00:00Z");
@@ -31,7 +31,7 @@ describe("computeShadow", () => {
         q({ priceUsd: 100 }),
         q({ priceUsd: 101, venue: "b" }),
         q({ priceUsd: 500, observedAt: new Date(now.getTime() - 11 * 60_000) }),
-        q({ source: "pool", priceUsd: 100.5 * 1.002, multiplier: 1.002, weightUsd: 5_000_000 }),
+        q({ source: "pool", priceUsd: 100.5 * 1.05, multiplier: 1.05, weightUsd: 5_000_000 }),
         q({ source: "pool", priceUsd: 50, weightUsd: 10_000 }),
         q({ source: "ticker", priceUsd: 1, anomaly: true }),
       ],
@@ -73,5 +73,15 @@ describe("grade, gap, treasury", () => {
     expect(gapPct(new Decimal(99), new Decimal(100))!.toNumber()).toBeCloseTo(-1, 12);
     expect(gapPct(null, new Decimal(1))).toBeNull();
     expect(treasuryShadow({ oraclePrice: new Decimal(10), amountPerShare: new Decimal(0.002), coinNow: new Decimal(48000), coinAtFreeze: new Decimal(50000) }).toNumber()).toBe(6);
+  });
+});
+
+describe("quoteBasis", () => {
+  it("detects raw-token quotes against a per-share reference", () => {
+    expect(quoteBasis(103.4, 1.114, 92.9)).toBe("raw");
+    expect(quoteBasis(127.95, 1.0028, 127.97)).toBe("ui");
+    expect(quoteBasis(128.33, 1.0028, 127.97)).toBe("raw");
+    expect(quoteBasis(100, 1, 90)).toBe("ui");
+    expect(quoteBasis(100, 1.1, null)).toBe("ui");
   });
 });

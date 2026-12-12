@@ -9,6 +9,7 @@ import { floorMinute, inFreezeWindow } from "./schedule";
 import { discoverAsset, perpRows, poolRows, tickerRows } from "./sources/coingecko";
 import { fetchJupVaults, jupOraclePrice } from "./sources/jupiter";
 import { decodeReserve, fetchKaminoReserves, fetchObligations, type KaminoReserveMeta } from "./sources/kamino";
+import { readJupiterLoans } from "./sources/jupiterLoans";
 import { effectiveMultiplier, fetchMultipliers, type MintMultiplier } from "./sources/multipliers";
 import type { AssetState, LoanRow, OracleRow, QuoteRow } from "./types";
 import { TradeAggregator } from "./wsagg";
@@ -48,6 +49,9 @@ export class Recorder {
   private lastLoans = 0;
   private lastKey = 0;
   private wsPools = "";
+  private lastJupLoans = 0;
+  private jupLoansRunning = false;
+  jupLoans: { at: string | null; loans: number; ms: number; errors: string[] } = { at: null, loans: 0, ms: 0, errors: [] };
   lastTick: TickSummary | null = null;
   wsState = "off";
   running = false;
@@ -106,14 +110,15 @@ export class Recorder {
 
   private ensureStream(): void {
     if (!this.env.enableWs) return;
-    const pools = [...new Set([...this.assets.values()].flatMap((a) => a.pools.map((p) => p.pool)))].sort();
+    // OnchainTrade bills 0.1 credit per trade message: stream only the deep pools that carry shadow weight.
+    const pools = [...new Set([...this.assets.values()].flatMap((a) => a.pools.filter((p) => (p.reserveUsd ?? 0) >= this.env.wsMinReserveUsd).map((p) => p.pool)))].sort().slice(0, 100);
     const key = pools.join(",");
     if (key === this.wsPools || pools.length === 0) return;
     this.wsPools = key;
     this.stream?.stop();
     this.stream = new CoinGeckoStream({
       apiKey: this.env.coingeckoKey,
-      subscriptions: [subs.trades("solana", pools.slice(0, 100))],
+      subscriptions: [subs.trades("solana", pools)],
       onEvent: (e) => {
         if ("c" in e && e.c === "G2") this.trades.add(e as WsTrade);
       },
@@ -369,6 +374,8 @@ export class Recorder {
       client.release();
     }
 
+    this.maybeJupiterLoans(BigInt(tickId), minute);
+
     const summary: TickSummary = {
       minute: minute.toISOString(), mode: modeLabel, ms: Date.now() - started, cgCalls: this.cg.http.stats.total - cg0, rpcCalls: this.rpc.calls - rpc0,
       quotes: quotes.length, oracles: oracles.length, loans: loans.length, shadows, errors,
@@ -449,6 +456,31 @@ export class Recorder {
     return out;
   }
 
+  /** Jupiter vault reads take minutes on a public RPC, so they run beside the minute ticks. */
+  private maybeJupiterLoans(tickId: bigint, minute: Date): void {
+    if (this.jupLoansRunning || Date.now() - this.lastJupLoans < this.env.jupLoansEveryMin * 60_000) return;
+    this.jupLoansRunning = true;
+    this.lastJupLoans = Date.now();
+    const started = Date.now();
+    const errors: string[] = [];
+    void (async () => {
+      try {
+        const loans = await readJupiterLoans(this.env.rpcUrl, errors);
+        if (loans.length) {
+          await insertMany(this.db, "loans",
+            ["tick_id", "minute", "protocol", "market", "account", "owner", "collateral", "debt", "deposited_value_usd", "debt_value_usd", "bf_adjusted_debt_usd", "allowed_borrow_usd", "liquidation_borrow_usd", "last_update_slot", "extra"],
+            loans.map((l) => [tickId.toString(), minute, l.protocol, l.market, l.account, l.owner, JSON.stringify(l.collateral), JSON.stringify(l.debt), l.depositedValueUsd, l.debtValueUsd, l.bfAdjustedDebtUsd, l.allowedBorrowUsd, l.liquidationBorrowUsd, l.lastUpdateSlot, l.extra ? JSON.stringify(l.extra) : null]));
+        }
+        this.jupLoans = { at: minute.toISOString(), loans: loans.length, ms: Date.now() - started, errors };
+      } catch (e) {
+        this.jupLoans = { at: minute.toISOString(), loans: 0, ms: Date.now() - started, errors: [...errors, msg(e)] };
+      } finally {
+        this.jupLoansRunning = false;
+        console.log(JSON.stringify({ at: new Date().toISOString(), jupiterLoans: this.jupLoans }));
+      }
+    })();
+  }
+
   private async recordKeyUsage(errors: string[]): Promise<void> {
     try {
       const k = await this.cg.key();
@@ -472,6 +504,7 @@ export class Recorder {
       ws: { state: this.wsState, messages: this.stream?.messages ?? 0, trades: this.trades.total, pools: this.wsPools ? this.wsPools.split(",").length : 0 },
       coingecko: { calls: this.cg.http.stats.total, failed: this.cg.http.stats.failed, retries: this.cg.http.stats.retries, inLastMinute: this.cg.http.inWindow(), remainingMonthly: this.remaining },
       rpcCalls: this.rpc.calls,
+      jupiterLoans: { ...this.jupLoans, running: this.jupLoansRunning },
       lastTick: this.lastTick,
     };
   }

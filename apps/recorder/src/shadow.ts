@@ -41,7 +41,27 @@ export interface ShadowResult {
   used: { source: string; venue: string; instrument: string; perShare: string; weight: string }[];
 }
 
+/**
+ * Price basis of an onchain quote. CoinGecko onchain prices are per share for most deep xStocks pools
+ * but per raw token for others (STRCx pools sat at perp x 1.114 = its multiplier on 2026-12-12).
+ * With a per-share reference (perps/CEX tickers), pick the basis whose implied ratio is closer.
+ */
+export function quoteBasis(price: number, multiplier: number | null, reference: number | null): "ui" | "raw" {
+  if (!multiplier || Math.abs(multiplier - 1) < 0.0005 || !reference || !(reference > 0)) return "ui";
+  const r = price / reference;
+  return Math.abs(r - multiplier) < Math.abs(r - 1) ? "raw" : "ui";
+}
+
+function referencePrice(quotes: QuoteRow[], now: Date): number | null {
+  const ref = quotes
+    .filter((q) => (q.source === "perp" || q.source === "ticker") && q.priceUsd && q.priceUsd > 0 && !q.anomaly && !q.stale)
+    .filter((q) => !q.observedAt || now.getTime() - q.observedAt.getTime() <= (q.source === "perp" ? RULES.perpStaleMs : RULES.tickerStaleMs))
+    .map((q) => ({ perShare: new Decimal(q.priceUsd!), weight: new Decimal(Math.max(1, Math.min(q.weightUsd ?? 1, RULES.tickerWeightCapUsd))) }));
+  return weightedQuantile(ref, 0.5)?.toNumber() ?? null;
+}
+
 export function selectQuotes(quotes: QuoteRow[], now: Date): { kept: WeightedQuote[]; dropped: Record<string, number> } {
+  const reference = referencePrice(quotes, now);
   const kept: WeightedQuote[] = [];
   const dropped: Record<string, number> = {};
   const drop = (why: string) => {
@@ -86,7 +106,8 @@ export function selectQuotes(quotes: QuoteRow[], now: Date): { kept: WeightedQuo
       drop("no_weight");
       continue;
     }
-    const m = q.multiplier && q.multiplier > 0 ? q.multiplier : 1;
+    const basis = quoteBasis(q.priceUsd, q.multiplier, reference);
+    const m = basis === "raw" && q.multiplier && q.multiplier > 0 ? q.multiplier : 1;
     kept.push({
       source: q.source,
       venue: q.venue,
