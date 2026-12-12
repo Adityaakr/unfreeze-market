@@ -22,7 +22,7 @@ server-only CoinGecko Pro client it uses.
 | tick | Kamino reserve price in use, its last update time and slot, for every stock reserve in xStocks, Sentora xStocks, Opening Bell and STRCx | klend Reserve accounts via `getMultipleAccounts` |
 | tick | Jupiter Lend stock vault oracle price (raw, operate, liquidate), oracle timestamp, oracle sources, risk parameters | `GET lite-api.jup.ag/lend/v1/borrow/vaults` |
 | tick | Shadow price per asset (method `recorder-v1`), band, grade, source count, oracle price and gap | computed, see below |
-| live | Swaps on deep Solana pools (reserve at or above $250k), aggregated per pool per minute: count, volume, VWAP, last price, last trade time | WebSocket `OnchainTrade` |
+| live | Swaps on the deepest Solana pool of each asset (reserve at or above $250k), aggregated per pool per minute: count, volume, VWAP, last price, last trade time; pauses for the rest of the UTC day after `WS_DAILY_MSG_CAP` (100k) messages | WebSocket `OnchainTrade` |
 | 5 min | Treasury companies: amount per share, m_nav, asset value per share | `/public_treasury/{entity}` |
 | 10 min | Kamino open loans (obligations with a borrow) in the four markets: deposits, borrows, values, borrow limit and liquidation limit as of their last refresh | klend Obligation accounts via `getProgramAccounts` |
 | 10 min | Token-2022 Scaled UI multiplier of every wrapper mint, with the pending multiplier and its effective time | mint accounts, jsonParsed |
@@ -111,7 +111,8 @@ pnpm --filter @unfreeze/recorder start  # loop + API on :8080
 
 Optional env: `SOLANA_RPC_URL` (default public mainnet RPC), `PORT`, `OFF_HOURS_EVERY_MIN` (5),
 `LOANS_EVERY_MIN` (10), `JUP_LOANS_EVERY_MIN` (30), `CREDIT_FLOOR` (60000), `ENABLE_WS` (1),
-`WS_MIN_RESERVE_USD` (250000), `POOL_MIN_RESERVE_USD` (25000), `CG_RATE_PER_MIN` (300).
+`WS_MIN_RESERVE_USD` (250000), `WS_DAILY_MSG_CAP` (100000), `POOL_MIN_RESERVE_USD` (25000),
+`CG_RATE_PER_MIN` (300).
 
 Deploy: `railway up -s recorder` from the repo root (builds `apps/recorder/Dockerfile` through
 `RAILWAY_DOCKERFILE_PATH`). `COINGECKO_API_KEY` and `DATABASE_URL` (`${{Postgres.DATABASE_URL}}`)
@@ -124,7 +125,7 @@ are set on the service. The database has no public proxy; other services read it
 | Freeze window (every minute) | 13 tickers + 13 perps + ~4 pool batches + 1 token price + 1 coin price, about 32 | about 46k |
 | Off hours (every 5 minutes) | same per tick | about 9k |
 | Background | discovery about 60 every 30 min, treasury 3 every 5 min, `/key` hourly | about 4k |
-| WebSocket | `OnchainTrade` on about 30 deep pools, 0.1 credit a message | a few thousand |
+| WebSocket | `OnchainTrade` on the deepest pool per asset, 0.1 credit a message; capped at 100k messages a day | at most 10k |
 
 One weekend window (about 63 hours) costs about 125k credits; a weekday about 13k. The key has
 500k a month. The spec's "12 assets about 35k calls a day" covers tickers and perps only; pools

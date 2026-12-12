@@ -72,6 +72,8 @@ export interface RecorderEnv {
   wsMinReserveUsd: number;
   /** Pools at or above this reserve are polled every tick. */
   poolMinReserveUsd: number;
+  /** WebSocket messages per UTC day before the stream pauses (0.1 credit each). */
+  wsDailyMsgCap: number;
   ratePerMinute: number;
 }
 
@@ -93,6 +95,7 @@ export function readEnv(env: Record<string, string | undefined> = process.env): 
     enableWs: env.ENABLE_WS !== "0",
     wsMinReserveUsd: Number(env.WS_MIN_RESERVE_USD || 250_000),
     poolMinReserveUsd: Number(env.POOL_MIN_RESERVE_USD || 25_000),
+    wsDailyMsgCap: Number(env.WS_DAILY_MSG_CAP || 100_000),
     ratePerMinute: Number(env.CG_RATE_PER_MIN || 300),
   };
 }

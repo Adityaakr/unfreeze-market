@@ -108,10 +108,27 @@ export class Recorder {
     this.ensureStream();
   }
 
+  private wsDay = "";
+  private wsDayMessages = 0;
+
+  /**
+   * OnchainTrade bills 0.1 credit a message and busy xStocks pools send ~900 a minute together, so
+   * stream only the deepest pool per asset and stop for the rest of the UTC day at WS_DAILY_MSG_CAP.
+   */
   private ensureStream(): void {
     if (!this.env.enableWs) return;
-    // OnchainTrade bills 0.1 credit per trade message: stream only the deep pools that carry shadow weight.
-    const pools = [...new Set([...this.assets.values()].flatMap((a) => a.pools.filter((p) => (p.reserveUsd ?? 0) >= this.env.wsMinReserveUsd).map((p) => p.pool)))].sort().slice(0, 100);
+    const day = new Date().toISOString().slice(0, 10);
+    if (day !== this.wsDay) {
+      this.wsDay = day;
+      this.wsDayMessages = 0;
+      if (this.wsState.startsWith("paused")) this.wsPools = "";
+    }
+    if (this.wsDayMessages >= this.env.wsDailyMsgCap) return;
+    const pools = [...this.assets.values()]
+      .map((a) => [...a.pools].sort((x, y) => (y.reserveUsd ?? 0) - (x.reserveUsd ?? 0))[0])
+      .filter((p): p is NonNullable<typeof p> => !!p && (p.reserveUsd ?? 0) >= this.env.wsMinReserveUsd)
+      .map((p) => p.pool)
+      .sort();
     const key = pools.join(",");
     if (key === this.wsPools || pools.length === 0) return;
     this.wsPools = key;
@@ -121,9 +138,13 @@ export class Recorder {
       subscriptions: [subs.trades("solana", pools)],
       onEvent: (e) => {
         if ("c" in e && e.c === "G2") this.trades.add(e as WsTrade);
+        if (++this.wsDayMessages >= this.env.wsDailyMsgCap) {
+          this.stream?.stop();
+          this.wsState = "paused:daily-cap";
+        }
       },
-      onStatus: (s) => {
-        this.wsState = `${s.state}${s.detail ? `:${s.detail}` : ""}`;
+      onStatus: (st) => {
+        if (!this.wsState.startsWith("paused")) this.wsState = `${st.state}${st.detail ? `:${st.detail}` : ""}`;
       },
     });
     this.stream.start();
@@ -197,6 +218,7 @@ export class Recorder {
 
     if (Date.now() - this.lastDiscovery > DISCOVERY_EVERY_MS || this.assets.size === 0) await this.discover(errors);
     const aggregates = this.lastDiscovery >= started ? this.aggregates : [];
+    this.ensureStream();
     const tasks: Promise<unknown>[] = [];
     if (Date.now() - this.lastMultipliers > MULTIPLIER_EVERY_MS) tasks.push(this.refreshMultipliers(minute, errors));
     if (Date.now() - this.lastTreasury > TREASURY_EVERY_MS) tasks.push(this.refreshTreasury(errors));
@@ -502,7 +524,7 @@ export class Recorder {
       assets: [...this.assets.values()].map((a) => ({ asset: a.asset, mints: a.solanaTokens.length, pools: a.pools.length })),
       kaminoReserves: this.reserves.length,
       multipliers: this.multipliers.size,
-      ws: { state: this.wsState, messages: this.stream?.messages ?? 0, trades: this.trades.total, pools: this.wsPools ? this.wsPools.split(",").length : 0 },
+      ws: { state: this.wsState, messagesToday: this.wsDayMessages, dailyCap: this.env.wsDailyMsgCap, trades: this.trades.total, pools: this.wsPools ? this.wsPools.split(",").length : 0 },
       coingecko: { calls: this.cg.http.stats.total, failed: this.cg.http.stats.failed, retries: this.cg.http.stats.retries, inLastMinute: this.cg.http.inWindow(), remainingMonthly: this.remaining },
       rpcCalls: this.rpc.calls,
       jupiterLoans: { ...this.jupLoans, running: this.jupLoansRunning },
