@@ -58,3 +58,9 @@ export const findPositionPda = (
     [utf8("position"), Uint8Array.from(addr.encode(pool)), Uint8Array.from(addr.encode(owner))],
     program,
   );
+
+const BPF_LOADER_UPGRADEABLE = "BPFLoaderUpgradeab1e11111111111111111111111" as Address;
+
+/** The program's ProgramData account (holds the upgrade authority init_pool checks). */
+export const findProgramDataPda = (program = GAP_COVER_PROGRAM_ADDRESS) =>
+  pda([Uint8Array.from(addr.encode(program))], BPF_LOADER_UPGRADEABLE);

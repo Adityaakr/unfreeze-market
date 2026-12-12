@@ -56,4 +56,16 @@ pub enum CoverError {
     NothingToClaim,
     #[msg("Claim window still open for an unpaid in-the-money policy")]
     ClaimWindowOpen,
+    #[msg("Too late: the market has reopened")]
+    TooLate,
+    #[msg("Signer is not the program's upgrade authority")]
+    NotUpgradeAuthority,
+    #[msg("Pool has no underwriters")]
+    EmptyPool,
+    #[msg("Payout must go to a token account owned by the policy's buyer")]
+    WrongDestination,
+    #[msg("A series can be voided only two days after its settlement time")]
+    VoidTooEarly,
+    #[msg("Deposits are closed while a series is frozen or has unresolved policies")]
+    DepositsClosed,
 }

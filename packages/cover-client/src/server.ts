@@ -215,7 +215,8 @@ export async function issueQuote(input: {
   if (!(input.widthBps > 0 && input.strikeBps >= 0 && input.strikeBps + input.widthBps <= BPS)) {
     throw new QuoteRefused("strike and width must satisfy 0 < width, strike + width <= 100%");
   }
-  if (series.status === "settled" || now >= Number(series.settleTs))
+  if (pool.totalShares === 0n) throw new QuoteRefused("the pool has no underwriters");
+  if ((series.status !== "open" && series.status !== "frozen") || now >= Number(series.settleTs))
     throw new QuoteRefused("this series no longer sells cover");
   const room = capacity(pool, series.stock);
   if (maxPayout(input.notional, input.widthBps) > room.maxNewPayout) {

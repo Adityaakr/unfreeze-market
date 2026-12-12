@@ -7,6 +7,8 @@ pub type Stock = [u8; 8];
 
 pub const MAX_STOCKS: usize = 8;
 pub const BPS: u64 = 10_000;
+/// How long after its settlement time a stuck series can be voided.
+pub const VOID_GRACE_SECS: i64 = 2 * 86_400;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace, Debug, PartialEq, Eq)]
 pub struct StockCap {
@@ -32,8 +34,10 @@ pub struct Pool {
     pub total_shares: u64,
     /// Sum of max payouts of every policy not yet claimed or expired.
     pub locked: u64,
-    /// Series between mark_freeze and settle_series. Withdrawals need zero.
-    pub frozen_series: u32,
+    /// Series frozen, or settled/void with policies not yet claimed or expired.
+    /// Deposits and withdrawals need zero, so nobody enters or leaves at a share
+    /// price that ignores a known outcome.
+    pub active_series: u32,
     pub lockup_secs: i64,
     /// Seconds after settlement an in-the-money policy may still be claimed before expire.
     pub claim_window_secs: i64,
@@ -79,6 +83,8 @@ pub enum SeriesStatus {
     Frozen,
     /// Settlement price recorded; policies claim or expire.
     Settled,
+    /// Cancelled by the admin after the settler failed to act; policies are refunded their premium.
+    Void,
 }
 
 #[account]
@@ -140,9 +146,14 @@ pub struct Policy {
 }
 
 impl Policy {
-    /// N * min(max(drop - K, 0), W) with drop measured against the reference close.
+    /// N * min(max(drop - K, 0), W) with drop measured against the reference close;
+    /// the premium back if the series was voided.
     pub fn payout_for(&self, series: &Series) -> u64 {
-        payout(self.notional, self.strike_bps, self.width_bps, series.drop_ppb())
+        match series.status {
+            SeriesStatus::Settled => payout(self.notional, self.strike_bps, self.width_bps, series.drop_ppb()),
+            SeriesStatus::Void => self.premium,
+            _ => 0,
+        }
     }
 }
 

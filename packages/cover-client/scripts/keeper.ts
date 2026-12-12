@@ -19,7 +19,13 @@ let last: { at: string; results: KeeperResult[]; error?: string } = { at: "never
 function log(r: KeeperResult) {
   const a = r.action;
   const what =
-    a.kind === "wait" ? `wait (${a.reason})` : `${a.kind} at ${fmtUsd6(a.price)} from ${a.source}`;
+    a.kind === "wait"
+      ? `wait (${a.reason})`
+      : a.kind === "claim"
+        ? `claim ${fmtUsd6(a.amount)} USDC for policy ${a.policy}`
+        : a.kind === "expire"
+          ? `expire policy ${a.policy}`
+          : `${a.kind} at ${fmtUsd6(a.price)} from ${a.source}`;
   const how = r.signature ? explorer(r.signature) : (r.error ?? "");
   console.log(`${new Date().toISOString()} ${a.stock} ${a.series}: ${what} ${how}`);
 }

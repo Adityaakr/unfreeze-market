@@ -28,11 +28,12 @@ export function maxPayout(notional: bigint, widthBps: number): bigint {
   return (notional * BigInt(widthBps)) / 10_000n;
 }
 
-/** What a settled policy pays (0 before settlement). */
+/** What a settled policy pays (0 before settlement; the premium back if the series was voided). */
 export function policyPayout(
-  policy: Pick<Policy, "notional" | "strikeBps" | "widthBps">,
+  policy: Pick<Policy, "notional" | "strikeBps" | "widthBps" | "premium">,
   series: Series,
 ): bigint {
+  if (series.status === "void") return policy.premium;
   if (series.status !== "settled") return 0n;
   return payout(
     policy.notional,

@@ -2,7 +2,8 @@ import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 
 import type { Series, WithAddress } from "../src";
-import { planKeeperActions, type OraclePrice } from "../src/keeper";
+import type { Policy } from "../src";
+import { planKeeperActions, planPolicyActions, type OraclePrice } from "../src/keeper";
 import { usdToMicro } from "../src/oracle";
 
 const FREEZE = 1_000_000;
@@ -96,4 +97,40 @@ it("converts oracle decimals to micro-USD, half up", () => {
   expect(usdToMicro("127.47")).toBe(127_470_000n);
   expect(usdToMicro("268.8349995")).toBe(268_835_000n);
   expect(usdToMicro("60")).toBe(60_000_000n);
+});
+
+describe("planPolicyActions", () => {
+  const policy = (n: number, strikeBps: number, claimed = false): WithAddress<Policy> => ({
+    address: addr(n),
+    pool: addr(99),
+    series: addr(1),
+    buyer: addr(n + 50),
+    nonce: BigInt(n),
+    notional: 10_000_000_000n,
+    strikeBps,
+    widthBps: 1000,
+    premium: 40_000_000n,
+    maxPayout: 1_000_000_000n,
+    claimed,
+    payout: 0n,
+    boughtAt: 0n,
+    bump: 255,
+  });
+  const settled = { ...series("NVDA", "settled", 1), settlementPrice: 108_349_500n }; // -15%
+
+  it("claims winners, expires everything, ignores unsettled series", () => {
+    const ps = [policy(2, 1000), policy(3, 2000), policy(4, 500, true)];
+    expect(planPolicyActions(settled, ps)).toEqual([
+      { policy: addr(2), buyer: addr(52), claim: 500_000_000n, expire: true },
+      { policy: addr(3), buyer: addr(53), claim: null, expire: true },
+      { policy: addr(4), buyer: addr(54), claim: null, expire: true },
+    ]);
+    expect(planPolicyActions(series("NVDA", "frozen", 1), ps)).toEqual([]);
+  });
+
+  it("refunds premiums on a void series", () => {
+    expect(planPolicyActions(series("NVDA", "void", 1), [policy(2, 1000)])[0]?.claim).toBe(
+      40_000_000n,
+    );
+  });
 });

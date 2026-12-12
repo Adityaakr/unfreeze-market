@@ -62,8 +62,11 @@ fn full_weekend_lifecycle() {
 
     env.warp_to(FREEZE);
     env.mark_freeze(series, REF).unwrap();
-    assert_eq!(env.pool_state().frozen_series, 1);
+    assert_eq!(env.pool_state().active_series, 1);
     expect_err(env.withdraw(&uw, uw_ta, USDC), "SeriesFrozen");
+    // Nobody can buy into the pool while the outcome is forming either.
+    let (late, late_ta) = env.user(1_000 * USDC);
+    expect_err(env.deposit(&late, late_ta, 1_000 * USDC), "DepositsClosed");
 
     // Buying during the weekend still works (the quote prices it).
     let (b2, b2_ta) = env.user(100 * USDC);
@@ -80,7 +83,9 @@ fn full_weekend_lifecycle() {
     let s = env.series_state(&series);
     assert_eq!(s.status, SeriesStatus::Settled);
     assert_eq!(s.drop_ppb(), 150_000_000);
-    assert_eq!(env.pool_state().frozen_series, 0);
+    // Settled, but policies are unpaid: the pool stays locked so nobody exits at a stale share price.
+    assert_eq!(env.pool_state().active_series, 1);
+    expect_err(env.withdraw(&uw, uw_ta, USDC), "SeriesFrozen");
     expect_err(env.buy(&b2, b2_ta, series, BuyCoverArgs { expiry: SETTLE + 600, nonce: 8, ..a2 }), "SalesClosed");
 
     env.claim(&buyer, series, policy, buyer_ta).unwrap();
@@ -94,9 +99,12 @@ fn full_weekend_lifecycle() {
     assert_eq!(p.capital, 20_045 * USDC - 500 * USDC);
     assert_eq!(p.locked, 100 * USDC); // b2's policy still open
 
-    // b2 is in the money too; claims 50.
-    env.claim(&b2, series, p2, b2_ta).unwrap();
+    // b2 is in the money too; a keeper claims its 50 for it, into b2's account.
+    let (keeper, keeper_ta) = env.user(0);
+    expect_err(env.claim(&keeper, series, p2, keeper_ta), "WrongDestination");
+    env.claim(&keeper, series, p2, b2_ta).unwrap();
     assert_eq!(env.balance(&b2_ta), 145 * USDC);
+    assert_eq!(env.pool_state().active_series, 0);
 
     // Claimed policies close and refund rent to the buyer; anyone may crank it.
     let (cranker, _) = env.user(0);
@@ -325,8 +333,9 @@ fn claim_and_expire_paths() {
     env.settle(series, 144_000_000).unwrap(); // -20%: itm pays full width, otm pays 0
 
     expect_err(env.claim(&otm, series, p_otm, otm_ta), "NothingToClaim");
-    // Only the buyer can claim, and only to wherever the buyer signs for.
-    expect_err(env.claim(&cranker, series, p_itm, itm_ta), "ConstraintHasOne");
+    // Anyone can push a claim, but only into the buyer's own token account.
+    let cranker_ta = env.token_account(&cranker.pubkey(), 0);
+    expect_err(env.claim(&cranker, series, p_itm, cranker_ta), "WrongDestination");
     // Rent goes back to the buyer, not the cranker.
     expect_err(env.expire(&cranker, series, p_otm, cranker.pubkey()), "ConstraintHasOne");
 
@@ -345,7 +354,70 @@ fn claim_and_expire_paths() {
     let p = env.pool_state();
     assert_eq!(p.locked, 0);
     assert_eq!(p.capital, capital);
+    assert_eq!(p.active_series, 0);
     assert_eq!(env.series_state(&series).locked, 0);
+}
+
+#[test]
+fn void_refunds_premiums_when_the_settler_never_acts() {
+    let mut env = Env::new();
+    let (uw, uw_ta) = funded(&mut env, 20_000 * USDC);
+    let series = env.open_series(NVDA, FREEZE, SETTLE).unwrap();
+    let (buyer, ta) = env.user(1_000 * USDC);
+    let policy = env.buy(&buyer, ta, series, args(1)).unwrap();
+    env.warp_to(FREEZE);
+    env.mark_freeze(series, REF).unwrap();
+    // The settler disappears. Withdrawals stay blocked until the admin voids the series.
+    let admin = env.admin.insecure_clone();
+    env.warp_to(SETTLE + 86_400);
+    expect_err(env.void_series(&admin, series), "VoidTooEarly");
+    env.warp_to(SETTLE + 2 * 86_400);
+    let (mallory, _) = env.user(0);
+    expect_err(env.void_series(&mallory, series), "NotAdmin");
+    env.void_series(&admin, series).unwrap();
+    assert_eq!(env.series_state(&series).status, SeriesStatus::Void);
+    expect_err(env.withdraw(&uw, uw_ta, USDC), "SeriesFrozen");
+    // The policy gets its premium back; the pool unlocks.
+    let (keeper, _) = env.user(0);
+    env.claim(&keeper, series, policy, ta).unwrap();
+    assert_eq!(env.balance(&ta), 1_000 * USDC);
+    assert_eq!(env.pool_state().active_series, 0);
+    let shares = env.position_state(&uw.pubkey()).shares;
+    env.withdraw(&uw, uw_ta, shares).unwrap();
+    assert_eq!(env.balance(&uw_ta), 20_000 * USDC);
+
+    // A series never frozen can be voided too, and one with no policies unlocks at once.
+    let empty = env.open_series(TSLA, SETTLE, SETTLE + 1_000).unwrap();
+    env.warp_to(SETTLE + 1_000 + 2 * 86_400);
+    env.void_series(&admin, empty).unwrap();
+    assert_eq!(env.pool_state().active_series, 0);
+}
+
+#[test]
+fn late_freeze_and_empty_pool_and_rogue_init_are_refused() {
+    let mut env = Env::new();
+    let series = env.open_series(NVDA, FREEZE, SETTLE).unwrap();
+    // No underwriters: no cover, even if the premium would cover the payout.
+    let (buyer, ta) = env.user(10_000 * USDC);
+    expect_err(env.buy(&buyer, ta, series, BuyCoverArgs { premium: 2_000 * USDC, ..args(1) }), "EmptyPool");
+    // The reference close cannot be set after the market reopens.
+    env.warp_to(SETTLE);
+    expect_err(env.mark_freeze(series, REF), "TooLate");
+
+    // Only the program's upgrade authority can create a pool.
+    let mut env = Env::new();
+    let (mallory, _) = env.user(0);
+    env.mint = {
+        let m = solana_keypair::Keypair::new().pubkey();
+        let mut a = env.svm.get_account(&env.mint).unwrap();
+        a.lamports += 1;
+        env.svm.set_account(m, a).unwrap();
+        m
+    };
+    env.pool = common::pda(&[b"pool", env.mint.as_ref()]);
+    env.vault = common::pda(&[b"vault", env.pool.as_ref()]);
+    expect_err(env.init_pool_as(&mallory), "NotUpgradeAuthority");
+    env.init_pool().unwrap();
 }
 
 #[test]

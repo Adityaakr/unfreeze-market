@@ -51,7 +51,7 @@ export async function buildBuyCoverTransaction(
   return buildUnsignedTransaction(rpc, buyer, ixs);
 }
 
-/** Claim a settled in-the-money policy into the buyer's USDC ATA. */
+/** Claim a settled in-the-money policy into the buyer's USDC ATA (the keeper usually does this first). */
 export async function buildClaimTransaction(
   rpc: CoverRpc,
   input: { buyer: Address; pool: Address; series: Address; policy: Address; usdcMint: Address },
@@ -62,6 +62,6 @@ export async function buildClaimTransaction(
     tokenProgram: TOKEN_PROGRAM_ADDRESS,
   });
   return buildUnsignedTransaction(rpc, input.buyer, [
-    await getClaimInstruction({ ...input, destination }),
+    await getClaimInstruction({ ...input, claimer: input.buyer, destination }),
   ]);
 }

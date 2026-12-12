@@ -27,6 +27,11 @@ pub const TSLA: [u8; 8] = *b"TSLA\0\0\0\0";
 pub const LOCKUP: i64 = 3_600;
 pub const CLAIM_WINDOW: i64 = 7 * 86_400;
 pub const SYSVAR_IX: Pubkey = solana_instructions_sysvar::ID;
+pub const BPF_UPGRADEABLE: Pubkey = anchor_lang::solana_program::bpf_loader_upgradeable::ID;
+
+pub fn program_data() -> Pubkey {
+    Pubkey::find_program_address(&[gap_cover::ID.as_ref()], &BPF_UPGRADEABLE).0
+}
 
 pub fn pda(seeds: &[&[u8]]) -> Pubkey {
     Pubkey::find_program_address(seeds, &gap_cover::ID).0
@@ -65,6 +70,8 @@ impl Env {
             pool: Pubkey::default(),
             vault: Pubkey::default(),
         };
+        let admin_pk = env.admin.pubkey();
+        env.set_upgrade_authority(admin_pk);
         env.mint = env.new_mint();
         env.pool = pda(&[b"pool", env.mint.as_ref()]);
         env.vault = pda(&[b"vault", env.pool.as_ref()]);
@@ -72,6 +79,15 @@ impl Env {
         env.set_cap(NVDA, 50_000 * USDC).unwrap();
         env.set_cap(TSLA, 1_000 * USDC).unwrap();
         env
+    }
+
+    /// LiteSVM deploys with no upgrade authority; give it one, as a real
+    /// deploy has, by rewriting the ProgramData header.
+    pub fn set_upgrade_authority(&mut self, who: Pubkey) {
+        let mut a = self.svm.get_account(&program_data()).unwrap();
+        a.data[12] = 1;
+        a.data[13..45].copy_from_slice(who.as_ref());
+        self.svm.set_account(program_data(), a).unwrap();
     }
 
     pub fn quote_pubkey(&self) -> Pubkey {
@@ -197,12 +213,19 @@ impl Env {
     // -- instructions ----------------------------------------------------------
 
     pub fn init_pool(&mut self) -> Result<(), String> {
+        let a = self.admin.insecure_clone();
+        self.init_pool_as(&a)
+    }
+
+    pub fn init_pool_as(&mut self, who: &Keypair) -> Result<(), String> {
         let i = Env::ix(
             acc::InitPool {
-                admin: self.admin.pubkey(),
+                admin: who.pubkey(),
                 usdc_mint: self.mint,
                 pool: self.pool,
                 vault: self.vault,
+                program: gap_cover::ID,
+                program_data: program_data(),
                 token_program: spl_token::ID,
                 system_program: anchor_lang::system_program::ID,
             },
@@ -215,8 +238,7 @@ impl Env {
                 },
             },
         );
-        let a = self.admin.insecure_clone();
-        self.send(&[i], &[&a])
+        self.send(&[i], &[who])
     }
 
     pub fn set_cap_as(&mut self, who: &Keypair, stock: [u8; 8], cap: u64) -> Result<(), String> {
@@ -336,10 +358,11 @@ impl Env {
         Ok(self.policy(&series, &buyer.pubkey(), args.nonce))
     }
 
-    pub fn claim(&mut self, buyer: &Keypair, series: Pubkey, policy: Pubkey, destination: Pubkey) -> Result<(), String> {
+    /// Anyone may send a claim; the payout must go to the buyer's token account.
+    pub fn claim(&mut self, claimer: &Keypair, series: Pubkey, policy: Pubkey, destination: Pubkey) -> Result<(), String> {
         let i = Env::ix(
             acc::Claim {
-                buyer: buyer.pubkey(),
+                claimer: claimer.pubkey(),
                 pool: self.pool,
                 series,
                 policy,
@@ -350,7 +373,12 @@ impl Env {
             },
             ix::Claim {},
         );
-        self.send(&[i], &[buyer])
+        self.send(&[i], &[claimer])
+    }
+
+    pub fn void_series(&mut self, who: &Keypair, series: Pubkey) -> Result<(), String> {
+        let i = Env::ix(acc::VoidSeries { admin: who.pubkey(), pool: self.pool, series }, ix::VoidSeries {});
+        self.send(&[i], &[who])
     }
 
     pub fn expire(&mut self, cranker: &Keypair, series: Pubkey, policy: Pubkey, buyer: Pubkey) -> Result<(), String> {

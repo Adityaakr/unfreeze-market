@@ -49,7 +49,7 @@ pub mod gap_cover {
         p.capital = 0;
         p.total_shares = 0;
         p.locked = 0;
-        p.frozen_series = 0;
+        p.active_series = 0;
         p.lockup_secs = args.lockup_secs;
         p.claim_window_secs = args.claim_window_secs;
         p.caps = [StockCap::default(); MAX_STOCKS];
@@ -86,6 +86,7 @@ pub mod gap_cover {
 
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         require!(amount > 0, CoverError::ZeroAmount);
+        require!(ctx.accounts.pool.active_series == 0, CoverError::DepositsClosed);
         let now = Clock::get()?.unix_timestamp;
         let shares = ctx.accounts.pool.shares_for_deposit(amount)?;
         require!(shares > 0, CoverError::ZeroAmount);
@@ -125,7 +126,7 @@ pub mod gap_cover {
         require!(pos.shares >= shares, CoverError::InsufficientShares);
         require!(now >= pos.lockup_end, CoverError::LockedUp);
         let p = &ctx.accounts.pool;
-        require!(p.frozen_series == 0, CoverError::SeriesFrozen);
+        require!(p.active_series == 0, CoverError::SeriesFrozen);
         let amount = p.amount_for_shares(shares)?;
         require!(amount <= p.free_capital(), CoverError::CapitalLocked);
         pay_from_vault(
@@ -174,10 +175,11 @@ pub mod gap_cover {
         let s = &mut ctx.accounts.series;
         require!(s.status == SeriesStatus::Open, CoverError::WrongSeriesState);
         require!(now >= s.freeze_ts, CoverError::TooEarly);
+        require!(now < s.settle_ts, CoverError::TooLate);
         s.reference_close = reference_close;
         s.status = SeriesStatus::Frozen;
         let p = &mut ctx.accounts.pool;
-        p.frozen_series = p.frozen_series.checked_add(1).ok_or(CoverError::Overflow)?;
+        p.active_series = p.active_series.checked_add(1).ok_or(CoverError::Overflow)?;
         emit!(SeriesFrozen { series: s.key(), reference_close });
         Ok(())
     }
@@ -193,13 +195,41 @@ pub mod gap_cover {
         s.status = SeriesStatus::Settled;
         s.settled_at = now;
         let p = &mut ctx.accounts.pool;
-        p.frozen_series = p.frozen_series.saturating_sub(1);
+        if s.locked == 0 {
+            // Nothing left to resolve; otherwise the last claim or expire releases it.
+            p.active_series = p.active_series.saturating_sub(1);
+        }
         emit!(SeriesSettled {
             series: s.key(),
             reference_close: s.reference_close,
             settlement_price,
             drop_ppb: s.drop_ppb(),
         });
+        Ok(())
+    }
+
+    /// Escape hatch when the settler never acts: two days after the settlement
+    /// time the admin can void an open or frozen series. Its policies then
+    /// claim their premium back and the pool unlocks.
+    pub fn void_series(ctx: Context<VoidSeries>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let s = &mut ctx.accounts.series;
+        require!(
+            s.status == SeriesStatus::Open || s.status == SeriesStatus::Frozen,
+            CoverError::WrongSeriesState
+        );
+        let grace_end = s.settle_ts.checked_add(VOID_GRACE_SECS).ok_or(CoverError::Overflow)?;
+        require!(now >= grace_end, CoverError::VoidTooEarly);
+        let p = &mut ctx.accounts.pool;
+        if s.status == SeriesStatus::Open {
+            p.active_series = p.active_series.checked_add(1).ok_or(CoverError::Overflow)?;
+        }
+        s.status = SeriesStatus::Void;
+        s.settled_at = now;
+        if s.locked == 0 {
+            p.active_series = p.active_series.saturating_sub(1);
+        }
+        emit!(SeriesVoided { series: s.key() });
         Ok(())
     }
 
@@ -214,7 +244,11 @@ pub mod gap_cover {
         );
         require!(now <= args.expiry, CoverError::QuoteExpired);
         let series = &ctx.accounts.series;
-        require!(series.status != SeriesStatus::Settled, CoverError::SalesClosed);
+        require!(
+            series.status == SeriesStatus::Open || series.status == SeriesStatus::Frozen,
+            CoverError::SalesClosed
+        );
+        require!(ctx.accounts.pool.total_shares > 0, CoverError::EmptyPool);
         require!(now < series.settle_ts, CoverError::SalesClosed);
 
         let msg = quote::quote_message(
@@ -299,9 +333,15 @@ pub mod gap_cover {
         Ok(())
     }
 
+    /// Pay a settled policy into a token account of its buyer. Anyone may send
+    /// it (the keeper does, right after settlement), so payouts and the pool's
+    /// unlock do not wait on buyers.
     pub fn claim(ctx: Context<Claim>) -> Result<()> {
         let s = &ctx.accounts.series;
-        require!(s.status == SeriesStatus::Settled, CoverError::WrongSeriesState);
+        require!(
+            s.status == SeriesStatus::Settled || s.status == SeriesStatus::Void,
+            CoverError::WrongSeriesState
+        );
         let pol = &ctx.accounts.policy;
         require!(!pol.claimed, CoverError::AlreadyClaimed);
         let amount = pol.payout_for(s);
@@ -333,7 +373,10 @@ pub mod gap_cover {
     pub fn expire(ctx: Context<Expire>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let s = &ctx.accounts.series;
-        require!(s.status == SeriesStatus::Settled, CoverError::WrongSeriesState);
+        require!(
+            s.status == SeriesStatus::Settled || s.status == SeriesStatus::Void,
+            CoverError::WrongSeriesState
+        );
         let pol = &ctx.accounts.policy;
         if !pol.claimed {
             if pol.payout_for(s) > 0 {
@@ -356,6 +399,10 @@ fn release(pool: &mut Pool, series: &mut Series, max: u64) -> Result<()> {
     pool.caps[i].exposure = pool.caps[i].exposure.saturating_sub(max);
     pool.locked = pool.locked.checked_sub(max).ok_or(CoverError::Overflow)?;
     series.locked = series.locked.checked_sub(max).ok_or(CoverError::Overflow)?;
+    if series.locked == 0 {
+        // Last open policy of a settled or void series: the pool unlocks.
+        pool.active_series = pool.active_series.saturating_sub(1);
+    }
     Ok(())
 }
 
@@ -409,8 +456,21 @@ pub struct InitPool<'info> {
         token::authority = pool,
     )]
     pub vault: Box<Account<'info, TokenAccount>>,
+    #[account(constraint = program.programdata_address()? == Some(program_data.key()) @ CoverError::NotUpgradeAuthority)]
+    pub program: Program<'info, crate::program::GapCover>,
+    #[account(constraint = program_data.upgrade_authority_address == Some(admin.key()) @ CoverError::NotUpgradeAuthority)]
+    pub program_data: Box<Account<'info, ProgramData>>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct VoidSeries<'info> {
+    pub admin: Signer<'info>,
+    #[account(mut, has_one = admin @ CoverError::NotAdmin)]
+    pub pool: Box<Account<'info, Pool>>,
+    #[account(mut, has_one = pool)]
+    pub series: Box<Account<'info, Series>>,
 }
 
 #[derive(Accounts)]
@@ -522,17 +582,21 @@ pub struct BuyCover<'info> {
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
-    pub buyer: Signer<'info>,
+    pub claimer: Signer<'info>,
     #[account(mut, has_one = usdc_mint, has_one = vault)]
     pub pool: Box<Account<'info, Pool>>,
     #[account(mut, has_one = pool)]
     pub series: Box<Account<'info, Series>>,
-    #[account(mut, has_one = pool, has_one = series, has_one = buyer)]
+    #[account(mut, has_one = pool, has_one = series)]
     pub policy: Box<Account<'info, Policy>>,
     pub usdc_mint: Box<Account<'info, Mint>>,
     #[account(mut)]
     pub vault: Box<Account<'info, TokenAccount>>,
-    #[account(mut, token::mint = usdc_mint)]
+    #[account(
+        mut,
+        token::mint = usdc_mint,
+        constraint = destination.owner == policy.buyer @ CoverError::WrongDestination,
+    )]
     pub destination: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
 }
@@ -590,6 +654,11 @@ pub struct SeriesSettled {
     pub reference_close: u64,
     pub settlement_price: u64,
     pub drop_ppb: u64,
+}
+
+#[event]
+pub struct SeriesVoided {
+    pub series: Pubkey,
 }
 
 #[event]

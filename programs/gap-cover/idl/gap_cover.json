@@ -88,12 +88,16 @@
     },
     {
       "name": "claim",
+      "docs": [
+        "Pay a settled policy into a token account of its buyer. Anyone may send",
+        "it (the keeper does, right after settlement), so payouts and the pool's",
+        "unlock do not wait on buyers."
+      ],
       "discriminator": [62, 198, 214, 193, 213, 159, 108, 210],
       "accounts": [
         {
-          "name": "buyer",
-          "signer": true,
-          "relations": ["policy"]
+          "name": "claimer",
+          "signer": true
         },
         {
           "name": "pool",
@@ -265,6 +269,13 @@
               }
             ]
           }
+        },
+        {
+          "name": "program",
+          "address": "8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc"
+        },
+        {
+          "name": "program_data"
         },
         {
           "name": "token_program",
@@ -457,6 +468,32 @@
       ]
     },
     {
+      "name": "void_series",
+      "docs": [
+        "Escape hatch when the settler never acts: two days after the settlement",
+        "time the admin can void an open or frozen series. Its policies then",
+        "claim their premium back and the pool unlocks."
+      ],
+      "discriminator": [166, 121, 101, 68, 174, 18, 57, 34],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": ["pool"]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "relations": ["series"]
+        },
+        {
+          "name": "series",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "withdraw",
       "discriminator": [183, 18, 70, 156, 148, 109, 161, 34],
       "accounts": [
@@ -562,6 +599,10 @@
     {
       "name": "SeriesSettled",
       "discriminator": [119, 185, 208, 158, 40, 59, 197, 235]
+    },
+    {
+      "name": "SeriesVoided",
+      "discriminator": [98, 41, 248, 229, 32, 6, 107, 60]
     },
     {
       "name": "Withdrawn",
@@ -703,6 +744,36 @@
       "code": 6026,
       "name": "ClaimWindowOpen",
       "msg": "Claim window still open for an unpaid in-the-money policy"
+    },
+    {
+      "code": 6027,
+      "name": "TooLate",
+      "msg": "Too late: the market has reopened"
+    },
+    {
+      "code": 6028,
+      "name": "NotUpgradeAuthority",
+      "msg": "Signer is not the program's upgrade authority"
+    },
+    {
+      "code": 6029,
+      "name": "EmptyPool",
+      "msg": "Pool has no underwriters"
+    },
+    {
+      "code": 6030,
+      "name": "WrongDestination",
+      "msg": "Payout must go to a token account owned by the policy's buyer"
+    },
+    {
+      "code": 6031,
+      "name": "VoidTooEarly",
+      "msg": "A series can be voided only two days after its settlement time"
+    },
+    {
+      "code": 6032,
+      "name": "DepositsClosed",
+      "msg": "Deposits are closed while a series is frozen or has unresolved policies"
     }
   ],
   "types": [
@@ -972,8 +1043,12 @@
             "type": "u64"
           },
           {
-            "name": "frozen_series",
-            "docs": ["Series between mark_freeze and settle_series. Withdrawals need zero."],
+            "name": "active_series",
+            "docs": [
+              "Series frozen, or settled/void with policies not yet claimed or expired.",
+              "Deposits and withdrawals need zero, so nobody enters or leaves at a share",
+              "price that ignores a known outcome."
+            ],
             "type": "u32"
           },
           {
@@ -1169,6 +1244,21 @@
           },
           {
             "name": "Settled"
+          },
+          {
+            "name": "Void"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SeriesVoided",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "series",
+            "type": "pubkey"
           }
         ]
       }

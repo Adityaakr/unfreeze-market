@@ -4,6 +4,7 @@ import {
   appendTransactionMessageInstructions,
   createTransactionMessage,
   generateKeyPairSigner,
+  getAddressEncoder,
   getBase64Encoder,
   getTransactionDecoder,
   lamports,
@@ -41,6 +42,7 @@ import {
   decodeSeries,
   findPolicyPda,
   findPoolPda,
+  findProgramDataPda,
   findVaultPda,
   getDepositInstruction,
   getExpireInstruction,
@@ -168,6 +170,14 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
       ],
       [mintKey],
     );
+    // LiteSVM deploys without an upgrade authority; give it the admin, as a real deploy has.
+    const pdAddr = await findProgramDataPda();
+    const pd = h.svm.getAccount(pdAddr);
+    if (!pd.exists) throw new Error("no ProgramData account");
+    const pdData = Uint8Array.from(pd.data);
+    pdData[12] = 1;
+    pdData.set(getAddressEncoder().encode(admin.address), 13);
+    h.svm.setAccount({ ...pd, data: pdData });
     const qs = await createQuoteSigner(quoteSecret);
     await h.run(admin, [
       await getInitPoolInstruction({
@@ -304,7 +314,7 @@ describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
     const cranker = await h.user();
     await h.run(cranker, [getExpireInstruction({ pool, series, policy, buyer: buyer.address })]);
     expect(h.exists(policy)).toBe(false);
-    expect(decodePool(h.data(pool)).locked).toBe(0n);
+    expect(decodePool(h.data(pool))).toMatchObject({ locked: 0n, activeSeries: 0 });
   });
 
   it("refuses a quote signed by another key", async () => {

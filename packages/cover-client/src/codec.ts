@@ -35,6 +35,7 @@ export type InstructionName =
   | "open_series"
   | "mark_freeze"
   | "settle_series"
+  | "void_series"
   | "buy_cover"
   | "claim"
   | "expire";
@@ -126,7 +127,8 @@ export interface Pool {
   capital: bigint;
   totalShares: bigint;
   locked: bigint;
-  frozenSeries: number;
+  /** Series frozen, or settled/void with unresolved policies; deposits and withdrawals need 0. */
+  activeSeries: number;
   lockupSecs: bigint;
   claimWindowSecs: bigint;
   /** Listed stocks only (empty slots dropped). */
@@ -135,7 +137,7 @@ export interface Pool {
   vaultBump: number;
 }
 
-export type SeriesStatus = "open" | "frozen" | "settled";
+export type SeriesStatus = "open" | "frozen" | "settled" | "void";
 
 export interface Series {
   pool: Address;
@@ -193,7 +195,7 @@ const poolDecoder = getStructDecoder([
   ["capital", getU64Decoder()],
   ["totalShares", getU64Decoder()],
   ["locked", getU64Decoder()],
-  ["frozenSeries", getU32Decoder()],
+  ["activeSeries", getU32Decoder()],
   ["lockupSecs", getI64Decoder()],
   ["claimWindowSecs", getI64Decoder()],
   ["caps", getArrayDecoder(stockCapDecoder, { size: 8 })],
@@ -201,7 +203,7 @@ const poolDecoder = getStructDecoder([
   ["vaultBump", getU8Decoder()],
 ]);
 
-const STATUSES: SeriesStatus[] = ["open", "frozen", "settled"];
+const STATUSES: SeriesStatus[] = ["open", "frozen", "settled", "void"];
 
 const seriesDecoder = getStructDecoder([
   ["pool", getAddressDecoder()],

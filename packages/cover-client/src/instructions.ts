@@ -23,7 +23,14 @@ import {
   GAP_COVER_PROGRAM_ADDRESS,
   SYSVAR_INSTRUCTIONS_ADDRESS,
 } from "./constants";
-import { findPolicyPda, findPositionPda, findPoolPda, findSeriesPda, findVaultPda } from "./pda";
+import {
+  findPolicyPda,
+  findPositionPda,
+  findPoolPda,
+  findProgramDataPda,
+  findSeriesPda,
+  findVaultPda,
+} from "./pda";
 import { quoteMessage, type SignedQuote } from "./quote";
 
 const W = AccountRole.WRITABLE;
@@ -109,8 +116,12 @@ export async function getBuyCoverInstructions(input: {
   return [ed25519VerifyInstruction(input.quote.signer, input.quote.signature, message), buy];
 }
 
+/**
+ * Pay a settled (or voided) policy. Anyone may send it; `destination` must be a
+ * USDC token account owned by the policy's buyer.
+ */
 export async function getClaimInstruction(input: {
-  buyer: Address;
+  claimer: Address;
   pool: Address;
   series: Address;
   policy: Address;
@@ -118,7 +129,7 @@ export async function getClaimInstruction(input: {
   destination: Address;
 }): Promise<Instruction> {
   return ix("claim", [
-    [input.buyer, RS],
+    [input.claimer, RS],
     [input.pool, W],
     [input.series, W],
     [input.policy, W],
@@ -202,6 +213,8 @@ export async function getInitPoolInstruction(
       [input.usdcMint, R],
       [pool, W],
       [await findVaultPda(pool), W],
+      [GAP_COVER_PROGRAM_ADDRESS, R],
+      [await findProgramDataPda(), R],
       [TOKEN_PROGRAM_ADDRESS, R],
       [SYSTEM_PROGRAM_ADDRESS, R],
     ],
@@ -265,6 +278,19 @@ export async function getOpenSeriesInstruction(input: {
     i64(input.settleTs),
   );
   return { instruction, series };
+}
+
+/** Admin escape hatch, two days after settlement time if the settler never acted. */
+export function getVoidSeriesInstruction(input: {
+  admin: Address;
+  pool: Address;
+  series: Address;
+}): Instruction {
+  return ix("void_series", [
+    [input.admin, RS],
+    [input.pool, W],
+    [input.series, W],
+  ]);
 }
 
 export function getMarkFreezeInstruction(input: {
