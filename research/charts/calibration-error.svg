@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="372" viewBox="0 0 940 372" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+<style>.t{font-size:13px;font-weight:600;fill:#1b2430}.h{font-size:16px;font-weight:700;fill:#0e1520}.s{font-size:12px;fill:#4a5565}.ax{font-size:10.5px;fill:#5b6675}.lg{font-size:10.5px;fill:#2b3440}.lbl{font-size:10px}.grid{stroke:#e8ebef}.axl{stroke:#9aa4b2}.frame{fill:none;stroke:#cfd5dc}.f{font-size:10.5px;fill:#6b7685}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="24" class="h">Shadow price vs frozen price, error at the unfreeze</text>
+<text x="16" y="44" class="s">Past weekends since July 2025, all covered xStocks pooled</text>
+<text x="66" y="74" class="t">T1: median absolute error vs hours to go</text>
+<rect x="66" y="84" width="392" height="214" class="frame"/>
+<line x1="66" x2="458" y1="295.25401093978587" y2="295.25401093978587" class="grid"/>
+<text x="60" y="299.25401093978587" class="ax" text-anchor="end">0.4%</text>
+<line x1="66" x2="458" y1="242.39081374883503" y2="242.39081374883503" class="grid"/>
+<text x="60" y="246.39081374883503" class="ax" text-anchor="end">0.5%</text>
+<line x1="66" x2="458" y1="189.52761655788422" y2="189.52761655788422" class="grid"/>
+<text x="60" y="193.52761655788422" class="ax" text-anchor="end">0.6%</text>
+<line x1="66" x2="458" y1="136.66441936693337" y2="136.66441936693337" class="grid"/>
+<text x="60" y="140.66441936693337" class="ax" text-anchor="end">0.7%</text>
+<line x1="131.91150442477877" x2="131.91150442477877" y1="298" y2="302" class="axl"/>
+<text x="131.91150442477877" y="314" class="ax" text-anchor="middle">10h</text>
+<line x1="201.29203539823007" x2="201.29203539823007" y1="298" y2="302" class="axl"/>
+<text x="201.29203539823007" y="314" class="ax" text-anchor="middle">20h</text>
+<line x1="270.67256637168146" x2="270.67256637168146" y1="298" y2="302" class="axl"/>
+<text x="270.67256637168146" y="314" class="ax" text-anchor="middle">30h</text>
+<line x1="340.05309734513276" x2="340.05309734513276" y1="298" y2="302" class="axl"/>
+<text x="340.05309734513276" y="314" class="ax" text-anchor="middle">40h</text>
+<line x1="409.43362831858406" x2="409.43362831858406" y1="298" y2="302" class="axl"/>
+<text x="409.43362831858406" y="314" class="ax" text-anchor="middle">50h</text>
+<text x="262" y="332" class="ax" text-anchor="middle">hours before the checkpoint</text>
+<text transform="translate(22,191) rotate(-90)" class="ax" text-anchor="middle">median |ln(R/price)|, %</text>
+<path d="M66.0,286.5L72.9,268.3L83.3,229.7L104.2,218.6L145.8,213.9L201.3,181.6L270.7,151.2L353.9,158.4L458.0,210.6" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M66.0,124.7L72.9,124.0L83.3,119.7L104.2,124.0L145.8,119.7L201.3,124.0L270.7,124.0L353.9,124.0L458.0,95.5" fill="none" stroke="#d97706" stroke-width="1.6"/>
+<line x1="74" x2="90" y1="96" y2="96" stroke="#2563eb" stroke-width="2"/>
+<text x="94" y="100" class="lg">shadow</text>
+<line x1="139.2" x2="155.2" y1="96" y2="96" stroke="#d97706" stroke-width="2"/>
+<text x="159.2" y="100" class="lg">frozen oracle</text>
+<text x="526" y="74" class="t">T2: median absolute error vs hours to go</text>
+<rect x="526" y="84" width="392" height="214" class="frame"/>
+<line x1="526" x2="918" y1="280.1599507534195" y2="280.1599507534195" class="grid"/>
+<text x="520" y="284.1599507534195" class="ax" text-anchor="end">0.4%</text>
+<line x1="526" x2="918" y1="215.22260642306628" y2="215.22260642306628" class="grid"/>
+<text x="520" y="219.22260642306628" class="ax" text-anchor="end">0.6%</text>
+<line x1="526" x2="918" y1="150.28526209271303" y2="150.28526209271303" class="grid"/>
+<text x="520" y="154.28526209271303" class="ax" text-anchor="end">0.8%</text>
+<line x1="526" x2="918" y1="85.34791776235983" y2="85.34791776235983" class="grid"/>
+<text x="520" y="89.34791776235983" class="ax" text-anchor="end">1%</text>
+<line x1="591.9115044247787" x2="591.9115044247787" y1="298" y2="302" class="axl"/>
+<text x="591.9115044247787" y="314" class="ax" text-anchor="middle">10h</text>
+<line x1="661.29203539823" x2="661.29203539823" y1="298" y2="302" class="axl"/>
+<text x="661.29203539823" y="314" class="ax" text-anchor="middle">20h</text>
+<line x1="730.6725663716815" x2="730.6725663716815" y1="298" y2="302" class="axl"/>
+<text x="730.6725663716815" y="314" class="ax" text-anchor="middle">30h</text>
+<line x1="800.0530973451328" x2="800.0530973451328" y1="298" y2="302" class="axl"/>
+<text x="800.0530973451328" y="314" class="ax" text-anchor="middle">40h</text>
+<line x1="869.433628318584" x2="869.433628318584" y1="298" y2="302" class="axl"/>
+<text x="869.433628318584" y="314" class="ax" text-anchor="middle">50h</text>
+<text x="722" y="332" class="ax" text-anchor="middle">hours before the checkpoint</text>
+<text transform="translate(482,191) rotate(-90)" class="ax" text-anchor="middle">median |ln(R/price)|, %</text>
+<path d="M526.0,286.5L532.9,268.0L543.3,233.6L564.2,209.4L605.8,163.2L661.3,96.7L730.7,95.5L813.9,97.5L918.0,103.9" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M526.0,102.2L532.9,102.2L543.3,102.2L564.2,102.3L605.8,105.5L661.3,102.3L730.7,102.2L813.9,102.2L918.0,100.5" fill="none" stroke="#d97706" stroke-width="1.6"/>
+<line x1="534" x2="550" y1="96" y2="96" stroke="#2563eb" stroke-width="2"/>
+<text x="554" y="100" class="lg">shadow</text>
+<line x1="599.2" x2="615.2" y1="96" y2="96" stroke="#d97706" stroke-width="2"/>
+<text x="619.2" y="100" class="lg">frozen oracle</text>
+<text x="16" y="360" class="f">Made by research/scripts/calibration.ts · Data by CoinGecko API</text>
+</svg>

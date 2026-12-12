@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="372" viewBox="0 0 940 372" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+<style>.t{font-size:13px;font-weight:600;fill:#1b2430}.h{font-size:16px;font-weight:700;fill:#0e1520}.s{font-size:12px;fill:#4a5565}.ax{font-size:10.5px;fill:#5b6675}.lg{font-size:10.5px;fill:#2b3440}.lbl{font-size:10px}.grid{stroke:#e8ebef}.axl{stroke:#9aa4b2}.frame{fill:none;stroke:#cfd5dc}.f{font-size:10.5px;fill:#6b7685}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="24" class="h">Reliability: do 10% events happen one time in ten?</text>
+<text x="16" y="44" class="s">Leave-one-weekend-out, weekend-block bootstrap band</text>
+<text x="66" y="74" class="t">T1: 34155 obs, 75 weekends</text>
+<rect x="66" y="84" width="392" height="214" class="frame"/>
+<line x1="66" x2="458" y1="298" y2="298" class="grid"/>
+<text x="60" y="302" class="ax" text-anchor="end">0</text>
+<line x1="66" x2="458" y1="255.2" y2="255.2" class="grid"/>
+<text x="60" y="259.2" class="ax" text-anchor="end">0.2</text>
+<line x1="66" x2="458" y1="212.39999999999998" y2="212.39999999999998" class="grid"/>
+<text x="60" y="216.39999999999998" class="ax" text-anchor="end">0.4</text>
+<line x1="66" x2="458" y1="169.6" y2="169.6" class="grid"/>
+<text x="60" y="173.6" class="ax" text-anchor="end">0.6</text>
+<line x1="66" x2="458" y1="126.79999999999998" y2="126.79999999999998" class="grid"/>
+<text x="60" y="130.79999999999998" class="ax" text-anchor="end">0.8</text>
+<line x1="66" x2="458" y1="84" y2="84" class="grid"/>
+<text x="60" y="88" class="ax" text-anchor="end">1</text>
+<line x1="66" x2="66" y1="298" y2="302" class="axl"/>
+<text x="66" y="314" class="ax" text-anchor="middle">0</text>
+<line x1="144.4" x2="144.4" y1="298" y2="302" class="axl"/>
+<text x="144.4" y="314" class="ax" text-anchor="middle">0.2</text>
+<line x1="222.8" x2="222.8" y1="298" y2="302" class="axl"/>
+<text x="222.8" y="314" class="ax" text-anchor="middle">0.4</text>
+<line x1="301.2" x2="301.2" y1="298" y2="302" class="axl"/>
+<text x="301.2" y="314" class="ax" text-anchor="middle">0.6</text>
+<line x1="379.6" x2="379.6" y1="298" y2="302" class="axl"/>
+<text x="379.6" y="314" class="ax" text-anchor="middle">0.8</text>
+<line x1="458" x2="458" y1="298" y2="302" class="axl"/>
+<text x="458" y="314" class="ax" text-anchor="middle">1</text>
+<text x="262" y="332" class="ax" text-anchor="middle">predicted probability</text>
+<text transform="translate(22,191) rotate(-90)" class="ax" text-anchor="middle">observed frequency</text>
+<path d="M66.0,298.0L458.0,84.0" fill="none" stroke="#9aa4b2" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M73.8,292.9L85.6,286.5L105.2,275.9L144.4,254.7L262.0,190.9L379.6,127.3L418.8,105.9L438.4,95.2L450.2,88.6" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M73.8,295.1L85.6,290.3L105.2,281.7L144.4,263.9L262.0,202.9L379.6,135.6L418.8,111.4L438.4,98.9L450.2,90.2" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="2 2"/>
+<path d="M73.8,290.4L85.6,281.7L105.2,268.3L144.4,243.9L262.0,177.3L379.6,118.8L418.8,100.4L438.4,91.9L450.2,87.1" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="2 2"/>
+<line x1="74" x2="90" y1="96" y2="96" stroke="#9aa4b2" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="94" y="100" class="lg">perfect</text>
+<line x1="145.4" x2="161.4" y1="96" y2="96" stroke="#2563eb" stroke-width="2"/>
+<text x="165.4" y="100" class="lg">observed</text>
+<line x1="223" x2="239" y1="96" y2="96" stroke="#93c5fd" stroke-width="2" stroke-dasharray="2 2"/>
+<text x="243" y="100" class="lg">90% band</text>
+<text x="526" y="74" class="t">T2: 42606 obs, 75 weekends</text>
+<rect x="526" y="84" width="392" height="214" class="frame"/>
+<line x1="526" x2="918" y1="298" y2="298" class="grid"/>
+<text x="520" y="302" class="ax" text-anchor="end">0</text>
+<line x1="526" x2="918" y1="255.2" y2="255.2" class="grid"/>
+<text x="520" y="259.2" class="ax" text-anchor="end">0.2</text>
+<line x1="526" x2="918" y1="212.39999999999998" y2="212.39999999999998" class="grid"/>
+<text x="520" y="216.39999999999998" class="ax" text-anchor="end">0.4</text>
+<line x1="526" x2="918" y1="169.6" y2="169.6" class="grid"/>
+<text x="520" y="173.6" class="ax" text-anchor="end">0.6</text>
+<line x1="526" x2="918" y1="126.79999999999998" y2="126.79999999999998" class="grid"/>
+<text x="520" y="130.79999999999998" class="ax" text-anchor="end">0.8</text>
+<line x1="526" x2="918" y1="84" y2="84" class="grid"/>
+<text x="520" y="88" class="ax" text-anchor="end">1</text>
+<line x1="526" x2="526" y1="298" y2="302" class="axl"/>
+<text x="526" y="314" class="ax" text-anchor="middle">0</text>
+<line x1="604.4" x2="604.4" y1="298" y2="302" class="axl"/>
+<text x="604.4" y="314" class="ax" text-anchor="middle">0.2</text>
+<line x1="682.8" x2="682.8" y1="298" y2="302" class="axl"/>
+<text x="682.8" y="314" class="ax" text-anchor="middle">0.4</text>
+<line x1="761.2" x2="761.2" y1="298" y2="302" class="axl"/>
+<text x="761.2" y="314" class="ax" text-anchor="middle">0.6</text>
+<line x1="839.6" x2="839.6" y1="298" y2="302" class="axl"/>
+<text x="839.6" y="314" class="ax" text-anchor="middle">0.8</text>
+<line x1="918" x2="918" y1="298" y2="302" class="axl"/>
+<text x="918" y="314" class="ax" text-anchor="middle">1</text>
+<text x="722" y="332" class="ax" text-anchor="middle">predicted probability</text>
+<text transform="translate(482,191) rotate(-90)" class="ax" text-anchor="middle">observed frequency</text>
+<path d="M526.0,298.0L918.0,84.0" fill="none" stroke="#9aa4b2" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M533.8,293.4L545.6,286.9L565.2,276.1L604.4,254.8L722.0,191.1L839.6,127.1L878.8,105.7L898.4,95.0L910.2,88.7" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M533.8,295.1L545.6,290.4L565.2,281.4L604.4,262.0L722.0,201.4L839.6,135.2L878.8,111.9L898.4,100.5L910.2,93.7" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="2 2"/>
+<path d="M533.8,291.3L545.6,283.1L565.2,270.4L604.4,246.9L722.0,180.7L839.6,118.9L878.8,99.5L898.4,90.5L910.2,85.5" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-dasharray="2 2"/>
+<line x1="534" x2="550" y1="96" y2="96" stroke="#9aa4b2" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="554" y="100" class="lg">perfect</text>
+<line x1="605.4" x2="621.4" y1="96" y2="96" stroke="#2563eb" stroke-width="2"/>
+<text x="625.4" y="100" class="lg">observed</text>
+<line x1="683" x2="699" y1="96" y2="96" stroke="#93c5fd" stroke-width="2" stroke-dasharray="2 2"/>
+<text x="703" y="100" class="lg">90% band</text>
+<text x="16" y="360" class="f">Made by research/scripts/calibration.ts · Data by CoinGecko API</text>
+</svg>

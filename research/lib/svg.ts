@@ -104,6 +104,7 @@ function renderPanel(p: Panel, x0: number, y0: number, w: number, h: number): st
   // legend
   let lx = x0 + padL + 8;
   for (const s of p.series ?? []) {
+    if (!s.name) continue;
     parts.push(`<line x1="${lx}" x2="${lx + 16}" y1="${y0 + padT + 12}" y2="${y0 + padT + 12}" stroke="${s.color}" stroke-width="2"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>`);
     parts.push(`<text x="${lx + 20}" y="${y0 + padT + 16}" class="lg">${esc(s.name)}</text>`);
     lx += 28 + s.name.length * 6.2;
