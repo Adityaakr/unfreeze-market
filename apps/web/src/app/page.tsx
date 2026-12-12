@@ -1,8 +1,35 @@
+import { SiteHeader } from "@/components/site/header";
+import { Hero } from "@/components/site/hero";
+import { SourcesBand } from "@/components/site/sources-band";
+import { Jobs } from "@/components/site/jobs";
+import { Steps } from "@/components/site/steps";
+import { Evidence } from "@/components/site/evidence";
+import { FixOptions } from "@/components/site/fix-options";
+import { DataSources } from "@/components/site/data-sources";
+import { November } from "@/components/site/november";
+import { Faq } from "@/components/site/faq";
+import { Screens } from "@/components/site/screens";
+import { Cta } from "@/components/site/cta";
+import { SiteFooter } from "@/components/site/footer";
+
 export default function Home() {
   return (
-    <main style={{ padding: 48 }}>
-      <h1>Unfreeze</h1>
-      <p>Weekend risk desk for stock-backed loans on Solana.</p>
-    </main>
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+        <SourcesBand />
+        <Jobs />
+        <Steps />
+        <Evidence />
+        <FixOptions />
+        <DataSources />
+        <November />
+        <Faq />
+        <Screens />
+        <Cta />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

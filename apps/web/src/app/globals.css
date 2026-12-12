@@ -1,1 +1,146 @@
 @import "tailwindcss";
+
+/*
+ * Unfreeze design tokens.
+ * Source: Framer template "Sasspy Fintech SaaS" (project Pdhek9EbYi3HZ8xetxCi), read-only extraction.
+ * See docs/design-system.md before adding tokens.
+ */
+@theme {
+  /* Breakpoints match the template: phone < 768, tablet 768-1199, desktop >= 1200. */
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 75rem;
+
+  /* Fonts (variables set by next/font in app/layout.tsx). */
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Neutrals */
+  --color-white: #ffffff;
+  --color-off-white: #f8f8fc; /* tinted section background */
+  --color-soft: #fafafa;
+  --color-soft-2: #f5f8fb;
+  --color-ink: #0c0c0c; /* headings */
+  --color-body: #3d3d3d; /* paragraph text */
+  --color-ink-4: #474646;
+  --color-muted: #818898; /* labels, captions */
+  --color-line: #e7e4e3; /* card borders */
+  --color-line-2: #dfe1e7; /* dividers inside cards */
+  --color-btn-line: rgb(0 0 0 / 0.12);
+  --color-glass: rgb(255 255 255 / 0.51); /* section tag fill */
+
+  /* Brand */
+  --color-primary: #7350ff; /* Color 01: buttons, highlights */
+  --color-primary-2: #6e3ff3;
+  --color-primary-3: #7f1bff;
+  --color-lilac: #ddc9ff;
+  --color-lilac-2: #e3dcff;
+  --color-lilac-3: #f9f8ff;
+  --color-sky: #3381ff; /* secondary chart series */
+  --color-ocean: #0082c0;
+
+  /* Risk colours: the ONLY place these hues appear. One meaning each. */
+  --color-safe: #12b76a;
+  --color-safe-bg: #ecfdf3;
+  --color-watch: #f79009;
+  --color-watch-bg: #fffaeb;
+  --color-risk: #f04438;
+  --color-risk-bg: #fef3f2;
+  /* Grade C / low-confidence values render grey, never coloured. */
+  --color-grey-value: #98a2b3;
+
+  /* Radii */
+  --radius-tag: 12px;
+  --radius-btn: 16px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-pill: 100px;
+
+  /* Shadows */
+  --shadow-tag: 0px 0px 1px 0px rgb(0 0 0 / 0.32);
+  --shadow-float:
+    -2.73px 2.73px 0px 0px rgb(115 80 255 / 0.05), -1.36px 5.46px 5.46px 0px rgb(12 12 12 / 0.06),
+    0px 12px 32px -8px rgb(12 12 12 / 0.12);
+  --shadow-panel: 0px 1px 2px 0px rgb(12 12 12 / 0.04), 0px 8px 24px -6px rgb(12 12 12 / 0.08);
+
+  /* Motion (template uses spring stiffness 320, damping 55) */
+  --ease-template: cubic-bezier(0.44, 0, 0.56, 1);
+
+  --animate-ticker: ticker var(--ticker-duration, 40s) linear infinite;
+  --animate-ticker-reverse: ticker-reverse var(--ticker-duration, 40s) linear infinite;
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes ticker-reverse {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-body;
+  }
+  ::selection {
+    background: var(--color-lilac-2);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Type scale (template text presets, phone / tablet / desktop). */
+  .t-h1 {
+    @apply text-[38px] leading-[40px] font-medium tracking-[-0.04em] text-ink md:text-[50px] md:leading-[60px] md:tracking-[-0.05em] lg:text-[64px] lg:leading-[72px] lg:tracking-[-0.055em];
+  }
+  .t-h2 {
+    @apply text-[33px] leading-[40px] font-medium tracking-[-0.04em] text-ink md:text-[44px] md:leading-[50px] md:tracking-[-0.05em] lg:text-[56px] lg:leading-[64px];
+  }
+  .t-h3 {
+    @apply text-[32px] leading-[38px] font-medium tracking-[-0.05em] text-ink md:text-[38px] md:leading-[46px] lg:text-[48px] lg:leading-[56px];
+  }
+  .t-h3b {
+    @apply text-[28px] leading-[1.2] font-medium tracking-[-1px] text-ink md:text-[32px] lg:text-[40px];
+  }
+  .t-h4 {
+    @apply text-[20px] leading-[26px] font-medium text-ink md:text-[22px] md:leading-[30px] lg:text-[24px] lg:leading-[32px];
+  }
+  .t-h4b {
+    @apply text-[24px] leading-[1.3] font-medium tracking-[-0.01em] text-ink md:text-[28px] lg:text-[32px];
+  }
+  .t-body {
+    @apply text-[16px] leading-[24px] text-body;
+  }
+  .t-body-lg {
+    @apply text-[18px] leading-[26px] text-body;
+  }
+  .t-small {
+    @apply text-[14px] leading-[20px] text-body;
+  }
+  .t-num {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
