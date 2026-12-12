@@ -1,0 +1,1846 @@
+{
+  "description": "NVDA shadow-price inputs during the freeze, derived from CoinGecko /derivatives, Solana pools and /rwas/nvidia/tickers (prices, liquidity, last trade only). Tickers on Solana markets (base = a Solana wrapper mint) are left out because those markets are read as pools.",
+  "asset": "nvidia",
+  "nowSec": 1797108650,
+  "perpIndexMedian": "128.04",
+  "quotes": [
+    {
+      "source": "perp",
+      "id": "xt_derivatives:NVDA_USDT",
+      "price": "127.97",
+      "liquidityUsd": "533436089.0",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "binance_futures:NVDAUSDT",
+      "price": "127.97",
+      "liquidityUsd": "322426710.24",
+      "lastTradeAt": 1797108646
+    },
+    {
+      "source": "perp",
+      "id": "hyperliquid:XYZ:NVDA-USD",
+      "price": "127.9",
+      "liquidityUsd": "197651762.84",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "weex-futures:NVDA-USDT",
+      "price": "127.96",
+      "liquidityUsd": "124032944.67",
+      "lastTradeAt": 1797108645
+    },
+    {
+      "source": "perp",
+      "id": "okex_swap:NVDA-USDT-SWAP",
+      "price": "127.97",
+      "liquidityUsd": "104152372.33",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "gate_futures:NVDA_USDT",
+      "price": "127.98",
+      "liquidityUsd": "99844680.9",
+      "lastTradeAt": 1797108647
+    },
+    {
+      "source": "perp",
+      "id": "bitget_futures:NVDAUSDT_UMCBL",
+      "price": "127.96",
+      "liquidityUsd": "44383383.49",
+      "lastTradeAt": 1797108646
+    },
+    {
+      "source": "perp",
+      "id": "whitebit_futures:NVDA_PERP",
+      "price": "128.0",
+      "liquidityUsd": "39586647.26",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "bybit:NVDAUSDT",
+      "price": "127.97",
+      "liquidityUsd": "36745252.1",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "bydfi-futures:NVDA-PERPUSDT",
+      "price": "127.97",
+      "liquidityUsd": "32078918.75",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "coinw_futures:NVDA/USDT",
+      "price": "127.99",
+      "liquidityUsd": "29300750.19",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "mxc_futures:NVIDIA_USDT",
+      "price": "127.98",
+      "liquidityUsd": "21577217.18",
+      "lastTradeAt": 1797108643
+    },
+    {
+      "source": "perp",
+      "id": "tapbit-futures:NVDA-PERPUSDT",
+      "price": "127.97",
+      "liquidityUsd": "21204525.77",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "kcex-futures:NVDA_USDT",
+      "price": "127.97",
+      "liquidityUsd": "17092564.7",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "bitkan-futures:NVDA_USDT_PERP",
+      "price": "127.99",
+      "liquidityUsd": "15271748.79",
+      "lastTradeAt": 1797108652
+    },
+    {
+      "source": "perp",
+      "id": "toobit_derivatives:NVDA-SWAP-USDT",
+      "price": "127.97",
+      "liquidityUsd": "12239838.12",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "orangex_futures:NVDA-USDT-PERPETUAL",
+      "price": "127.96",
+      "liquidityUsd": "9750479.36",
+      "lastTradeAt": 1797108647
+    },
+    {
+      "source": "perp",
+      "id": "variational-omni:NVDA-PERP",
+      "price": "127.94",
+      "liquidityUsd": "7357170.19",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "lighter:NVDA_USDC",
+      "price": "127.94",
+      "liquidityUsd": "6561359.43",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "blofin:NVDA-USDT",
+      "price": "127.97",
+      "liquidityUsd": "6317440.23",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "robinhood-chain-lighter-futures:NVDA_USDG",
+      "price": "127.98",
+      "liquidityUsd": "5014438.84",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "kumex:NVDAUSDTM",
+      "price": "127.87",
+      "liquidityUsd": "4813748.95",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "kraken_futures:PF_NVDAXUSD",
+      "price": "127.91",
+      "liquidityUsd": "4754853.84",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "hyperliquid:IO:NVDA-USD",
+      "price": "127.88",
+      "liquidityUsd": "4479312.36",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "antarctic:NVDA_USDT",
+      "price": "127.93",
+      "liquidityUsd": "2650169.5",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "deribit:NVDA_USDC-PERPETUAL",
+      "price": "127.87",
+      "liquidityUsd": "2567981.21",
+      "lastTradeAt": 1797108654
+    },
+    {
+      "source": "perp",
+      "id": "bbx:NVDA-USDT",
+      "price": "127.98",
+      "liquidityUsd": "2223328.31",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "xox:NVDA-USDT",
+      "price": "127.98",
+      "liquidityUsd": "2223328.31",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "qfex:NVDA-USD",
+      "price": "128.01",
+      "liquidityUsd": "2202011.29",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "bitunix_futures:NVDA_USDT",
+      "price": "127.97",
+      "liquidityUsd": "2156166.51",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "polymarket-perps:19",
+      "price": "128.12",
+      "liquidityUsd": "2115948.49",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "arcus-futures:NVDA-USD",
+      "price": "127.93",
+      "liquidityUsd": "1666385.99",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "evedex:NVDA-USD",
+      "price": "128.08",
+      "liquidityUsd": "1631072.95",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "phoenix:NVDA",
+      "price": "127.95",
+      "liquidityUsd": "1390025.16",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "ondo-perps:NVDA-USD.P",
+      "price": "127.96",
+      "liquidityUsd": "1217446.1",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "aster:NVDA-USD1",
+      "price": "128.04",
+      "liquidityUsd": "1127275.99",
+      "lastTradeAt": 1797104439
+    },
+    {
+      "source": "perp",
+      "id": "huobi_dm:NVDA-USDT",
+      "price": "127.99",
+      "liquidityUsd": "1071160.22",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "aster:NVDA-USDT",
+      "price": "128.05",
+      "liquidityUsd": "1030213.42",
+      "lastTradeAt": 1797105939
+    },
+    {
+      "source": "perp",
+      "id": "xt_derivatives:NVDAX_USDT",
+      "price": "127.97",
+      "liquidityUsd": "919151.0",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "bingx_futures:NVDA-USDT",
+      "price": "127.97",
+      "liquidityUsd": "916435.5",
+      "lastTradeAt": 1797108647
+    },
+    {
+      "source": "perp",
+      "id": "btse_futures:NVDA-PERP-USDT",
+      "price": "127.97",
+      "liquidityUsd": "840386.82",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "ourbit-futures:NVDA_USDT",
+      "price": "127.97",
+      "liquidityUsd": "732249.85",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "phemex_futures:NVDA-PERPUSDT",
+      "price": "127.96",
+      "liquidityUsd": "656537.69",
+      "lastTradeAt": 1797108645
+    },
+    {
+      "source": "perp",
+      "id": "lbank-futures:NVDAUSDT",
+      "price": "127.97",
+      "liquidityUsd": "626866.21",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "crypto_com_futures:NVDAUSD-PERP",
+      "price": "127.99",
+      "liquidityUsd": "548883.07",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "alphax-futures:NVDA_USDT",
+      "price": "127.96",
+      "liquidityUsd": "451284.65",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "risex:NVDA/USDC",
+      "price": "128.04",
+      "liquidityUsd": "413229.36",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "nado:NVDA-PERP_USDT0",
+      "price": "128.0",
+      "liquidityUsd": "334426.4",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "deepcoin_derivatives:NVDAUSDT",
+      "price": "127.98",
+      "liquidityUsd": "232871.73",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "edgex:NVDA-USDC",
+      "price": "128.01",
+      "liquidityUsd": "228822.12",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "extended:NVDA_24_5-USD",
+      "price": "128.02",
+      "liquidityUsd": "208974.93",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "backpack-futures:NVDA.US_USDC_PERP",
+      "price": "127.98",
+      "liquidityUsd": "181992.36",
+      "lastTradeAt": 1797108643
+    },
+    {
+      "source": "perp",
+      "id": "pacifica:NVDA-PERP_USDC",
+      "price": "127.94",
+      "liquidityUsd": "171378.86",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "apex-omni:NVDAUSDT",
+      "price": "127.91",
+      "liquidityUsd": "90640.12",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "injective_futures:NVDA/USDC PERP",
+      "price": "128.25",
+      "liquidityUsd": "89271.4",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "sodex-futures:NVDA-USD",
+      "price": "128.11",
+      "liquidityUsd": "84072.67",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "bulk:NVDA-USD",
+      "price": "127.95",
+      "liquidityUsd": "66995.68",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "grvt_futures:NVDA_USDT_PERP",
+      "price": "127.98",
+      "liquidityUsd": "45648.29",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "gate-perp-dex:NVDA_USDT",
+      "price": "127.98",
+      "liquidityUsd": "35282.14",
+      "lastTradeAt": 1797099343
+    },
+    {
+      "source": "perp",
+      "id": "levex-futures:NVDA-PERP_USDT",
+      "price": "127.99",
+      "liquidityUsd": "31496.46",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "strike-finance:NVDA-USD",
+      "price": "128.02",
+      "liquidityUsd": "30781.77",
+      "lastTradeAt": 1797105338
+    },
+    {
+      "source": "perp",
+      "id": "orderly_network_derivatives_evm:NVDA-PERP",
+      "price": "127.62",
+      "liquidityUsd": "27918.08",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "niza-fun-futures:NVDA-USDC",
+      "price": "127.95",
+      "liquidityUsd": "27918.08",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "decibel:NVDA-PERP",
+      "price": "127.97",
+      "liquidityUsd": "25196.14",
+      "lastTradeAt": 1797108648
+    },
+    {
+      "source": "perp",
+      "id": "paradex:NVDA-USD-PERP",
+      "price": "127.78",
+      "liquidityUsd": "16128.26",
+      "lastTradeAt": 1797104442
+    },
+    {
+      "source": "perp",
+      "id": "aevo:NVDA-PERP",
+      "price": "128.02",
+      "liquidityUsd": "14133.23",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "gtrade-arbitrum:NVDA/USD [USDC]",
+      "price": "127.49",
+      "liquidityUsd": "11953.39",
+      "lastTradeAt": 1797098742
+    },
+    {
+      "source": "perp",
+      "id": "hotcoin-futures:NVDA_USDT",
+      "price": "127.97",
+      "liquidityUsd": "10653.72",
+      "lastTradeAt": 1797108652
+    },
+    {
+      "source": "perp",
+      "id": "turboflow:NVDA/USDT",
+      "price": "127.98",
+      "liquidityUsd": "8641.0",
+      "lastTradeAt": 1797108649
+    },
+    {
+      "source": "perp",
+      "id": "bigone_futures:NVDAUSDT",
+      "price": "127.98",
+      "liquidityUsd": "7288.61",
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "storm-trade:NVDA-USDT-PERP",
+      "price": "128.33",
+      "liquidityUsd": "3733.1",
+      "lastTradeAt": 1797107742
+    },
+    {
+      "source": "perp",
+      "id": "bitrue_futures:NVDA-USDT",
+      "price": "127.98",
+      "liquidityUsd": "247.74",
+      "lastTradeAt": 1797108646
+    },
+    {
+      "source": "perp",
+      "id": "gmx-perpetuals-v2-solana:NVDA/USD[USDC-USDC]",
+      "price": "127.52",
+      "liquidityUsd": "2.07",
+      "lastTradeAt": 1797106545
+    },
+    {
+      "source": "perp",
+      "id": "dipcoin-futures:NVDA-PERP",
+      "price": "127.98",
+      "liquidityUsd": "0.0",
+      "lastTradeAt": 1797108650
+    },
+    {
+      "source": "perp",
+      "id": "coincall:NVDA-USD",
+      "price": "128.09",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797108644
+    },
+    {
+      "source": "perp",
+      "id": "kalshi:NVDA-PERP",
+      "price": "128.19",
+      "liquidityUsd": "10280433.5",
+      "lastTradeAt": 1797026446
+    },
+    {
+      "source": "perp",
+      "id": "aqx_derivatives:NVDA-USDT.PERP",
+      "price": "125.03",
+      "liquidityUsd": "1055556.92",
+      "lastTradeAt": 1797057342
+    },
+    {
+      "source": "perp",
+      "id": "storm-trade:NVDA-TON-PERP",
+      "price": "128.33",
+      "liquidityUsd": "4989.5",
+      "lastTradeAt": 1797042635
+    },
+    {
+      "source": "pool",
+      "id": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+      "price": "127.9660812944",
+      "liquidityUsd": "2359758.0004",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD",
+      "price": "128.25174340766311411290256576573898598821583033110377555003992",
+      "liquidityUsd": "470980.6033",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "38rXq2BuwdNcfnwydw6S2srpNK9N4gVzf39f69suPMsF",
+      "price": "128.0659565746",
+      "liquidityUsd": "321006.1555",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "FCn5zw4gAcfRpQgst5ThFuzBGXbbJ6RocVErgC4vJ9j1",
+      "price": "128.3809795117",
+      "liquidityUsd": "152382.6304",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo",
+      "price": "127.9430397261",
+      "liquidityUsd": "123401.3336",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "8Xx3VeN92DsZksHs2nXMiJUcR5JBofqmbXqacoeUTj2g",
+      "price": "128.2150744444",
+      "liquidityUsd": "63973.3399",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "8Vy5Rjb9vg5nLb8L1r4Di8p9py5BTkp8UJSMHG8AD2zs",
+      "price": "128.2037850196",
+      "liquidityUsd": "118960.3705",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "2he2JzcsqMTWZgHRJPxquMvZw9yAY3QyPiaP7Rc681JT",
+      "price": "128.1933844510684520816571900680459007250326",
+      "liquidityUsd": "240578.3489",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "7qqxVznunrtJKv4E9qvjJGnaLx4XbuNqKAY6WxwL9J8P",
+      "price": "128.5161805908",
+      "liquidityUsd": "21580.9255",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg",
+      "price": "128.0708735833",
+      "liquidityUsd": "195660.7539",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "Aq7nhS8pDPRvPA2uWotwyk79aG8Hfegf5CdA3iXABxAR",
+      "price": "128.32693848283299548685007787659624218933750961802754354436464",
+      "liquidityUsd": "54226.7454",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "5wA2qjsigK29arVDutgC3JScvpoBGiE2Xy3z4K3Mf3RJ",
+      "price": "128.460955422",
+      "liquidityUsd": "25560.9331",
+      "lastTradeAt": 1797108590
+    },
+    {
+      "source": "pool",
+      "id": "2fNPNNwJmQdnDJJbNCQ24SwQj78gVJGtgdvD4MM21aaP",
+      "price": "127.6867712078",
+      "liquidityUsd": "279879.2935",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "HRYB5RZSQAbcF9R1hhuAHAPRTTYygnztSNAs1Qs1FFf5",
+      "price": "128.55654468040570339585469368857134007655398645748432677275001",
+      "liquidityUsd": "2457.4403",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "3ucV7f4uhc6AJMQqnErkLKzqKpxTckqWAzceWWYXg6qf",
+      "price": "128.18493500461023905347490232806056475710979658763473582595225",
+      "liquidityUsd": "2424.2602",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "J3fjDmdHhgtdNbbKnqxc6BA3yUikQH2wNGNEjKmcW7Dx",
+      "price": "128.08570267545929046701945317121319599791225363161702584374015",
+      "liquidityUsd": "7204.007",
+      "lastTradeAt": 1797107450
+    },
+    {
+      "source": "pool",
+      "id": "4Qz8nSwbKVJbFiG2xq6w719Tb3QxbjxMhcB6vLjFQ5n2",
+      "price": "128.45894074779230629261251428236152803662604587474928720798362",
+      "liquidityUsd": "2690.7792",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "9zLsQ7DfDsoB5b4a5xx5SxUaR7zwLwVMDW8C5Gb2tza5",
+      "price": "128.17890402454571274314037120396506414433510543919510572391426",
+      "liquidityUsd": "2419.8721",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "AUPKedcQgT86gQ8Ye8Mes8ZHzPyb91ybkmn5Pg7FGucg",
+      "price": "128.22462259866050954119466065734583008425818403240205839078016",
+      "liquidityUsd": "2406.1739",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "pool",
+      "id": "8sNu4mjGsrouAADiYnAKeYHmX3eLAWoDW5nDpj66CYSf",
+      "price": "128.2755487223180600434482822723136587204674253864880423881028",
+      "liquidityUsd": "2907.8761",
+      "lastTradeAt": 1797101450
+    },
+    {
+      "source": "ticker",
+      "id": "aero-slipstream-base:nvidia-coinbase-tokenized-stock",
+      "price": "127.93",
+      "liquidityUsd": "89908.61759636967",
+      "lastTradeAt": 1797108762,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "binance:nvidia-bstocks",
+      "price": "127.85",
+      "liquidityUsd": "586056.6625890653",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "aero-slipstream-base:nvidia-coinbase-tokenized-stock",
+      "price": "128.04",
+      "liquidityUsd": "6681.229998173353",
+      "lastTradeAt": 1797108762,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bitget:nvidia-rstock-2",
+      "price": "127.82",
+      "liquidityUsd": "297965.4308732193",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "aero-slipstream-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "8113.07234830834",
+      "lastTradeAt": 1797108495,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "aero-slipstream-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "2593.726074070729",
+      "lastTradeAt": 1797108731,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "28890.251100813388",
+      "lastTradeAt": 1797108732,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "lbank:nvidia-bstocks",
+      "price": "128.09",
+      "liquidityUsd": "378289.47648780723",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.88",
+      "liquidityUsd": "31401.751803999578",
+      "lastTradeAt": 1797108609,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "metric-bsc:nvidia-bstocks",
+      "price": "128.08",
+      "liquidityUsd": "20971.078160277415",
+      "lastTradeAt": 1797108169,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "arcus-spot:nvidia-robinhood-tokenized-stock",
+      "price": "128.13",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797108618,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "metric-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.84",
+      "liquidityUsd": "14419.860478349621",
+      "lastTradeAt": 1797108732,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "poloniex:nvidia-bstocks",
+      "price": "127.88",
+      "liquidityUsd": "3633.32929220797",
+      "lastTradeAt": 1797108729,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-x-layer:wrapped-nvidia-xstock",
+      "price": "128.19",
+      "liquidityUsd": "25643.943754789165",
+      "lastTradeAt": 1797108762,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bigone:nvidia-xstock",
+      "price": "128.46",
+      "liquidityUsd": "4462.983242970924",
+      "lastTradeAt": 1797108690,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-base:nvidia-coinbase-tokenized-stock",
+      "price": "127.89",
+      "liquidityUsd": "2975.5139832286563",
+      "lastTradeAt": 1797107796,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bybit_spot:nvidia-xstock",
+      "price": "128.28",
+      "liquidityUsd": "207944.67918857868",
+      "lastTradeAt": 1797108762,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "mxc:nvidia-ondo-tokenized-stock",
+      "price": "128.21",
+      "liquidityUsd": "1510975.0391027804",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "blofin_spot:nvidia-xstock",
+      "price": "128.39",
+      "liquidityUsd": "224076.57629682912",
+      "lastTradeAt": 1797108732,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "kraken:nvidia-xstock",
+      "price": "127.96",
+      "liquidityUsd": "227874.911414245",
+      "lastTradeAt": 1797106582,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-monad:wrapped-nvidia-xstock",
+      "price": "128.17",
+      "liquidityUsd": "28698.5339782729",
+      "lastTradeAt": 1797108685,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "15742.49623616421",
+      "lastTradeAt": 1797108732,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "hyperliquid-spot:nvidia-xstock",
+      "price": "128.22",
+      "liquidityUsd": "48771.37049827288",
+      "lastTradeAt": 1797108610,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "gate:nvidia-ondo-tokenized-stock",
+      "price": "128.16",
+      "liquidityUsd": "6410.966389792434",
+      "lastTradeAt": 1797106546,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "127.89",
+      "liquidityUsd": "22487.7804831218",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "127.76",
+      "liquidityUsd": "7875.818378872476",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "toobit:nvidia-ondo-tokenized-stock",
+      "price": "128.06",
+      "liquidityUsd": "7658.271151399025",
+      "lastTradeAt": 1797108764,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "coinw:nvidia-ondo-tokenized-stock",
+      "price": "127.95",
+      "liquidityUsd": "1047.1315359364585",
+      "lastTradeAt": 1797108729,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "mxc:nvidia-xstock",
+      "price": "128.03",
+      "liquidityUsd": "11308.021578711347",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "up-v3:nvidia-robinhood-tokenized-stock",
+      "price": "127.94",
+      "liquidityUsd": "224.0946263248309",
+      "lastTradeAt": 1797108414,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-bsc:nvidia-bstocks",
+      "price": "128.16",
+      "liquidityUsd": "2588.2864398909824",
+      "lastTradeAt": 1797108416,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bingx:nvidia-ondo-tokenized-stock",
+      "price": "128.11",
+      "liquidityUsd": "2987.538730482307",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "kcex:nvidia-ondo-tokenized-stock",
+      "price": "128.09",
+      "liquidityUsd": "6664.634610204595",
+      "lastTradeAt": 1797108762,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.84",
+      "liquidityUsd": "1287.658666606696",
+      "lastTradeAt": 1797108496,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "gate:nvidia-xstock",
+      "price": "127.92",
+      "liquidityUsd": "36076.980754897006",
+      "lastTradeAt": 1797108764,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap_new:nvidia-bstocks",
+      "price": "127.31",
+      "liquidityUsd": "1844.3513969975952",
+      "lastTradeAt": 1797108389,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "lbank:nvidia-ondo-tokenized-stock",
+      "price": "128.17",
+      "liquidityUsd": "2025.5992330582014",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bingx:nvidia-xstock",
+      "price": "127.98",
+      "liquidityUsd": "10995.97338917541",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "128.04",
+      "liquidityUsd": "1687.715413265196",
+      "lastTradeAt": 1797108609,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "bittime:nvidia-xstock",
+      "price": "128.57",
+      "liquidityUsd": "4571.015880322913",
+      "lastTradeAt": 1797108766,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "alandale-cl:nvidia-robinhood-tokenized-stock",
+      "price": "127.88",
+      "liquidityUsd": "113.29688898305479",
+      "lastTradeAt": 1797108415,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "aerodrome-slipstream-3:nvidia-coinbase-tokenized-stock",
+      "price": "127.88",
+      "liquidityUsd": "4737.413909138797",
+      "lastTradeAt": 1797108496,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "xt:nvidia-xstock",
+      "price": "127.92",
+      "liquidityUsd": "7.678220795920191",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "127.68",
+      "liquidityUsd": "17741.77032712168",
+      "lastTradeAt": 1797105507,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "lbank:nvidia-xstock",
+      "price": "128.02",
+      "liquidityUsd": "232575.08486723556",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "132.72",
+      "liquidityUsd": "120.4144179209245",
+      "lastTradeAt": 1796829349,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-base:nvidia-coinbase-tokenized-stock",
+      "price": "128.2",
+      "liquidityUsd": "1186.7668257138955",
+      "lastTradeAt": 1797108690,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "127.9",
+      "liquidityUsd": "5193.377352479134",
+      "lastTradeAt": 1797106670,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "127.9",
+      "liquidityUsd": "1249.631360102467",
+      "lastTradeAt": 1797107677,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "128.18",
+      "liquidityUsd": "2252.8226637914418",
+      "lastTradeAt": 1797108765,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "126.65",
+      "liquidityUsd": "27166.72752164258",
+      "lastTradeAt": 1797035096,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "aerodrome-slipstream-3:nvidia-coinbase-tokenized-stock",
+      "price": "128.22",
+      "liquidityUsd": "140.1821618646831",
+      "lastTradeAt": 1797108689,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "128.12",
+      "liquidityUsd": "1266.9850955537972",
+      "lastTradeAt": 1797108416,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "ondo_global_markets:nvidia-ondo-tokenized-stock",
+      "price": "128.23",
+      "liquidityUsd": "43293009.15572472",
+      "lastTradeAt": 1797108685,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "131.86",
+      "liquidityUsd": "15918.68832493175",
+      "lastTradeAt": 1797105507,
+      "anomalous": true,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-bsc:nvidia-bstocks",
+      "price": "127.91",
+      "liquidityUsd": "616.5098660200196",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "128.12",
+      "liquidityUsd": "392.2979527690412",
+      "lastTradeAt": 1797104205,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "nado-spot:wrapped-nvidia-xstock",
+      "price": "128.06",
+      "liquidityUsd": "183437.2438771413",
+      "lastTradeAt": 1797108610,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "ramses-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "102.14271780924878",
+      "lastTradeAt": 1797108733,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "ramses-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.95",
+      "liquidityUsd": "545.6040126496871",
+      "lastTradeAt": 1797108687,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-ethereum:nvidia-ondo-tokenized-stock",
+      "price": "128.97",
+      "liquidityUsd": "1936.1056209885164",
+      "lastTradeAt": 1797105542,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "127.47",
+      "liquidityUsd": "212.96831602941495",
+      "lastTradeAt": 1797107210,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "127.88",
+      "liquidityUsd": "571.8248051842945",
+      "lastTradeAt": 1797108687,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "124.41",
+      "liquidityUsd": "101.04877969030603",
+      "lastTradeAt": 1796978325,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-bstocks",
+      "price": "125.28",
+      "liquidityUsd": "41.63836320565539",
+      "lastTradeAt": 1796942833,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-bsc:nvidia-bstocks",
+      "price": "128.11",
+      "liquidityUsd": "57.85685600457133",
+      "lastTradeAt": 1797108611,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": "211.96260001892034",
+      "lastTradeAt": 1797107965,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "128.02",
+      "liquidityUsd": "1756.3042503784964",
+      "lastTradeAt": 1797107376,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.89",
+      "liquidityUsd": "788.9676615763797",
+      "lastTradeAt": 1797108608,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "129.39",
+      "liquidityUsd": "832.5174416983809",
+      "lastTradeAt": 1797101523,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "127.91",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797102895,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "robinhood-chain-lighter-spot:nvidia-robinhood-tokenized-stock",
+      "price": "128.19",
+      "liquidityUsd": "745399.1154347374",
+      "lastTradeAt": 1797105616,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "127.74",
+      "liquidityUsd": "28669.108924303953",
+      "lastTradeAt": 1797099744,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "123.53",
+      "liquidityUsd": "979.2606701496381",
+      "lastTradeAt": 1796953996,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.38",
+      "liquidityUsd": "5159.034552990326",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "valr:nvidia-xstock",
+      "price": "127.42",
+      "liquidityUsd": "11480.979117245523",
+      "lastTradeAt": 1797100657,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "125.18",
+      "liquidityUsd": "1081.6980425894874",
+      "lastTradeAt": 1797090731,
+      "anomalous": true,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "133.09",
+      "liquidityUsd": "204.03907878614163",
+      "lastTradeAt": 1796938109,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "dinari:nvidia-dinari-tokenized-stock",
+      "price": "128.34",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797108687,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "127.0",
+      "liquidityUsd": "34.48498051444767",
+      "lastTradeAt": 1796927038,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap_v3:nvidia-ondo-tokenized-stock",
+      "price": "128.74",
+      "liquidityUsd": "444.6998579217227",
+      "lastTradeAt": 1797107375,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "135.94",
+      "liquidityUsd": "30.44344439542921",
+      "lastTradeAt": 1796918029,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap_new:nvidia-bstocks",
+      "price": "127.95",
+      "liquidityUsd": "270.5690374516",
+      "lastTradeAt": 1797108613,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "hyperliquid-spot:nvidia-eqx-tokenized-stock",
+      "price": "127.44",
+      "liquidityUsd": "47720.57061969699",
+      "lastTradeAt": 1797108043,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-ondo-tokenized-stock",
+      "price": "128.33",
+      "liquidityUsd": "604.1801833285851",
+      "lastTradeAt": 1797087172,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "126.6",
+      "liquidityUsd": "1596.1782088500863",
+      "lastTradeAt": 1796987660,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "129.09",
+      "liquidityUsd": "12623.516784310072",
+      "lastTradeAt": 1797105507,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "nest:nvidia-eqx-tokenized-stock",
+      "price": "127.27",
+      "liquidityUsd": "391.40670314135406",
+      "lastTradeAt": 1797108415,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "127.94",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797099206,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "129.46",
+      "liquidityUsd": "133.3398302154665",
+      "lastTradeAt": 1797078201,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "128.17",
+      "liquidityUsd": "45.46111290282137",
+      "lastTradeAt": 1797107459,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "nami:nvidia-coinbase-tokenized-stock",
+      "price": "127.99",
+      "liquidityUsd": "180.05052194376736",
+      "lastTradeAt": 1797107457,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "126.34",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797026205,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "fluxion:wrapped-nvidia-xstock",
+      "price": "127.97",
+      "liquidityUsd": "1740.0808737126322",
+      "lastTradeAt": 1797108686,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "ramses-dlmm-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "126.03",
+      "liquidityUsd": "61.21313430815786",
+      "lastTradeAt": 1797040982,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-ethereum:nvidia-ondo-tokenized-stock",
+      "price": "127.56",
+      "liquidityUsd": "252.52047276716826",
+      "lastTradeAt": 1797105542,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "cex:nvidia-xstock",
+      "price": "127.96",
+      "liquidityUsd": "198787.50816368812",
+      "lastTradeAt": 1797108690,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "128.46",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797106193,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "cex:nvidia-xstock",
+      "price": "128.13",
+      "liquidityUsd": "75325.2555331641",
+      "lastTradeAt": 1797108690,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "pancakeswap-v3-bsc:nvidia-ondo-tokenized-stock",
+      "price": "128.79",
+      "liquidityUsd": "42.21961949510402",
+      "lastTradeAt": 1797105076,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "124.26",
+      "liquidityUsd": "34.975881258901886",
+      "lastTradeAt": 1797024274,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-ethereum:nvidia-ondo-tokenized-stock",
+      "price": "128.85",
+      "liquidityUsd": "91.41754166197298",
+      "lastTradeAt": 1797092330,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "128.1",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797066554,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "hydrex-integral:nvidia-st0x-tokenized-stock",
+      "price": "134.66",
+      "liquidityUsd": "20.240974224574742",
+      "lastTradeAt": 1796527623,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "133.02",
+      "liquidityUsd": "322.32750815806344",
+      "lastTradeAt": 1797067396,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "124.62",
+      "liquidityUsd": null,
+      "lastTradeAt": 1796948157,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-bsc:nvidia-bstocks",
+      "price": "125.18",
+      "liquidityUsd": "31.702760906402993",
+      "lastTradeAt": 1796943191,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "128.03",
+      "liquidityUsd": null,
+      "lastTradeAt": 1797087234,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "cex:nvidia-xstock",
+      "price": "128.27",
+      "liquidityUsd": "69414.78201088",
+      "lastTradeAt": 1797108690,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "matcha_base:nvidia-coinbase-tokenized-stock",
+      "price": "0.0077895",
+      "liquidityUsd": null,
+      "lastTradeAt": 1796810833,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "127.65",
+      "liquidityUsd": "86.0354782173466",
+      "lastTradeAt": 1797108763,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "aerodrome-slipstream-3:nvidia-st0x-tokenized-stock",
+      "price": "140.38",
+      "liquidityUsd": "20.04052133443248",
+      "lastTradeAt": 1796575154,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-bsc:nvidia-bstocks",
+      "price": "128.21",
+      "liquidityUsd": "20.04453179449409",
+      "lastTradeAt": 1797106936,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "communityv3:nvidia-ondo-tokenized-stock",
+      "price": "123.98",
+      "liquidityUsd": "344.4978862724571",
+      "lastTradeAt": 1797035096,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v3-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "128.92",
+      "liquidityUsd": "2233.7418042832796",
+      "lastTradeAt": 1797105576,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-ethereum:nvidia-ondo-tokenized-stock",
+      "price": "127.94",
+      "liquidityUsd": "98.99501548049471",
+      "lastTradeAt": 1797042892,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap_v2:nvidia-ondo-tokenized-stock",
+      "price": "128.18",
+      "liquidityUsd": "87.76863599331172",
+      "lastTradeAt": 1797105541,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-ethereum:nvidia-ondo-tokenized-stock",
+      "price": "175.14",
+      "liquidityUsd": "39.1963856605897",
+      "lastTradeAt": 1797026243,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "139.03",
+      "liquidityUsd": "2643.6445509093164",
+      "lastTradeAt": 1796675045,
+      "anomalous": true,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "129.8",
+      "liquidityUsd": "684.3259964549861",
+      "lastTradeAt": 1797103644,
+      "anomalous": true,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "127.74",
+      "liquidityUsd": "20.12746738740649",
+      "lastTradeAt": 1797105617,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-robinhood:nvidia-robinhood-tokenized-stock",
+      "price": "128.07",
+      "liquidityUsd": "56.873293679302165",
+      "lastTradeAt": 1797105540,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap_v3:nvidia-ondo-tokenized-stock",
+      "price": "127.55",
+      "liquidityUsd": "198.28216352904352",
+      "lastTradeAt": 1797013476,
+      "anomalous": false,
+      "stale": true
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-bsc:nvidia-bstocks",
+      "price": "128.49",
+      "liquidityUsd": "20.66022555593029",
+      "lastTradeAt": 1797105073,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-base:nvidia-coinbase-tokenized-stock",
+      "price": "128.48",
+      "liquidityUsd": "997.1655714205942",
+      "lastTradeAt": 1797100285,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "uniswap-v4-bsc:nvidia-bstocks",
+      "price": "126.81",
+      "liquidityUsd": "41.50840186351908",
+      "lastTradeAt": 1797087129,
+      "anomalous": true,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "hydrex-integral:nvidia-coinbase-tokenized-stock",
+      "price": "127.95",
+      "liquidityUsd": "26.22376732641145",
+      "lastTradeAt": 1797105617,
+      "anomalous": false,
+      "stale": false
+    },
+    {
+      "source": "ticker",
+      "id": "rialto:nvidia-robinhood-tokenized-stock",
+      "price": "132.31",
+      "liquidityUsd": null,
+      "lastTradeAt": 1796835769,
+      "anomalous": false,
+      "stale": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@unfreeze/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure risk functions: shadow price, unfreeze simulator, fix sizing, lender stress, cover pricing, US market calendar.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test scripts",
+    "test": "vitest run",
+    "data-checks": "tsx scripts/data-checks.ts"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
