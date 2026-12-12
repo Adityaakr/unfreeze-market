@@ -225,7 +225,8 @@ export class Recorder {
 
     const poolWork = async () => {
       const refs = new Map<string, { asset: string; mint: string }>();
-      for (const a of assets) for (const p of a.pools) refs.set(p.pool, { asset: a.asset, mint: p.mint });
+      // Pools under the shadow's $25k reserve floor never count, so they are not polled (saves ~10 calls a minute).
+      for (const a of assets) for (const p of a.pools) if ((p.reserveUsd ?? 0) >= this.env.poolMinReserveUsd) refs.set(p.pool, { asset: a.asset, mint: p.mint });
       const all = [...refs.keys()];
       for (let i = 0; i < all.length; i += 30) {
         try {

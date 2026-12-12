@@ -70,6 +70,8 @@ export interface RecorderEnv {
   enableWs: boolean;
   /** Pools at or above this reserve get a WebSocket trade subscription. */
   wsMinReserveUsd: number;
+  /** Pools at or above this reserve are polled every tick. */
+  poolMinReserveUsd: number;
   ratePerMinute: number;
 }
 
@@ -90,6 +92,7 @@ export function readEnv(env: Record<string, string | undefined> = process.env): 
     creditFloor: Number(env.CREDIT_FLOOR || 60000),
     enableWs: env.ENABLE_WS !== "0",
     wsMinReserveUsd: Number(env.WS_MIN_RESERVE_USD || 250_000),
+    poolMinReserveUsd: Number(env.POOL_MIN_RESERVE_USD || 25_000),
     ratePerMinute: Number(env.CG_RATE_PER_MIN || 300),
   };
 }
