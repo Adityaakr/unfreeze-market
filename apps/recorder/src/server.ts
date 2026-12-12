@@ -88,7 +88,13 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
          order by l.debt_value_usd desc nulls last limit 5000`,
         [market, protocol],
       );
-      const snapshots = (await db.query("select protocol, max(minute) as minute, count(*)::int as rows from loans where minute > now() - interval '2 days' group by protocol")).rows;
+      const snapshots = (
+        await db.query(
+          `with latest as (select protocol, max(minute) as minute from loans where minute > now() - interval '2 days' group by protocol)
+           select l.protocol, l.minute, count(*)::int as rows, sum(l.debt_value_usd) as debt_usd
+           from loans l join latest on l.protocol = latest.protocol and l.minute = latest.minute group by l.protocol, l.minute`,
+        )
+      ).rows;
       return { snapshots, rows: r.rows };
     },
     "/api/ticks": async (u) => {
