@@ -142,7 +142,7 @@ export default async function Page({
           title={data.kind === "preview" ? "The call, as it stands now" : "The call"}
           description={
             data.kind === "preview"
-              ? `Rehearsal: this is what the forecast file would hold if it froze now. The official one freezes at ${istLabel(data.next.cutoff)} (${etLabel(data.next.cutoff)}).`
+              ? `This is what the forecast file would hold if it froze now. The official one freezes at ${istLabel(data.next.cutoff)} (${etLabel(data.next.cutoff)}).`
               : `Frozen at ${istLabel(f!.cutoff)} from the recorder's data for that minute, stored by the recorder and never rewritten.`
           }
           aside={<CoinGeckoAttribution />}

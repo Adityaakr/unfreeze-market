@@ -116,7 +116,7 @@ export function StampForecast({
         <ConnectButton onAddress={() => undefined} variant="primary" testId="stamp-connect" />
       )}
       <p className="max-w-[340px] text-[12px] leading-4 text-muted">
-        One Memo instruction with the hash, signed by your wallet on mainnet (fee about 0.000005
+        One Memo instruction with the hash, signed by your own wallet on Solana (fee about 0.000005
         SOL). The server never signs.
       </p>
       {error && <p className="text-[12px] text-body">{error}</p>}
