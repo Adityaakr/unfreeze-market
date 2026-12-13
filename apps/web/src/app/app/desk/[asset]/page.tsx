@@ -133,6 +133,10 @@ export default async function Page({
                 band {fmtUsd(r.band[0])} – {fmtUsd(r.band[1])}
               </span>
             )}
+            <span aria-hidden>·</span>
+            <span>
+              Oracle <span className="t-num text-body">{fmtUsd(r.oracle)}</span> frozen
+            </span>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -156,41 +160,89 @@ export default async function Page({
 
       <div className="flex flex-col gap-6">
         <div className="grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-          <section className="app-card p-5 md:p-6" aria-label="Price chart">
-            <AssetChart
-              series={d.series}
-              chart={chart}
-              oracle={chartOracle}
-              symbol={cg?.symbol ?? r.asset}
-            />
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 md:grid-cols-4">
-              <Fact label="Oracle (frozen)">
-                <NumberDrawer provenance={r.prov.oracle} className="t-num text-[16px] text-ink">
-                  {fmtUsd(r.oracle)}
-                </NumberDrawer>
-              </Fact>
-              <Fact label="Live sources">
-                <NumberDrawer provenance={r.prov.sources} className="t-num text-[16px] text-ink">
-                  {r.sources ?? "—"}
-                </NumberDrawer>
-              </Fact>
-              <Fact label="Band width">
-                <NumberDrawer provenance={r.prov.shadow} className="t-num text-[16px] text-ink">
-                  {r.band && r.shadow ? fmtPct((r.band[1] - r.band[0]) / r.shadow, 2, false) : "—"}
-                </NumberDrawer>
-              </Fact>
-              <Fact label="Dropped">
-                <span
-                  className="t-num text-[16px] text-ink"
-                  title={d.dropped.map((x) => `${x.count} ${x.reason}`).join("\n") || undefined}
-                >
-                  {dropped.length}
-                </span>
-              </Fact>
-            </div>
-            <MixBar mix={r.mix} legend className="mt-5" />
-            <CoinGeckoAttribution className="mt-4" />
-          </section>
+          <div className="flex flex-col gap-6">
+            <section className="app-card p-5 md:p-6" aria-label="Price chart">
+              <AssetChart
+                series={d.series}
+                chart={chart}
+                oracle={chartOracle}
+                symbol={cg?.symbol ?? r.asset}
+              />
+              <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 md:grid-cols-4">
+                <Fact label="Oracle (frozen)">
+                  <NumberDrawer provenance={r.prov.oracle} className="t-num text-[16px] text-ink">
+                    {fmtUsd(r.oracle)}
+                  </NumberDrawer>
+                </Fact>
+                <Fact label="Live sources">
+                  <NumberDrawer provenance={r.prov.sources} className="t-num text-[16px] text-ink">
+                    {r.sources ?? "—"}
+                  </NumberDrawer>
+                </Fact>
+                <Fact label="Band width">
+                  <NumberDrawer provenance={r.prov.shadow} className="t-num text-[16px] text-ink">
+                    {r.band && r.shadow
+                      ? fmtPct((r.band[1] - r.band[0]) / r.shadow, 2, false)
+                      : "—"}
+                  </NumberDrawer>
+                </Fact>
+                <Fact label="Dropped">
+                  <span
+                    className="t-num text-[16px] text-ink"
+                    title={d.dropped.map((x) => `${x.count} ${x.reason}`).join("\n") || undefined}
+                  >
+                    {dropped.length}
+                  </span>
+                </Fact>
+              </div>
+              <MixBar mix={r.mix} legend className="mt-5" />
+              <CoinGeckoAttribution className="mt-4" />
+            </section>
+            <section className="app-card p-5" aria-label="Lending markets">
+              <h2 className="mb-3 text-[16px] font-medium tracking-[-0.01em] text-ink">
+                Lending markets
+              </h2>
+              {r.markets.length === 0 ? (
+                <p className="text-[13px] text-muted">Not collateral on Kamino or Jupiter Lend.</p>
+              ) : (
+                <ul className="flex flex-col" data-testid="asset-markets">
+                  {r.markets.map((m) => (
+                    <li
+                      key={m.reserve || m.market}
+                      className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <ProtocolLogo protocol={m.protocol} size={22} />
+                        <div className="min-w-0">
+                          <div className="truncate text-[13.5px] text-ink">{m.marketName}</div>
+                          <div className="t-num truncate text-[11.5px] text-muted">
+                            changed {m.lastChange ? fmtTimeUtc(m.lastChange) : "—"}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        <ModeChip mode={m.mode} />
+                        <div className="text-right">
+                          <NumberDrawer
+                            provenance={m.prov.oracle}
+                            className="t-num block text-[13.5px] text-ink"
+                          >
+                            {fmtUsd(m.oracle)}
+                          </NumberDrawer>
+                          <NumberDrawer
+                            provenance={m.prov.gap}
+                            className="t-num block text-[11.5px] text-muted"
+                          >
+                            {fmtPct(m.gap)}
+                          </NumberDrawer>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
           <div className="flex flex-col gap-6">
             <section className="app-card p-5" aria-label="Sources by kind">
@@ -237,51 +289,6 @@ export default async function Page({
                 />
               ) : (
                 <p className="text-[13px] text-muted">No live source this minute.</p>
-              )}
-            </section>
-
-            <section className="app-card p-5" aria-label="Lending markets">
-              <h2 className="mb-3 text-[16px] font-medium tracking-[-0.01em] text-ink">
-                Lending markets
-              </h2>
-              {r.markets.length === 0 ? (
-                <p className="text-[13px] text-muted">Not collateral on Kamino or Jupiter Lend.</p>
-              ) : (
-                <ul className="flex flex-col" data-testid="asset-markets">
-                  {r.markets.map((m) => (
-                    <li
-                      key={m.reserve || m.market}
-                      className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <ProtocolLogo protocol={m.protocol} size={22} />
-                        <div className="min-w-0">
-                          <div className="truncate text-[13.5px] text-ink">{m.marketName}</div>
-                          <div className="t-num truncate text-[11.5px] text-muted">
-                            changed {m.lastChange ? fmtTimeUtc(m.lastChange) : "—"}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2.5">
-                        <ModeChip mode={m.mode} />
-                        <div className="text-right">
-                          <NumberDrawer
-                            provenance={m.prov.oracle}
-                            className="t-num block text-[13.5px] text-ink"
-                          >
-                            {fmtUsd(m.oracle)}
-                          </NumberDrawer>
-                          <NumberDrawer
-                            provenance={m.prov.gap}
-                            className="t-num block text-[11.5px] text-muted"
-                          >
-                            {fmtPct(m.gap)}
-                          </NumberDrawer>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
               )}
             </section>
           </div>
