@@ -62,7 +62,10 @@ export function useCommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
-      } else if (e.key === "/" && !/input|textarea|select/i.test((e.target as HTMLElement)?.tagName ?? "")) {
+      } else if (
+        e.key === "/" &&
+        !/input|textarea|select/i.test((e.target as HTMLElement)?.tagName ?? "")
+      ) {
         e.preventDefault();
         setOpen(true);
       }
@@ -119,7 +122,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const groups = useMemo(() => {
     const g = new Map<string, { item: Item; index: number }[]>();
-    items.forEach((item, index) => g.set(item.group, [...(g.get(item.group) ?? []), { item, index }]));
+    items.forEach((item, index) =>
+      g.set(item.group, [...(g.get(item.group) ?? []), { item, index }]),
+    );
     return [...g];
   }, [items]);
 
@@ -169,7 +174,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 data-testid="command-input"
                 className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
               />
-              <kbd className="t-num rounded-[6px] border border-line px-1.5 py-0.5 text-[11px] text-muted">esc</kbd>
+              <kbd className="t-num rounded-[6px] border border-line px-1.5 py-0.5 text-[11px] text-muted">
+                esc
+              </kbd>
             </div>
             <div className="max-h-[52vh] overflow-y-auto p-2">
               {items.length === 0 && (
@@ -193,7 +200,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     >
                       {item.lead}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-medium text-ink">{item.label}</span>
+                        <span className="block truncate text-[14px] font-medium text-ink">
+                          {item.label}
+                        </span>
                       </span>
                       <span className="truncate text-[12px] text-muted">{item.hint}</span>
                       {index === sel && <Icon name="chev" className="size-4 text-muted" />}

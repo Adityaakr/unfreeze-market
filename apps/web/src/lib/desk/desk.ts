@@ -77,7 +77,10 @@ export function oracleProvenance(o: OracleRead, mode: MarketMode): Provenance {
         note: "frozen: unchanged for 30 min inside the freeze · live: still updating (lag mode)",
       },
     ],
-    sources: [o.source, o.protocol === "kamino" ? `Kamino reserve ${o.reserve}` : `Jupiter Lend vault ${o.reserve}`],
+    sources: [
+      o.source,
+      o.protocol === "kamino" ? `Kamino reserve ${o.reserve}` : `Jupiter Lend vault ${o.reserve}`,
+    ],
     asOf: o.readAt,
   };
 }
@@ -121,7 +124,9 @@ export function buildRow(
   oracles: OracleRead[],
   now: Date,
 ): DeskRow {
-  const mine = oracles.filter((o) => o.asset === asset).sort((a, b) => marketRank(a) - marketRank(b));
+  const mine = oracles
+    .filter((o) => o.asset === asset)
+    .sort((a, b) => marketRank(a) - marketRank(b));
   const markets: MarketOracle[] = mine.map((o) => {
     const mode = marketMode(o.lastChange, o.mode === "unknown" ? "unknown" : o.mode, now);
     const gap = s && o.pricePerShare > 0 ? s.price / o.pricePerShare - 1 : null;
@@ -158,7 +163,13 @@ export function buildRow(
     prov: {
       shadow: s
         ? shadowProvenance(asset, s)
-        : { label: `${asset} shadow price`, formula: "—", inputs: [], sources: [], note: "No live source" },
+        : {
+            label: `${asset} shadow price`,
+            formula: "—",
+            inputs: [],
+            sources: [],
+            note: "No live source",
+          },
       oracle: headRead
         ? oracleProvenance(headRead, head!.mode)
         : { label: `${asset} oracle`, formula: "—", inputs: [], sources: [] },
@@ -205,7 +216,8 @@ export async function buildLiveDesk(now = new Date()): Promise<DeskData> {
         Math.abs(b.gap ?? 0) - Math.abs(a.gap ?? 0),
     );
   const notices: string[] = [];
-  if (oracle.fallback) notices.push("Chain oracle read failed; showing the recorder's last oracle price.");
+  if (oracle.fallback)
+    notices.push("Chain oracle read failed; showing the recorder's last oracle price.");
   if (health.ageSec !== null && health.ageSec > 15 * 60)
     notices.push(`Recorder's last tick is ${Math.round(health.ageSec / 60)} min old.`);
   return {

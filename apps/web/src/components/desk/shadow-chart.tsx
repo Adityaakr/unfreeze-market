@@ -23,9 +23,11 @@ export function ShadowChart({ series }: { series: AssetDetail["series"] }) {
     hi += padY;
     const t0 = new Date(series[0]!.t).getTime();
     const t1 = new Date(series[series.length - 1]!.t).getTime();
-    const x = (t: string) => PAD.l + ((new Date(t).getTime() - t0) / Math.max(1, t1 - t0)) * (W - PAD.l - PAD.r);
+    const x = (t: string) =>
+      PAD.l + ((new Date(t).getTime() - t0) / Math.max(1, t1 - t0)) * (W - PAD.l - PAD.r);
     const y = (v: number) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
-    const line = (pts: [number, number][]) => pts.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
+    const line = (pts: [number, number][]) =>
+      pts.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
     const shadow = line(series.map((p) => [x(p.t), y(p.shadow)]));
     const band =
       line(series.map((p) => [x(p.t), y(p.high)])) +
@@ -40,7 +42,8 @@ export function ShadowChart({ series }: { series: AssetDetail["series"] }) {
     return { x, y, shadow, band, oracle, lo, hi };
   }, [series]);
 
-  if (!g) return <p className="text-[13px] text-muted">Not enough recorded minutes for a chart yet.</p>;
+  if (!g)
+    return <p className="text-[13px] text-muted">Not enough recorded minutes for a chart yet.</p>;
   const h = hover !== null ? series[hover] : null;
   return (
     <div className="relative">
@@ -73,7 +76,14 @@ export function ShadowChart({ series }: { series: AssetDetail["series"] }) {
         </defs>
         <path d={g.band} fill="url(#band-fill)" />
         {g.oracle && (
-          <path d={g.oracle} fill="none" stroke="#0c0c0c" strokeWidth="1.5" strokeDasharray="5 4" opacity=".7" />
+          <path
+            d={g.oracle}
+            fill="none"
+            stroke="#0c0c0c"
+            strokeWidth="1.5"
+            strokeDasharray="5 4"
+            opacity=".7"
+          />
         )}
         <motion.path
           d={g.shadow}

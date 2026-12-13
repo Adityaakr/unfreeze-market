@@ -26,9 +26,12 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
         </span>
         <div>
           <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-            Stock-backed loans <span className="t-num ml-1 text-[12px] font-normal text-muted">{loans.length}</span>
+            Stock-backed loans{" "}
+            <span className="t-num ml-1 text-[12px] font-normal text-muted">{loans.length}</span>
           </div>
-          <div className="text-[12px] text-muted">Restated at the shadow price and projected to the unfreeze</div>
+          <div className="text-[12px] text-muted">
+            Restated at the shadow price and projected to the unfreeze
+          </div>
         </div>
       </div>
       <div className="hidden md:block">
@@ -61,7 +64,9 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
                     <div className="flex items-center gap-3">
                       <LogoStack symbols={stockSymbols(l)} size={30} />
                       <div className="min-w-0">
-                        <div className="text-[14px] font-semibold text-ink">{stockSymbols(l).join(" + ")}</div>
+                        <div className="text-[14px] font-semibold text-ink">
+                          {stockSymbols(l).join(" + ")}
+                        </div>
                         <div className="flex items-center gap-1.5 text-[12px] text-muted">
                           <ProtocolLogo protocol={l.protocol} size={14} />
                           <span className="truncate">{l.marketName}</span>
@@ -79,7 +84,11 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
                   <td className="t-num text-right text-ink">{fmtNum(l.health.now, 3)}</td>
                   <td>
                     <span className="inline-flex items-center gap-2">
-                      <span className={cn("t-num", l.lowConfidence ? "text-grey-value" : "text-ink")}>{fmtNum(l.health.shadow, 3)}</span>
+                      <span
+                        className={cn("t-num", l.lowConfidence ? "text-grey-value" : "text-ink")}
+                      >
+                        {fmtNum(l.health.shadow, 3)}
+                      </span>
                       {level && (
                         <RiskBadge level={level} muted={l.lowConfidence}>
                           {LEVEL_TEXT[level]}
@@ -87,9 +96,20 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
                       )}
                     </span>
                   </td>
-                  <td className={cn("t-num text-right", l.lowConfidence ? "text-grey-value" : "text-ink")}>{fmtNum(l.health.conservative, 3)}</td>
+                  <td
+                    className={cn(
+                      "t-num text-right",
+                      l.lowConfidence ? "text-grey-value" : "text-ink",
+                    )}
+                  >
+                    {fmtNum(l.health.conservative, 3)}
+                  </td>
                   <td className="t-num text-right text-ink">
-                    {t2 ? (t2.passed ? "passed" : fmtPct(t2.p, t2.p < 0.01 && t2.p > 0 ? 2 : 1, false)) : "—"}
+                    {t2
+                      ? t2.passed
+                        ? "passed"
+                        : fmtPct(t2.p, t2.p < 0.01 && t2.p > 0 ? 2 : 1, false)
+                      : "—"}
                   </td>
                   <td className="text-right" onClick={(e) => e.stopPropagation()}>
                     <NumberDrawer provenance={l.cost?.prov} className="t-num text-ink">
@@ -112,10 +132,16 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
           const level = healthLevel(l.health.shadow);
           return (
             <li key={l.id}>
-              <button type="button" onClick={() => jump(l.id)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+              <button
+                type="button"
+                onClick={() => jump(l.id)}
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+              >
                 <LogoStack symbols={stockSymbols(l)} size={30} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold text-ink">{stockSymbols(l).join(" + ")}</span>
+                  <span className="block text-[14px] font-semibold text-ink">
+                    {stockSymbols(l).join(" + ")}
+                  </span>
                   <span className="flex items-center gap-1.5 text-[12px] text-muted">
                     <ProtocolLogo protocol={l.protocol} size={14} />
                     <span className="truncate">{l.marketName}</span>

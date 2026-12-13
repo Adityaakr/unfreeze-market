@@ -60,7 +60,9 @@ const PROTOCOLS = { kamino: "kamino", jupiter: "jupiter-exchange-solana" };
 
 async function get(path) {
   for (let i = 0; i < 4; i++) {
-    const r = await fetch(BASE + path, { headers: { "x-cg-pro-api-key": KEY, accept: "application/json" } });
+    const r = await fetch(BASE + path, {
+      headers: { "x-cg-pro-api-key": KEY, accept: "application/json" },
+    });
     if (r.status === 429) {
       await new Promise((res) => setTimeout(res, 1500 * (i + 1)));
       continue;
@@ -93,7 +95,11 @@ for (const [asset, rwaId] of ASSETS) {
 const ids = [...tokenIds.keys(), ...Object.values(COINS), ...Object.values(PROTOCOLS)];
 const markets = [];
 for (let i = 0; i < ids.length; i += 200) {
-  markets.push(...(await get(`/coins/markets?vs_currency=usd&per_page=250&ids=${ids.slice(i, i + 200).join(",")}`)));
+  markets.push(
+    ...(await get(
+      `/coins/markets?vs_currency=usd&per_page=250&ids=${ids.slice(i, i + 200).join(",")}`,
+    )),
+  );
 }
 const byId = new Map(markets.map((m) => [m.id, m]));
 
@@ -111,12 +117,20 @@ for (const [id, t] of tokenIds) {
 }
 for (const [sym, id] of Object.entries(COINS)) {
   const m = byId.get(id);
-  if (m?.image) tokens[sym] = { name: m.name, coinId: id, image: m.image, source: `CoinGecko /coins/markets?ids=${id}` };
+  if (m?.image)
+    tokens[sym] = {
+      name: m.name,
+      coinId: id,
+      image: m.image,
+      source: `CoinGecko /coins/markets?ids=${id}`,
+    };
 }
 
 const missing = Object.entries(EXTRA_MINTS).filter(([sym]) => !tokens[sym]);
 if (missing.length) {
-  const r = await get(`/onchain/networks/solana/tokens/multi/${missing.map(([, m]) => m).join(",")}`);
+  const r = await get(
+    `/onchain/networks/solana/tokens/multi/${missing.map(([, m]) => m).join(",")}`,
+  );
   for (const t of r.data ?? []) {
     const a = t.attributes;
     const sym = missing.find(([, m]) => m === a.address)?.[0];

@@ -87,7 +87,9 @@ function referencePrice(market: readonly QuoteMeta[], nowSec: number): number | 
   if (s) return s.price.toNumber();
   const live = market.filter((m) => !m.row.stale && !m.row.anomaly);
   if (!live.length) return null;
-  return weightedMedian(live.map((m) => ({ price: dec(m.row.price_usd), weight: dec(1) }))).toNumber();
+  return weightedMedian(
+    live.map((m) => ({ price: dec(m.row.price_usd), weight: dec(1) })),
+  ).toNumber();
 }
 
 export interface AssetShadow {

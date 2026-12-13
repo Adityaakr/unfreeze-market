@@ -28,7 +28,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         aside={<ModeToggle mode={data.mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       >
-        <WalletEntry demoWallets={data.mode === "demo" ? DEMO_WALLETS : ALL_WALLETS} variant="hero" title={null} />
+        <WalletEntry
+          demoWallets={data.mode === "demo" ? DEMO_WALLETS : ALL_WALLETS}
+          variant="hero"
+          title={null}
+        />
       </Hero>
       <div className="mb-6">
         <LiveTape />

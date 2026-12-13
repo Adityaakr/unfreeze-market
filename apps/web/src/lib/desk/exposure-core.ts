@@ -66,7 +66,10 @@ export function legAsset(leg: LoanLeg, known: Set<string>): string | null {
   return null;
 }
 
-export function computeExposure(loans: LoanRow[], gaps: Record<string, number | null>): ExposureSummary {
+export function computeExposure(
+  loans: LoanRow[],
+  gaps: Record<string, number | null>,
+): ExposureSummary {
   const known = new Set(Object.keys(gaps));
   const assets: Record<string, AssetExposure> = {};
   let asOf: string | null = null;
@@ -88,7 +91,10 @@ export function computeExposure(loans: LoanRow[], gaps: Record<string, number | 
     const value = legs.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0);
     const scale =
       value > 0
-        ? legs.reduce((s, x) => s + (x.value > 0 ? x.value : 0) * (1 + (x.asset ? (gaps[x.asset] ?? 0) : 0)), 0) / value
+        ? legs.reduce(
+            (s, x) => s + (x.value > 0 ? x.value : 0) * (1 + (x.asset ? (gaps[x.asset] ?? 0) : 0)),
+            0,
+          ) / value
         : 1;
     const hShadow = liq > 0 ? (liq / debt) * scale : NaN;
     for (const a of stocks) {
@@ -105,7 +111,9 @@ export function computeExposure(loans: LoanRow[], gaps: Record<string, number | 
       e.loans += 1;
       e.byProtocol[l.protocol] += 1;
       e.debtUsd += n(l.debt_value_usd) || 0;
-      e.collateralUsd += legs.filter((x) => x.asset === a).reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0);
+      e.collateralUsd += legs
+        .filter((x) => x.asset === a)
+        .reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0);
       if (Number.isFinite(hShadow) && hShadow < 1.15) {
         if (hShadow < 1) e.atRisk += 1;
         else e.watch += 1;

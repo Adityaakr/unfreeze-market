@@ -30,7 +30,16 @@ type Props = {
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">;
 
 /** App button: light (white on dark), primary (periwinkle gradient), ghost, outline. */
-export function AppButton({ href, variant = "ghost", size = "md", icon, iconRight, className, children, ...rest }: Props) {
+export function AppButton({
+  href,
+  variant = "ghost",
+  size = "md",
+  icon,
+  iconRight,
+  className,
+  children,
+  ...rest
+}: Props) {
   const cls = cn(
     "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[background-color,color,border-color,filter] duration-200 ease-template focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45",
     variants[variant],

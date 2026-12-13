@@ -1,103 +1,120 @@
 # Design system (apps/web)
 
-How to build an Unfreeze screen. The look is recreated from the Framer template (project
-`Pdhek9EbYi3HZ8xetxCi`, read-only) with Unfreeze content. Text is Satoshi, numbers are JetBrains Mono.
+How to build an Unfreeze screen. There are two looks:
+
+- **App (`/app/*`): dark, premium desk.** Near-black navy canvas, an icon rail, a top bar with
+  ⌘K search, a lighter content panel, a gradient hero banner per screen with its own white line-art,
+  tab pills with icons, grouped tables with CoinGecko token logos and right-aligned tabular numbers.
+  Type is **Geist** (UI) and **Geist Mono** (every number), both via `next/font/google`.
+- **Homepage (`/`): light marketing page** recreated from the Framer template (project
+  `Pdhek9EbYi3HZ8xetxCi`, read-only). Type is Satoshi + JetBrains Mono. Only the logo is shared.
 
 ## Where things live
 
-| Path                                            | What                                                                                                                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/globals.css`                           | Every token (`@theme`): colours, fonts, radii, shadows, breakpoints, type classes                                         |
-| `src/app/fonts.ts`                              | Satoshi (local woff2, Fontshare free licence) and JetBrains Mono (next/font)                                              |
-| `src/app/app/layout.tsx`                        | App shell: sidebar (lg+) / tab bar (below lg), freeze pill, footer line + attribution                                     |
-| `src/app/app/<screen>/page.tsx`                 | One route per screen: desk, position, fix, cover, lender, replay                                                          |
-| `src/components/app/screen.tsx`                 | `ScreenHeader`, `ScreenPanel`, `ScreenPlaceholder`                                                                        |
-| `src/components/risk/`                          | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                            |
-| `src/components/ui/`                            | `Button`, `Card`/`Panel`, `Reveal`, `Section`, `SectionTag`, `Ticker`, `FreezeStatus`, `CountUp`, `ScaledFrame`, `useNow` |
-| `src/lib/`                                      | `format.ts` (fmtUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`               |
-| `src/components/site/`, `src/components/mocks/` | Marketing homepage only. Do not import mocks into `/app` screens.                                                         |
+| Path                                             | What                                                                                                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/globals.css`                            | Every token (`@theme`), the `.theme-app` dark remap, type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`                                                             |
+| `src/app/fonts.ts`                               | Geist + Geist Mono (app), Satoshi + JetBrains Mono (homepage)                                                                                                                 |
+| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` (lg+), `<TopBar>`, content panel, footer (disclaimer + attribution), `<TabBar>` (below lg)                                             |
+| `src/components/app/app-nav.tsx`                 | `Rail`, `TabBar`, `APP_SCREENS`, `SCREEN_ICON`. Screens come from `components/site/nav-links.ts` (`SCREENS` + `APP_EXTRA_SCREENS`)                                            |
+| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"`, Connect wallet (`ConnectButton variant="light"`)                                                                                   |
+| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                 |
+| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                    |
+| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock) |
+| `src/components/ui/`                             | `Icon` (app icon set), `AppButton`, `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`, `Section`…                      |
+| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                  |
+| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                   |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                     |
+| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                    |
+| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                       |
+
+## Brand
+
+The mark is a faceted crown (the frozen price, cut like ice) that closes into a smooth arc (the
+price moving again), crossed by the freeze line, with one hand dropping from it: the moment pricing
+resumes. White glyph on a violet → blue → ice tile (`#6a5cff → #4d7dff → #5fd0ff`). The tile is a CSS
+gradient (not an SVG gradient id) so several marks on one page never break each other. Wordmark:
+"Unfreeze" in the current sans, semibold, tracking −0.035em. It reads at 16 px (favicon) and on both
+the light homepage and the dark app.
 
 ## Rules
 
-1. **Two prices, always together.** Use `<PricePair>`: oracle (frozen) left, shadow right, same unit
-   (USD per share). Pass `band` and `grade`; grade C renders grey automatically.
-2. **Risk colours only through `<RiskBadge>`.** `safe` / `watch` / `at-risk` (`text-safe`, `bg-risk-bg`,
-   etc.) appear nowhere else. Use `healthLevel(h)` to map a health factor (<1 at-risk, <1.15 watch).
-   Low-confidence inputs: `<RiskBadge muted>`. Charts and bars use `primary`, `lilac-*`, `sky`.
-3. **Every number opens a drawer.** Wrap figures in `<NumberDrawer provenance={...}>`. A `Provenance`
+1. **Two prices, always together.** Oracle (frozen) and shadow, same unit (USD per share). Use
+   `<PricePair>` in cards; in tables, oracle and shadow are adjacent columns with the band under the
+   shadow. Grade C renders grey.
+2. **Risk colours only for risk.** `safe` / `watch` / `at-risk` appear only through `<RiskBadge>` (and
+   the `watch` tone on a count of loans slipping). Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
+   Low confidence: `<RiskBadge muted>`. Price change is ice (up) or muted (down), never green/red.
+   Charts and bars use `primary`, `ice`, `sky`.
+3. **No dots.** Status pills and badges carry no leading dot: status is text + tint (`Pill`,
+   `RiskBadge`, `ModeChip`). Legends use short bar swatches. The freeze chip uses an icon.
+4. **Every number opens a drawer.** Wrap figures in `<NumberDrawer provenance={...}>`. A `Provenance`
    is `{ label, formula, inputs: [{name, value, note?}], sources: string[], asOf?, note? }`. `sources`
    names the endpoint, e.g. `CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv` or
-   `Kamino klend reserve <pubkey>`. The engine should return this alongside each figure.
-4. **Numbers in mono.** Add `t-num` (JetBrains Mono, tabular) to every figure. Missing values render
-   `DASH` ("—") via the `fmt*` helpers; never `NaN`, `0` or a guess.
-5. **Attribution and disclaimer.** The app layout already renders "Measures risk, not financial advice"
-   and "Data by CoinGecko API". If a screen or card is shown on its own (embed, OG image, Blink),
-   add `<CoinGeckoAttribution />` next to the CoinGecko-derived data. Scores, grades and labels are
-   ours, never presented as CoinGecko fields.
-6. **No fake data in `/app`.** Placeholders describe what will be there. Sample numbers live only
-   in marketing mocks, which carry a "Sample data" label.
-7. **Times** are shown in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for
-   timestamps (`fmtTimeUtc`). `lib/weekend.ts` is a UI-side clock that ignores holidays; the engine's
-   calendar is authoritative for anything that drives a decision.
+   `Kamino klend reserve <pubkey>`.
+5. **Numbers in mono, right-aligned in tables.** Add `t-num` (Geist Mono, tabular) to every figure.
+   Missing values render `DASH` ("—"); never `NaN`, `0` or a guess. Compact dollars use
+   `fmtCompactUsd` (hand-rolled so server and browser agree; `Intl` compact differs and breaks
+   hydration).
+6. **Logos from CoinGecko.** Assets and tokens render with `AssetLogo` / `TokenLogo` (CoinGecko image
+   fields via `token-logos.json`, served through `next/image`, monogram fallback). Protocols use the
+   official marks in `public/logos/` on a white tile (`ProtocolLogo`). Add a token: put its id in
+   `scripts/token-logos.mjs` and run `pnpm logos`.
+7. **Attribution and disclaimer.** The app layout renders "Measures risk, not financial advice" and
+   "Data by CoinGecko API". Add `<CoinGeckoAttribution />` next to any section built from CoinGecko
+   data. Scores, grades and labels are ours, never presented as CoinGecko fields.
+8. **No fake data in `/app`.** Placeholders describe what will be there.
+9. **Times** in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
 
-## Adding a screen
+## Page anatomy
 
 ```tsx
-// src/app/app/position/page.tsx
-import type { Metadata } from "next";
-import { ScreenHeader, ScreenPanel } from "@/components/app/screen";
-import { PricePair, RiskBadge, NumberDrawer, healthLevel } from "@/components/risk";
-import { fmtNum } from "@/lib/format";
-
-export const metadata: Metadata = { title: "Position" };
-
-export default async function Page() {
-  const p = await getPosition(); // from packages/engine + packages/lending
-  const level = healthLevel(p.healthAtShadow);
-  return (
-    <>
-      <ScreenHeader title="Position" lead="..." />
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <ScreenPanel title="NVDAx" aside={level && <RiskBadge level={level} />}>
-          <PricePair
-            oracle={p.oracle}
-            shadow={p.shadow}
-            band={p.band}
-            grade={p.grade}
-            oracleUpdatedAt={p.oracleUpdatedAt}
-            oracleProvenance={p.prov.oracle}
-            shadowProvenance={p.prov.shadow}
-          />
-        </ScreenPanel>
-        <ScreenPanel title="Health at shadow">
-          <NumberDrawer provenance={p.prov.health} className="t-num text-[28px] text-ink">
-            {fmtNum(p.healthAtShadow, 2)}
-          </NumberDrawer>
-        </ScreenPanel>
-      </div>
-    </>
-  );
-}
+// src/app/app/<screen>/page.tsx (server component)
+<Hero
+  title="Desk"                       // h1; tests find screens by this name
+  art="desk"                          // line-art + gradient; defaults from the title
+  headline="One line that says what the screen answers."
+  sub="One or two sentences of context."
+  aside={<ModeToggle mode={mode} />}  // top right
+  actions={<AppButton variant="light">Primary action</AppButton>}
+  howHref="/#how"                     // "See how it works" link; null hides it
+>
+  {/* optional: a form inside the banner (WalletEntry variant="hero") */}
+</Hero>
+<section>
+  <SectionHead title="Explore assets" description="Muted one-liner." aside={<CoinGeckoAttribution />} />
+  <TabPills items={[{ key: "overview", label: "Overview", icon: "grid", count: 13 }]} value={tab} onChange={setTab} />
+  <div className="app-card overflow-hidden">{/* group header (icon tile + title + count), then table */}</div>
+</section>
 ```
 
-Client interactivity (wallet, sliders) goes in a `"use client"` component next to the page. Keep
-CoinGecko calls on the server (the key never reaches the browser).
+Older screens that call `<ScreenHeader title lead actions />` get the hero automatically (lead becomes
+the subline, actions go top right).
 
-## Tokens
+Group header: a 36 px icon tile (`border-line bg-surface-2`), title 15 px semibold with a mono count,
+muted blurb. Table head 11.5 px muted; rows 14 px padding, `border-line`, hover `bg-surface-2/60`;
+asset cell = logo 34 px + ticker (semibold) over the full name (muted). Phone: tables become cards
+(`lg:hidden` list), with oracle and shadow side by side in a `bg-surface-2/60` tile.
 
-| Group       | Tokens                                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| Surface     | `white`, `off-white` #f8f8fc (app background), `soft`, `soft-2`, `lilac-3`                                  |
-| Text        | `ink` #0c0c0c, `body` #3d3d3d, `muted` #818898                                                              |
-| Lines       | `line` #e7e4e3, `line-2` #dfe1e7                                                                            |
-| Brand       | `primary` #7350ff (buttons, active nav, bars), `primary-2`, `lilac`, `lilac-2`, `sky`                       |
-| Risk        | `safe` #12b76a, `watch` #f79009, `risk` #f04438, each with `-bg` (RiskBadge only); `grey-value` for grade C |
-| Radius      | `rounded-tag` 12, `rounded-btn` 16, `rounded-card` 16, `rounded-panel` 24, `rounded-pill`                   |
-| Shadow      | `shadow-tag`, `shadow-float`, `shadow-panel`                                                                |
-| Type        | `t-h1` 38/50/64px, `t-h2`, `t-h3`, `t-h4`, `t-body`, `t-body-lg`, `t-small`, `t-num`                        |
-| Breakpoints | phone < 768 (`md`), tablet 768–1199, desktop ≥ 1200 (`lg`)                                                  |
+## Tokens (app, inside `.theme-app`)
 
-## Motion (from the template)
+| Group      | Tokens                                                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface    | `canvas` #070b16 (behind rail), `panel` #0a1020 (content), `surface` #0e1527 (cards; `bg-white` maps here), `surface-2` #131c31, `surface-3` #1a2440 |
+| Text       | `ink` #eef2fa, `body` #aab4c8, `muted` #6f7b93, `faint` #4f5a72; `paper` #fff and `night` #0a1020 are never remapped (white buttons)                 |
+| Lines      | `line` #1c2740, `line-2` #172036                                                                                                                     |
+| Brand      | `primary` #8b93ff (periwinkle: focus, active, bars), `primary-2` #a3a9ff, `ice` #9ad8ff, `sky` #5cb8ff, `lilac-*` translucent periwinkle             |
+| Risk       | `safe` #3ccb7f, `watch` #f5a524, `risk` #f4685c, each with a 12 % `-bg`                                                                              |
+| Hero tones | desk steel blue, position slate teal, fix violet, cover indigo, lender slate, replay plum (`TONES` in `screen.tsx`)                                  |
+| Radius     | cards 20 px (`app-card`), hero 24 px, panel 28 px, buttons 13 px, tabs 12 px, pills full                                                             |
+
+`.theme-app` remaps the homepage tokens (`white`, `black`, `ink`, `body`, `line`, `primary`,
+`lilac-*`, risk colours) so any component written with them renders dark inside the app. Prefer the
+semantic names above in new app code. Homepage tokens (Framer template) are unchanged: `primary`
+#7350ff, `ink` #0c0c0c, `off-white` #f8f8fc and so on.
+
+## Motion
 
 - Appear on scroll: `<Reveal delay={0|0.1|0.2|0.3}>`, opacity 0 → 1, y 40 → 0, spring 320/55, once.
 - Mock scale-in: `<Reveal scale={0.9} y={0}>`. Hero mock: scroll tilt rotateX 20° → 0, spring 400/60.

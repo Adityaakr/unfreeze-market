@@ -39,9 +39,19 @@ export function FreezeStatus({
         className,
       )}
       suppressHydrationWarning
-      title={frozen ? "Lending oracles hold Friday's price until T1 (Sun 20:00 ET)" : "Oracles are pricing"}
+      title={
+        frozen
+          ? "Lending oracles hold Friday's price until T1 (Sun 20:00 ET)"
+          : "Oracles are pricing"
+      }
     >
-      <Icon name={frozen ? "snow" : "clock"} className={cn("size-4", frozen ? (tone === "app" ? "text-ice" : "text-primary") : "text-sky")} />
+      <Icon
+        name={frozen ? "snow" : "clock"}
+        className={cn(
+          "size-4",
+          frozen ? (tone === "app" ? "text-ice" : "text-primary") : "text-sky",
+        )}
+      />
       <span className="t-num">{label}</span>
     </span>
   );

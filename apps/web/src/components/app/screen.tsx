@@ -31,8 +31,11 @@ export function Hero({
   aside,
   children,
   howHref = "/#how",
+  icon,
 }: {
   title: string;
+  /** Logo or mark shown left of the title (asset pages). */
+  icon?: React.ReactNode;
   headline?: React.ReactNode;
   sub?: React.ReactNode;
   art?: HeroArtName;
@@ -61,15 +64,22 @@ export function Hero({
       />
       <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="max-w-[640px]">
-          <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.045em] text-paper md:text-[56px] md:leading-[60px]">
-            {title}
-          </h1>
+          <div className="flex items-center gap-4">
+            {icon}
+            <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.045em] text-paper md:text-[56px] md:leading-[60px]">
+              {title}
+            </h1>
+          </div>
           {headline && (
             <p className="mt-3 text-[18px] leading-7 font-medium tracking-[-0.015em] text-paper md:mt-4 md:text-[22px] md:leading-8">
               {headline}
             </p>
           )}
-          {sub && <p className="mt-2 max-w-[560px] text-[14px] leading-[22px] text-paper/65 md:text-[15px]">{sub}</p>}
+          {sub && (
+            <p className="mt-2 max-w-[560px] text-[14px] leading-[22px] text-paper/65 md:text-[15px]">
+              {sub}
+            </p>
+          )}
         </div>
         {aside && <div className="shrink-0">{aside}</div>}
       </div>
@@ -121,10 +131,17 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between", className)}>
+    <div
+      className={cn(
+        "mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between",
+        className,
+      )}
+    >
       <div className="min-w-0">
         <h2 className="t-section">{title}</h2>
-        {description && <p className="mt-1 max-w-[640px] text-[14px] leading-[22px] text-muted">{description}</p>}
+        {description && (
+          <p className="mt-1 max-w-[640px] text-[14px] leading-[22px] text-muted">{description}</p>
+        )}
       </div>
       {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
     </div>
@@ -147,7 +164,9 @@ export function ScreenPanel({
     <section className={cn("app-card p-5 md:p-6", className)}>
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>}
+          {title && (
+            <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+          )}
           {aside}
         </div>
       )}
@@ -162,7 +181,10 @@ export function ScreenPlaceholder({ items }: { items: string[] }) {
     <ScreenPanel title="Coming in this screen">
       <ul className="grid gap-3 md:grid-cols-2">
         {items.map((it) => (
-          <li key={it} className="rounded-[14px] border border-dashed border-line px-4 py-3 text-[14px] text-body">
+          <li
+            key={it}
+            className="rounded-[14px] border border-dashed border-line px-4 py-3 text-[14px] text-body"
+          >
             {it}
           </li>
         ))}

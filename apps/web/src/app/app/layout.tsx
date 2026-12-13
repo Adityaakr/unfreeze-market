@@ -18,7 +18,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col lg:pr-3">
           <TopBar />
           <div className="flex flex-1 flex-col rounded-t-[28px] border border-b-0 border-line/70 bg-panel lg:rounded-[28px] lg:border-b lg:mb-3">
-            <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-10 md:px-8 md:pt-8">{children}</main>
+            <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-10 md:px-8 md:pt-8">
+              {children}
+            </main>
             <footer className="mx-auto flex w-full max-w-[1320px] flex-col gap-3 border-t border-line px-4 pt-6 pb-28 md:flex-row md:items-center md:justify-between md:px-8 lg:pb-6">
               <Disclaimer />
               <CoinGeckoAttribution />

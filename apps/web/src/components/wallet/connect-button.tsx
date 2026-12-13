@@ -47,7 +47,8 @@ export function ConnectButton({
   }, [wallet, publicKey, connecting, connect]);
 
   const installed = wallets.filter(
-    (w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
+    (w) =>
+      w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
   );
 
   if (publicKey) {
@@ -106,8 +107,8 @@ export function ConnectButton({
           >
             {installed.length === 0 ? (
               <p className="px-3 py-2 text-[13px] leading-5 text-body">
-                No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or paste
-                an address instead.
+                No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or
+                paste an address instead.
               </p>
             ) : (
               installed.map((w) => (

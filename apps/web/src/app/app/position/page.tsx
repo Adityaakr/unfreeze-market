@@ -38,7 +38,13 @@ export default async function Page({
         aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       >
-        <WalletEntry key={wallet} initial={wallet} variant="hero" title={null} demoWallets={wallets} />
+        <WalletEntry
+          key={wallet}
+          initial={wallet}
+          variant="hero"
+          title={null}
+          demoWallets={wallets}
+        />
       </Hero>
       <div className="flex flex-col gap-8">
         {wallet ? (
@@ -54,15 +60,30 @@ export default async function Page({
             <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {(
                 [
-                  ["layers", "Collateral and debt of each loan, the oracle price in use and when it last changed."],
-                  ["chart", "Health now, at the shadow price and at the band low, each with its formula."],
-                  ["position", "The liquidation price on a ladder against the oracle, the shadow price and its band."],
-                  ["clock", "The odds of liquidation at T1 and by T2, with the sample size behind them."],
+                  [
+                    "layers",
+                    "Collateral and debt of each loan, the oracle price in use and when it last changed.",
+                  ],
+                  [
+                    "chart",
+                    "Health now, at the shadow price and at the band low, each with its formula.",
+                  ],
+                  [
+                    "position",
+                    "The liquidation price on a ladder against the oracle, the shadow price and its band.",
+                  ],
+                  [
+                    "clock",
+                    "The odds of liquidation at T1 and by T2, with the sample size behind them.",
+                  ],
                   ["drop", "What a liquidation would cost, priced with a live Jupiter quote."],
                   ["fix", "The rule: act when the expected loss is larger than the cheapest fix."],
                 ] as const
               ).map(([icon, text]) => (
-                <li key={text} className="app-card flex gap-3 p-4 text-[14px] leading-[22px] text-body">
+                <li
+                  key={text}
+                  className="app-card flex gap-3 p-4 text-[14px] leading-[22px] text-body"
+                >
                   <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line bg-surface-2 text-ink">
                     <Icon name={icon} className="size-[18px]" />
                   </span>
@@ -103,18 +124,23 @@ async function Loans({ wallet, mode }: { wallet: string; mode: DataMode }) {
             </div>
             <div className="text-[12.5px] text-muted">
               {d.loans.length} stock-backed loan{d.loans.length === 1 ? "" : "s"}
-              {d.skipped > 0 && ` · ${d.skipped} other position${d.skipped === 1 ? "" : "s"} skipped`}
+              {d.skipped > 0 &&
+                ` · ${d.skipped} other position${d.skipped === 1 ? "" : "s"} skipped`}
             </div>
           </div>
         </div>
         <dl className="grid grid-cols-3 gap-6 md:flex md:gap-10">
           <div>
             <dt className="text-[12px] text-muted">Collateral</dt>
-            <dd className="t-num text-[18px] font-medium text-ink">{fmtCompactUsd(d.loans.reduce((s, l) => s + l.collateralUsd, 0))}</dd>
+            <dd className="t-num text-[18px] font-medium text-ink">
+              {fmtCompactUsd(d.loans.reduce((s, l) => s + l.collateralUsd, 0))}
+            </dd>
           </div>
           <div>
             <dt className="text-[12px] text-muted">Debt</dt>
-            <dd className="t-num text-[18px] font-medium text-ink">{fmtCompactUsd(d.loans.reduce((s, l) => s + l.debtUsd, 0))}</dd>
+            <dd className="t-num text-[18px] font-medium text-ink">
+              {fmtCompactUsd(d.loans.reduce((s, l) => s + l.debtUsd, 0))}
+            </dd>
           </div>
           <div>
             <dt className="text-[12px] text-muted">Read</dt>
@@ -148,7 +174,10 @@ function Loading({ wallet }: { wallet: string }) {
         pricing a liquidation with Jupiter…
       </p>
       {[0, 1].map((i) => (
-        <div key={i} className="h-[280px] animate-pulse rounded-[20px] border border-line bg-surface" />
+        <div
+          key={i}
+          className="h-[280px] animate-pulse rounded-[20px] border border-line bg-surface"
+        />
       ))}
     </div>
   );

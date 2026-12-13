@@ -31,13 +31,14 @@ export async function loadAsset(asset: string, mode: DataMode): Promise<AssetDet
     return await buildLiveAsset(a);
   } catch (e) {
     const d = demoAsset(a);
-    return d ? { ...d, notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.` } : null;
+    return d
+      ? { ...d, notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.` }
+      : null;
   }
 }
 
 export type PositionResult =
-  | { ok: true; data: PositionData }
-  | { ok: false; status: number; error: string };
+  { ok: true; data: PositionData } | { ok: false; status: number; error: string };
 
 export async function loadPositions(wallet: string, mode: DataMode): Promise<PositionResult> {
   const w = wallet.trim();
@@ -56,7 +57,11 @@ export async function loadPositions(wallet: string, mode: DataMode): Promise<Pos
     return { ok: true, data: await buildLivePositions(w) };
   } catch (e) {
     const d = demoPositions(w);
-    if (d) return { ok: true, data: { ...d, notice: `Live read failed (${msg(e)}). Showing the demo snapshot.` } };
+    if (d)
+      return {
+        ok: true,
+        data: { ...d, notice: `Live read failed (${msg(e)}). Showing the demo snapshot.` },
+      };
     return { ok: false, status: 502, error: `Could not read loans: ${msg(e)}` };
   }
 }

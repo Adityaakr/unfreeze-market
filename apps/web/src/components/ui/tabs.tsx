@@ -29,7 +29,11 @@ export function TabPills<K extends string>({
 }) {
   const id = useId();
   return (
-    <div role="tablist" aria-label={label} className={cn("-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1", className)}>
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn("-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1", className)}
+    >
       {items.map((t) => {
         const active = t.key === value;
         return (
@@ -52,10 +56,18 @@ export function TabPills<K extends string>({
                 transition={{ type: "spring", stiffness: 480, damping: 40 }}
               />
             )}
-            {t.lead ? <span className="relative">{t.lead}</span> : t.icon && <Icon name={t.icon} className="relative size-4" />}
+            {t.lead ? (
+              <span className="relative">{t.lead}</span>
+            ) : (
+              t.icon && <Icon name={t.icon} className="relative size-4" />
+            )}
             <span className="relative">{t.label}</span>
             {t.count !== undefined && (
-              <span className={cn("t-num relative text-[11.5px]", active ? "text-body" : "text-faint")}>{t.count}</span>
+              <span
+                className={cn("t-num relative text-[11.5px]", active ? "text-body" : "text-faint")}
+              >
+                {t.count}
+              </span>
             )}
           </button>
         );

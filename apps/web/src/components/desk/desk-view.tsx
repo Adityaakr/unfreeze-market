@@ -19,7 +19,9 @@ import { SectionHead } from "@/components/app/screen";
 import { Checkpoints, GradeChip, ModeChip, Notice } from "./bits";
 
 const REFRESH_MS = 60_000;
-const KIND: Record<string, AssetKind> = Object.fromEntries(CG_ASSETS.map((a) => [a.ticker, a.kind]));
+const KIND: Record<string, AssetKind> = Object.fromEntries(
+  CG_ASSETS.map((a) => [a.ticker, a.kind]),
+);
 const KIND_ICON: Record<AssetKind, IconName> = { stock: "stock", etf: "etf", treasury: "treasury" };
 const KIND_BLURB: Record<AssetKind, string> = {
   stock: "Single-company tokenized shares (xStocks)",
@@ -35,7 +37,9 @@ function useDesk(initial: DeskData) {
   const [polled, setPolled] = useState<DeskData | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const data =
-    polled && polled.mode === initial.mode && polled.clock.now > initial.clock.now ? polled : initial;
+    polled && polled.mode === initial.mode && polled.clock.now > initial.clock.now
+      ? polled
+      : initial;
   useEffect(() => {
     if (initial.mode !== "live") return;
     let alive = true;
@@ -59,7 +63,11 @@ function useDesk(initial: DeskData) {
   return { data, updatedAt };
 }
 
-function exposureProv(e: AssetExposure | undefined, asset: string, asOf: string | null): Provenance | undefined {
+function exposureProv(
+  e: AssetExposure | undefined,
+  asset: string,
+  asOf: string | null,
+): Provenance | undefined {
   if (!e) return undefined;
   return {
     label: `${asset} loans at the shadow price`,
@@ -71,7 +79,11 @@ function exposureProv(e: AssetExposure | undefined, asset: string, asOf: string 
       { name: "Open loans holding it", value: e.loans.toLocaleString("en-US") },
       { name: "Kamino · Jupiter Lend", value: `${e.byProtocol.kamino} · ${e.byProtocol.jupiter}` },
       { name: `${asset} posted (oracle)`, value: fmtUsd(e.collateralUsd, 0) },
-      { name: "Debt on those loans", value: fmtUsd(e.debtUsd, 0), note: "A loan with two stocks counts under both" },
+      {
+        name: "Debt on those loans",
+        value: fmtUsd(e.debtUsd, 0),
+        note: "A loan with two stocks counts under both",
+      },
       { name: "Watch at shadow", value: String(e.watch) },
       { name: "At risk at shadow", value: String(e.atRisk) },
       { name: "Debt on watch + at-risk loans", value: fmtUsd(e.debtAtRiskUsd, 0) },
@@ -107,8 +119,11 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
 
   const filtered = useMemo(() => {
     const w = q.trim().toLowerCase();
-    let rows = data.rows.filter((r) => !w || r.asset.toLowerCase().includes(w) || r.name.toLowerCase().includes(w));
-    if (tab === "kamino" || tab === "jupiter") rows = rows.filter((r) => r.markets.some((m) => m.protocol === tab));
+    let rows = data.rows.filter(
+      (r) => !w || r.asset.toLowerCase().includes(w) || r.name.toLowerCase().includes(w),
+    );
+    if (tab === "kamino" || tab === "jupiter")
+      rows = rows.filter((r) => r.markets.some((m) => m.protocol === tab));
     else if (tab !== "overview") rows = rows.filter((r) => KIND[r.asset] === tab);
     const key = (r: DeskRow): number => {
       const e = exp[r.asset];
@@ -118,15 +133,29 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
       if (sort === "mcap") return -(market.rows[r.asset]?.marketCap ?? -1);
       return 0;
     };
-    return [...rows].sort((a, b) => (sort === "az" ? a.asset.localeCompare(b.asset) : key(a) - key(b)));
+    return [...rows].sort((a, b) =>
+      sort === "az" ? a.asset.localeCompare(b.asset) : key(a) - key(b),
+    );
   }, [data.rows, q, tab, sort, exp, market.rows]);
 
   const groups = useMemo(() => {
     if (tab === "kamino" || tab === "jupiter") {
-      return [{ key: tab, title: tab === "kamino" ? "Kamino markets" : "Jupiter Lend vaults", blurb: "", rows: filtered }];
+      return [
+        {
+          key: tab,
+          title: tab === "kamino" ? "Kamino markets" : "Jupiter Lend vaults",
+          blurb: "",
+          rows: filtered,
+        },
+      ];
     }
     return (["stock", "etf", "treasury"] as const)
-      .map((k) => ({ key: k, title: KIND_LABEL[k], blurb: KIND_BLURB[k], rows: filtered.filter((r) => (KIND[r.asset] ?? "stock") === k) }))
+      .map((k) => ({
+        key: k,
+        title: KIND_LABEL[k],
+        blurb: KIND_BLURB[k],
+        rows: filtered.filter((r) => (KIND[r.asset] ?? "stock") === k),
+      }))
       .filter((g) => g.rows.length > 0);
   }, [filtered, tab]);
 
@@ -137,18 +166,31 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
       {data.notice && <Notice>{data.notice}</Notice>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon="snow" label="On a frozen oracle" value={`${frozen} / ${collateral.length}`} sub="stocks · Kamino and Jupiter Lend" />
+        <Kpi
+          icon="snow"
+          label="On a frozen oracle"
+          value={`${frozen} / ${collateral.length}`}
+          sub="stocks · Kamino and Jupiter Lend"
+        />
         <Kpi
           icon="chart"
           label="Median gap"
           value={median === null ? "—" : fmtPct(median)}
-          sub={widest?.gap != null ? `widest ${widest.asset} ${fmtPct(widest.gap)}` : "shadow vs oracle"}
+          sub={
+            widest?.gap != null
+              ? `widest ${widest.asset} ${fmtPct(widest.gap)}`
+              : "shadow vs oracle"
+          }
         />
         <Kpi
           icon="layers"
           label="Stock-backed loans"
           value={data.exposure ? data.exposure.loans.toLocaleString("en-US") : "—"}
-          sub={data.exposure ? `${fmtCompactUsd(data.exposure.debtUsd)} debt` : "recorder loans unavailable"}
+          sub={
+            data.exposure
+              ? `${fmtCompactUsd(data.exposure.debtUsd)} debt`
+              : "recorder loans unavailable"
+          }
         />
         <Kpi
           icon="bell"
@@ -169,7 +211,8 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
             <div className="flex items-center gap-3">
               {data.mode === "live" && (
                 <span className="t-num text-[11px] text-muted" suppressHydrationWarning>
-                  auto-refresh 60s{updatedAt ? ` · ${updatedAt.toISOString().slice(11, 19)} UTC` : ""}
+                  auto-refresh 60s
+                  {updatedAt ? ` · ${updatedAt.toISOString().slice(11, 19)} UTC` : ""}
                 </span>
               )}
               <CoinGeckoAttribution />
@@ -183,9 +226,24 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
             onChange={setTab}
             items={[
               { key: "overview", label: "Overview", icon: "grid", count: data.rows.length },
-              { key: "stock", label: "Stocks", icon: "stock", count: count((r) => KIND[r.asset] === "stock") },
-              { key: "etf", label: "ETFs", icon: "etf", count: count((r) => KIND[r.asset] === "etf") },
-              { key: "treasury", label: "Treasury cos.", icon: "treasury", count: count((r) => KIND[r.asset] === "treasury") },
+              {
+                key: "stock",
+                label: "Stocks",
+                icon: "stock",
+                count: count((r) => KIND[r.asset] === "stock"),
+              },
+              {
+                key: "etf",
+                label: "ETFs",
+                icon: "etf",
+                count: count((r) => KIND[r.asset] === "etf"),
+              },
+              {
+                key: "treasury",
+                label: "Treasury cos.",
+                icon: "treasury",
+                count: count((r) => KIND[r.asset] === "treasury"),
+              },
               {
                 key: "kamino",
                 label: "Kamino",
@@ -227,13 +285,18 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
                 <option value="mcap">Tokenized market cap</option>
                 <option value="az">A–Z</option>
               </select>
-              <Icon name="chevDown" className="pointer-events-none absolute right-2.5 size-4 text-muted" />
+              <Icon
+                name="chevDown"
+                className="pointer-events-none absolute right-2.5 size-4 text-muted"
+              />
             </label>
           </div>
         </div>
 
         {filtered.length === 0 && (
-          <div className="app-card px-5 py-10 text-center text-[14px] text-muted">No asset matches “{q}”.</div>
+          <div className="app-card px-5 py-10 text-center text-[14px] text-muted">
+            No asset matches “{q}”.
+          </div>
         )}
 
         <div className="flex flex-col gap-6" data-testid="desk-table">
@@ -250,7 +313,10 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
                   </span>
                   <div className="min-w-0">
                     <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-                      {g.title} <span className="t-num ml-1 text-[12px] font-normal text-muted">{g.rows.length}</span>
+                      {g.title}{" "}
+                      <span className="t-num ml-1 text-[12px] font-normal text-muted">
+                        {g.rows.length}
+                      </span>
                     </div>
                     {g.blurb && <div className="truncate text-[12px] text-muted">{g.blurb}</div>}
                   </div>
@@ -291,15 +357,22 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
               {/* Phone and tablet cards */}
               <ul className="divide-y divide-line lg:hidden" data-testid="desk-cards">
                 {g.rows.map((r) => (
-                  <DeskCard key={r.asset} r={r} e={exp[r.asset]} expAsOf={expAsOf} m={market.rows[r.asset]} />
+                  <DeskCard
+                    key={r.asset}
+                    r={r}
+                    e={exp[r.asset]}
+                    expAsOf={expAsOf}
+                    m={market.rows[r.asset]}
+                  />
                 ))}
               </ul>
             </div>
           ))}
         </div>
         <p className="mt-3 text-[12px] text-muted">
-          24h · 7d and market cap: CoinGecko tokenized-stock markets (/rwas/markets). Loans: the recorder&apos;s latest
-          Kamino and Jupiter Lend snapshot{expAsOf ? `, ${fmtTimeUtc(expAsOf)}` : ""}, restated at each gap.
+          24h · 7d and market cap: CoinGecko tokenized-stock markets (/rwas/markets). Loans: the
+          recorder&apos;s latest Kamino and Jupiter Lend snapshot
+          {expAsOf ? `, ${fmtTimeUtc(expAsOf)}` : ""}, restated at each gap.
         </p>
       </section>
 
@@ -335,7 +408,9 @@ function DeskTableRow({
         <Link href={`/app/desk/${r.asset}`} className="flex min-w-0 items-center gap-3">
           <AssetLogo asset={r.asset} size={34} />
           <span className="min-w-0">
-            <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink group-hover:text-primary-2">{r.asset}</span>
+            <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink group-hover:text-primary-2">
+              {r.asset}
+            </span>
             <span className="block truncate text-[12px] text-muted">{r.name}</span>
           </span>
         </Link>
@@ -345,14 +420,21 @@ function DeskTableRow({
           {fmtUsd(r.oracle)}
         </NumberDrawer>
         <div className="t-num text-[11px] text-muted">
-          {r.oracleUpdatedAt ? `upd ${new Date(r.oracleUpdatedAt).toISOString().slice(5, 16).replace("T", " ")}` : "—"}
+          {r.oracleUpdatedAt
+            ? `upd ${new Date(r.oracleUpdatedAt).toISOString().slice(5, 16).replace("T", " ")}`
+            : "—"}
         </div>
       </td>
       <td className="text-right">
-        <NumberDrawer provenance={r.prov.shadow} className={cn("t-num text-[13.5px] font-medium", grey ? "text-grey-value" : "text-ink")}>
+        <NumberDrawer
+          provenance={r.prov.shadow}
+          className={cn("t-num text-[13.5px] font-medium", grey ? "text-grey-value" : "text-ink")}
+        >
           {fmtUsd(r.shadow)}
         </NumberDrawer>
-        <div className="t-num truncate text-[11px] text-muted">{r.band ? `${fmtUsd(r.band[0])} – ${fmtUsd(r.band[1])}` : "—"}</div>
+        <div className="t-num truncate text-[11px] text-muted">
+          {r.band ? `${fmtUsd(r.band[0])} – ${fmtUsd(r.band[1])}` : "—"}
+        </div>
       </td>
       <td className="text-right">
         <GapPill gap={r.gap} grey={grey} />
@@ -367,7 +449,10 @@ function DeskTableRow({
         </div>
       </td>
       <td className="text-right">
-        <NumberDrawer provenance={exposureProv(e, r.asset, expAsOf)} className="t-num text-[13.5px] text-ink">
+        <NumberDrawer
+          provenance={exposureProv(e, r.asset, expAsOf)}
+          className="t-num text-[13.5px] text-ink"
+        >
           {e ? e.loans.toLocaleString("en-US") : "—"}
         </NumberDrawer>
         <div className="t-num text-[11px] text-muted">{e ? fmtCompactUsd(e.debtUsd) : "—"}</div>
@@ -418,7 +503,10 @@ function DeskCard({
         </div>
         <div className="text-right">
           <div className="text-[11px] text-muted">Shadow</div>
-          <NumberDrawer provenance={r.prov.shadow} className={cn("t-num text-[15px] font-medium", grey ? "text-grey-value" : "text-ink")}>
+          <NumberDrawer
+            provenance={r.prov.shadow}
+            className={cn("t-num text-[15px] font-medium", grey ? "text-grey-value" : "text-ink")}
+          >
             {fmtUsd(r.shadow)}
           </NumberDrawer>
         </div>
@@ -445,7 +533,9 @@ function GapPill({ gap, grey }: { gap: number | null; grey?: boolean }) {
       title="Gap = shadow / oracle − 1"
       className={cn(
         "t-num inline-flex rounded-pill px-2 py-[3px] text-[12px] leading-4 font-medium ring-1 ring-inset",
-        grey || gap === null ? "bg-surface-2 text-grey-value ring-line" : "bg-lilac-3 text-primary-2 ring-lilac-2",
+        grey || gap === null
+          ? "bg-surface-2 text-grey-value ring-line"
+          : "bg-lilac-3 text-primary-2 ring-lilac-2",
       )}
     >
       {fmtPct(gap)}
@@ -453,7 +543,15 @@ function GapPill({ gap, grey }: { gap: number | null; grey?: boolean }) {
   );
 }
 
-function SlipBadges({ e, muted, compact }: { e: AssetExposure | undefined; muted?: boolean; compact?: boolean }) {
+function SlipBadges({
+  e,
+  muted,
+  compact,
+}: {
+  e: AssetExposure | undefined;
+  muted?: boolean;
+  compact?: boolean;
+}) {
   if (!e) return <span className="t-num text-[12px] text-faint">—</span>;
   if (e.atRisk === 0 && e.watch === 0)
     return (
@@ -487,7 +585,11 @@ function Markets({ row, compact }: { row: DeskRow; compact?: boolean }) {
       {!compact && <ModeChip mode={head.mode} />}
       <span className="inline-flex items-center">
         {protocols.map((p, i) => (
-          <span key={p} className="rounded-[7px] ring-2 ring-surface" style={{ marginLeft: i ? -5 : 0, zIndex: 2 - i }}>
+          <span
+            key={p}
+            className="rounded-[7px] ring-2 ring-surface"
+            style={{ marginLeft: i ? -5 : 0, zIndex: 2 - i }}
+          >
             <ProtocolLogo protocol={p} size={18} />
           </span>
         ))}
@@ -519,7 +621,10 @@ function Kpi({
         </span>
       </div>
       <div
-        className={cn("t-num mt-2 truncate text-[24px] leading-8 font-medium md:text-[28px] md:leading-9", tone === "watch" ? "text-watch" : "text-ink")}
+        className={cn(
+          "t-num mt-2 truncate text-[24px] leading-8 font-medium md:text-[28px] md:leading-9",
+          tone === "watch" ? "text-watch" : "text-ink",
+        )}
         suppressHydrationWarning
       >
         {value}
@@ -545,7 +650,9 @@ function MarketPanel({ market }: { market: DeskMarket }) {
             <div className="truncate text-[12.5px] text-muted" title={c.name}>
               {c.name}
             </div>
-            <div className="t-num mt-2 text-[20px] leading-7 font-medium text-ink">{fmtCompactUsd(c.marketCap)}</div>
+            <div className="t-num mt-2 text-[20px] leading-7 font-medium text-ink">
+              {fmtCompactUsd(c.marketCap)}
+            </div>
             <div className="mt-1 flex items-center justify-between text-[12px]">
               <span className="t-num text-muted">vol {fmtCompactUsd(c.volume24h)}</span>
               <Change v={c.change24h} />
@@ -554,7 +661,8 @@ function MarketPanel({ market }: { market: DeskMarket }) {
         ))}
       </div>
       <p className="t-num mt-2 text-[11px] text-muted">
-        CoinGecko /coins/categories · {fmtTimeUtc(market.fetchedAt)} · {fmtNum(market.categories.length, 0)} categories
+        CoinGecko /coins/categories · {fmtTimeUtc(market.fetchedAt)} ·{" "}
+        {fmtNum(market.categories.length, 0)} categories
       </p>
     </section>
   );

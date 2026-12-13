@@ -20,7 +20,13 @@ export interface DeskMarket {
   fetchedAt: string;
   enabled: boolean;
   rows: Record<string, DeskMarketRow>;
-  categories: { id: string; name: string; marketCap: number | null; change24h: number | null; volume24h: number | null }[];
+  categories: {
+    id: string;
+    name: string;
+    marketCap: number | null;
+    change24h: number | null;
+    volume24h: number | null;
+  }[];
 }
 
 function thin(xs: number[], n = 42): number[] {

@@ -6,7 +6,13 @@ import { cn } from "@/lib/cn";
 import { fmtNum, fmtPct, fmtUsd } from "@/lib/format";
 import { appearSpring } from "@/lib/motion";
 import type { LegView, LoanView, ProbabilityView } from "@/lib/desk/types";
-import { CoinGeckoAttribution, NumberDrawer, PricePair, RiskBadge, healthLevel } from "@/components/risk";
+import {
+  CoinGeckoAttribution,
+  NumberDrawer,
+  PricePair,
+  RiskBadge,
+  healthLevel,
+} from "@/components/risk";
 import { GradeChip } from "@/components/desk/bits";
 import { LogoStack, ProtocolLogo, TokenLogo } from "@/components/tokens/token-logo";
 
@@ -16,7 +22,15 @@ const FIX_LABEL = {
   "add-collateral": "Add collateral",
 } as const;
 
-export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: string; index: number }) {
+export function LoanCard({
+  loan,
+  wallet,
+  index,
+}: {
+  loan: LoanView;
+  wallet: string;
+  index: number;
+}) {
   const reduce = useReducedMotion();
   const level = healthLevel(loan.health.shadow);
   return (
@@ -33,22 +47,31 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
         <div className="flex min-w-0 items-center gap-3.5">
           <LogoStack symbols={loan.collateral.map((c) => c.symbol)} size={38} />
           <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink">
-              {loan.collateral.filter((c) => c.isStock).map((c) => c.symbol).join(" + ") || "Loan"}
-            </h2>
-            {level && (
-              <RiskBadge level={level} muted={loan.lowConfidence}>
-                {level === "safe" ? "Safe" : level === "watch" ? "Watch" : "At risk"} at shadow
-              </RiskBadge>
-            )}
-          </div>
-          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-muted" title={loan.id}>
-            <ProtocolLogo protocol={loan.protocol} size={15} />
-            <span className="truncate">
-              {loan.marketName} · <span className="t-num">{loan.id.length > 20 ? `${loan.id.slice(0, 8)}…${loan.id.slice(-6)}` : loan.id}</span>
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink">
+                {loan.collateral
+                  .filter((c) => c.isStock)
+                  .map((c) => c.symbol)
+                  .join(" + ") || "Loan"}
+              </h2>
+              {level && (
+                <RiskBadge level={level} muted={loan.lowConfidence}>
+                  {level === "safe" ? "Safe" : level === "watch" ? "Watch" : "At risk"} at shadow
+                </RiskBadge>
+              )}
+            </div>
+            <div
+              className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-muted"
+              title={loan.id}
+            >
+              <ProtocolLogo protocol={loan.protocol} size={15} />
+              <span className="truncate">
+                {loan.marketName} ·{" "}
+                <span className="t-num">
+                  {loan.id.length > 20 ? `${loan.id.slice(0, 8)}…${loan.id.slice(-6)}` : loan.id}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
         <Link
@@ -58,13 +81,24 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
         >
           Fix it
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M6 3.5 10.5 8 6 12.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </Link>
       </header>
 
       <div className="grid gap-px bg-line md:grid-cols-3">
-        <HealthCell label="Health now" sub="at the oracle prices" value={loan.health.now} prov={loan.prov.healthNow} />
+        <HealthCell
+          label="Health now"
+          sub="at the oracle prices"
+          value={loan.health.now}
+          prov={loan.prov.healthNow}
+        />
         <HealthCell
           label="Health at shadow"
           sub="stocks at the shadow price"
@@ -85,12 +119,18 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
         <div className="flex min-w-0 flex-col gap-5">
           <div className="grid grid-cols-2 gap-3">
             <MiniStat label="Collateral (oracle)">
-              <NumberDrawer provenance={loan.prov.collateral} className="t-num text-[17px] font-medium text-ink">
+              <NumberDrawer
+                provenance={loan.prov.collateral}
+                className="t-num text-[17px] font-medium text-ink"
+              >
                 {fmtUsd(loan.collateralUsd)}
               </NumberDrawer>
             </MiniStat>
             <MiniStat label="Debt">
-              <NumberDrawer provenance={loan.prov.debt} className="t-num text-[17px] font-medium text-ink">
+              <NumberDrawer
+                provenance={loan.prov.debt}
+                className="t-num text-[17px] font-medium text-ink"
+              >
                 {fmtUsd(loan.debtUsd)}
               </NumberDrawer>
               <div className="text-[11px] text-muted">
@@ -110,8 +150,20 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
 
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
-            <ProbCell cp="T1" when="Sun 20:00 ET" p={loan.probability?.t1 ?? null} binding={loan.bindingCheckpoint === "T1"} muted={loan.lowConfidence} />
-            <ProbCell cp="T2" when="by Mon 09:30 ET" p={loan.probability?.t2 ?? null} binding={loan.bindingCheckpoint === "T2"} muted={loan.lowConfidence} />
+            <ProbCell
+              cp="T1"
+              when="Sun 20:00 ET"
+              p={loan.probability?.t1 ?? null}
+              binding={loan.bindingCheckpoint === "T1"}
+              muted={loan.lowConfidence}
+            />
+            <ProbCell
+              cp="T2"
+              when="by Mon 09:30 ET"
+              p={loan.probability?.t2 ?? null}
+              binding={loan.bindingCheckpoint === "T2"}
+              muted={loan.lowConfidence}
+            />
           </div>
           <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
             <div className="mb-2 text-[12px] text-muted">If it is liquidated</div>
@@ -121,13 +173,17 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
                   {fmtUsd(loan.cost?.penaltyUsd ?? null)}
                 </NumberDrawer>
               </Row>
-              <Row label={`Price concession${loan.cost?.concessionMethod === "jupiter-quote" ? " (Jupiter quote)" : ""}`}>
+              <Row
+                label={`Price concession${loan.cost?.concessionMethod === "jupiter-quote" ? " (Jupiter quote)" : ""}`}
+              >
                 <NumberDrawer provenance={loan.cost?.prov} className="t-num text-ink">
-                  {loan.cost && loan.cost.concessionMethod === "jupiter-quote" ? fmtUsd(loan.cost.concessionUsd) : "—"}
+                  {loan.cost && loan.cost.concessionMethod === "jupiter-quote"
+                    ? fmtUsd(loan.cost.concessionUsd)
+                    : "—"}
                 </NumberDrawer>
               </Row>
               <Row label="Cost if liquidated" strong>
-                <NumberDrawer provenance={loan.cost?.prov} className="t-num font-medium text-ink" >
+                <NumberDrawer provenance={loan.cost?.prov} className="t-num font-medium text-ink">
                   {fmtUsd(loan.cost?.totalUsd ?? null)}
                 </NumberDrawer>
               </Row>
@@ -135,14 +191,18 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
             </dl>
           </div>
           <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
-            <div className="mb-2 text-[12px] text-muted">Act when expected loss &gt; cheapest fix</div>
+            <div className="mb-2 text-[12px] text-muted">
+              Act when expected loss &gt; cheapest fix
+            </div>
             <dl className="flex flex-col gap-1.5 text-[13px]">
               <Row label="Expected loss by T2">
                 <NumberDrawer provenance={loan.expectedLoss?.prov} className="t-num text-ink">
                   {fmtUsd(loan.expectedLoss?.t2 ?? null)}
                 </NumberDrawer>
               </Row>
-              <Row label={`Cheapest fix${loan.cheapestFix ? ` (${FIX_LABEL[loan.cheapestFix.kind].toLowerCase()})` : ""}`}>
+              <Row
+                label={`Cheapest fix${loan.cheapestFix ? ` (${FIX_LABEL[loan.cheapestFix.kind].toLowerCase()})` : ""}`}
+              >
                 <NumberDrawer provenance={loan.act.prov} className="t-num text-ink">
                   {loan.fixes.some((f) => (f.amountUsd ?? 0) > 0)
                     ? fmtUsd(loan.cheapestFix?.costUsd ?? null)
@@ -155,7 +215,8 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
               data-verdict={loan.act.verdict}
               className={cn(
                 "mt-3 rounded-[12px] px-3 py-2.5 text-[13px] leading-5",
-                loan.act.verdict === "act" && "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper",
+                loan.act.verdict === "act" &&
+                  "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper",
                 loan.act.verdict === "wait" && "bg-lilac-3 text-ink ring-1 ring-lilac-2",
                 loan.act.verdict === "no-advice" && "bg-surface-2 text-muted ring-1 ring-line",
               )}
@@ -165,16 +226,28 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
           </div>
           {loan.fixes.some((f) => (f.amountUsd ?? 0) > 0) && (
             <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
-              <div className="mb-2 text-[12px] text-muted">Fixes to health 1.25 at the band low</div>
+              <div className="mb-2 text-[12px] text-muted">
+                Fixes to health 1.25 at the band low
+              </div>
               <ul className="flex flex-col gap-1.5 text-[13px]">
                 {loan.fixes.map((f) => (
-                  <li key={f.kind} className={cn("flex items-center justify-between gap-3", !f.feasible && "text-muted")}>
+                  <li
+                    key={f.kind}
+                    className={cn(
+                      "flex items-center justify-between gap-3",
+                      !f.feasible && "text-muted",
+                    )}
+                  >
                     <span>{FIX_LABEL[f.kind]}</span>
                     <span className="t-num text-right text-ink">
                       {f.feasible ? (
                         <>
-                          {f.amountToken !== null ? `${fmtNum(f.amountToken, f.amountToken < 10 ? 4 : 2)} ${f.asset}` : fmtUsd(f.amountUsd)}
-                          <span className="ml-2 text-[11px] text-muted">cost {fmtUsd(f.costUsd)}</span>
+                          {f.amountToken !== null
+                            ? `${fmtNum(f.amountToken, f.amountToken < 10 ? 4 : 2)} ${f.asset}`
+                            : fmtUsd(f.amountUsd)}
+                          <span className="ml-2 text-[11px] text-muted">
+                            cost {fmtUsd(f.costUsd)}
+                          </span>
                         </>
                       ) : (
                         <span title={f.reason}>not possible</span>
@@ -211,7 +284,10 @@ function HealthCell({
         <div className="text-[12px] text-muted">{label}</div>
         <NumberDrawer
           provenance={prov}
-          className={cn("t-num text-[30px] leading-9 font-medium", muted ? "text-grey-value" : "text-ink")}
+          className={cn(
+            "t-num text-[30px] leading-9 font-medium",
+            muted ? "text-grey-value" : "text-ink",
+          )}
         >
           {fmtNum(value, 3)}
         </NumberDrawer>
@@ -294,7 +370,9 @@ function Ladder({ leg }: { leg: LegView }) {
   const liq = pts.find((p) => p.kind === "liquidation");
   const bl = pts.find((p) => p.kind === "band-low");
   const bh = pts.find((p) => p.kind === "band-high");
-  const marks = pts.filter((p) => p.kind === "oracle" || p.kind === "shadow" || p.kind === "liquidation");
+  const marks = pts.filter(
+    (p) => p.kind === "oracle" || p.kind === "shadow" || p.kind === "liquidation",
+  );
   return (
     <div className="mt-4" aria-label="Price ladder" data-testid="price-ladder">
       <div className="relative h-10">
@@ -309,7 +387,10 @@ function Ladder({ leg }: { leg: LegView }) {
         {bl && bh && (
           <div
             className="absolute top-1/2 h-3 -translate-y-1/2 rounded-pill bg-primary/25"
-            style={{ left: `${pos(bl.price)}%`, width: `${Math.max(0.6, pos(bh.price) - pos(bl.price))}%` }}
+            style={{
+              left: `${pos(bl.price)}%`,
+              width: `${Math.max(0.6, pos(bh.price) - pos(bl.price))}%`,
+            }}
           />
         )}
         {marks.map((m) => (
@@ -357,7 +438,13 @@ function ProbCell({
   muted?: boolean;
 }) {
   return (
-    <div className={cn("rounded-[16px] border p-4", binding ? "border-lilac-2 bg-lilac-3" : "border-line bg-surface-2/30")} data-testid={`prob-${cp}`}>
+    <div
+      className={cn(
+        "rounded-[16px] border p-4",
+        binding ? "border-lilac-2 bg-lilac-3" : "border-line bg-surface-2/30",
+      )}
+      data-testid={`prob-${cp}`}
+    >
       <div className="flex items-center justify-between text-[12px] text-muted">
         <span>
           <span className="t-num font-medium text-primary">{cp}</span> · {when}
@@ -366,13 +453,17 @@ function ProbCell({
       </div>
       <NumberDrawer
         provenance={p?.prov}
-        className={cn("t-num mt-1 block text-[24px] leading-8 font-medium", muted ? "text-grey-value" : "text-ink")}
+        className={cn(
+          "t-num mt-1 block text-[24px] leading-8 font-medium",
+          muted ? "text-grey-value" : "text-ink",
+        )}
       >
         {p ? (p.passed ? "passed" : fmtPct(p.p, p.p < 0.01 && p.p > 0 ? 2 : 1, false)) : "—"}
       </NumberDrawer>
       {p && !p.passed && (
         <div className="t-num text-[11px] leading-4 text-muted">
-          n={p.sampleSize.toLocaleString("en-US")} · {p.weekends} wknds{p.lowSample ? " · low sample" : ""}
+          n={p.sampleSize.toLocaleString("en-US")} · {p.weekends} wknds
+          {p.lowSample ? " · low sample" : ""}
           <br />
           t-fit {fmtPct(p.studentT, 1, false)} · {p.bucket}
         </div>
@@ -390,9 +481,22 @@ function MiniStat({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function Row({ label, children, strong }: { label: string; children: React.ReactNode; strong?: boolean }) {
+function Row({
+  label,
+  children,
+  strong,
+}: {
+  label: string;
+  children: React.ReactNode;
+  strong?: boolean;
+}) {
   return (
-    <div className={cn("flex items-center justify-between gap-3", strong && "border-t border-line pt-1.5")}>
+    <div
+      className={cn(
+        "flex items-center justify-between gap-3",
+        strong && "border-t border-line pt-1.5",
+      )}
+    >
       <dt className={cn("text-body", strong && "font-medium text-ink")}>{label}</dt>
       <dd>{children}</dd>
     </div>

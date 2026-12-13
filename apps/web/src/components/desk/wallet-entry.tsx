@@ -14,7 +14,10 @@ const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 /** "CRCLx + MSTRx · Kamino" → ["CRCLx", "MSTRx"] */
 function tokensOf(label: string): string[] {
-  return (label.split(" · ")[0] ?? "").split(" + ").map((s) => s.trim()).filter(Boolean);
+  return (label.split(" · ")[0] ?? "")
+    .split(" + ")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 /**
@@ -52,13 +55,12 @@ export function WalletEntry({
   );
   return (
     <SolanaWalletProvider>
-      <section
-        className={cn(
-          hero ? "max-w-[760px]" : "app-card p-5 md:p-6",
-          className,
+      <section className={cn(hero ? "max-w-[760px]" : "app-card p-5 md:p-6", className)}>
+        {title && (
+          <div className={cn("mb-3 text-[15px] font-medium", hero ? "text-paper/90" : "text-ink")}>
+            {title}
+          </div>
         )}
-      >
-        {title && <div className={cn("mb-3 text-[15px] font-medium", hero ? "text-paper/90" : "text-ink")}>{title}</div>}
         <form
           className="flex flex-col gap-2.5 md:flex-row"
           onSubmit={(e) => {
@@ -77,7 +79,10 @@ export function WalletEntry({
                 : "border-line bg-surface-2 focus-within:border-primary/60",
             )}
           >
-            <Icon name="wallet" className={cn("size-[18px]", hero ? "text-paper/55" : "text-muted")} />
+            <Icon
+              name="wallet"
+              className={cn("size-[18px]", hero ? "text-paper/55" : "text-muted")}
+            />
             <input
               id="wallet-input"
               data-testid="wallet-input"
@@ -98,18 +103,32 @@ export function WalletEntry({
               data-testid="wallet-submit"
               className={cn(
                 "inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] px-5 text-[14px] font-medium transition-colors md:flex-none",
-                hero ? "bg-paper text-night hover:bg-frost" : "bg-surface-3 text-ink hover:bg-surface-2",
+                hero
+                  ? "bg-paper text-night hover:bg-frost"
+                  : "bg-surface-3 text-ink hover:bg-surface-2",
               )}
             >
               Open <Icon name="chev" className="size-4" />
             </button>
-            <ConnectButton onAddress={go} variant={hero ? "light" : "primary"} className={hero ? "[&>button]:h-12 [&>button]:bg-white/10 [&>button]:text-paper [&>button]:backdrop-blur-md [&>button:hover]:bg-white/20" : "[&>button]:h-12"} />
+            <ConnectButton
+              onAddress={go}
+              variant={hero ? "light" : "primary"}
+              className={
+                hero
+                  ? "[&>button]:h-12 [&>button]:bg-white/10 [&>button]:text-paper [&>button]:backdrop-blur-md [&>button:hover]:bg-white/20"
+                  : "[&>button]:h-12"
+              }
+            />
           </div>
         </form>
-        {error && <p className={cn("mt-2 text-[12px]", hero ? "text-paper/70" : "text-muted")}>{error}</p>}
+        {error && (
+          <p className={cn("mt-2 text-[12px]", hero ? "text-paper/70" : "text-muted")}>{error}</p>
+        )}
         {demoWallets.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className={cn("mr-1 text-[12px]", hero ? "text-paper/60" : "text-muted")}>Real wallets with stock-backed loans</span>
+            <span className={cn("mr-1 text-[12px]", hero ? "text-paper/60" : "text-muted")}>
+              Real wallets with stock-backed loans
+            </span>
             {demoWallets.map((w) => (
               <button
                 key={w.owner}
@@ -127,7 +146,9 @@ export function WalletEntry({
                 <LogoStack symbols={tokensOf(w.label)} size={22} />
                 <span className="font-medium">{tokensOf(w.label).join(" + ")}</span>
                 <ProtocolLogo protocol={w.protocol} size={14} />
-                <span className={cn("t-num", hero ? "text-paper/50" : "text-muted")}>{shortAddr(w.owner)}</span>
+                <span className={cn("t-num", hero ? "text-paper/50" : "text-muted")}>
+                  {shortAddr(w.owner)}
+                </span>
               </button>
             ))}
           </div>

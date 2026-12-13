@@ -22,7 +22,11 @@ const SOURCE_ENDPOINT = {
   treasury: "CoinGecko /public_treasury/{entity_id} + /simple/price",
 } as const;
 
-export function venueLabel(row: { source: string; venue: string; extra: Record<string, unknown> | null }) {
+export function venueLabel(row: {
+  source: string;
+  venue: string;
+  extra: Record<string, unknown> | null;
+}) {
   const name = row.extra && typeof row.extra.market === "string" ? row.extra.market : null;
   const pool = row.extra && typeof row.extra.name === "string" ? row.extra.name : null;
   if (row.source === "pool") return `${row.venue}${pool ? ` · ${pool}` : ""}`;
@@ -54,7 +58,9 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
     const mult = m.row.multiplier ? Number(m.row.multiplier) : 1;
     const price = u ? u.price.toNumber() : Number(m.row.price_usd) / (m.basis === "raw" ? mult : 1);
     const weight = u ? u.weight.toNumber() : 0;
-    const age = m.row.observed_at ? Math.max(0, nowSec - new Date(m.row.observed_at).getTime() / 1000) : null;
+    const age = m.row.observed_at
+      ? Math.max(0, nowSec - new Date(m.row.observed_at).getTime() / 1000)
+      : null;
     const src = m.quote.source as SourceRow["source"];
     sources.push({
       source: src,
@@ -67,7 +73,7 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
       ageSec: age,
       basis: m.basis,
       status: u ? "used" : "dropped",
-      reason: reason ? REASONS[reason] ?? reason : undefined,
+      reason: reason ? (REASONS[reason] ?? reason) : undefined,
       prov: {
         label: `${venueLabel(m.row)} ${m.row.instrument}`,
         formula:
@@ -84,8 +90,14 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
             note: m.row.weight_basis ?? undefined,
           },
           { name: "Weight after cap", value: fmtUsd(weight, 0) },
-          { name: "Share of total weight", value: fmtPct(total > 0 ? weight / total : null, 2, false) },
-          { name: "Status", value: u ? "used" : `dropped: ${reason ? REASONS[reason] ?? reason : "—"}` },
+          {
+            name: "Share of total weight",
+            value: fmtPct(total > 0 ? weight / total : null, 2, false),
+          },
+          {
+            name: "Status",
+            value: u ? "used" : `dropped: ${reason ? (REASONS[reason] ?? reason) : "—"}`,
+          },
         ],
         sources: [SOURCE_ENDPOINT[src]],
         asOf: m.row.observed_at,
@@ -105,14 +117,18 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
   const oByMinute = new Map<string, number>();
   if (head)
     for (const p of oracleSeries)
-      if (p.account === head.reserve) oByMinute.set(p.minute, Number(p.price) / (head.multiplier || 1));
+      if (p.account === head.reserve)
+        oByMinute.set(p.minute, Number(p.price) / (head.multiplier || 1));
   const stride = Math.max(1, Math.ceil(series.length / 240));
   return {
     mode: "live",
     clock: clockAt(now),
     row,
     sources,
-    dropped: [...dropCounts].map(([reason, count]) => ({ reason: REASONS[reason] ?? reason, count })),
+    dropped: [...dropCounts].map(([reason, count]) => ({
+      reason: REASONS[reason] ?? reason,
+      count,
+    })),
     series: series
       .filter((_, i) => i % stride === 0 || i === series.length - 1)
       .map((p) => ({
@@ -122,6 +138,8 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
         high: Number(p.band_high),
         oracle: oByMinute.get(p.minute) ?? null,
       })),
-    notice: oracle.fallback ? "Chain oracle read failed; showing the recorder's last oracle price." : null,
+    notice: oracle.fallback
+      ? "Chain oracle read failed; showing the recorder's last oracle price."
+      : null,
   };
 }

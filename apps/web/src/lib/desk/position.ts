@@ -22,14 +22,7 @@ import { shadowProvenance } from "./desk";
 import { oracleReadings, symbolToAsset, type OracleRead } from "./oracles";
 import { recorder } from "./recorder";
 import { assetShadow, type AssetShadow } from "./shadow";
-import type {
-  Clock,
-  FixQuote,
-  LegView,
-  LoanView,
-  PositionData,
-  ProbabilityView,
-} from "./types";
+import type { Clock, FixQuote, LegView, LoanView, PositionData, ProbabilityView } from "./types";
 import { fmtNum, fmtPct, fmtUsd } from "@/lib/format";
 import type { Provenance } from "@/lib/provenance";
 
@@ -40,7 +33,10 @@ const num = (d: { toNumber(): number } | null | undefined) => (d ? d.toNumber() 
 type Checkpoint = "T1" | "T2";
 interface DistFile {
   meta: { sigmaByStock: Record<string, number>; generatedAt: string; script: string };
-  checkpoints: Record<Checkpoint, { buckets: number[][]; sampleSize: number[]; weekends: number[] }>;
+  checkpoints: Record<
+    Checkpoint,
+    { buckets: number[][]; sampleSize: number[]; weekends: number[] }
+  >;
 }
 const DIST = errDist as unknown as DistFile;
 /** Fallback weekend sigma for a stock outside research/out/gaps.json (pooled median, labelled). */
@@ -52,8 +48,16 @@ const DEFAULT_SIGMA = 0.0271;
  * Jupiter Lend stock vaults liquidation penalty 3%, liquidated by tick, modelled as the full debt.
  */
 const LIQ_TERMS = {
-  kamino: { closeFactor: "0.2", bonus: "0.05", note: "Kamino: close factor 20%, bonus 5% (up to 10% for deeper breaches)" },
-  jupiter: { closeFactor: "1", bonus: "0.03", note: "Jupiter Lend: penalty 3%, the whole position modelled as liquidated" },
+  kamino: {
+    closeFactor: "0.2",
+    bonus: "0.05",
+    note: "Kamino: close factor 20%, bonus 5% (up to 10% for deeper breaches)",
+  },
+  jupiter: {
+    closeFactor: "1",
+    bonus: "0.03",
+    note: "Jupiter Lend: penalty 3%, the whole position modelled as liquidated",
+  },
 } as const;
 
 export function isWallet(s: string): boolean {
@@ -113,15 +117,33 @@ function probView(
         "P = F_bucket(z*), F = empirical distribution of z = ln(R / S) / σ from past weekends" +
         (cp === "T2" ? "\nP(by T2) = max(P(T1), P(T2))" : ""),
       inputs: [
-        { name: "z*", value: Number.isFinite(zStar) ? zStar.toFixed(3) : zStar > 0 ? "+∞ (liquidatable now)" : "−∞ (no move liquidates)" },
+        {
+          name: "z*",
+          value: Number.isFinite(zStar)
+            ? zStar.toFixed(3)
+            : zStar > 0
+              ? "+∞ (liquidatable now)"
+              : "−∞ (no move liquidates)",
+        },
         { name: "Hours to checkpoint", value: passed ? "passed" : hours.toFixed(1) },
         { name: "Bucket", value: r.bucket },
-        { name: "Sample", value: `${n.toLocaleString("en-US")} obs, ${w} weekends`, note: n < 100 ? "low sample" : undefined },
+        {
+          name: "Sample",
+          value: `${n.toLocaleString("en-US")} obs, ${w} weekends`,
+          note: n < 100 ? "low sample" : undefined,
+        },
         { name: "Empirical", value: fmtPct(r.probability, 2, false) },
         { name: "Student-t fit", value: fmtPct(r.studentT, 2, false) },
-        ...Object.entries(sigmas).map(([k, v]) => ({ name: `σ ${k}`, value: v.toFixed(4), note: "weekend log-gap stdev" })),
+        ...Object.entries(sigmas).map(([k, v]) => ({
+          name: `σ ${k}`,
+          value: v.toFixed(4),
+          note: "weekend log-gap stdev",
+        })),
       ],
-      sources: [`research/out/error-distribution.json (${DIST.meta.script}, ${DIST.meta.generatedAt.slice(0, 10)})`, "research/out/gaps.json (σ, Yahoo Finance daily bars)"],
+      sources: [
+        `research/out/error-distribution.json (${DIST.meta.script}, ${DIST.meta.generatedAt.slice(0, 10)})`,
+        "research/out/gaps.json (σ, Yahoo Finance daily bars)",
+      ],
       note: "Measures risk, not financial advice.",
     },
   };
@@ -142,7 +164,12 @@ async function sellQuote(
     if (raw <= 0n) return null;
     const q = await cached(`jupq:${legMint}:${debt.mint}:${raw}`, 60_000, () =>
       withTimeout(
-        getSwapQuote({ inputMint: legMint, outputMint: debt.mint, amountRaw: raw, taker: loan.owner }),
+        getSwapQuote({
+          inputMint: legMint,
+          outputMint: debt.mint,
+          amountRaw: raw,
+          taker: loan.owner,
+        }),
         8_000,
         "jupiter quote",
       ),
@@ -219,7 +246,11 @@ export async function buildLoanView(
             { name: "Per share", value: usd(oracle) },
             { name: "Last price change", value: o?.lastChange ?? "—" },
           ],
-          sources: [loan.protocol === "kamino" ? `Kamino reserve ${c.reserve} (klend-sdk)` : `Jupiter Lend vault ${c.reserve}`],
+          sources: [
+            loan.protocol === "kamino"
+              ? `Kamino reserve ${c.reserve} (klend-sdk)`
+              : `Jupiter Lend vault ${c.reserve}`,
+          ],
           asOf: loan.readAt,
         },
         shadow: s && e.asset ? shadowProvenance(e.asset, s) : undefined,
@@ -232,7 +263,11 @@ export async function buildLoanView(
             { name: "Multiplier", value: c.multiplier },
             { name: "Shares / tokens", value: fmtNum(amount, 4) },
           ],
-          sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`],
+          sources: [
+            loan.protocol === "kamino"
+              ? `Kamino obligation ${loan.id}`
+              : `Jupiter Lend position ${loan.id}`,
+          ],
           asOf: loan.readAt,
         },
         liquidationPrice:
@@ -243,29 +278,36 @@ export async function buildLoanView(
                 inputs: [
                   { name: "D (risk-weighted debt)", value: fmtUsd(num(v.debtUsd)) },
                   { name: "n_j (shares)", value: fmtNum(amount, 4) },
-                  { name: "θ_j (liquidation threshold)", value: fmtPct(Number(c.liquidationThreshold), 1, false) },
+                  {
+                    name: "θ_j (liquidation threshold)",
+                    value: fmtPct(Number(c.liquidationThreshold), 1, false),
+                  },
                   { name: "p*", value: usd(lp) },
                 ],
-                sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`, "@unfreeze/engine liquidationPrice"],
+                sources: [
+                  loan.protocol === "kamino"
+                    ? `Kamino obligation ${loan.id}`
+                    : `Jupiter Lend position ${loan.id}`,
+                  "@unfreeze/engine liquidationPrice",
+                ],
                 asOf: loan.readAt,
               }
             : undefined,
-        distance:
-          av?.distanceShadow
-            ? {
-                label: `${c.symbol} distance to liquidation`,
-                formula: "distance = S / p* − 1 (conservative: band low / p* − 1)",
-                inputs: [
-                  { name: "S", value: usd(s?.price ?? null) },
-                  { name: "p*", value: usd(lp) },
-                  { name: "At shadow", value: fmtPct(num(av.distanceShadow)) },
-                  { name: "Conservative", value: fmtPct(num(av.distanceConservative)) },
-                ],
-                sources: ["@unfreeze/engine viewLoan"],
-                asOf: s?.asOf ?? null,
-                note: ATTR,
-              }
-            : undefined,
+        distance: av?.distanceShadow
+          ? {
+              label: `${c.symbol} distance to liquidation`,
+              formula: "distance = S / p* − 1 (conservative: band low / p* − 1)",
+              inputs: [
+                { name: "S", value: usd(s?.price ?? null) },
+                { name: "p*", value: usd(lp) },
+                { name: "At shadow", value: fmtPct(num(av.distanceShadow)) },
+                { name: "Conservative", value: fmtPct(num(av.distanceConservative)) },
+              ],
+              sources: ["@unfreeze/engine viewLoan"],
+              asOf: s?.asOf ?? null,
+              note: ATTR,
+            }
+          : undefined,
       },
     };
   });
@@ -282,7 +324,11 @@ export async function buildLoanView(
         { name: "Price", value: usd(Number(el.debt[i]!.price)) },
         { name: "Borrow factor", value: d.borrowFactor },
       ],
-      sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`],
+      sources: [
+        loan.protocol === "kamino"
+          ? `Kamino obligation ${loan.id}`
+          : `Jupiter Lend position ${loan.id}`,
+      ],
       asOf: loan.readAt,
     } satisfies Provenance,
   }));
@@ -291,7 +337,12 @@ export async function buildLoanView(
   const hSh = num(v.healthShadow);
   const hCons = num(v.healthConservative);
   const D = num(v.debtUsd) ?? 0;
-  const healthProv = (label: string, which: string, h: number | null, prices: string): Provenance => ({
+  const healthProv = (
+    label: string,
+    which: string,
+    h: number | null,
+    prices: string,
+  ): Provenance => ({
     label,
     formula: "H = Σ n_i p_i θ_i / D (liquidatable below 1)",
     inputs: [
@@ -300,7 +351,12 @@ export async function buildLoanView(
       { name: "D", value: fmtUsd(D) },
       { name: which, value: fmtNum(h, 3) },
     ],
-    sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`, "@unfreeze/engine viewLoan"],
+    sources: [
+      loan.protocol === "kamino"
+        ? `Kamino obligation ${loan.id}`
+        : `Jupiter Lend position ${loan.id}`,
+      "@unfreeze/engine viewLoan",
+    ],
     asOf: loan.readAt,
     note: prices === "oracle" ? undefined : ATTR,
   });
@@ -319,8 +375,10 @@ export async function buildLoanView(
     const at = (h: number, cp: Checkpoint): ProbabilityResult => {
       const dist: ErrorDistribution = { buckets: DIST.checkpoints[cp].buckets };
       const hh = Math.max(0, h);
-      if (z === -Infinity) return { ...probabilityBelow(-1e9, hh, dist), probability: 0, studentT: 0, zStar: null };
-      if (z === Infinity) return { ...probabilityBelow(1e9, hh, dist), probability: 1, studentT: 1, zStar: null };
+      if (z === -Infinity)
+        return { ...probabilityBelow(-1e9, hh, dist), probability: 0, studentT: 0, zStar: null };
+      if (z === Infinity)
+        return { ...probabilityBelow(1e9, hh, dist), probability: 1, studentT: 1, zStar: null };
       return probabilityBelow(z, hh, dist);
     };
     const r1 = at(hT1, "T1");
@@ -331,7 +389,10 @@ export async function buildLoanView(
       probability: Math.max(t1passed ? 0 : r1.probability, r2raw.probability),
       studentT: Math.max(t1passed ? 0 : r1.studentT, r2raw.studentT),
     };
-    probability = { t1: probView(r1, "T1", hT1, z, sigmas), t2: probView(r2, "T2", hT2, z, sigmas) };
+    probability = {
+      t1: probView(r1, "T1", hT1, z, sigmas),
+      t2: probView(r2, "T2", hT2, z, sigmas),
+    };
   }
 
   // Cost if liquidated.
@@ -376,10 +437,15 @@ export async function buildLoanView(
           {
             name: "c (price concession)",
             value: q ? fmtPct(concession, 2, false) : "—",
-            note: q ? `Jupiter quote: sell ${fmtNum(shares, 4)} ${biggest.symbol} vs shadow` : "No Jupiter quote: concession left out",
+            note: q
+              ? `Jupiter quote: sell ${fmtNum(shares, 4)} ${biggest.symbol} vs shadow`
+              : "No Jupiter quote: concession left out",
           },
           { name: "Concession", value: fmtUsd(lc.concessionUsd.toNumber()) },
-          { name: "Shortfall (lender)", value: lc.shortfall ? fmtUsd(lc.shortfallUsd.toNumber()) : "none" },
+          {
+            name: "Shortfall (lender)",
+            value: lc.shortfall ? fmtUsd(lc.shortfallUsd.toNumber()) : "none",
+          },
         ],
         sources: ["Jupiter Swap API GET /swap/v2/build", terms.note],
         asOf: clock.now,
@@ -445,16 +511,27 @@ export async function buildLoanView(
     act = {
       verdict: "no-advice",
       text: "Shadow price is grade C or missing for a collateral stock, so Unfreeze gives no advice on this loan.",
-      prov: { label: "Act when", formula: "Grade C never drives a recommendation", inputs: [], sources: [] },
+      prov: {
+        label: "Act when",
+        formula: "Grade C never drives a recommendation",
+        inputs: [],
+        sources: [],
+      },
     };
   } else if (el2 === null) {
     act = {
       verdict: "no-advice",
       text: "Not enough inputs to compare expected loss with the cheapest fix.",
-      prov: { label: "Act when", formula: "act when expected loss > cheapest fix cost", inputs: [], sources: [] },
+      prov: {
+        label: "Act when",
+        formula: "act when expected loss > cheapest fix cost",
+        inputs: [],
+        sources: [],
+      },
     };
   } else {
-    const go = fixNeeded && shouldAct(String(el2), cheapestFix ? String(cheapestFix.costUsd) : null);
+    const go =
+      fixNeeded && shouldAct(String(el2), cheapestFix ? String(cheapestFix.costUsd) : null);
     act = {
       verdict: go ? "act" : "wait",
       text: go
@@ -467,7 +544,10 @@ export async function buildLoanView(
         formula: "act when expected loss (by T2) > cost of the cheapest fix",
         inputs: [
           { name: "Expected loss by T2", value: fmtUsd(el2) },
-          { name: "Cheapest fix", value: cheapestFix ? `${fmtUsd(cheapestFix.costUsd)} (${cheapestFix.kind})` : "—" },
+          {
+            name: "Cheapest fix",
+            value: cheapestFix ? `${fmtUsd(cheapestFix.costUsd)} (${cheapestFix.kind})` : "—",
+          },
           { name: "Target health", value: "1.25 at the band low" },
         ],
         sources: ["@unfreeze/engine shouldAct, sizeFixes"],
@@ -499,19 +579,32 @@ export async function buildLoanView(
     prov: {
       healthNow: healthProv("Health now", "H (oracle)", hNow, "oracle"),
       healthShadow: healthProv("Health at shadow", "H (shadow)", hSh, "stocks at the shadow price"),
-      healthConservative: healthProv("Health, conservative", "H (band low)", hCons, "stocks at the band low"),
+      healthConservative: healthProv(
+        "Health, conservative",
+        "H (band low)",
+        hCons,
+        "stocks at the band low",
+      ),
       debt: {
         label: "Debt",
         formula: "D = Σ amount × price × borrow factor",
         inputs: debt.map((d) => ({ name: d.symbol, value: fmtUsd(d.valueUsd) })),
-        sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`],
+        sources: [
+          loan.protocol === "kamino"
+            ? `Kamino obligation ${loan.id}`
+            : `Jupiter Lend position ${loan.id}`,
+        ],
         asOf: loan.readAt,
       },
       collateral: {
         label: "Collateral at oracle",
         formula: "Σ n_i p_i (oracle prices)",
         inputs: collateral.map((c) => ({ name: c.symbol, value: fmtUsd(c.valueOracle) })),
-        sources: [loan.protocol === "kamino" ? `Kamino obligation ${loan.id}` : `Jupiter Lend position ${loan.id}`],
+        sources: [
+          loan.protocol === "kamino"
+            ? `Kamino obligation ${loan.id}`
+            : `Jupiter Lend position ${loan.id}`,
+        ],
         asOf: loan.readAt,
       },
     },
@@ -519,7 +612,10 @@ export async function buildLoanView(
 }
 
 /** Shadows for the stocks a set of loans holds. */
-export async function shadowsFor(assets: string[], now: Date): Promise<Map<string, AssetShadow | null>> {
+export async function shadowsFor(
+  assets: string[],
+  now: Date,
+): Promise<Map<string, AssetShadow | null>> {
   const latest = await recorder.latest().catch(() => []);
   const out = new Map<string, AssetShadow | null>();
   const nowSec = Math.floor(now.getTime() / 1000);
@@ -537,7 +633,9 @@ export async function shadowsFor(assets: string[], now: Date): Promise<Map<strin
   return out;
 }
 
-export async function readWalletLoans(wallet: string): Promise<{ loans: Loan[]; errors: string[] }> {
+export async function readWalletLoans(
+  wallet: string,
+): Promise<{ loans: Loan[]; errors: string[] }> {
   const key = `loans:${wallet}`;
   const r = await cached(key, 60_000, async () => {
     const lending = await import("@unfreeze/lending");
@@ -564,7 +662,10 @@ export async function readWalletLoans(wallet: string): Promise<{ loans: Loan[]; 
           : `Kamino: ${k.reason instanceof Error ? k.reason.message.slice(0, 160) : String(k.reason)}`,
       );
     if (j.status === "fulfilled") loans.push(...j.value);
-    else errors.push(`Jupiter Lend: ${j.reason instanceof Error ? j.reason.message : String(j.reason)}`);
+    else
+      errors.push(
+        `Jupiter Lend: ${j.reason instanceof Error ? j.reason.message : String(j.reason)}`,
+      );
     if (loans.length === 0 && errors.length === 2) throw new Error(errors.join("; "));
     return { loans, errors };
   });
@@ -585,7 +686,9 @@ export async function buildLivePositions(wallet: string, now = new Date()): Prom
     ),
   ];
   const [shadows, oracle] = await Promise.all([shadowsFor(assets, now), oracleReadings()]);
-  const views = await Promise.all(withDebt.map((l) => buildLoanView(l, shadows, oracle.reads, clock, true)));
+  const views = await Promise.all(
+    withDebt.map((l) => buildLoanView(l, shadows, oracle.reads, clock, true)),
+  );
   views.sort((a, b) => (a.health.shadow ?? 99) - (b.health.shadow ?? 99));
   return {
     mode: "live",

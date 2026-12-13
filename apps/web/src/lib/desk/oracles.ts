@@ -66,7 +66,9 @@ async function chainReadings(): Promise<OracleRead[]> {
           asset,
           pricePerShare: Number(x.pricePerShareUsd),
           multiplier: Number(x.multiplier),
-          lastChange: x.lastPriceChangeTs ? new Date(x.lastPriceChangeTs * 1000).toISOString() : null,
+          lastChange: x.lastPriceChangeTs
+            ? new Date(x.lastPriceChangeTs * 1000).toISOString()
+            : null,
           lastRefresh: x.lastRefreshTs ? new Date(x.lastRefreshTs * 1000).toISOString() : null,
           mode: x.mode,
           source: x.source,
@@ -106,7 +108,9 @@ async function recorderReadings(): Promise<OracleRead[]> {
  */
 export async function oracleReadings(): Promise<{ reads: OracleRead[]; fallback: boolean }> {
   const chain = chainReadings();
-  chain.catch((e) => console.warn("[desk] chain oracle read failed:", e instanceof Error ? e.message : e));
+  chain.catch((e) =>
+    console.warn("[desk] chain oracle read failed:", e instanceof Error ? e.message : e),
+  );
   const timeout = new Promise<null>((r) => setTimeout(() => r(null), CHAIN_WAIT_MS));
   const reads = await Promise.race([chain.catch(() => null), timeout]);
   if (reads) return { reads, fallback: false };

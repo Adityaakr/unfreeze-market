@@ -85,12 +85,17 @@ export interface RecAsset {
 export const recorder = {
   health: () =>
     cached("rec:health", 30_000, () =>
-      get<{ ok: boolean; lastMinute: string | null; ageSec: number | null }>("/health", 6_000).catch(
-        () => ({ ok: false, lastMinute: null, ageSec: null }),
-      ),
+      get<{ ok: boolean; lastMinute: string | null; ageSec: number | null }>(
+        "/health",
+        6_000,
+      ).catch(() => ({ ok: false, lastMinute: null, ageSec: null })),
     ),
   latest: () =>
-    cached("rec:latest", 30_000, async () => (await get<{ rows: RecLatest[] }>("/api/latest")).rows),
+    cached(
+      "rec:latest",
+      30_000,
+      async () => (await get<{ rows: RecLatest[] }>("/api/latest")).rows,
+    ),
   quotes: (asset: string) =>
     cached(`rec:quotes:${asset}`, 45_000, async () => {
       const r = await get<{ minute: string | null; rows: RecQuote[] }>(
@@ -115,5 +120,9 @@ export const recorder = {
   assets: () => cached("rec:assets", 30 * 60_000, () => get<RecAsset[]>("/api/assets")),
   /** Latest open-loan snapshot of each protocol (~3k loans, ~4 MB): cached 5 min. */
   loans: () =>
-    cached("rec:loans", 5 * 60_000, async () => (await get<{ rows: LoanRow[] }>("/api/loans", 20_000)).rows),
+    cached(
+      "rec:loans",
+      5 * 60_000,
+      async () => (await get<{ rows: LoanRow[] }>("/api/loans", 20_000)).rows,
+    ),
 };

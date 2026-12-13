@@ -18,9 +18,15 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-30 bg-canvas/80 backdrop-blur-xl">
       <div className="flex h-[68px] items-center gap-3 px-4 md:px-6">
-        <Link href="/app/desk" aria-label="Unfreeze app home" className="flex items-center gap-2 lg:hidden">
+        <Link
+          href="/app/desk"
+          aria-label="Unfreeze app home"
+          className="flex items-center gap-2 lg:hidden"
+        >
           <LogoMark className="size-8" />
-          <span className="hidden text-[17px] font-semibold tracking-[-0.03em] text-ink sm:inline">Unfreeze</span>
+          <span className="hidden text-[17px] font-semibold tracking-[-0.03em] text-ink sm:inline">
+            Unfreeze
+          </span>
         </Link>
         <div className="flex flex-1 justify-center">
           <button

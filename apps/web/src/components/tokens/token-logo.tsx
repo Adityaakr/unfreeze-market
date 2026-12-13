@@ -32,7 +32,10 @@ function Round({
           className,
         )}
       >
-        {text.replace(/[^A-Za-z0-9]/g, "").slice(0, size >= 28 ? 3 : 2).toUpperCase()}
+        {text
+          .replace(/[^A-Za-z0-9]/g, "")
+          .slice(0, size >= 28 ? 3 : 2)
+          .toUpperCase()}
       </span>
     );
   }
@@ -50,12 +53,28 @@ function Round({
 }
 
 /** Token as a lending market names it: TSLAx, USDC, cbBTC. */
-export function TokenLogo({ symbol, size = 28, className }: { symbol: string; size?: number; className?: string }) {
+export function TokenLogo({
+  symbol,
+  size = 28,
+  className,
+}: {
+  symbol: string;
+  size?: number;
+  className?: string;
+}) {
   return <Round entry={tokenLogo(symbol)} text={symbol} size={size} className={className} />;
 }
 
 /** Stock or ETF ticker: NVDA, SPY. */
-export function AssetLogo({ asset, size = 32, className }: { asset: string; size?: number; className?: string }) {
+export function AssetLogo({
+  asset,
+  size = 32,
+  className,
+}: {
+  asset: string;
+  size?: number;
+  className?: string;
+}) {
   return <Round entry={assetLogo(asset)} text={asset} size={size} className={className} />;
 }
 

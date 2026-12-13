@@ -16,10 +16,20 @@ export const APP_SCREENS = [...SCREENS, ...APP_EXTRA_SCREENS];
 type Item = (typeof APP_SCREENS)[number];
 const byHref = (h: string) => APP_SCREENS.find((s) => s.href === h);
 /** Rail order: Desk and Markets first (explore), then the loan flow; utilities at the bottom. */
-const MAIN_HREFS = ["/app/desk", "/app/markets", "/app/position", "/app/fix", "/app/cover", "/app/lender", "/app/replay"];
+const MAIN_HREFS = [
+  "/app/desk",
+  "/app/markets",
+  "/app/position",
+  "/app/fix",
+  "/app/cover",
+  "/app/lender",
+  "/app/replay",
+];
 const MAIN: Item[] = [
   ...MAIN_HREFS.map(byHref).filter((s): s is Item => !!s),
-  ...APP_SCREENS.filter((s) => !MAIN_HREFS.includes(s.href) && SCREENS.some((x) => x.href === s.href)),
+  ...APP_SCREENS.filter(
+    (s) => !MAIN_HREFS.includes(s.href) && SCREENS.some((x) => x.href === s.href),
+  ),
 ];
 const UTIL: Item[] = APP_SCREENS.filter((s) => !MAIN.includes(s));
 
@@ -45,7 +55,11 @@ export function Rail() {
   const isActive = useActive();
   return (
     <aside className="sticky top-0 hidden h-dvh w-[84px] shrink-0 flex-col items-center gap-6 py-5 lg:flex">
-      <Link href="/app/desk" aria-label="Unfreeze app home" className="rounded-[10px] transition-transform hover:scale-105">
+      <Link
+        href="/app/desk"
+        aria-label="Unfreeze app home"
+        className="rounded-[10px] transition-transform hover:scale-105"
+      >
         <LogoMark className="size-9" />
       </Link>
       <nav aria-label="App screens" className="flex flex-col items-center gap-1.5">
@@ -77,7 +91,13 @@ export function Rail() {
       </nav>
       <div className="mt-auto flex flex-col items-center gap-1">
         {UTIL.map((s) => (
-          <RailLink key={s.href} href={s.href} icon={SCREEN_ICON[s.href as ScreenHref]} label={s.label} active={isActive(s.href)} />
+          <RailLink
+            key={s.href}
+            href={s.href}
+            icon={SCREEN_ICON[s.href as ScreenHref]}
+            label={s.label}
+            active={isActive(s.href)}
+          />
         ))}
         <RailLink href="/#how" icon="docs" label="Guide" />
       </div>
@@ -85,7 +105,17 @@ export function Rail() {
   );
 }
 
-function RailLink({ href, icon, label, active }: { href: string; icon: IconName; label: string; active?: boolean }) {
+function RailLink({
+  href,
+  icon,
+  label,
+  active,
+}: {
+  href: string;
+  icon: IconName;
+  label: string;
+  active?: boolean;
+}) {
   const ext = href.startsWith("http");
   return (
     <Link
@@ -95,7 +125,9 @@ function RailLink({ href, icon, label, active }: { href: string; icon: IconName;
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex w-[66px] flex-col items-center gap-1 rounded-[14px] border py-2 text-[11px] leading-3 transition-colors",
-        active ? "border-white/12 bg-white/[0.04] text-ink" : "border-transparent text-muted hover:text-ink",
+        active
+          ? "border-white/12 bg-white/[0.04] text-ink"
+          : "border-transparent text-muted hover:text-ink",
       )}
     >
       <Icon name={icon} className="size-5" />

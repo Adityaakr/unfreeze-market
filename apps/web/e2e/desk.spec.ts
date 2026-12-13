@@ -3,9 +3,15 @@ import { expect, test, type Page } from "@playwright/test";
 const LIVE = process.env.E2E_LIVE !== "0";
 
 async function setMode(page: Page, mode: "demo" | "live") {
-  await page.context().addCookies([
-    { name: "uf_mode", value: mode, url: test.info().project.use.baseURL ?? "http://localhost:3200" },
-  ]);
+  await page
+    .context()
+    .addCookies([
+      {
+        name: "uf_mode",
+        value: mode,
+        url: test.info().project.use.baseURL ?? "http://localhost:3200",
+      },
+    ]);
 }
 
 function rows(page: Page, isPhone: boolean) {
@@ -15,19 +21,27 @@ function rows(page: Page, isPhone: boolean) {
 test.describe("Desk · demo mode", () => {
   test.beforeEach(async ({ page }) => setMode(page, "demo"));
 
-  test("one row per collateral asset with both prices, grade and attribution", async ({ page, isMobile }) => {
+  test("one row per collateral asset with both prices, grade and attribution", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/app/desk");
     await expect(page.getByRole("heading", { name: "Desk", level: 1 })).toBeVisible();
     await expect(page.getByTestId("mode-demo")).toHaveAttribute("aria-checked", "true");
     const r = rows(page, isMobile);
     await expect(r.first()).toBeVisible();
     expect(await r.count()).toBeGreaterThanOrEqual(10);
-    const nvda = r.filter({ has: page.locator('[data-asset="NVDA"]') }).or(page.locator('[data-asset="NVDA"]')).first();
+    const nvda = r
+      .filter({ has: page.locator('[data-asset="NVDA"]') })
+      .or(page.locator('[data-asset="NVDA"]'))
+      .first();
     await expect(nvda).toContainText("$");
     await expect(nvda).toContainText("%");
     // Logos come from CoinGecko's image CDN (through next/image).
     await expect(nvda.locator('img[src*="coin-images.coingecko.com"]').first()).toBeVisible();
-    await expect(page.getByLabel("Collateral assets").getByText("Data by CoinGecko API")).toBeVisible();
+    await expect(
+      page.getByLabel("Collateral assets").getByText("Data by CoinGecko API"),
+    ).toBeVisible();
     await expect(page.getByTestId("countdown-T1")).toBeVisible();
     await expect(page.getByTestId("countdown-T2")).toBeVisible();
     // No NaN or undefined anywhere.
@@ -43,7 +57,9 @@ test.describe("Desk · demo mode", () => {
     const assets = await r.evaluateAll((els) => els.map((e) => e.getAttribute("data-asset")));
     expect(assets.sort()).toEqual(["QQQ", "SPY"]);
     await page.getByTestId("tab-jupiter").click();
-    await expect(page.locator(`[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="TSLA"]`)).toBeVisible();
+    await expect(
+      page.locator(`[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="TSLA"]`),
+    ).toBeVisible();
     await expect(page.locator('[data-asset="MSTR"]')).toHaveCount(0);
   });
 
@@ -51,12 +67,15 @@ test.describe("Desk · demo mode", () => {
     await page.goto("/app/desk");
     await expect(page.getByTestId("desk-group").first()).toBeVisible();
     // A dot is a small round empty span inside a pill; none should exist in main.
-    const dots = await page.locator("main span.rounded-full:empty, main span.rounded-pill:empty").evaluateAll((els) =>
-      els.filter((e) => {
-        const r = e.getBoundingClientRect();
-        return r.width > 0 && r.width <= 8 && r.height <= 8;
-      }).length,
-    );
+    const dots = await page
+      .locator("main span.rounded-full:empty, main span.rounded-pill:empty")
+      .evaluateAll(
+        (els) =>
+          els.filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && r.width <= 8 && r.height <= 8;
+          }).length,
+      );
     expect(dots).toBe(0);
   });
 
@@ -71,7 +90,9 @@ test.describe("Desk · demo mode", () => {
 
   test("every number opens its drawer", async ({ page, isMobile }) => {
     await page.goto("/app/desk");
-    const row = page.locator(`[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="NVDA"]`);
+    const row = page.locator(
+      `[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="NVDA"]`,
+    );
     await row.getByRole("button", { name: /^\$/ }).last().click();
     const dlg = page.getByRole("dialog");
     await expect(dlg).toBeVisible();
@@ -88,7 +109,13 @@ test.describe("Desk · demo mode", () => {
     await expect(page.getByTestId("sources-table")).toBeVisible();
     expect(await page.getByTestId("sources-table").locator("tbody tr").count()).toBeGreaterThan(5);
     await expect(page.getByTestId("asset-markets")).toContainText("xStocks");
-    await page.getByTestId("sources-table").locator("tbody tr").first().getByRole("button").first().click();
+    await page
+      .getByTestId("sources-table")
+      .locator("tbody tr")
+      .first()
+      .getByRole("button")
+      .first()
+      .click();
     await expect(page.getByRole("dialog")).toContainText("Share of total weight");
   });
 
@@ -103,7 +130,9 @@ test.describe("Desk · demo mode", () => {
 test.describe("Position · demo mode", () => {
   test.beforeEach(async ({ page }) => setMode(page, "demo"));
 
-  test("loan projection: health, ladder, odds with sample size, cost, rule, fix", async ({ page }) => {
+  test("loan projection: health, ladder, odds with sample size, cost, rule, fix", async ({
+    page,
+  }) => {
     await page.goto("/app/position?wallet=54JMujhRfdfFq7ixFu6S4LTcThihaxoz6yPzWF8MgJ4Y");
     const card = page.getByTestId("loan-card").first();
     await expect(card).toBeVisible();
