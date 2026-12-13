@@ -12,6 +12,11 @@ price, T1 and T2 countdowns on a freeze track); tabs by kind and protocol; one s
 oracle, shadow price with grade, gap, 24h change and 7-day line and 24h volume (CoinGecko
 `/rwas/markets`), loans at the shadow price. Phones get one card per stock.
 
+`/app/desk/[asset]`: breadcrumb, the shadow price large with its gap to the frozen oracle, one chart
+with range pills (Freeze: shadow, band and oracle from the recorder; 2D, 5D, 10D: deepest Solana
+pool candles and the tokenized aggregate from CoinGecko, freeze windows shaded), a side panel of
+sources by kind (perps, venues, pools) and the lending markets, then every source with its weight.
+
 ## Data flow (live mode)
 
 | Number                                                             | Where it comes from                                                                                                                                                                                                                                                                                                                                   |

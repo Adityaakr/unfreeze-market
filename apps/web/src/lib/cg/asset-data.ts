@@ -134,3 +134,8 @@ export async function loadCgAsset(a: CgAsset): Promise<CgAssetBundle> {
     news,
   };
 }
+
+/** Only the price chart (deepest pool candles and the tokenized aggregate), for the asset page. */
+export async function loadCgChart(a: CgAsset): Promise<CgChart | null> {
+  return loadChart(a, await loadPools(a));
+}

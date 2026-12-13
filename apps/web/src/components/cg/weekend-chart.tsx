@@ -12,6 +12,7 @@ const RANGES = [
   { id: "5d", label: "5D", sec: 5 * 86_400 },
   { id: "all", label: "10D", sec: Infinity },
 ] as const;
+export type WeekendRange = (typeof RANGES)[number]["id"];
 
 const etFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -35,13 +36,19 @@ export function WeekendChart({
   oracle,
   symbol,
   className,
+  range: rangeProp,
+  hideRanges,
 }: {
   chart: CgChart;
   oracle?: number | null;
   symbol: string;
   className?: string;
+  /** Controlled range; the parent draws its own pills. */
+  range?: WeekendRange;
+  hideRanges?: boolean;
 }) {
-  const [range, setRange] = useState<(typeof RANGES)[number]["id"]>("5d");
+  const [rangeState, setRange] = useState<WeekendRange>("5d");
+  const range = rangeProp ?? rangeState;
   const [hover, setHover] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -154,22 +161,24 @@ export function WeekendChart({
             <span className="h-3 w-4 rounded-[3px] bg-primary/10" /> Oracle freeze
           </span>
         </div>
-        <div className="flex gap-1 rounded-pill border border-line-2 p-0.5">
-          {RANGES.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setRange(r.id)}
-              aria-pressed={range === r.id}
-              className={cn(
-                "rounded-pill px-3 py-1 text-[12px] transition-colors",
-                range === r.id ? "bg-ink text-white" : "text-muted hover:text-ink",
-              )}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
+        {!hideRanges && (
+          <div className="flex gap-1 rounded-pill border border-line-2 p-0.5">
+            {RANGES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setRange(r.id)}
+                aria-pressed={range === r.id}
+                className={cn(
+                  "rounded-pill px-3 py-1 text-[12px] transition-colors",
+                  range === r.id ? "bg-ink text-white" : "text-muted hover:text-ink",
+                )}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="relative" ref={boxRef}>

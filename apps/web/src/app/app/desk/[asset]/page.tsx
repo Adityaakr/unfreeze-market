@@ -2,21 +2,17 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Hero, ScreenPanel } from "@/components/app/screen";
+import { ScreenPanel } from "@/components/app/screen";
 import { AppButton } from "@/components/ui/app-button";
+import { PanelTabs } from "@/components/ui/panel-tabs";
 import { Pill } from "@/components/ui/pill";
 import { AssetLogo, ProtocolLogo } from "@/components/tokens/token-logo";
 import { findAsset } from "@/lib/cg/assets";
-import {
-  Checkpoints,
-  GradeChip,
-  MixBar,
-  ModeChip,
-  ModeToggle,
-  Notice,
-} from "@/components/desk/bits";
-import { ShadowChart } from "@/components/desk/shadow-chart";
-import { CoinGeckoAttribution, NumberDrawer, PricePair } from "@/components/risk";
+import { GradeChip, MixBar, ModeChip, ModeToggle, Notice } from "@/components/desk/bits";
+import { AssetChart } from "@/components/desk/asset-chart";
+import { CoinGeckoAttribution, NumberDrawer } from "@/components/risk";
+import { loadCgChart } from "@/lib/cg/asset-data";
+import { withTimeout } from "@/lib/desk/cache";
 import { cn } from "@/lib/cn";
 import { DEMO_TAKEN_AT } from "@/lib/desk/demo";
 import { loadAsset } from "@/lib/desk/load";
@@ -31,7 +27,7 @@ export async function generateMetadata({
   params: Promise<{ asset: string }>;
 }): Promise<Metadata> {
   const { asset } = await params;
-  return { title: `${asset.toUpperCase()} · Desk` };
+  return { title: `${asset.toUpperCase()} · Markets` };
 }
 
 const SOURCE_LABEL = {
@@ -57,137 +53,227 @@ export default async function Page({
 }) {
   const [{ asset }, sp] = await Promise.all([params, searchParams]);
   const mode = resolveMode(sp.mode, (await cookies()).get(MODE_COOKIE)?.value);
-  const d = await loadAsset(asset, mode);
+  const cg = findAsset(asset);
+  const [d, chart] = await Promise.all([
+    loadAsset(asset, mode),
+    cg && mode === "live"
+      ? withTimeout(loadCgChart(cg), 6_000, "chart").catch(() => null)
+      : Promise.resolve(null),
+  ]);
   if (!d) notFound();
   const r = d.row;
   const used = d.sources.filter((s) => s.status === "used");
   const dropped = d.sources.filter((s) => s.status === "dropped");
-
+  const grey = r.grade === "C";
+  const byKind = (k: keyof typeof SOURCE_LABEL) => used.filter((s) => s.source === k);
+  const venueTabs = (
+    [
+      ["perp", "Perps"],
+      ["ticker", "Venues"],
+      ["pool", "Pools"],
+      ["treasury", "Treasury"],
+    ] as const
+  )
+    .map(([k, label]) => ({ k, label, rows: byKind(k) }))
+    .filter((t) => t.rows.length > 0);
+  // STRCx carries a mint multiplier, so its per-share oracle is not drawn on raw pool candles.
+  const chartOracle = r.asset === "STRC" ? null : r.oracle;
   return (
     <>
-      <Link
-        href="/app/desk"
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex items-center gap-1.5 text-[13px] text-muted"
       >
-        <span aria-hidden>←</span> Desk
-      </Link>
-      <Hero
-        title={`${r.asset} · ${r.name}`}
-        art="desk"
-        icon={<AssetLogo asset={r.asset} size={56} className="shadow-card ring-4 ring-white" />}
-        headline={r.gap !== null ? `Shadow ${fmtPct(r.gap)} from the frozen oracle.` : undefined}
-        sub="The frozen oracle price of each lending market against the live shadow price, and every source behind the shadow price with its weight and staleness."
-        aside={<ModeToggle mode={d.mode} takenAt={DEMO_TAKEN_AT} />}
-        howHref={null}
-        actions={
-          findAsset(r.asset) ? (
-            <AppButton
-              href={`/app/asset/${findAsset(r.asset)!.symbol}`}
-              variant="light"
-              iconRight="chev"
+        <Link href="/app/desk" className="hover:text-ink">
+          Markets
+        </Link>
+        <span aria-hidden>/</span>
+        <span className="text-ink">{r.asset}</span>
+      </nav>
+
+      <header className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <AssetLogo asset={r.asset} size={40} />
+            <h1 className="text-[26px] leading-8 font-medium tracking-[-0.03em] text-ink">
+              {r.asset} <span className="text-muted">{r.name}</span>
+            </h1>
+          </div>
+          <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <NumberDrawer
+              provenance={r.prov.shadow}
+              className={cn(
+                "t-num text-[44px] leading-[48px] tracking-[-0.03em] md:text-[56px] md:leading-[60px]",
+                grey ? "text-grey-value" : "text-ink",
+              )}
             >
-              CoinGecko deep dive
+              {fmtUsd(r.shadow)}
+            </NumberDrawer>
+            <NumberDrawer
+              provenance={r.prov.gap}
+              className={cn("t-num text-[17px]", grey ? "text-grey-value" : "text-ink")}
+            >
+              {!grey && r.gap !== null && r.gap !== 0 && (
+                <span
+                  aria-hidden
+                  className={cn("mr-1 text-[0.7em]", r.gap > 0 ? "text-ice" : "text-muted")}
+                >
+                  {r.gap > 0 ? "▲" : "▼"}
+                </span>
+              )}
+              {fmtPct(r.gap)}
+            </NumberDrawer>
+            <span className="text-[14px] text-muted">vs the frozen oracle</span>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+            <span>Shadow price</span>
+            <GradeChip grade={r.grade} />
+            {r.band && (
+              <span className="t-num">
+                band {fmtUsd(r.band[0])} – {fmtUsd(r.band[1])}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ModeToggle mode={d.mode} takenAt={DEMO_TAKEN_AT} />
+          {cg && (
+            <AppButton href={`/app/asset/${cg.symbol}`} variant="light" iconRight="chev">
+              Market data
             </AppButton>
-          ) : undefined
-        }
-      />
+          )}
+          <AppButton href="/app/position" variant="primary" icon="wallet">
+            Check a loan
+          </AppButton>
+        </div>
+      </header>
+
       {d.notice && (
         <div className="mb-6">
           <Notice>{d.notice}</Notice>
         </div>
       )}
+
       <div className="flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <ScreenPanel
-            title="Oracle against shadow"
-            aside={
-              <div className="flex items-center gap-2">
-                <GradeChip grade={r.grade} />
-                <ModeChip mode={r.mode} />
-              </div>
-            }
-          >
-            <PricePair
-              size="lg"
-              oracle={r.oracle}
-              shadow={r.shadow}
-              band={r.band}
-              grade={r.grade}
-              oracleUpdatedAt={r.oracleUpdatedAt}
-              oracleProvenance={r.prov.oracle}
-              shadowProvenance={r.prov.shadow}
+        <div className="grid items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <section className="app-card p-5 md:p-6" aria-label="Price chart">
+            <AssetChart
+              series={d.series}
+              chart={chart}
+              oracle={chartOracle}
+              symbol={cg?.symbol ?? r.asset}
             />
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line-2 pt-4 md:grid-cols-4">
-              <Fact label="Gap">
-                <NumberDrawer
-                  provenance={r.prov.gap}
-                  className="t-num text-[16px] font-medium text-ink"
-                >
-                  {fmtPct(r.gap)}
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 md:grid-cols-4">
+              <Fact label="Oracle (frozen)">
+                <NumberDrawer provenance={r.prov.oracle} className="t-num text-[16px] text-ink">
+                  {fmtUsd(r.oracle)}
                 </NumberDrawer>
               </Fact>
               <Fact label="Live sources">
-                <NumberDrawer
-                  provenance={r.prov.sources}
-                  className="t-num text-[16px] font-medium text-ink"
-                >
+                <NumberDrawer provenance={r.prov.sources} className="t-num text-[16px] text-ink">
                   {r.sources ?? "—"}
                 </NumberDrawer>
               </Fact>
               <Fact label="Band width">
-                <NumberDrawer
-                  provenance={r.prov.shadow}
-                  className="t-num text-[16px] font-medium text-ink"
-                >
+                <NumberDrawer provenance={r.prov.shadow} className="t-num text-[16px] text-ink">
                   {r.band && r.shadow ? fmtPct((r.band[1] - r.band[0]) / r.shadow, 2, false) : "—"}
                 </NumberDrawer>
               </Fact>
-              <Fact label="Method">
-                <span className="text-[13px] text-ink">
-                  {r.method === "engine" ? "Engine recompute" : (r.method ?? "—")}
+              <Fact label="Dropped">
+                <span
+                  className="t-num text-[16px] text-ink"
+                  title={d.dropped.map((x) => `${x.count} ${x.reason}`).join("\n") || undefined}
+                >
+                  {dropped.length}
                 </span>
               </Fact>
             </div>
-            <MixBar mix={r.mix} legend className="mt-4" />
+            <MixBar mix={r.mix} legend className="mt-5" />
             <CoinGeckoAttribution className="mt-4" />
-          </ScreenPanel>
-          <div className="flex flex-col gap-3">
-            <Checkpoints clock={d.clock} mode={d.mode} compact />
-            <ScreenPanel title="Lending markets">
-              {r.markets.length === 0 ? (
-                <p className="text-[13px] text-muted">
-                  This stock is not collateral on Kamino or Jupiter Lend.
-                </p>
+          </section>
+
+          <div className="flex flex-col gap-6">
+            <section className="app-card p-5" aria-label="Sources by kind">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Sources</h2>
+                <CoinGeckoAttribution />
+              </div>
+              {venueTabs.length ? (
+                <PanelTabs
+                  label="Source kind"
+                  items={venueTabs.map((t) => ({
+                    key: t.k,
+                    label: t.label,
+                    count: t.rows.length,
+                    content: (
+                      <ul className="flex flex-col">
+                        {t.rows.slice(0, 7).map((s, i) => (
+                          <li
+                            key={`${s.venue}:${s.instrument}:${i}`}
+                            className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0"
+                          >
+                            <div className="min-w-0">
+                              <div
+                                className="truncate text-[13.5px] text-ink"
+                                title={`${s.venue} ${s.instrument}`}
+                              >
+                                {s.venue}
+                              </div>
+                              <div className="t-num text-[11.5px] text-muted">
+                                {fmtPct(s.weightShare, 1, false)} weight · {age(s.ageSec)}
+                              </div>
+                            </div>
+                            <NumberDrawer
+                              provenance={s.prov}
+                              className="t-num shrink-0 text-[13.5px] text-ink"
+                            >
+                              {fmtUsd(s.price, s.price < 10 ? 4 : 2)}
+                            </NumberDrawer>
+                          </li>
+                        ))}
+                      </ul>
+                    ),
+                  }))}
+                />
               ) : (
-                <ul className="flex flex-col divide-y divide-line-2" data-testid="asset-markets">
+                <p className="text-[13px] text-muted">No live source this minute.</p>
+              )}
+            </section>
+
+            <section className="app-card p-5" aria-label="Lending markets">
+              <h2 className="mb-3 text-[16px] font-medium tracking-[-0.01em] text-ink">
+                Lending markets
+              </h2>
+              {r.markets.length === 0 ? (
+                <p className="text-[13px] text-muted">Not collateral on Kamino or Jupiter Lend.</p>
+              ) : (
+                <ul className="flex flex-col" data-testid="asset-markets">
                   {r.markets.map((m) => (
                     <li
                       key={m.reserve || m.market}
-                      className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                      className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <ProtocolLogo protocol={m.protocol} size={22} />
                         <div className="min-w-0">
-                          <div className="truncate text-[13px] font-medium text-ink">
-                            {m.marketName}
-                          </div>
-                          <div className="t-num truncate text-[11px] text-muted">
+                          <div className="truncate text-[13.5px] text-ink">{m.marketName}</div>
+                          <div className="t-num truncate text-[11.5px] text-muted">
                             changed {m.lastChange ? fmtTimeUtc(m.lastChange) : "—"}
                           </div>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-2.5">
                         <ModeChip mode={m.mode} />
                         <div className="text-right">
                           <NumberDrawer
                             provenance={m.prov.oracle}
-                            className="t-num block text-[13px] text-ink"
+                            className="t-num block text-[13.5px] text-ink"
                           >
                             {fmtUsd(m.oracle)}
                           </NumberDrawer>
                           <NumberDrawer
                             provenance={m.prov.gap}
-                            className="t-num block text-[11px] text-primary-2"
+                            className="t-num block text-[11.5px] text-muted"
                           >
                             {fmtPct(m.gap)}
                           </NumberDrawer>
@@ -197,21 +283,16 @@ export default async function Page({
                   ))}
                 </ul>
               )}
-            </ScreenPanel>
+            </section>
           </div>
         </div>
-
-        <ScreenPanel title="Shadow price and band" aside={<CoinGeckoAttribution />}>
-          <ShadowChart series={d.series} />
-        </ScreenPanel>
-
         <ScreenPanel
-          title={`Sources · ${used.length} used, ${dropped.length} dropped`}
+          title={`All sources · ${used.length} used, ${dropped.length} dropped`}
           aside={<CoinGeckoAttribution />}
         >
-          <div className="-mx-5 overflow-x-auto md:-mx-6">
+          <div className="-mx-5 max-h-[560px] overflow-auto md:-mx-6">
             <table className="w-full min-w-[720px] text-[13px]" data-testid="sources-table">
-              <thead className="text-[12px] text-muted">
+              <thead className="sticky top-0 z-[1] bg-white text-[12px] text-muted">
                 <tr className="[&>th]:px-5 [&>th]:py-2 [&>th]:text-left [&>th]:font-normal md:[&>th]:px-6">
                   <th>Source</th>
                   <th>Venue</th>
