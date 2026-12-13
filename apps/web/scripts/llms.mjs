@@ -61,6 +61,8 @@ const ABOUT = {
   "deploy.md": "Vercel and Railway deployments, environment, smoke test",
   "design-system.md": "how to build a screen: tokens, components, provenance drawer, attribution",
   "desk.md": "Desk, asset and Position screens and their route handlers",
+  "qa-design.md":
+    "design QA of the homepage and app screens against the Framer template: method, fixes, open items",
   "engine.md":
     "formulas: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing",
   "fix-cover.md": "Fix and Cover screens: sizing, build, simulation, signing, quotes",
