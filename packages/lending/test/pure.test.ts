@@ -17,6 +17,7 @@ import {
   type OracleReading,
 } from "../src/index.js";
 import { NVDAX_STREAM_B64 } from "./fixtures/nvdax-stream.js";
+import { isRetryable } from "../src/rpc.js";
 
 describe("tick math", () => {
   it("tick 0 is ratio 1 in Q48", () => {
@@ -135,5 +136,22 @@ describe("jupiter loan math", () => {
     expect(loan.liquidationLtv).toBe("0.75");
     expect(loan.hasStockCollateral).toBe(true);
     expect(loan.id).toBe("jup:80:1");
+  });
+});
+
+describe("rpc backoff", () => {
+  it("retries kit transport errors by status code, not message", () => {
+    // What @solana/kit's production build throws for an HTTP 429 from the RPC.
+    const prod429 = Object.assign(
+      new Error("Solana error #8100002; Decode this error by running `npx @solana/errors decode`"),
+      { context: { __code: 8100002, statusCode: 429 } },
+    );
+    expect(isRetryable(prod429)).toBe(true);
+    expect(isRetryable(Object.assign(new Error("x"), { context: { statusCode: 503 } }))).toBe(true);
+    expect(isRetryable(Object.assign(new Error("x"), { context: { statusCode: 400 } }))).toBe(
+      false,
+    );
+    expect(isRetryable(new Error("HTTP error (429): Too Many Requests"))).toBe(true);
+    expect(isRetryable(new Error("custom program error: 0x1"))).toBe(false);
   });
 });

@@ -12,7 +12,15 @@ export function rpcUrl(): string {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function isRetryable(err: unknown): boolean {
+/**
+ * Rate limits and transient network errors. @solana/kit's production build replaces the message
+ * with "Solana error #8100002; Decode this error ..." (RPC transport HTTP error), so the status
+ * code is read from the error's context, not only from the message.
+ */
+export function isRetryable(err: unknown): boolean {
+  const ctx = (err as { context?: { statusCode?: unknown; __code?: unknown } })?.context;
+  const status = typeof ctx?.statusCode === "number" ? ctx.statusCode : null;
+  if (status !== null) return status === 429 || status >= 500;
   const msg = String((err as { message?: string })?.message ?? err);
   return /429|Too Many Requests|rate limit|ECONNRESET|ETIMEDOUT|fetch failed|503|502|504/i.test(
     msg,

@@ -357,7 +357,15 @@ export async function buildFixTx(
       },
     };
   } catch (e) {
-    const msg = e instanceof FixError ? e.message : `Could not build this fix: ${e instanceof Error ? e.message : String(e)}`;
+    const raw = e instanceof Error ? e.message : String(e);
+    const ctx = (e as { context?: { statusCode?: unknown } })?.context;
+    const rateLimited = ctx?.statusCode === 429 || /429|Too Many|8100002/i.test(raw);
+    const msg =
+      e instanceof FixError
+        ? e.message
+        : rateLimited
+          ? "Could not build this fix: the Solana RPC is rate-limiting reads; try again in a minute."
+          : `Could not build this fix: ${raw}`;
     return { ok: true, result: { kind, ok: false, error: msg, input, builtAt } };
   }
 }
