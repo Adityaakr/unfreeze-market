@@ -6,3 +6,5 @@ target
 test-ledger
 pnpm-lock.yaml
 research/data
+docs/diagrams/vendor
+docs/diagrams/*.excalidraw
