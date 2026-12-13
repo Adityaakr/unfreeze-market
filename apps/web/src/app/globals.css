@@ -238,3 +238,22 @@ html:has(.theme-app),
 body:has(.theme-app) {
   background: var(--color-canvas);
 }
+
+/* Printable weekend report (/app/lender/report): print only the report, black on white. */
+@media print {
+  html:has(.report-print),
+  body:has(.report-print),
+  body:has(.report-print) .theme-app,
+  body:has(.report-print) .theme-app * {
+    background: #fff !important;
+    color: #111 !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+  body:has(.report-print) aside,
+  body:has(.report-print) header,
+  body:has(.report-print) footer,
+  body:has(.report-print) nav {
+    display: none !important;
+  }
+}
