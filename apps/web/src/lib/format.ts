@@ -23,15 +23,29 @@ export function fmtUsd(v: Num, digits = 2): string {
   });
 }
 
+/**
+ * $1.2K / $3.4M / $5.6B. Hand-rolled so server (Node ICU) and browser render the same text:
+ * Intl compact notation differs between them ("$22.0M" vs "$22M") and breaks hydration.
+ */
 export function fmtCompactUsd(v: Num): string {
   const n = toNumber(v);
   if (n === null) return DASH;
-  return n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  });
+  const a = Math.abs(n);
+  const sign = n < 0 ? "-" : "";
+  const units: [number, string][] = [
+    [1e12, "T"],
+    [1e9, "B"],
+    [1e6, "M"],
+    [1e3, "K"],
+  ];
+  for (const [d, u] of units) {
+    if (a >= d) {
+      const x = a / d;
+      const s = x >= 100 ? x.toFixed(0) : x.toFixed(1).replace(/\.0$/, "");
+      return `${sign}$${s}${u}`;
+    }
+  }
+  return `${sign}$${a.toFixed(a >= 100 ? 0 : 2)}`;
 }
 
 /** Percent from a fraction (0.0123 → "+1.23%"). */

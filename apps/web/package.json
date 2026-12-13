@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "demo:snapshot": "node scripts/demo-snapshot.mjs",
     "test:e2e": "playwright test",
-    "logos": "node scripts/token-logos.mjs"
+    "logos": "node scripts/token-logos.mjs",
+    "demo:exposure": "node --experimental-strip-types --no-warnings scripts/demo-exposure.mjs"
   },
   "dependencies": {
     "@jup-ag/lend": "^1.0.0",

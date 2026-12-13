@@ -23,15 +23,50 @@ test.describe("Desk · demo mode", () => {
     await expect(r.first()).toBeVisible();
     expect(await r.count()).toBeGreaterThanOrEqual(10);
     const nvda = r.filter({ has: page.locator('[data-asset="NVDA"]') }).or(page.locator('[data-asset="NVDA"]')).first();
-    await expect(nvda).toContainText("Oracle");
-    await expect(nvda).toContainText("Shadow");
     await expect(nvda).toContainText("$");
+    await expect(nvda).toContainText("%");
+    // Logos come from CoinGecko's image CDN (through next/image).
+    await expect(nvda.locator('img[src*="coin-images.coingecko.com"]').first()).toBeVisible();
     await expect(page.getByLabel("Collateral assets").getByText("Data by CoinGecko API")).toBeVisible();
     await expect(page.getByTestId("countdown-T1")).toBeVisible();
     await expect(page.getByTestId("countdown-T2")).toBeVisible();
     // No NaN or undefined anywhere.
     await expect(page.locator("main")).not.toContainText("NaN");
     await expect(page.locator("main")).not.toContainText("undefined");
+  });
+
+  test("tabs filter by asset class and protocol", async ({ page, isMobile }) => {
+    await page.goto("/app/desk");
+    await page.getByTestId("tab-etf").click();
+    const r = rows(page, isMobile);
+    await expect(r.first()).toBeVisible();
+    const assets = await r.evaluateAll((els) => els.map((e) => e.getAttribute("data-asset")));
+    expect(assets.sort()).toEqual(["QQQ", "SPY"]);
+    await page.getByTestId("tab-jupiter").click();
+    await expect(page.locator(`[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="TSLA"]`)).toBeVisible();
+    await expect(page.locator('[data-asset="MSTR"]')).toHaveCount(0);
+  });
+
+  test("status pills carry no leading dot", async ({ page }) => {
+    await page.goto("/app/desk");
+    await expect(page.getByTestId("desk-group").first()).toBeVisible();
+    // A dot is a small round empty span inside a pill; none should exist in main.
+    const dots = await page.locator("main span.rounded-full:empty, main span.rounded-pill:empty").evaluateAll((els) =>
+      els.filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.width <= 8 && r.height <= 8;
+      }).length,
+    );
+    expect(dots).toBe(0);
+  });
+
+  test("command palette finds an asset", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard shortcut is desktop");
+    await page.goto("/app/desk");
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.getByTestId("command-input").fill("nvidia");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/app\/desk\/NVDA/);
   });
 
   test("every number opens its drawer", async ({ page, isMobile }) => {

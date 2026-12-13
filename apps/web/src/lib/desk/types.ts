@@ -4,6 +4,9 @@
  * Provenance next to it. A missing value is null, never 0.
  */
 import type { Provenance } from "@/lib/provenance";
+import type { ExposureSummary } from "./exposure-core";
+
+export type { AssetExposure, ExposureSummary } from "./exposure-core";
 
 export type DataMode = "live" | "demo";
 export type Grade = "A" | "B" | "C";
@@ -69,6 +72,8 @@ export interface DeskData {
   /** Notice shown above the table (fallbacks, stale recorder). */
   notice: string | null;
   recorder: { lastMinute: string | null; ageSec: number | null } | null;
+  /** Open loans per collateral stock and how many slip at the shadow price (recorder loans). */
+  exposure?: ExposureSummary | null;
 }
 
 export interface SourceRow {

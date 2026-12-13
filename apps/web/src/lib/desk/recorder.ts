@@ -1,5 +1,6 @@
 import "server-only";
 import { cached } from "./cache";
+import type { LoanRow } from "./exposure-core";
 
 /**
  * Read-only client for the recorder's API (apps/recorder, docs/recorder.md). The recorder holds the
@@ -112,4 +113,7 @@ export const recorder = {
       return r.rows;
     }),
   assets: () => cached("rec:assets", 30 * 60_000, () => get<RecAsset[]>("/api/assets")),
+  /** Latest open-loan snapshot of each protocol (~3k loans, ~4 MB): cached 5 min. */
+  loans: () =>
+    cached("rec:loans", 5 * 60_000, async () => (await get<{ rows: LoanRow[] }>("/api/loans", 20_000)).rows),
 };

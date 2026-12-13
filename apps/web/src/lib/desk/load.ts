@@ -2,6 +2,7 @@ import "server-only";
 import { buildLiveAsset } from "./asset";
 import { demoAsset, demoDesk, demoPositions, DEMO_WALLETS } from "./demo";
 import { buildLiveDesk } from "./desk";
+import { demoExposure, liveExposure } from "./exposure";
 import { buildLivePositions, isWallet } from "./position";
 import type { AssetDetail, DataMode, DeskData, PositionData } from "./types";
 
@@ -9,11 +10,16 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Desk in the asked mode; a live failure falls back to the demo snapshot with a notice. */
 export async function loadDesk(mode: DataMode): Promise<DeskData> {
-  if (mode === "demo") return demoDesk();
+  if (mode === "demo") return { ...demoDesk(), exposure: demoExposure() };
   try {
-    return await buildLiveDesk();
+    const d = await buildLiveDesk();
+    return { ...d, exposure: await liveExposure(d.rows) };
   } catch (e) {
-    return { ...demoDesk(), notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.` };
+    return {
+      ...demoDesk(),
+      exposure: demoExposure(),
+      notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.`,
+    };
   }
 }
 

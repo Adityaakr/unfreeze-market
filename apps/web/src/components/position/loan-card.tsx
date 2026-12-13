@@ -8,6 +8,7 @@ import { appearSpring } from "@/lib/motion";
 import type { LegView, LoanView, ProbabilityView } from "@/lib/desk/types";
 import { CoinGeckoAttribution, NumberDrawer, PricePair, RiskBadge, healthLevel } from "@/components/risk";
 import { GradeChip } from "@/components/desk/bits";
+import { LogoStack, ProtocolLogo, TokenLogo } from "@/components/tokens/token-logo";
 
 const FIX_LABEL = {
   "repay-from-wallet": "Repay from wallet",
@@ -20,17 +21,20 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
   const level = healthLevel(loan.health.shadow);
   return (
     <motion.article
+      id={`loan-${loan.id}`}
       data-testid="loan-card"
       data-loan={loan.id}
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...appearSpring, delay: index * 0.08 }}
-      className="overflow-hidden rounded-panel border border-line bg-white shadow-panel"
+      className="app-card scroll-mt-24 overflow-hidden"
     >
-      <header className="flex flex-col gap-3 border-b border-line-2 px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
-        <div className="min-w-0">
+      <header className="flex flex-col gap-4 border-b border-line px-5 py-5 md:flex-row md:items-center md:justify-between md:px-6">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <LogoStack symbols={loan.collateral.map((c) => c.symbol)} size={38} />
+          <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[18px] font-medium text-ink">
+            <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink">
               {loan.collateral.filter((c) => c.isStock).map((c) => c.symbol).join(" + ") || "Loan"}
             </h2>
             {level && (
@@ -39,14 +43,18 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
               </RiskBadge>
             )}
           </div>
-          <div className="t-num mt-0.5 truncate text-[12px] text-muted" title={loan.id}>
-            {loan.marketName} · {loan.id.length > 20 ? `${loan.id.slice(0, 8)}…${loan.id.slice(-6)}` : loan.id}
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] text-muted" title={loan.id}>
+            <ProtocolLogo protocol={loan.protocol} size={15} />
+            <span className="truncate">
+              {loan.marketName} · <span className="t-num">{loan.id.length > 20 ? `${loan.id.slice(0, 8)}…${loan.id.slice(-6)}` : loan.id}</span>
+            </span>
+          </div>
           </div>
         </div>
         <Link
           href={`/app/fix?wallet=${wallet}&loan=${encodeURIComponent(loan.id)}`}
           data-testid="fix-it"
-          className="inline-flex items-center justify-center gap-2 self-start rounded-btn border-[1.5px] border-btn-line bg-primary px-6 py-3 text-[15px] font-bold whitespace-nowrap text-white transition-colors duration-300 ease-template hover:bg-black md:self-auto"
+          className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-[13px] bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] px-5 text-[14px] font-medium whitespace-nowrap text-paper shadow-[0_8px_24px_-8px_rgb(110_120_255/0.6)] transition-[filter] duration-200 hover:brightness-110 md:self-auto"
         >
           Fix it
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -55,7 +63,7 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
         </Link>
       </header>
 
-      <div className="grid gap-px bg-line-2 md:grid-cols-3">
+      <div className="grid gap-px bg-line md:grid-cols-3">
         <HealthCell label="Health now" sub="at the oracle prices" value={loan.health.now} prov={loan.prov.healthNow} />
         <HealthCell
           label="Health at shadow"
@@ -105,7 +113,7 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
             <ProbCell cp="T1" when="Sun 20:00 ET" p={loan.probability?.t1 ?? null} binding={loan.bindingCheckpoint === "T1"} muted={loan.lowConfidence} />
             <ProbCell cp="T2" when="by Mon 09:30 ET" p={loan.probability?.t2 ?? null} binding={loan.bindingCheckpoint === "T2"} muted={loan.lowConfidence} />
           </div>
-          <div className="rounded-card border border-line p-4">
+          <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
             <div className="mb-2 text-[12px] text-muted">If it is liquidated</div>
             <dl className="flex flex-col gap-1.5 text-[13px]">
               <Row label="Penalty">
@@ -126,7 +134,7 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
               {loan.cost?.shortfall && <Row label="Lender shortfall flag">raised</Row>}
             </dl>
           </div>
-          <div className="rounded-card border border-line p-4">
+          <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
             <div className="mb-2 text-[12px] text-muted">Act when expected loss &gt; cheapest fix</div>
             <dl className="flex flex-col gap-1.5 text-[13px]">
               <Row label="Expected loss by T2">
@@ -147,16 +155,16 @@ export function LoanCard({ loan, wallet, index }: { loan: LoanView; wallet: stri
               data-verdict={loan.act.verdict}
               className={cn(
                 "mt-3 rounded-[12px] px-3 py-2.5 text-[13px] leading-5",
-                loan.act.verdict === "act" && "bg-primary text-white",
+                loan.act.verdict === "act" && "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper",
                 loan.act.verdict === "wait" && "bg-lilac-3 text-ink ring-1 ring-lilac-2",
-                loan.act.verdict === "no-advice" && "bg-soft text-muted ring-1 ring-line",
+                loan.act.verdict === "no-advice" && "bg-surface-2 text-muted ring-1 ring-line",
               )}
             >
               {loan.act.text}
             </p>
           </div>
           {loan.fixes.some((f) => (f.amountUsd ?? 0) > 0) && (
-            <div className="rounded-card border border-line p-4">
+            <div className="rounded-[16px] border border-line bg-surface-2/30 p-4">
               <div className="mb-2 text-[12px] text-muted">Fixes to health 1.25 at the band low</div>
               <ul className="flex flex-col gap-1.5 text-[13px]">
                 {loan.fixes.map((f) => (
@@ -198,7 +206,7 @@ function HealthCell({
 }) {
   const level = healthLevel(value);
   return (
-    <div className="flex items-end justify-between gap-3 bg-white px-5 py-4 md:px-6">
+    <div className="flex items-end justify-between gap-3 bg-surface px-5 py-4 md:px-6">
       <div>
         <div className="text-[12px] text-muted">{label}</div>
         <NumberDrawer
@@ -217,8 +225,9 @@ function HealthCell({
 function LegBlock({ leg }: { leg: LegView }) {
   if (!leg.isStock) {
     return (
-      <div className="flex items-center justify-between rounded-card border border-line-2 bg-off-white px-4 py-3 text-[13px]">
-        <span className="text-body">
+      <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface-2/50 px-4 py-3 text-[13px]">
+        <span className="flex items-center gap-2 text-body">
+          <TokenLogo symbol={leg.symbol} size={22} />
           <NumberDrawer provenance={leg.prov.amount} className="t-num text-ink">
             {fmtNum(leg.amount, leg.amount < 10 ? 4 : 2)}
           </NumberDrawer>{" "}
@@ -229,9 +238,10 @@ function LegBlock({ leg }: { leg: LegView }) {
     );
   }
   return (
-    <div className="rounded-card border border-line p-4" data-testid="stock-leg">
+    <div className="rounded-[16px] border border-line bg-surface-2/30 p-4" data-testid="stock-leg">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[14px] text-ink">
+          <TokenLogo symbol={leg.symbol} size={26} />
           <NumberDrawer provenance={leg.prov.amount} className="t-num font-medium">
             {fmtNum(leg.amount, leg.amount < 10 ? 4 : 2)}
           </NumberDrawer>
@@ -288,17 +298,17 @@ function Ladder({ leg }: { leg: LegView }) {
   return (
     <div className="mt-4" aria-label="Price ladder" data-testid="price-ladder">
       <div className="relative h-10">
-        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-pill bg-soft-2" />
+        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-pill bg-surface-3" />
         {liq && (
           <div
-            className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-l-pill bg-[repeating-linear-gradient(135deg,#0c0c0c1f_0_3px,transparent_3px_6px)]"
+            className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-l-pill bg-[repeating-linear-gradient(135deg,rgb(244_104_92/0.35)_0_3px,transparent_3px_6px)]"
             style={{ width: `${pos(liq.price)}%` }}
             title="Liquidation zone"
           />
         )}
         {bl && bh && (
           <div
-            className="absolute top-1/2 h-3 -translate-y-1/2 rounded-pill bg-primary/20"
+            className="absolute top-1/2 h-3 -translate-y-1/2 rounded-pill bg-primary/25"
             style={{ left: `${pos(bl.price)}%`, width: `${Math.max(0.6, pos(bh.price) - pos(bl.price))}%` }}
           />
         )}
@@ -306,10 +316,10 @@ function Ladder({ leg }: { leg: LegView }) {
           <div key={m.kind} className="absolute top-0 h-full" style={{ left: `${pos(m.price)}%` }}>
             <div
               className={cn(
-                "absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white",
+                "absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface",
                 m.kind === "shadow" && "bg-primary",
                 m.kind === "oracle" && "bg-ink",
-                m.kind === "liquidation" && "rotate-45 rounded-[2px] bg-ink-4",
+                m.kind === "liquidation" && "rotate-45 rounded-[2px] bg-risk",
               )}
             />
           </div>
@@ -347,7 +357,7 @@ function ProbCell({
   muted?: boolean;
 }) {
   return (
-    <div className={cn("rounded-card border p-4", binding ? "border-lilac bg-lilac-3" : "border-line")} data-testid={`prob-${cp}`}>
+    <div className={cn("rounded-[16px] border p-4", binding ? "border-lilac-2 bg-lilac-3" : "border-line bg-surface-2/30")} data-testid={`prob-${cp}`}>
       <div className="flex items-center justify-between text-[12px] text-muted">
         <span>
           <span className="t-num font-medium text-primary">{cp}</span> · {when}
@@ -373,7 +383,7 @@ function ProbCell({
 
 function MiniStat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-line p-3.5">
+    <div className="rounded-[14px] border border-line bg-surface-2/30 p-3.5">
       <div className="text-[12px] text-muted">{label}</div>
       {children}
     </div>
@@ -382,7 +392,7 @@ function MiniStat({ label, children }: { label: string; children: React.ReactNod
 
 function Row({ label, children, strong }: { label: string; children: React.ReactNode; strong?: boolean }) {
   return (
-    <div className={cn("flex items-center justify-between gap-3", strong && "border-t border-line-2 pt-1.5")}>
+    <div className={cn("flex items-center justify-between gap-3", strong && "border-t border-line pt-1.5")}>
       <dt className={cn("text-body", strong && "font-medium text-ink")}>{label}</dt>
       <dd>{children}</dd>
     </div>

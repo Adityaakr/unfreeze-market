@@ -1,0 +1,150 @@
+{
+  "asOf": "2026-12-13T06:25:00.000Z",
+  "loans": 2644,
+  "debtUsd": 16464114.609372994,
+  "assets": {
+    "FWDI": {
+      "asset": "FWDI",
+      "loans": 2,
+      "debtUsd": 3518599.534108361,
+      "collateralUsd": 11544070.19541981,
+      "watch": 1,
+      "atRisk": 0,
+      "debtAtRiskUsd": 21935.909178092796,
+      "byProtocol": {
+        "kamino": 2,
+        "jupiter": 0
+      }
+    },
+    "CRCL": {
+      "asset": "CRCL",
+      "loans": 121,
+      "debtUsd": 2324248.6723863957,
+      "collateralUsd": 2074748.0984901746,
+      "watch": 12,
+      "atRisk": 0,
+      "debtAtRiskUsd": 33640.68516133854,
+      "byProtocol": {
+        "kamino": 121,
+        "jupiter": 0
+      }
+    },
+    "MSTR": {
+      "asset": "MSTR",
+      "loans": 189,
+      "debtUsd": 2377572.2572435327,
+      "collateralUsd": 6484349.847102139,
+      "watch": 31,
+      "atRisk": 0,
+      "debtAtRiskUsd": 43596.78943601379,
+      "byProtocol": {
+        "kamino": 189,
+        "jupiter": 0
+      }
+    },
+    "SPY": {
+      "asset": "SPY",
+      "loans": 1266,
+      "debtUsd": 5497784.198133529,
+      "collateralUsd": 8332886.577981004,
+      "watch": 143,
+      "atRisk": 1,
+      "debtAtRiskUsd": 246796.69612436753,
+      "byProtocol": {
+        "kamino": 473,
+        "jupiter": 793
+      }
+    },
+    "QQQ": {
+      "asset": "QQQ",
+      "loans": 443,
+      "debtUsd": 2737904.7602398917,
+      "collateralUsd": 5275901.128685094,
+      "watch": 56,
+      "atRisk": 3,
+      "debtAtRiskUsd": 113782.72748860475,
+      "byProtocol": {
+        "kamino": 240,
+        "jupiter": 203
+      }
+    },
+    "NVDA": {
+      "asset": "NVDA",
+      "loans": 584,
+      "debtUsd": 2631289.373323179,
+      "collateralUsd": 4609128.410008386,
+      "watch": 105,
+      "atRisk": 6,
+      "debtAtRiskUsd": 50084.20665384492,
+      "byProtocol": {
+        "kamino": 346,
+        "jupiter": 238
+      }
+    },
+    "AAPL": {
+      "asset": "AAPL",
+      "loans": 99,
+      "debtUsd": 718873.7449006841,
+      "collateralUsd": 164485.51432723552,
+      "watch": 6,
+      "atRisk": 0,
+      "debtAtRiskUsd": 221086.4331137215,
+      "byProtocol": {
+        "kamino": 99,
+        "jupiter": 0
+      }
+    },
+    "GOOGL": {
+      "asset": "GOOGL",
+      "loans": 231,
+      "debtUsd": 1335222.6717626306,
+      "collateralUsd": 1289021.0429126774,
+      "watch": 19,
+      "atRisk": 2,
+      "debtAtRiskUsd": 237866.51516519763,
+      "byProtocol": {
+        "kamino": 231,
+        "jupiter": 0
+      }
+    },
+    "HOOD": {
+      "asset": "HOOD",
+      "loans": 74,
+      "debtUsd": 299869.49739722203,
+      "collateralUsd": 344018.10241874977,
+      "watch": 9,
+      "atRisk": 0,
+      "debtAtRiskUsd": 637.6060321252938,
+      "byProtocol": {
+        "kamino": 74,
+        "jupiter": 0
+      }
+    },
+    "TSLA": {
+      "asset": "TSLA",
+      "loans": 530,
+      "debtUsd": 1617704.5315266734,
+      "collateralUsd": 2673762.432626316,
+      "watch": 45,
+      "atRisk": 1,
+      "debtAtRiskUsd": 113609.18783715156,
+      "byProtocol": {
+        "kamino": 342,
+        "jupiter": 188
+      }
+    },
+    "STRC": {
+      "asset": "STRC",
+      "loans": 56,
+      "debtUsd": 50799.938704223416,
+      "collateralUsd": 173347.36518754336,
+      "watch": 0,
+      "atRisk": 1,
+      "debtAtRiskUsd": 24.728801938060506,
+      "byProtocol": {
+        "kamino": 56,
+        "jupiter": 0
+      }
+    }
+  }
+}
