@@ -462,9 +462,6 @@ export function FactsPanel({
               </ul>
             </div>
           )}
-          {facts.description && (
-            <p className="line-clamp-3 text-[12px] leading-5 text-muted">{facts.description}</p>
-          )}
         </div>
       )}
     </ScreenPanel>

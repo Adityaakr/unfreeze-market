@@ -108,7 +108,7 @@ export default async function Page({
               </p>
             )}
           </ScreenPanel>
-          <ScreenPanel title="Lending oracle against shadow" aside={<CoinGeckoAttribution />}>
+          <ScreenPanel title="Oracle and shadow" aside={<CoinGeckoAttribution />}>
             {row ? (
               <div className="flex flex-col gap-4">
                 <PricePair
@@ -129,11 +129,6 @@ export default async function Page({
                     {fmtPct(row.gap)}
                   </NumberDrawer>
                 </div>
-                <p className="text-[12px] leading-5 text-muted">
-                  The shadow price is built from the perps, venues and Solana pools on this page.
-                  Lending markets hold the oracle until pricing resumes; the gap lands on every loan
-                  at once.
-                </p>
                 {desk?.notice && <p className="text-[12px] text-muted">{desk.notice}</p>}
               </div>
             ) : (
@@ -144,7 +139,7 @@ export default async function Page({
           </ScreenPanel>
         </div>
 
-        <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-2">
+        <div className="grid gap-6 [&>*]:min-w-0 2xl:grid-cols-2">
           <PerpsPanel perps={d.perps} />
           <PoolsPanel pools={d.pools} symbol={a.symbol} mint={a.mint} />
         </div>
