@@ -30,7 +30,7 @@ reason if devnet would reject it, then asks the wallet to sign and relays it.
    loans that stay below 1 for 15 minutes, so users get the first chance.
 6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet; the
    console's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
-7. **T1.** When the real Jupiter oracle resumes at T1 (Sun 20:00 ET) the Jupiter replica starts
+7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter replica starts
    posting CoinGecko's live price again, replica healths move with it, and loans that fall below 1
    can be liquidated. Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
 
@@ -48,7 +48,7 @@ Every minute the keeper posts each replica feed:
 - If CoinGecko has no price, the feed falls back to the real oracle's own price.
 
 The schedule comes from the real oracle (Kamino's Scope feed holds the Friday close to about T2,
-Jupiter's holds the 20:00 ET close and resumes at T1), not from a clock in our code, so a holiday
+Jupiter's holds its Friday evening close and resumes at T1), not from a clock in our code, so a holiday
 or an early close behaves as it does on mainnet. The decision is in `feedPrice`
 (`packages/replica-client/src/server.ts`) and unit tested.
 
