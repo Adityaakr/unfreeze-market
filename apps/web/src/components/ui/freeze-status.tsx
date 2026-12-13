@@ -41,7 +41,7 @@ export function FreezeStatus({
       suppressHydrationWarning
       title={
         frozen
-          ? "Lending oracles hold Friday's price until T1 (Sun 20:00 ET)"
+          ? "Lending oracles hold Friday's price until T1 (Sun 21:00 ET)"
           : "Oracles are pricing"
       }
     >

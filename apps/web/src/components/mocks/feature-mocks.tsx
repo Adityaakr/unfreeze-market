@@ -85,7 +85,7 @@ export function ProjectionMock() {
       <div className={cn(float, "absolute -right-4 -bottom-2 w-[220px] p-4 md:-right-12")}>
         <div className="text-[12px] text-muted">P(liquidation)</div>
         {[
-          { k: "by T1 · Sun 20:00", v: 0.07 },
+          { k: "by T1 · Sun 21:00", v: 0.07 },
           { k: "by T2 · Mon 09:30", v: 0.11 },
         ].map((r) => (
           <div key={r.k} className="mt-2.5">

@@ -13,7 +13,7 @@ export function Cta() {
         <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-white via-white/90 to-transparent lg:w-[60%]" />
         <Reveal className="relative flex flex-col items-start gap-6 p-6 py-12 md:p-12 lg:p-[70px] lg:pr-6">
           <FreezeStatus />
-          <h2 className="t-h2 text-balance">Check your loan before Sunday 20:00 ET</h2>
+          <h2 className="t-h2 text-balance">Check your loan before Sunday 21:00 ET</h2>
           <p className="t-body max-w-[520px] text-pretty">
             Paste a wallet or open the desk. If the projection says act, the fix is one simulated
             transaction away. If it says wait, you will know why.

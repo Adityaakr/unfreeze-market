@@ -65,7 +65,7 @@ the light homepage and the dark app.
    "Data by CoinGecko API". Add `<CoinGeckoAttribution />` next to any section built from CoinGecko
    data. Scores, grades and labels are ours, never presented as CoinGecko fields.
 8. **No fake data in `/app`.** Placeholders describe what will be there.
-9. **Times** in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
+9. **Times** in ET for checkpoints (T1 Sun 21:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
 
 ## Page anatomy
 

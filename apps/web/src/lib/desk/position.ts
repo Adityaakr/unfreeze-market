@@ -111,7 +111,7 @@ function probView(
     hours,
     passed,
     prov: {
-      label: `P(liquidated ${cp === "T1" ? "at T1, Sun 20:00 ET" : "by T2, Mon 09:30 ET"})`,
+      label: `P(liquidated ${cp === "T1" ? "at T1, Sun 21:00 ET" : "by T2, Mon 09:30 ET"})`,
       formula:
         "z* = common standardised move at which health = 1, stocks at S_j × e^(z σ_j)\n" +
         "P = F_bucket(z*), F = empirical distribution of z = ln(R / S) / σ from past weekends" +
