@@ -90,6 +90,7 @@ REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:seed
 REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:keeper     # --once for one pass
 pnpm --filter @unfreeze/replica-client devnet:status
 cd apps/web && npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flow in a browser
+E2E_DEVNET_COVER=1 E2E_BASE_URL=https://unfreeze-market.vercel.app npx playwright test e2e/devnet.spec.ts --project=desktop  # + cover (needs the cover secrets)
 ```
 
 `REPLICA_ENV_FILE` points at a file outside the repo with `REPLICA_ADMIN_KEYPAIR` and

@@ -107,3 +107,30 @@ test.describe("Devnet · demo wallet flow", () => {
     }
   });
 });
+
+test.describe("Devnet · cover with the demo wallet", () => {
+  // Needs QUOTE_SIGNER_SECRET and COVER_FAUCET_SECRET on the server (production has them).
+  test.skip(!DEVNET || process.env.E2E_DEVNET_COVER !== "1", "E2E_DEVNET_COVER=1 to run");
+  test.skip(({ isMobile }) => isMobile, "one viewport is enough for the signed flow");
+  test.setTimeout(180_000);
+
+  test("the demo wallet buys a gap-cover policy on devnet", async ({ page }) => {
+    await page.context().addCookies([
+      {
+        name: "uf_mode",
+        value: "live",
+        url: test.info().project.use.baseURL ?? "http://localhost:3200",
+      },
+    ]);
+    await page.goto("/app/cover");
+    const buy = page.getByTestId("cover-buy");
+    await buy.getByRole("button", { name: "Connect wallet" }).click();
+    await buy.getByRole("menuitem", { name: "Unfreeze demo wallet (devnet)" }).click();
+    await buy.getByTestId("cover-faucet").click();
+    await expect(buy.getByTestId("cover-buy-msg")).toContainText("Sent", { timeout: 60_000 });
+    await buy.getByTestId("cover-buy-button").click();
+    await expect(buy.getByTestId("cover-bought")).toContainText("Policy created on devnet", {
+      timeout: 90_000,
+    });
+  });
+});
