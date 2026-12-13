@@ -390,7 +390,70 @@ function ForecastTable({ data, file }: { data: CalledShot; file: PublicFile }) {
           <Tile k="Call closer than frozen" v={`${sum.forecastCloser} of ${sum.called}`} />
         </div>
       )}
-      <div className="app-card overflow-x-auto">
+      {/* Phone: one card per stock, each market a row (design system: tables become cards). */}
+      <ul className="flex flex-col gap-3 lg:hidden" data-testid="forecast-cards">
+        {file.stocks.map((s) => {
+          const grey = s.noCall !== null || s.forecast.grade === "C";
+          return (
+            <li key={s.asset} className="app-card p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 font-semibold text-ink">
+                  <AssetLogo asset={s.asset} size={26} />
+                  {s.asset}
+                  <Pill tone={grey ? "muted" : "neutral"}>
+                    {grey ? "no call" : s.forecast.grade}
+                  </Pill>
+                </span>
+                <span
+                  className={cn(
+                    "t-num text-[18px] font-medium",
+                    grey ? "text-grey-value" : "text-ink",
+                  )}
+                >
+                  <NumberDrawer provenance={forecastProv(s, file)}>
+                    {fmtUsd(Number(s.forecast.price))}
+                  </NumberDrawer>
+                </span>
+              </div>
+              <ul className="mt-3 flex flex-col gap-2">
+                {s.oracles.map((o) => {
+                  const r = rows.find(
+                    (x) =>
+                      x.asset === s.asset && x.protocol === o.protocol && x.market === o.market,
+                  );
+                  return (
+                    <li
+                      key={`${o.protocol}:${o.market}`}
+                      className="grid grid-cols-3 gap-2 rounded-[12px] bg-surface-2/60 px-3 py-2 text-[12px]"
+                    >
+                      <span className="col-span-3 text-body">
+                        {o.marketName} <span className="text-muted">· {o.printsAt}</span>
+                      </span>
+                      <span>
+                        <span className="block text-muted">Frozen</span>
+                        <span className="t-num text-ink">{fmtUsd(Number(o.frozen))}</span>
+                      </span>
+                      <span>
+                        <span className="block text-muted">First print</span>
+                        <span className="t-num text-ink">
+                          {r?.print ? fmtUsd(Number(r.print)) : "not yet"}
+                        </span>
+                      </span>
+                      <span>
+                        <span className="block text-muted">{r?.print ? "Our miss" : "Step"}</span>
+                        <span className="t-num text-ink">
+                          {grey ? DASH : r?.print ? pct(r.forecastError) : pct(o.expectedStep)}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="app-card hidden overflow-x-auto lg:block">
         <table className="w-full min-w-[860px] text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-[11.5px] text-muted">
@@ -519,67 +582,115 @@ function LoansSection({ data, file }: { data: CalledShot; file: PublicFile }) {
           The forecast flagged no loan this weekend.
         </p>
       ) : (
-        <div className="app-card overflow-x-auto">
-          <table className="w-full min-w-[760px] text-[13px]">
-            <thead>
-              <tr className="border-b border-line text-left text-[11.5px] text-muted">
-                <th className="px-4 py-3 font-medium">Loan</th>
-                <th className="px-3 py-3 font-medium">Market</th>
-                <th className="px-3 py-3 text-right font-medium">Debt</th>
-                <th className="px-3 py-3 text-right font-medium">Health, frozen</th>
-                <th className="px-3 py-3 text-right font-medium">At our call</th>
-                <th className="px-4 py-3 text-right font-medium">At the print</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((l) => {
-                const o = out?.find((x) => x.account === l.account);
-                const hF = Number(l.healthForecast);
-                const hP = o?.healthAtPrint ? Number(o.healthAtPrint) : null;
-                return (
-                  <tr
-                    key={l.account}
-                    className="border-b border-line-2 last:border-0 hover:bg-surface-2/60"
-                  >
-                    <td className="t-num px-4 py-2.5 text-ink">
-                      {l.owner ? (
-                        <Link className="hover:underline" href={`/app/position?wallet=${l.owner}`}>
-                          {shortKey(l.owner)}
-                        </Link>
-                      ) : (
-                        shortKey(l.account)
-                      )}
-                      <span className="ml-2 text-muted">{l.stocks.join(", ")}</span>
-                    </td>
-                    <td className="px-3 py-2.5 text-body">
-                      {l.marketName} <span className="text-muted">· {l.printsAt}</span>
-                    </td>
-                    <td className="t-num px-3 py-2.5 text-right text-body">
-                      {fmtUsd(Number(l.debtUsd))}
-                    </td>
-                    <td className="t-num px-3 py-2.5 text-right text-body">
-                      {Number(l.healthNow).toFixed(3)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <span className="t-num mr-2 text-ink">{hF.toFixed(3)}</span>
+        <>
+          <ul className="flex flex-col gap-3 lg:hidden" data-testid="loan-cards">
+            {rows.map((l) => {
+              const o = out?.find((x) => x.account === l.account);
+              const hF = Number(l.healthForecast);
+              const hP = o?.healthAtPrint ? Number(o.healthAtPrint) : null;
+              return (
+                <li key={l.account} className="app-card flex flex-col gap-2 p-4 text-[12px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="t-num text-[13px] text-ink">
+                      {shortKey(l.owner ?? l.account)}{" "}
+                      <span className="text-muted">{l.stocks.join(", ")}</span>
+                    </span>
+                    <span className="t-num text-body">{fmtUsd(Number(l.debtUsd))}</span>
+                  </div>
+                  <div className="text-body">
+                    {l.marketName} <span className="text-muted">· {l.printsAt}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <span>
+                      <span className="block text-muted">Frozen</span>
+                      <span className="t-num text-ink">{Number(l.healthNow).toFixed(3)}</span>
+                    </span>
+                    <span>
+                      <span className="block text-muted">Our call</span>
+                      <span className="t-num text-ink">{hF.toFixed(3)}</span>{" "}
                       {healthLevel(hF) && <RiskBadge level={healthLevel(hF)!} />}
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
+                    </span>
+                    <span>
+                      <span className="block text-muted">At the print</span>
                       {hP === null ? (
-                        <span className="text-muted">market not printed</span>
+                        <span className="text-muted">not yet</span>
                       ) : (
                         <>
-                          <span className="t-num mr-2 text-ink">{hP.toFixed(3)}</span>
+                          <span className="t-num text-ink">{hP.toFixed(3)}</span>{" "}
                           {healthLevel(hP) && <RiskBadge level={healthLevel(hP)!} />}
                         </>
                       )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="app-card hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[760px] text-[13px]">
+              <thead>
+                <tr className="border-b border-line text-left text-[11.5px] text-muted">
+                  <th className="px-4 py-3 font-medium">Loan</th>
+                  <th className="px-3 py-3 font-medium">Market</th>
+                  <th className="px-3 py-3 text-right font-medium">Debt</th>
+                  <th className="px-3 py-3 text-right font-medium">Health, frozen</th>
+                  <th className="px-3 py-3 text-right font-medium">At our call</th>
+                  <th className="px-4 py-3 text-right font-medium">At the print</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((l) => {
+                  const o = out?.find((x) => x.account === l.account);
+                  const hF = Number(l.healthForecast);
+                  const hP = o?.healthAtPrint ? Number(o.healthAtPrint) : null;
+                  return (
+                    <tr
+                      key={l.account}
+                      className="border-b border-line-2 last:border-0 hover:bg-surface-2/60"
+                    >
+                      <td className="t-num px-4 py-2.5 text-ink">
+                        {l.owner ? (
+                          <Link
+                            className="hover:underline"
+                            href={`/app/position?wallet=${l.owner}`}
+                          >
+                            {shortKey(l.owner)}
+                          </Link>
+                        ) : (
+                          shortKey(l.account)
+                        )}
+                        <span className="ml-2 text-muted">{l.stocks.join(", ")}</span>
+                      </td>
+                      <td className="px-3 py-2.5 text-body">
+                        {l.marketName} <span className="text-muted">· {l.printsAt}</span>
+                      </td>
+                      <td className="t-num px-3 py-2.5 text-right text-body">
+                        {fmtUsd(Number(l.debtUsd))}
+                      </td>
+                      <td className="t-num px-3 py-2.5 text-right text-body">
+                        {Number(l.healthNow).toFixed(3)}
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <span className="t-num mr-2 text-ink">{hF.toFixed(3)}</span>
+                        {healthLevel(hF) && <RiskBadge level={healthLevel(hF)!} />}
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        {hP === null ? (
+                          <span className="text-muted">market not printed</span>
+                        ) : (
+                          <>
+                            <span className="t-num mr-2 text-ink">{hP.toFixed(3)}</span>
+                            {healthLevel(hP) && <RiskBadge level={healthLevel(hP)!} />}
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );
