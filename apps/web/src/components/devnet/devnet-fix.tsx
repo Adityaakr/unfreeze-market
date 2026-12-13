@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BTN_GHOST, BTN_PRIMARY } from "@/components/act/ui";
 import { ScreenPanel } from "@/components/app/screen";
-import { cn } from "@/lib/cn";
 import { postJson, signAndSend } from "@/lib/devnet/client";
 import type { DevnetBuild } from "@/lib/devnet/types";
 import type { FixQuote, LoanView } from "@/lib/desk/types";
@@ -12,10 +12,8 @@ import { FIX_TEXT } from "@/lib/fix/types";
 import { fmtNum, fmtUsd } from "@/lib/format";
 import { BuildResult, Msg, useDevnetWallet } from "./devnet-console";
 
-const btn =
-  "inline-flex items-center justify-center gap-2 rounded-btn px-4 py-2.5 text-[14px] font-medium transition-colors duration-300 ease-template disabled:cursor-not-allowed disabled:opacity-50";
 const input =
-  "t-num w-full rounded-[12px] border border-line bg-white px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
+  "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
 
 const REPLICA_HOW: Record<FixQuote["kind"], string> = {
   "repay-from-wallet":
@@ -39,11 +37,7 @@ export function DevnetFix({ loan, wallet }: { loan: LoanView; wallet: string }) 
             Fixes are signed by the wallet that owns the loan. Use the demo wallet that opened it in
             this browser, or the wallet you connected on the Devnet page.
           </p>
-          <button
-            type="button"
-            className={cn(btn, "bg-primary text-white hover:bg-black")}
-            onClick={() => dw.connectDemo()}
-          >
+          <button type="button" className={BTN_PRIMARY} onClick={() => dw.connectDemo()}>
             Use my demo wallet
           </button>
         </ScreenPanel>
@@ -166,12 +160,7 @@ function FixOption({
         <div className="mt-auto flex flex-wrap gap-2">
           <button
             type="button"
-            className={cn(
-              btn,
-              build?.ok
-                ? "border border-line bg-white text-ink hover:bg-off-white"
-                : "bg-primary text-white hover:bg-black",
-            )}
+            className={build?.ok ? BTN_GHOST : BTN_PRIMARY}
             disabled={!canSign || !(Number(amount) > 0) || busy !== null}
             onClick={doBuild}
           >
@@ -180,7 +169,7 @@ function FixOption({
           {build?.ok && (
             <button
               type="button"
-              className={cn(btn, "bg-primary text-white hover:bg-black")}
+              className={BTN_PRIMARY}
               disabled={busy !== null || !build.simulation?.ok}
               onClick={doSign}
               data-testid={`devnet-sign-${f.kind}`}

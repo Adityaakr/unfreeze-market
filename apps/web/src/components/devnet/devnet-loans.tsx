@@ -34,7 +34,7 @@ export function DevnetLoans({ wallet }: { wallet: string }) {
             key={wallet}
             fallback={
               <div
-                className="h-[280px] animate-pulse rounded-panel border border-line bg-white"
+                className="h-[280px] animate-pulse rounded-panel border border-line bg-surface"
                 aria-busy="true"
               />
             }

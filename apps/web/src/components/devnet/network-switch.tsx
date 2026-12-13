@@ -49,7 +49,7 @@ export function NetworkSwitch({ net: cookieNet, className }: { net: Net; classNa
       aria-label="Network"
       data-testid="network-switch"
       className={cn(
-        "inline-flex rounded-pill border border-line bg-white p-0.5 text-[12px]",
+        "inline-flex rounded-pill border border-line bg-surface p-0.5 text-[12px]",
         pending && "opacity-60",
         className,
       )}

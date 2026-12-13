@@ -3,6 +3,7 @@
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BTN_GHOST, BTN_PRIMARY } from "@/components/act/ui";
 import { ScreenPanel } from "@/components/app/screen";
 import { cn } from "@/lib/cn";
 import { postJson, signAndSend } from "@/lib/devnet/client";
@@ -12,12 +13,10 @@ import { fmtNum, fmtUsd } from "@/lib/format";
 import { DEMO_WALLET_NAME, resetDemoWallet } from "./demo-wallet-adapter";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-const btn =
-  "inline-flex items-center justify-center gap-2 rounded-btn px-4 py-2.5 text-[14px] font-medium transition-colors duration-300 ease-template disabled:cursor-not-allowed disabled:opacity-50";
-const primary = `${btn} bg-primary text-white hover:bg-black`;
-const ghost = `${btn} border border-line bg-white text-ink hover:bg-off-white`;
+const primary = BTN_PRIMARY;
+const ghost = BTN_GHOST;
 const input =
-  "t-num w-full rounded-[12px] border border-line bg-white px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
+  "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
 
 /** The devnet wallet: the in-browser demo wallet or any connected wallet set to devnet. */
 export function useDevnetWallet() {
@@ -189,7 +188,7 @@ function ConnectInjected() {
           onClick={() => select(w.adapter.name)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={w.adapter.icon} alt="" className="size-5 rounded-[5px]" />
+          <img src={w.adapter.icon} alt="" className="size-5 rounded-pill" />
           {w.adapter.name}
         </button>
       ))}
@@ -324,7 +323,7 @@ function OpenLoan({
           </label>
         </div>
         {feed && (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-[12px] bg-off-white p-4 text-[13px] md:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-card bg-surface-2 p-4 text-[13px] md:grid-cols-4">
             <Kv
               k="Replica oracle"
               v={fmtUsd(feed.pricePerShare, 2)}
@@ -387,7 +386,7 @@ function OpenLoan({
 export function BuildResult({ b }: { b: DevnetBuild }) {
   return (
     <div
-      className="flex flex-col gap-2 rounded-[12px] border border-line p-4 text-[13px]"
+      className="flex flex-col gap-2 rounded-card border border-line p-4 text-[13px]"
       data-testid="devnet-build"
     >
       {b.summary && <div className="text-ink">{b.summary}</div>}
@@ -465,7 +464,7 @@ function Step({ done }: { done: boolean }) {
       <span
         className={cn(
           "rounded-pill px-2.5 py-1 text-[11px] font-medium",
-          done ? "bg-ink text-white" : "bg-off-white text-muted",
+          done ? "bg-ink text-white" : "bg-surface-2 text-muted",
         )}
       >
         {done ? "Done" : "To do"}
