@@ -138,7 +138,7 @@ again.
 | **Fix it**               | borrowers             | Repay from wallet, repay with collateral, or add collateral, sized to a target health (default 1.25), built as one transaction, simulated on mainnet, signed in your own wallet         | [Fix](https://unfreeze-market.vercel.app/app/fix)                                                                        |
 | **Insure it**            | borrowers and lenders | A put-spread quote on the weekend drop, priced from 10 years of weekend gaps (or conditional on the live shadow price), signed by the server and settled by an Anchor program on devnet | [Cover](https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo)                                               |
 | **Alert me**             | borrowers             | A line such as "projected health under 1.10" checked every minute of the freeze; Telegram, webhook and an in-app inbox, each with a Solana Action (Blink) link to the prebuilt fix      | [Alerts](https://unfreeze-market.vercel.app/app/alerts)                                                                  |
-| **Warn lenders**         | curators              | Debt at risk at shadow prices, shortfall at -5/-10/-20%, stale-price borrowing. Engine measures are built and tested (`packages/engine/src/lender.ts`); the screen is next              | [Lender](https://unfreeze-market.vercel.app/app/lender)                                                                  |
+| **Warn lenders**         | curators              | Debt at risk at shadow prices, shortfall at -5/-10/-20%, stale-price borrowing by wallet, ranked loans, weekend report export and webhook ([docs/lender.md](docs/lender.md))            | [Lender](https://unfreeze-market.vercel.app/app/lender)                                                                  |
 
 Every number opens a drawer with its formula, inputs, source endpoint and time. A grade C shadow
 price is shown grey and never produces advice.
@@ -441,10 +441,6 @@ carries a CoinGecko key. Counts as of 13 Dec 2026.
 
 ## Limitations
 
-- **Lender and Replay screens are placeholders.** The lender measures (debt at risk, scenario
-  shortfall, concentration, stale-price borrowing) are implemented and tested in
-  `packages/engine/src/lender.ts`, and the replays exist as datasets and charts in `research/`,
-  but neither has its screen yet.
 - **History is token-only.** CoinGecko serves no history for equity perps, so calibration and
   replays use Solana pool prices; the live shadow price includes perps from the recorder onward.
 - **T1 reference is a proxy** in the calibration: the token price in the first hour after Sunday
@@ -461,9 +457,7 @@ carries a CoinGecko key. Counts as of 13 Dec 2026.
 ## Roadmap
 
 1. Live weekend report for 11-14 Dec 2026 after T2 (script ready: `research/scripts/live-weekend.ts`).
-2. Lender screen on the engine's lender measures, with the stale-price borrowing monitor.
-3. Replay screen over the three November datasets.
-4. Cover settlement from the oracle account on chain instead of a settler key, then mainnet.
+2. Cover settlement from the oracle account on chain instead of a settler key, then mainnet.
 
 ## For agents
 
@@ -524,7 +518,7 @@ pnpm workspaces, TypeScript strict (`noUncheckedIndexedAccess`), Node 22, pnpm 1
 
 | Path                    | Package                   | What it is                                                                                                                                                                                                                                 | Doc                                                                                                                                                                                                                        |
 | ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`              | `@unfreeze/web`           | Next.js 16 App Router: marketing page, the app under `/app` (Desk, Position, Fix, Cover, Alerts, Markets, Asset, CoinGecko; Lender and Replay are placeholders), JSON route handlers under `/api`, the Solana Action at `/api/actions/fix` | [docs/desk.md](docs/desk.md), [docs/fix-cover.md](docs/fix-cover.md), [docs/alerts.md](docs/alerts.md), [docs/coingecko.md](docs/coingecko.md), [docs/design-system.md](docs/design-system.md), [docs/api.md](docs/api.md) |
+| `apps/web`              | `@unfreeze/web`           | Next.js 16 App Router: marketing page, the app under `/app` (Desk, Position, Fix, Cover, Lender, Replay, Alerts, Markets, Asset, CoinGecko), JSON route handlers under `/api`, the Solana Action at `/api/actions/fix` | [docs/desk.md](docs/desk.md), [docs/fix-cover.md](docs/fix-cover.md), [docs/alerts.md](docs/alerts.md), [docs/coingecko.md](docs/coingecko.md), [docs/design-system.md](docs/design-system.md), [docs/api.md](docs/api.md) |
 | `apps/recorder`         | `@unfreeze/recorder`      | Minute recorder into Postgres plus a read-only HTTP API, on Railway                                                                                                                                                                        | [docs/recorder.md](docs/recorder.md)                                                                                                                                                                                       |
 | `apps/alerts`           | `@unfreeze/alerts`        | Alert rules, minute evaluator, Telegram bot, webhooks; own tables in the recorder's Postgres, on Railway                                                                                                                                   | [docs/alerts.md](docs/alerts.md)                                                                                                                                                                                           |
 | `packages/engine`       | `@unfreeze/engine`        | Pure functions, `decimal.js`: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing                                                                                                         | [docs/engine.md](docs/engine.md)                                                                                                                                                                                           |
@@ -840,6 +834,12 @@ sources, asOf, note}`: the formula, its inputs, the endpoint or program each inp
 | `GET /api/desk`              | `mode`                                                                                                                               | `DeskData`: `clock` (phase, freeze start, T1, T2) and one `DeskRow` per asset: `shadow`, `band`, `grade`, `sources`, `mix`, `oracle`, `gap`, `mode` (frozen or live), `markets[]` (oracle per Kamino market and Jupiter vault), `prov`                                                                       | `src/app/api/desk/route.ts`, `src/lib/desk/load.ts`                      |
 | `GET /api/desk/{asset}`      | `asset` (NVDA, TSLA, SPY, QQQ, AAPL, GOOGL, META, HOOD, CRCL, MSTR, FWDI, GLXY, STRC), `mode`                                        | `AssetDetail`: the row, every source quote (venue, per-share price, weight, age, basis, used or dropped and why), drop counts, shadow vs oracle series                                                                                                                                                       | `src/app/api/desk/[asset]/route.ts`                                      |
 | `GET /api/position`          | `wallet`, `mode`                                                                                                                     | `PositionData`: each stock-backed loan as a `LoanView` (health now, at shadow and at the band low; liquidation price; P(liquidated) at T1 and by T2 with sample sizes; cost if liquidated; expected loss; three sized fixes; act, wait or no-advice). Without `wallet`: usage and real wallets to try        | `src/app/api/position/route.ts`, `src/lib/desk/position.ts`              |
+| `GET /api/lender`            | `market` (`kamino-xstocks`, `kamino-opening-bell`, `jupiter`, `kamino-sentora`, `kamino-strcx`, `all`), `mode`                       | `LenderData`: totals, debt at risk (band low), watch list, shortfall and depth cover at -5/-10/-20%, concentration, stale-price borrowing by wallet, per-stock gap and depth, suggested temporary limits, the 250 lowest-health loans. Each figure has `prov`                                                | `src/app/api/lender/route.ts`, `src/lib/lender/core.ts`                  |
+| `GET /api/lender/report`     | `market`, `mode`, `format` (`json` or `csv`), `download=1`                                                                           | The weekend report: the same numbers plus every ranked loan                                                                                                                                                                                                                                                  | `src/app/api/lender/report/route.ts`, `src/lib/lender/report.ts`         |
+| `POST /api/lender/webhook`   | body `{url, market, mode}`                                                                                                           | Posts the report JSON once to a public https URL; answers the endpoint's status                                                                                                                                                                                                                              | `src/app/api/lender/webhook/route.ts`                                    |
+| `GET /api/lender/open`       | `loan`, `owner`                                                                                                                      | 303 to `/app/position?wallet=` (a Jupiter Lend position NFT's holder is read from chain)                                                                                                                                                                                                                     | `src/app/api/lender/open/route.ts`                                       |
+| `GET /api/replay`            | none                                                                                                                                 | The replayable weekends and their scripts                                                                                                                                                                                                                                                                    | `src/app/api/replay/route.ts`                                            |
+| `GET /api/replay/{id}`       | `id` (`2026-11-07-drop`, `2026-11-14-rally`, `2026-11-23-preopen`, or `live` with `asset` and `mode`)                                | A past weekend (5-minute oracle and shadow, freeze per market, loans with hourly health at both prices, liquidations, freeze-time draws), or this weekend from the recorder with checkpoints and loans                                                                                                       | `src/app/api/replay/[id]/route.ts`, `src/lib/replay/server.ts`           |
 | `GET /api/fix`               | `wallet`, `loan`, `target` (1.05 to 2.00, default 1.25), `mode`, `fresh=1`                                                           | `FixPlan`: the three fixes sized at the conservative shadow price, health after at every price. No transaction                                                                                                                                                                                               | `src/app/api/fix/route.ts`, `src/lib/fix/server.ts`                      |
 | `POST /api/fix/build`        | `{wallet, loan, kind, target}`; `kind` is `repay-from-wallet`, `repay-with-collateral` or `add-collateral`                           | `FixBuildResult`: plain-English simulation result, guards (50 bps slippage, 2% impact, 1.5% from shadow, 20 s quote age), Jupiter route, preview (fee payer, instructions, size, compute, programs, logs) and the unsigned base64 v0 transaction. 409 in demo mode, 422 when the fix cannot reach the target | `src/app/api/fix/build/route.ts`                                         |
 | `GET /api/fix/confirm`       | `sig`                                                                                                                                | `{status: confirmed, failed or pending}` for a mainnet signature                                                                                                                                                                                                                                             | `src/app/api/fix/confirm/route.ts`                                       |
@@ -1546,6 +1546,20 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: Lender and Replay screens are still placeholders (code gap); their engine measures (packages/engine/src/lender.ts) and datasets (research/out) exist, and the README says so.
 - 2026-12-13 cover-client: the LiteSVM program suite builds its harness only when gap_cover.so exists, so a fresh clone's pnpm test skips those 3 tests instead of failing (vitest runs skipped describe bodies).
 - 2026-12-13 web: fix options name the xStock token held (TSLAx), not the underlying; the loan card relabels older snapshot rows at render so the demo snapshot need not be retaken.
+- 2026-12-13 devnet: route (b), our own Anchor `replica_lending` program, not a klend fork: klend on devnet has no Scope oracle to drive, and the weekend risk only needs LTV, liquidation threshold, bonus, close factor and a freezable oracle.
+- 2026-12-13 devnet: the replica oracle copies the mainnet oracle every minute (Railway `replica-keeper`), including `market_open` and the source's last change time, so replica loans freeze and unfreeze with the real ones instead of on a scripted clock.
+- 2026-12-13 devnet: replica stocks are Token-2022 mints with the mainnet Scaled UI multiplier, so per-share pricing and the engine run unchanged; replica USDC is its own mint (keeper is mint authority), separate from the cover pool's demo USDC.
+- 2026-12-13 devnet: real loans are seeded at their real health with debt capped at $15k; loans above max LTV are opened by an atomic LTV lift to the liquidation threshold, borrow, restore.
+- 2026-12-13 devnet: the demo wallet is a wallet-adapter (keypair in localStorage, devnet only) so Fix and Cover sign through the same `useWallet` path as Phantom; the server builds, simulates and relays, never signs for a user.
+- 2026-12-13 devnet: devnet is a network switch (cookie `uf_net`, or `?net=devnet`) over the same screens; Position and Fix reuse `buildLoanView` and `LoanCard`, with provenance relabelled to replica accounts.
+- 2026-12-13 lender: loans restated in oracle dollars (leg value at price 1, stock legs scaled by S/O of the loan's own market) because the recorder stores leg values, not amounts; Kamino legs take the obligation's average threshold (liquidation_borrow/deposited), so health now equals Kamino's own figure.
+- 2026-12-13 lender: depth within 2% = 0.5% of Solana pool reserves (constant-product bound) from the recorder's /api/assets; conservative for concentrated pools, stated in the drawer.
+- 2026-12-13 lender: live stale-price borrowing measures each loan's standing now (debt past the shadow borrow limit, capacity open only at the frozen price) because the recorder API serves only the latest loan snapshot; per-draw checks are done for the November weekends on the Replay screen.
+- 2026-12-13 lender: grade C or missing shadows stay in the ranked table (grey) and are left out of debt at risk, watch list and stale borrowing (invariant 7).
+- 2026-12-13 lender: the webhook posts only to public https hosts (DNS-checked against private ranges, no redirects, 8 s timeout) and stores nothing.
+- 2026-12-13 lender: Jupiter Lend loans open in Position by deriving the position-NFT mint PDA and reading its holder, because the lend-read client needs an Anchor wallet env on the server.
+- 2026-12-13 replay: the screen reads slimmed copies of research/out made by apps/web/scripts/replay-data.mjs (Vercel bundles only apps/web); the live tab reads the recorder's minute series from the freeze start.
+- 2026-12-13 web: Lender and Replay screens are built (supersedes the placeholder note above).
 
 
 ---
@@ -1830,6 +1844,120 @@ check that `/api/desk` never carries a CoinGecko key.
 
 ---
 
+<!-- file: docs/devnet.md -->
+
+# Devnet live
+
+The read-only app reads real mainnet loans. Devnet live runs the same product end to end with real
+signed transactions, on a devnet replica of Kamino xStocks and Jupiter Lend whose oracle copies the
+mainnet oracle. Open it at `/app/devnet`, or flip the header switch from **Mainnet read-only** to
+**Devnet live**.
+
+## The flow
+
+1. **Wallet.** "Use a demo wallet" makes a keypair in the browser (localStorage, devnet only), or
+   connect Phantom, Solflare or Backpack switched to devnet. "Get demo funds" mints 25,000 replica
+   USDC, a few shares of each replica stock and 0.05 SOL from the keeper, plus 1,000 cover USDC.
+2. **Open a replica loan.** Pick a market, a stock, shares and a target health. The server builds
+   `init_obligation` + `deposit` + `borrow`, simulates it on devnet, the wallet signs and the server
+   relays it.
+3. **Position.** `/app/position?net=devnet&wallet=…` reads the wallet's replica obligations, turns
+   them into `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as mainnet:
+   health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,
+   cost if liquidated, act-when.
+4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low)
+   and signs each as a real transaction: `repay`, `repay_with_collateral` (the market buys stock at
+   the oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
+5. **Cover.** `/app/cover` signs `buy_cover` on the existing gap-cover program with the same wallet
+   (the demo wallet is registered in the app's wallet list).
+6. **T1.** The keeper copies the mainnet oracle every minute. While Jupiter's oracle is frozen the
+   replica feeds show the Friday close; when it resumes at T1 (Sun 20:00 ET) the replica moves to
+   the real price, replica healths move with it, and loans below 1 are liquidated by the keeper.
+   Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+
+## Why a replica and not klend on devnet
+
+klend is deployed on devnet, but its prices come from Scope, which is not deployed there, and a
+market needs a Scope price account the keeper can drive. Setting up reserves, farms and the oracle
+for xStocks on devnet is heavy and would still not freeze like mainnet. `replica_lending` is a
+small Anchor program with the parameters that decide a weekend: per-stock LTV, liquidation
+threshold and bonus, the market's close factor, an oracle with `market_open` and the real
+`last_change_ts`, borrow allowed on a frozen price, health = Σ(value × LT) / debt, liquidation below
+
+1. It is a replica of the risk, not of the protocol code.
+
+## Addresses (devnet)
+
+| What                            | Address                                        |
+| ------------------------------- | ---------------------------------------------- |
+| Program `replica_lending`       | `CSdZJzEJibe3vGANmYAtY8YPECTbAk6o7CgfcHCxVb7h` |
+| Market Kamino xStocks (replica) | `96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS` |
+| Market Jupiter Lend (replica)   | `6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7` |
+| Replica USDC (SPL, 6 decimals)  | `46c5Acpf2vRue1Je5Xm2qyKwAt254TcPSmejch4XKBVw` |
+| Keeper                          | `3YkbWehbZ5EXTu9LQFpEByCAW4uw89SoYoo93XBBke9G` |
+| Admin                           | `FF8mt3QrrmscHJW2a2vjzVCJoeNzCk7doqg4tHTwnatB` |
+
+Replica stocks are Token-2022 mints with the Scaled UI Amount extension and the mainnet multiplier
+(price per share = oracle price / multiplier, as on mainnet). Mints, feeds and every seeded loan are
+in `packages/replica-client/src/deployments/devnet.json`.
+
+| Stock | Kamino LTV / LT | Jupiter LTV / LT |
+| ----- | --------------- | ---------------- |
+| TSLAx | 55% / 65%       | 65% / 75%        |
+| NVDAx | 55% / 65%       | 65% / 75%        |
+| SPYx  | 73% / 75%       | 75% / 85%        |
+| QQQx  | 70% / 72%       | 75% / 85%        |
+| MSTRx | 30% / 40%       | not listed       |
+| CRCLx | 30% / 40%       | not listed       |
+
+Kamino replica: close factor 20%, bonus 5%. Jupiter replica: close factor 100%, bonus 3%. Both 7% APR.
+
+## Replicas of real loans
+
+`pnpm --filter @unfreeze/replica-client devnet:seed` copies the recorder's riskiest mainnet loans
+(`/api/loans`): same market, same stock, same health at the copied oracle; debt is scaled down to at
+most $15,000. A loan above the max LTV is opened by lifting the reserve's LTV to its liquidation
+threshold, borrowing and restoring it, in one transaction. 14 loans are seeded, 8 of them with
+health under 1.06.
+
+## Keeper
+
+`packages/replica-client/scripts/keeper.ts`, on Railway as `replica-keeper`
+(https://replica-keeper-production.up.railway.app shows the last pass). Every minute it reads the
+mainnet Kamino and Jupiter oracles with `@unfreeze/lending` (`readOracleSnapshot`), posts each price
+to its replica feed with `market_open` and the source's last change time, then liquidates any
+replica loan below health 1.
+
+## Running it
+
+```
+cd programs/replica-lending && cargo build-sbf --arch v3 && cargo test   # program + LiteSVM tests
+pnpm --filter @unfreeze/replica-client test                             # client
+REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:bootstrap  # markets, mints, feeds
+REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:seed
+REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:keeper     # --once for one pass
+pnpm --filter @unfreeze/replica-client devnet:status
+cd apps/web && npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flow in a browser
+```
+
+`REPLICA_ENV_FILE` points at a file outside the repo with `REPLICA_ADMIN_KEYPAIR` and
+`REPLICA_KEEPER_KEYPAIR` (paths to keypair files). The web app needs `REPLICA_KEEPER_SECRET` (the
+keeper key, for the faucet) in `apps/web/.env.local` or the host's env; `REPLICA_RPC_URL` is
+optional.
+
+## Trust
+
+- Devnet only. Replica tokens have no value. The keeper key mints them and posts prices; it is the
+  replica's single trusted party, as Scope's and Jupiter's oracle keepers are on mainnet.
+- The server never signs for a user. It builds and simulates; the wallet signs; the relay sends
+  only transactions that call `replica_lending` and nothing outside the token, ATA, system and
+  compute-budget programs.
+- Mainnet stays read-only: on mainnet the app only reads and simulates, and Fix signs with the
+  user's own wallet.
+
+
+---
+
 <!-- file: docs/engine.md -->
 
 # @unfreeze/engine
@@ -2079,6 +2207,94 @@ or shell change. Shared form bits live in `apps/web/src/components/act/ui.tsx`.
 health after at both prices, drawers, demo build disabled, nothing-to-fix link to cover, API refusals, a live mainnet
 build + simulation with the sign bar waiting for the owner's wallet, live devnet pricing and a signed quote, no key in
 responses. Screenshots: `firstmate/data/uf-app-fix/shots/`.
+
+
+---
+
+<!-- file: docs/lender.md -->
+
+# Lender screen
+
+`/app/lender` restates a whole lending market at the shadow price and ranks what could go wrong at
+the unfreeze. Server code: `apps/web/src/lib/lender/` (`core.ts` is pure, `server.ts` is
+`server-only`); UI: `apps/web/src/components/lender/`; routes: `apps/web/src/app/api/lender/`.
+
+## Markets
+
+The picker lists every market with a stock-backed loan in the recorder's latest loan snapshot:
+Kamino xStocks (`5wJeMr…`), Kamino Opening Bell (`CF32kn…`), Jupiter Lend stock vaults (all
+`NVDAx`, `TSLAx`, `SPYx`, `QQQx` vaults), Kamino Sentora xStocks (`8BNUWR…`), Kamino STRCx
+(`B7a2Dm…`) and all of them together. `?market=` takes the key (`kamino-xstocks`,
+`kamino-opening-bell`, `jupiter`, `kamino-sentora`, `kamino-strcx`, `all`).
+
+## Data flow
+
+| Input                         | Source                                                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every open loan               | Recorder `/api/loans` (Kamino obligations every 10 min, Jupiter Lend positions every 30 min; docs/recorder.md). A loan counts when it has debt and a tokenized-stock collateral leg.                       |
+| Shadow price, band low, grade | The Desk's live rows (`loadDesk("live")`, docs/desk.md)                                                                                                                                                    |
+| Oracle per share              | The Desk row's `markets[]` entry for the loan's own market (invariant 4: a shadow price is compared only with its own market's oracle)                                                                     |
+| Depth within 2%               | Recorder `/api/assets` pool reserves (CoinGecko onchain pools): `depth2% = 0.5% × Σ reserve`, the constant-product bound. Concentrated pools are deeper near the price, so this overstates the concession. |
+
+Each loan is restated in "oracle dollars": a leg of value V (the protocol's own value at its
+oracle) becomes amount V at price 1, and a stock leg is scaled by `S / O` (shadow) or
+`band low / O` (conservative). Kamino exposes only the obligation's limits, so every leg takes the
+obligation's average threshold `θ = liquidation_borrow / deposited` and
+`maxLtv = allowed_borrow / deposited`: exact for single-stock loans, an average for mixed ones.
+Health now therefore equals Kamino's own `liquidation_borrow / bf_adjusted_debt`.
+
+## Measures (all from `@unfreeze/engine`, `packages/engine/src/lender.ts`)
+
+| Measure                      | Definition                                                                                                                                                                         | Engine                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Total debt                   | Σ debt legs at the protocol's prices                                                                                                                                               | `sum`                 |
+| Debt at risk                 | Debt of loans with H < 1 at the band low                                                                                                                                           | `debtAtRisk`          |
+| Watch list                   | Loans with 1 ≤ H at shadow < 1.15                                                                                                                                                  | `watchList`           |
+| Shortfall by scenario        | Every stock at `O × (1 + g)`, g = −5%, −10%, −20%; liquidatable loans sell all stock collateral; concession `min(50%, 1% × sold / depth2%)`; shortfall = Σ max(0, debt − proceeds) | `scenarioShortfall`   |
+| Depth cover                  | Collateral to sell / depth within 2% (per stock and in total)                                                                                                                      | `scenarioShortfall`   |
+| Concentration                | Debt share of the five largest borrowers (wallet; Jupiter: position)                                                                                                               | `concentration`       |
+| Stale-price borrowing, drawn | Per loan: debt ≤ capacity at O and debt > capacity at S; excess = debt − capacity at S (capacity = Σ value × maxLtv)                                                               | `stalePriceBorrowing` |
+| Stale-price borrowing, open  | Σ max(0, capacity at O − max(debt, capacity at S))                                                                                                                                 | `borrowCapacity`      |
+| Suggested temporary limits   | Haircut `1 − band low / O` for stocks whose band low is more than 1% under O; a borrow pause when capacity exists only at the frozen price                                         | —                     |
+
+Grade C shadows and loans whose stock has no shadow in its market are kept in the table (grey) but
+left out of debt at risk, the watch list and stale-price borrowing (invariant 7).
+
+The recorder API serves only the latest loan snapshot, so live stale-price borrowing measures each
+loan's standing now, not each borrow's minute. The Replay screen checks freeze-time draws hour by
+hour for the November weekends.
+
+## Outputs
+
+- Ranked table (lowest health at shadow first, 250 rows on screen) with drawers for health and
+  distance to liquidation. **Open** goes through `GET /api/lender/open`: Kamino loans carry their
+  owner; a Jupiter Lend loan (`jup:<vault>:<position>`) is a position NFT, whose mint is the PDA
+  `["position_mint", vault u16 LE, position u32 LE]` of the vaults program
+  `jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi`; its holder is read with one `getProgramAccounts`
+  and the browser lands on `/app/position?wallet=<holder>`.
+- Weekend report: `GET /api/lender/report?market=&format=json|csv` (every ranked loan; CSV with the
+  summary as `#` comment lines), the printable page `/app/lender/report?market=` (print hides the
+  app shell), and `POST /api/lender/webhook {url, market}` which posts the report JSON (without the
+  full positions list) once to a public `https` endpoint. The webhook refuses non-https URLs,
+  credentials in the URL, localhost, `.local`/`.internal` names and any host resolving to a private,
+  loopback, link-local or multicast address, does not follow redirects and times out after 8 s.
+  Nothing is stored.
+
+## Demo mode
+
+`src/data/demo/lender.json`: each market's derived numbers and its 250 lowest-health loans,
+recorded from the live route on Sun 13 Dec 2026 mid-freeze. In demo mode the CSV lists those 250.
+Re-record with the app running in live mode:
+
+```sh
+node apps/web/scripts/demo-lender.mjs http://localhost:3000   # also writes replay-live.json
+```
+
+## Tests
+
+`apps/web/e2e/lender.spec.ts` (desktop and phone): KPIs, scenarios, stocks, stale borrowing,
+limits, ranked rows, drawers, market switch, open-in-Position redirect, CSV/JSON/printable totals,
+webhook refusals, and a live read that checks no CoinGecko key leaks.
 
 
 ---
@@ -2463,6 +2679,71 @@ and reproduced the 80-88% figure on Solana.
   R3c for the 20:00 window.
 - Chainlink's market-hours page notes US exchanges trade from 21:00 ET Sunday from 6 Dec 2026 and
   says its feed sessions are unchanged; these docs do not claim the window moved.
+
+
+---
+
+<!-- file: docs/replay.md -->
+
+# Replay screen
+
+`/app/replay` puts a past weekend on a timeline: the price the market held against the shadow
+price, each loan's health at both, and what the unfreeze did. Server code:
+`apps/web/src/lib/replay/`; UI: `apps/web/src/components/replay/`; routes:
+`apps/web/src/app/api/replay/`.
+
+## Weekends
+
+| Tab                | Data                                                                                                                  | Made by                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Nov 7-8 (first)    | `apps/web/src/data/replay/2026-11-07-drop.json`                                                                       | `research/scripts/replay.ts`, `research/scripts/kamino-loans.ts` |
+| Nov 14-15          | `apps/web/src/data/replay/2026-11-14-rally.json`                                                                      | same                                                             |
+| Nov 23             | `apps/web/src/data/replay/2026-11-23-preopen.json`                                                                    | same                                                             |
+| This weekend, live | Recorder `/api/shadow?asset=&from=<freeze start>` (5-minute buckets of the minute series) and the Lender's live loans | `apps/recorder`, `apps/web/src/lib/replay/server.ts`             |
+
+`apps/web/scripts/replay-data.mjs` slims `research/out/replay-<id>.json` into the files above
+(derived numbers only): the 5-minute timeline `[t, shadow, band low, band high, sources, oracle]`,
+the freeze per Kamino market (price held, hours, first new price, step), session lows, when the
+token market priced 25-100% of the Monday move, the five-minute move (Nov 23), and the loans. Rerun
+it after `research/scripts/replay.ts`:
+
+```sh
+node apps/web/scripts/replay-data.mjs
+```
+
+## What the screen shows
+
+- **Chart**: oracle (stepped, Kamino xStocks) against shadow and its band, with Friday close,
+  freeze, T1 and T2 marked and Friday close / Monday open as levels. Drag or tap to move the cursor.
+- **Stepper**: previous / play / next hour and a slider; the readout gives oracle, shadow, gap and
+  live sources at that hour.
+- **Loans at both prices**: past weekends use the hourly health rows of `kamino-nvdax-loans.json`
+  (the eight nearest at the shadow price, then the largest, 14 in all, with the sample sizes
+  `loansWithHourlyRows` and `loansWithDebt`). The live run restates today's loans holding the stock
+  at the stepper's hour: `H at shadow = H now × (1 + share × (S / O − 1))`, share being the loan's
+  collateral value in that stock.
+- **What happened at the unfreeze**: per Kamino market the step at the first new price; loans below
+  health 1 at T1 and before the open at each price; if none, the screen says so and names how close
+  the nearest came (spec reporting rule); liquidations in the window with their transactions.
+- **Borrowing during the freeze**: the freeze action summary and the ten largest draws, each placed
+  against the loan's health in that hour. A draw is flagged "stale only" when health at the oracle
+  is at or above the borrow floor (liquidation LTV / max LTV: xStocks 0.65 / 0.55, Sentora
+  0.73 / 0.62) and health at shadow is below it. None of the November draws was stale-only.
+- **Live checkpoints**: for T1 and T2, the oracle before, its first new price within four hours,
+  the step, and the shadow's error against that price. Pending until the checkpoint passes.
+- Every chart links to its script, dataset and committed SVG on GitHub; every statistic shows its
+  sample size; missing values render as a dash.
+
+## Demo mode
+
+Past weekends are the same in both modes. The live tab in demo mode reads
+`src/data/demo/replay-live.json` (NVDA, TSLA, SPY, MSTR, CRCL), recorded with
+`node apps/web/scripts/demo-lender.mjs`.
+
+## Tests
+
+`apps/web/e2e/replay.spec.ts`: Nov 7-8 by default, chart, stepper, loans, unfreeze, script links,
+the other two weekends, the live tab in demo, the API index, and a live recorder read.
 
 
 ---

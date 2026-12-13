@@ -1000,6 +1000,261 @@
           }
         ]
       }
+    },
+    "/api/lender": {
+      "get": {
+        "tags": ["lender"],
+        "operationId": "getLender",
+        "summary": "One lending market restated at shadow prices: total debt, debt at risk, watch list, shortfall and depth cover at -5/-10/-20%, concentration, stale-price borrowing, suggested limits, ranked loans",
+        "parameters": [
+          {
+            "name": "market",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kamino-xstocks",
+                "kamino-opening-bell",
+                "jupiter",
+                "kamino-sentora",
+                "kamino-strcx",
+                "all"
+              ],
+              "default": "kamino-xstocks"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/mode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "LenderData",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lender/report": {
+      "get": {
+        "tags": ["lender"],
+        "operationId": "getLenderReport",
+        "summary": "Weekend report for curators (JSON or CSV) with every ranked loan",
+        "parameters": [
+          {
+            "name": "market",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "kamino-xstocks",
+                "kamino-opening-bell",
+                "jupiter",
+                "kamino-sentora",
+                "kamino-strcx",
+                "all"
+              ],
+              "default": "kamino-xstocks"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/mode"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["json", "csv"],
+              "default": "json"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WeekendReport",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lender/webhook": {
+      "post": {
+        "tags": ["lender"],
+        "operationId": "postLenderWebhook",
+        "summary": "Posts the weekend report JSON once to a public https endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "market": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": ["live", "demo"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ok, status, ms, sent}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "URL refused"
+          },
+          "502": {
+            "description": "Endpoint unreachable"
+          }
+        }
+      }
+    },
+    "/api/lender/open": {
+      "get": {
+        "tags": ["lender"],
+        "operationId": "openLenderLoan",
+        "summary": "Redirects a ranked loan to /app/position (resolves a Jupiter Lend position NFT's holder)",
+        "parameters": [
+          {
+            "name": "loan",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect to Position"
+          },
+          "400": {
+            "description": "Bad loan id"
+          },
+          "404": {
+            "description": "Holder not found"
+          }
+        }
+      }
+    },
+    "/api/replay": {
+      "get": {
+        "tags": ["replay"],
+        "operationId": "listReplays",
+        "summary": "Replayable weekends and the scripts that made them",
+        "responses": {
+          "200": {
+            "description": "{events, live, scripts}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/replay/{id}": {
+      "get": {
+        "tags": ["replay"],
+        "operationId": "getReplay",
+        "summary": "A past weekend (5-minute oracle vs shadow, freeze per market, loans with hourly health at both prices, liquidations, freeze-time draws) or id=live for this weekend from the recorder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["2026-11-07-drop", "2026-11-14-rally", "2026-11-23-preopen", "live"]
+            }
+          },
+          {
+            "name": "asset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "NVDA"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/mode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ReplayEvent or LiveRun",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown replay"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -131,7 +131,7 @@ again.
 | **Fix it**               | borrowers             | Repay from wallet, repay with collateral, or add collateral, sized to a target health (default 1.25), built as one transaction, simulated on mainnet, signed in your own wallet         | [Fix](https://unfreeze-market.vercel.app/app/fix)                                                                        |
 | **Insure it**            | borrowers and lenders | A put-spread quote on the weekend drop, priced from 10 years of weekend gaps (or conditional on the live shadow price), signed by the server and settled by an Anchor program on devnet | [Cover](https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo)                                               |
 | **Alert me**             | borrowers             | A line such as "projected health under 1.10" checked every minute of the freeze; Telegram, webhook and an in-app inbox, each with a Solana Action (Blink) link to the prebuilt fix      | [Alerts](https://unfreeze-market.vercel.app/app/alerts)                                                                  |
-| **Warn lenders**         | curators              | Debt at risk at shadow prices, shortfall at -5/-10/-20%, stale-price borrowing. Engine measures are built and tested (`packages/engine/src/lender.ts`); the screen is next              | [Lender](https://unfreeze-market.vercel.app/app/lender)                                                                  |
+| **Warn lenders**         | curators              | Debt at risk at shadow prices, shortfall at -5/-10/-20%, stale-price borrowing by wallet, ranked loans, weekend report export and webhook ([docs/lender.md](docs/lender.md))            | [Lender](https://unfreeze-market.vercel.app/app/lender)                                                                  |
 
 Every number opens a drawer with its formula, inputs, source endpoint and time. A grade C shadow
 price is shown grey and never produces advice.
@@ -434,10 +434,6 @@ carries a CoinGecko key. Counts as of 13 Dec 2026.
 
 ## Limitations
 
-- **Lender and Replay screens are placeholders.** The lender measures (debt at risk, scenario
-  shortfall, concentration, stale-price borrowing) are implemented and tested in
-  `packages/engine/src/lender.ts`, and the replays exist as datasets and charts in `research/`,
-  but neither has its screen yet.
 - **History is token-only.** CoinGecko serves no history for equity perps, so calibration and
   replays use Solana pool prices; the live shadow price includes perps from the recorder onward.
 - **T1 reference is a proxy** in the calibration: the token price in the first hour after Sunday
@@ -454,9 +450,7 @@ carries a CoinGecko key. Counts as of 13 Dec 2026.
 ## Roadmap
 
 1. Live weekend report for 11-14 Dec 2026 after T2 (script ready: `research/scripts/live-weekend.ts`).
-2. Lender screen on the engine's lender measures, with the stale-price borrowing monitor.
-3. Replay screen over the three November datasets.
-4. Cover settlement from the oracle account on chain instead of a settler key, then mainnet.
+2. Cover settlement from the oracle account on chain instead of a settler key, then mainnet.
 
 ## For agents
 

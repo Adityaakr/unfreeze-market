@@ -54,6 +54,33 @@ export function GET() {
         returns: "relays a signed gap-cover transaction to devnet",
       },
       { method: "POST", path: "/api/cover/faucet", returns: "demo USDC and devnet SOL (no value)" },
+      {
+        method: "GET",
+        path: "/api/lender?market=",
+        returns:
+          "one lending market restated at shadow prices: debt at risk, scenarios, ranked loans",
+      },
+      {
+        method: "GET",
+        path: "/api/lender/report?market=&format=json|csv",
+        returns: "the weekend report with every ranked loan",
+      },
+      {
+        method: "POST",
+        path: "/api/lender/webhook",
+        returns: "posts the weekend report to a public https endpoint",
+      },
+      {
+        method: "GET",
+        path: "/api/lender/open?loan=",
+        returns: "redirects a ranked loan to Position",
+      },
+      { method: "GET", path: "/api/replay", returns: "replayable weekends and their scripts" },
+      {
+        method: "GET",
+        path: "/api/replay/{id}",
+        returns: "a past weekend's timeline and loans, or id=live for this weekend",
+      },
       { method: "GET", path: "/api/alerts?wallet=", returns: "alert rules and inbox of a wallet" },
       {
         method: "POST",

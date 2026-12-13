@@ -76,3 +76,11 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 devnet: real loans are seeded at their real health with debt capped at $15k; loans above max LTV are opened by an atomic LTV lift to the liquidation threshold, borrow, restore.
 - 2026-12-13 devnet: the demo wallet is a wallet-adapter (keypair in localStorage, devnet only) so Fix and Cover sign through the same `useWallet` path as Phantom; the server builds, simulates and relays, never signs for a user.
 - 2026-12-13 devnet: devnet is a network switch (cookie `uf_net`, or `?net=devnet`) over the same screens; Position and Fix reuse `buildLoanView` and `LoanCard`, with provenance relabelled to replica accounts.
+- 2026-12-13 lender: loans restated in oracle dollars (leg value at price 1, stock legs scaled by S/O of the loan's own market) because the recorder stores leg values, not amounts; Kamino legs take the obligation's average threshold (liquidation_borrow/deposited), so health now equals Kamino's own figure.
+- 2026-12-13 lender: depth within 2% = 0.5% of Solana pool reserves (constant-product bound) from the recorder's /api/assets; conservative for concentrated pools, stated in the drawer.
+- 2026-12-13 lender: live stale-price borrowing measures each loan's standing now (debt past the shadow borrow limit, capacity open only at the frozen price) because the recorder API serves only the latest loan snapshot; per-draw checks are done for the November weekends on the Replay screen.
+- 2026-12-13 lender: grade C or missing shadows stay in the ranked table (grey) and are left out of debt at risk, watch list and stale borrowing (invariant 7).
+- 2026-12-13 lender: the webhook posts only to public https hosts (DNS-checked against private ranges, no redirects, 8 s timeout) and stores nothing.
+- 2026-12-13 lender: Jupiter Lend loans open in Position by deriving the position-NFT mint PDA and reading its holder, because the lend-read client needs an Anchor wallet env on the server.
+- 2026-12-13 replay: the screen reads slimmed copies of research/out made by apps/web/scripts/replay-data.mjs (Vercel bundles only apps/web); the live tab reads the recorder's minute series from the freeze start.
+- 2026-12-13 web: Lender and Replay screens are built (supersedes the placeholder note above).

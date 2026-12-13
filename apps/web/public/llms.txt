@@ -46,11 +46,14 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - [docs/deploy.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/deploy.md): Vercel and Railway deployments, environment, smoke test
 - [docs/design-system.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/design-system.md): how to build a screen: tokens, components, provenance drawer, attribution
 - [docs/desk.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/desk.md): Desk, asset and Position screens and their route handlers
+- [docs/devnet.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/devnet.md): The read-only app reads real mainnet loans.
 - [docs/engine.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/engine.md): formulas: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing
 - [docs/fix-cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/fix-cover.md): Fix and Cover screens: sizing, build, simulation, signing, quotes
+- [docs/lender.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lender.md): /app/lender restates a whole lending market at the shadow price and ranks what could go wrong at the unfreeze.
 - [docs/lending.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lending.md): Kamino and Jupiter Lend readers, oracle states, fix builders, reconciliation against each protocol
 - [docs/recorder.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/recorder.md): the minute recorder: what it stores, units, schema, read API, call budget
 - [docs/references.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/references.md): every outside source on the weekend-gap problem, with URLs and verbatim quotes
+- [docs/replay.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/replay.md): /app/replay puts a past weekend on a timeline:
 - [docs/research.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/research.md): replays of November 2026, calibration over 75 weekends, ten years of weekend gaps
 
 ## Optional
