@@ -7,7 +7,7 @@ change code. The product overview is in [README.md](README.md); the system map i
 **Unfreeze** is a weekend risk desk for stock-backed loans on Solana. Lending markets (Kamino,
 Jupiter Lend) hold Friday's stock price over the weekend while tokenized stocks and equity perps
 keep trading. Unfreeze builds a live shadow price from CoinGecko data, projects each loan to the
-unfreeze (T1 Sunday 21:00 ET, T2 Monday 09:30 ET), builds a one-signature fix, prices weekend gap
+unfreeze (T1 Sunday 20:00 ET, T2 Monday 09:30 ET), builds a one-signature fix, prices weekend gap
 cover settled by a devnet Anchor program, alerts with a Solana Action (Blink) link to the fix,
 and replays past weekends.
 

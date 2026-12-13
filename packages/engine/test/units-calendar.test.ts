@@ -120,7 +120,7 @@ describe("calendar", () => {
     const c = checkpoints(now);
     expect(c.phase).toBe("frozen");
     expect(c.window.freezeStart).toBe(utc("2026-12-12T01:00:00Z")); // Fri 20:00 ET
-    expect(c.window.t1).toBe(utc("2026-12-14T02:00:00Z")); // Sun 21:00 ET (23/5) = Mon 07:30 IST
+    expect(c.window.t1).toBe(utc("2026-12-14T01:00:00Z")); // Sun 20:00 ET = Mon 06:30 IST
     expect(c.window.t2).toBe(utc("2026-12-14T14:30:00Z")); // Mon 09:30 ET = Mon 20:00 IST
     expect(c.window.closedDays).toEqual(["2026-12-12", "2026-12-13"]);
     expect(isFeedFrozen(now)).toBe(true);
@@ -137,26 +137,24 @@ describe("calendar", () => {
   });
 
   it("moves T1 and T2 for holidays", () => {
-    // Christmas Friday 2026: freeze from Thu Dec 24 20:00 ET to Sun 21:00, open Mon Dec 28.
+    // Christmas Friday 2026: freeze from Thu Dec 24 20:00 ET to Sun 20:00, open Mon Dec 28.
     const xmas = currentOrNextFreeze(utc("2026-12-24T12:00:00Z"));
     expect(xmas.freezeStart).toBe(utc("2026-12-25T01:00:00Z"));
-    expect(xmas.t1).toBe(utc("2026-12-28T02:00:00Z"));
+    expect(xmas.t1).toBe(utc("2026-12-28T01:00:00Z"));
     expect(xmas.t2).toBe(utc("2026-12-28T14:30:00Z"));
-    // MLK Monday 2027: T1 Mon Jan 18 21:00 ET, T2 Tue Jan 19 09:30 ET.
+    // MLK Monday 2027: T1 Mon Jan 18 20:00 ET, T2 Tue Jan 19 09:30 ET.
     const mlk = currentOrNextFreeze(utc("2027-01-16T12:00:00Z"));
-    expect(mlk.t1).toBe(utc("2027-01-19T02:00:00Z"));
+    expect(mlk.t1).toBe(utc("2027-01-19T01:00:00Z"));
     expect(mlk.t2).toBe(utc("2027-01-19T14:30:00Z"));
-    // Before 23/5 (6 Dec 2026) the reopen was 20:00 ET. A weekday holiday mid-week (Thanksgiving Thu) is a freeze too.
+    // A weekday holiday mid-week (Thanksgiving Thu) is a freeze too.
     const tg = currentOrNextFreeze(utc("2026-11-25T12:00:00Z"));
     expect(tg.freezeStart).toBe(utc("2026-11-26T01:00:00Z"));
     expect(tg.t1).toBe(utc("2026-11-27T01:00:00Z"));
     expect(tg.t2).toBe(utc("2026-11-27T14:30:00Z"));
   });
 
-  it("reopens at 21:00 ET from the 23/5 switch on 6 Dec 2026", () => {
-    expect(currentOrNextFreeze(utc("2026-11-28T12:00:00Z")).t1).toBe(utc("2026-11-30T01:00:00Z")); // Sun 29 Nov 20:00 ET
-    expect(currentOrNextFreeze(utc("2026-12-05T12:00:00Z")).t1).toBe(utc("2026-12-07T02:00:00Z")); // Sun 6 Dec 21:00 ET
-    expect(checkpoints(utc("2026-12-14T01:30:00Z")).phase).toBe("frozen"); // Sun 20:30 ET: still frozen
+  it("keeps T1 at Sun 20:00 ET under 23/5 (the feed resumed 20:00:58 ET on 6 Dec 2026)", () => {
+    expect(currentOrNextFreeze(utc("2026-12-05T12:00:00Z")).t1).toBe(utc("2026-12-07T01:00:00Z"));
   });
 
   it("handles the DST change inside a weekend", () => {

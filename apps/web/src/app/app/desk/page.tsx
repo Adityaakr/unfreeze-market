@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         title="Desk"
         art="desk"
         headline="See the weekend gap before it lands on the loan."
-        sub="Kamino and Jupiter Lend hold Friday's close until Sunday 21:00 ET. The shadow price, built live from CoinGecko perps, venues, Solana pools and treasury data, shows where each stock will reprice."
+        sub="Kamino and Jupiter Lend hold Friday's close until Sunday 20:00 ET. The shadow price, built live from CoinGecko perps, venues, Solana pools and treasury data, shows where each stock will reprice."
         aside={<ModeToggle mode={data.mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       >

@@ -71,13 +71,13 @@ Freeze window (`currentOrNextFreeze`, `checkpoints`): for a last trading day `L`
 `N` with at least one closed day between them,
 
 - freeze start = `L` 20:00 ET,
-- **T1** = the day before `N`, 21:00 ET (trading resumes under 23/5, the feed publishes again; 20:00 ET before 6 Dec 2026),
+- **T1** = the day before `N`, 20:00 ET (overnight session resumes, the feed publishes again),
 - **T2** = `N` 09:30 ET (regular open).
 
-A normal weekend gives Fri 20:00 → Sun 21:00 → Mon 09:30. A Monday holiday moves T1 to Mon 21:00 and
+A normal weekend gives Fri 20:00 → Sun 20:00 → Mon 09:30. A Monday holiday moves T1 to Mon 20:00 and
 T2 to Tue 09:30; a Friday holiday starts the freeze on Thursday 20:00; a mid-week holiday is a short
 freeze. Phases: `open` (before the freeze), `frozen` (to T1), `between-t1-t2`. This weekend:
-freeze 2026-12-12 01:00 UTC, T1 2026-12-14 02:00 UTC (07:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
+freeze 2026-12-12 01:00 UTC, T1 2026-12-14 01:00 UTC (06:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
 
 `oracleMode(lastUpdate, now)`: inside the frozen phase an oracle older than 30 min is `frozen`, a
 younger one `live` (lag mode); outside it `fresh` or `stale`.

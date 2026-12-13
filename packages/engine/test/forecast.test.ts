@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildForecast,
   canonicalJson,
+  currentOrNextFreeze,
   firstPrint,
+  forecastCutoff,
+  forecastRevealAt,
   forecastShadow,
   publicForecast,
   reconcileForecast,
@@ -141,6 +144,14 @@ function input(over: Partial<ForecastInput> = {}): ForecastInput {
     ...over,
   };
 }
+
+describe("cut-off and reveal", () => {
+  it("freezes at 19:15 ET and reveals at 21:30 ET the day before the reopen", () => {
+    const w = currentOrNextFreeze(Date.parse("2026-12-13T08:00:00Z") / 1000);
+    expect(new Date(forecastCutoff(w) * 1000).toISOString()).toBe("2026-12-14T00:15:00.000Z");
+    expect(new Date(forecastRevealAt(w) * 1000).toISOString()).toBe("2026-12-14T02:30:00.000Z");
+  });
+});
 
 describe("canonicalJson", () => {
   it("sorts keys, drops undefined and has no whitespace", () => {

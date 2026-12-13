@@ -31,7 +31,7 @@ const JOBS: Job[] = [
   {
     icon: "position",
     title: "Project the unfreeze",
-    text: "Loan health now and at the shadow price, the liquidation price, and the odds of liquidation by Sunday 21:00 ET and Monday 09:30 ET.",
+    text: "Loan health now and at the shadow price, the liquidation price, and the odds of liquidation by Sunday 20:00 ET and Monday 09:30 ET.",
     mock: <ProjectionMock />,
     bg: "tint",
     topClass: "px-6 pt-14 pb-10 md:px-12",

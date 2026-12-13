@@ -34,15 +34,19 @@ export const FORECAST_MIN_LIST_DEBT_USD = "10";
 
 /** Cut-off: 19:15 ET on the day before the reopening trading day, 45 minutes before the earliest reopen (20:00 ET). */
 export const FORECAST_CUTOFF_ET_MINUTES = 19 * 60 + 15;
-/** The per-loan table is revealed this long after T1. */
-export const FORECAST_REVEAL_AFTER_T1_SEC = 30 * 60;
+/**
+ * The per-loan table is revealed at 21:30 ET on the day before the reopening trading day: 30 minutes
+ * after the later of the two possible reopens (the feed's 20:00 ET, the exchanges' 21:00 ET under
+ * 23/5), so wallets are never named before a reopen.
+ */
+export const FORECAST_REVEAL_ET_MINUTES = 21 * 60 + 30;
 
 export function forecastCutoff(w: FreezeWindow): number {
   return etToUnix(addDays(w.nextTradingDay, -1), FORECAST_CUTOFF_ET_MINUTES);
 }
 
 export function forecastRevealAt(w: FreezeWindow): number {
-  return w.t1 + FORECAST_REVEAL_AFTER_T1_SEC;
+  return etToUnix(addDays(w.nextTradingDay, -1), FORECAST_REVEAL_ET_MINUTES);
 }
 
 export function forecastWindow(w: FreezeWindow): ForecastWindow {

@@ -606,7 +606,7 @@ function BuildPanel({
                   </Stat>
                   <Stat
                     label="Expected loss of waiting"
-                    sub={`by ${plan.loan.bindingCheckpoint}, ${plan.loan.bindingCheckpoint === "T2" ? "Mon 09:30 ET" : "Sun 21:00 ET"}`}
+                    sub={`by ${plan.loan.bindingCheckpoint}, ${plan.loan.bindingCheckpoint === "T2" ? "Mon 09:30 ET" : "Sun 20:00 ET"}`}
                   >
                     <NumberDrawer
                       provenance={plan.loan.expectedLoss?.prov}

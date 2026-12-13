@@ -9,18 +9,32 @@ reopen, with a scrubber and a countdown to the next freeze), and while the oracl
 
 ## Timeline (weekend of 11-14 Dec 2026)
 
-| Event                                           | ET               | UTC              | IST       |
-| ----------------------------------------------- | ---------------- | ---------------- | --------- |
-| Freeze starts                                   | Fri 11 Dec 20:00 | Sat 01:00        | Sat 06:30 |
-| **Cut-off: forecast frozen**                    | Sun 13 Dec 19:15 | Mon 14 Dec 00:15 | Mon 05:45 |
-| Earliest reopen (pre-23/5 rule)                 | Sun 20:00        | Mon 01:00        | Mon 06:30 |
-| **T1: reopen under 23/5** (Jupiter Lend prints) | Sun 21:00        | Mon 02:00        | Mon 07:30 |
-| Per-loan table revealed (T1 + 30 min)           | Sun 21:30        | Mon 02:30        | Mon 08:00 |
-| T2: regular open (Kamino prints)                | Mon 09:30        | Mon 14:30        | Mon 20:00 |
+| Event                               | ET               | UTC              | IST       |
+| ----------------------------------- | ---------------- | ---------------- | --------- |
+| Freeze starts                       | Fri 11 Dec 20:00 | Sat 01:00        | Sat 06:30 |
+| **Cut-off: forecast frozen**        | Sun 13 Dec 19:15 | Mon 14 Dec 00:15 | Mon 05:45 |
+| **T1: Jupiter Lend's feed reopens** | Sun 20:00        | Mon 01:00        | Mon 06:30 |
+| Exchanges reopen (23/5)             | Sun 21:00        | Mon 02:00        | Mon 07:30 |
+| Per-loan table revealed             | Sun 21:30        | Mon 02:30        | Mon 08:00 |
+| T2: regular open (Kamino prints)    | Mon 09:30        | Mon 14:30        | Mon 20:00 |
 
 The cut-off is 19:15 ET on the day before the reopening trading day (`forecastCutoff` in
-`packages/engine/src/forecast.ts`), 45 minutes before the earliest possible reopen. T1 is 21:00 ET
-since 23/5 trading started on 6 Dec 2026 (`reopenMinutes` in `packages/engine/src/calendar.ts`).
+`packages/engine/src/forecast.ts`), 45 minutes before the feed's reopen. The reveal is 21:30 ET the
+same day (`forecastRevealAt`), 30 minutes after the later of the two possible reopens.
+
+## When the oracles reopened last weekend (Sun 6 Dec, the first 23/5 Sunday)
+
+Read from chain and Kamino's price history on 13 Dec:
+
+- **Jupiter Lend (Chainlink Data Streams report, NVDAx).** The report account Jupiter's oracle program
+  refreshes (`A4RuZpjfbdzo1fQTqu1ng7kNya1knC2fHSSG5Sv4G4EH`, `RefreshPriceFeedWithChainlink`)
+  showed market status 5 with the last price held at 133.01 all weekend. At **20:00:58 ET** it
+  flipped to status 4 and printed 137.07 (tx `3jy4eRzY27cjPLJbEK2wHuvaT3MUswkrisoub6tKWesSZT21cdp4rMkQJv3RSysFb545fFXKb8Mgfc5iZbiUPtWD`), then 137.03, 135.53,
+  136.58 over the next minutes: one step, then a live feed. Exchanges reopen at 21:00 ET under
+  23/5, but the feed resumed at 20:00 ET, so T1 stays 20:00 ET.
+- **Kamino (NVDAx, TSLAx, QQQx, SPYx).** One price from Friday's close until **Mon 7 Dec 09:30:10 ET**,
+  then a step (NVDAx 139.13 to 130.38, TSLAx 410.54 to 373.32) and a glide over the following
+  minutes (NVDAx 129.27, 128.17, 128.84). Kamino prints at T2, as in the November replays.
 
 ## How it runs
 

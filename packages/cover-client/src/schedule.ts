@@ -5,7 +5,7 @@ import { currentOrNextFreeze } from "@unfreeze/engine";
 export interface SeriesWindow {
   /** Freeze start (Friday 20:00 ET on a normal weekend), unix seconds. */
   freezeTs: number;
-  /** T1: the oracle resumes (Sunday 21:00 ET since 6 Dec 2026, 20:00 before), unix seconds. */
+  /** T1: the oracle resumes (Sunday 20:00 ET), unix seconds. */
   t1Ts: number;
   /** T2: the regular open (Monday 09:30 ET), the settlement time, unix seconds. */
   settleTs: number;

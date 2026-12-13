@@ -160,7 +160,7 @@ export function LoanCard({
           <div className="grid grid-cols-2 gap-3">
             <ProbCell
               cp="T1"
-              when="Sun 21:00 ET"
+              when="Sun 20:00 ET"
               p={loan.probability?.t1 ?? null}
               binding={loan.bindingCheckpoint === "T1"}
               muted={loan.lowConfidence}

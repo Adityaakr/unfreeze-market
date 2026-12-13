@@ -1,6 +1,6 @@
 /**
  * Lightweight weekend-freeze clock for the marketing site and app chrome.
- * Freeze: Friday 20:00 ET → Sunday 21:00 ET (T1; 20:00 before 23/5 trading began on 6 Dec 2026). T2 = Monday 09:30 ET.
+ * Freeze: Friday 20:00 ET → Sunday 20:00 ET (T1). T2 = Monday 09:30 ET.
  * Ignores market holidays; screens that need the holiday-aware calendar use @unfreeze/engine.
  */
 const TZ = "America/New_York";
@@ -49,16 +49,11 @@ export type WeekendClock = {
   frozen: boolean;
   /** Start of the current or next freeze (Friday 20:00 ET). */
   freezeAt: Date;
-  /** T1: Sunday 21:00 ET (20:00 before 6 Dec 2026), feed resumes. */
+  /** T1: Sunday 20:00 ET, feed resumes. */
   t1: Date;
   /** T2: Monday 09:30 ET, regular session opens. */
   t2: Date;
 };
-
-/** Sunday reopen hour in ET: 21:00 under 23/5 trading (from Sun 6 Dec 2026), 20:00 before. */
-function reopenHour(y: number, m: number, d: number): number {
-  return Date.UTC(y, m - 1, d) >= Date.UTC(2026, 11, 6) ? 21 : 20;
-}
 
 export function weekendClock(now: Date = new Date()): WeekendClock {
   const p = etParts(now);
@@ -67,13 +62,13 @@ export function weekendClock(now: Date = new Date()): WeekendClock {
   const fri = addDays(p.y, p.m, p.d, -back);
   let freezeAt = etToUtc(fri.y, fri.m, fri.d, 20, 0);
   let sun = addDays(fri.y, fri.m, fri.d, 2);
-  let t1 = etToUtc(sun.y, sun.m, sun.d, reopenHour(sun.y, sun.m, sun.d), 0);
+  let t1 = etToUtc(sun.y, sun.m, sun.d, 20, 0);
   if (now >= t1 || now < freezeAt) {
     // Not inside this freeze: next Friday.
     const nextFri = now < freezeAt ? fri : addDays(fri.y, fri.m, fri.d, 7);
     freezeAt = etToUtc(nextFri.y, nextFri.m, nextFri.d, 20, 0);
     sun = addDays(nextFri.y, nextFri.m, nextFri.d, 2);
-    t1 = etToUtc(sun.y, sun.m, sun.d, reopenHour(sun.y, sun.m, sun.d), 0);
+    t1 = etToUtc(sun.y, sun.m, sun.d, 20, 0);
   }
   const mon = addDays(sun.y, sun.m, sun.d, 1);
   const t2 = etToUtc(mon.y, mon.m, mon.d, 9, 30);

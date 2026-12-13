@@ -10,7 +10,7 @@ import { SAMPLE_ASSETS } from "./sample";
  */
 export function DeskMock() {
   const stats = [
-    { label: "Unfreeze (T1)", value: "Sun 21:00 ET", sub: "feed resumes", icon: "clock" as const },
+    { label: "Unfreeze (T1)", value: "Sun 20:00 ET", sub: "feed resumes", icon: "clock" as const },
     {
       label: "Assets on frozen oracle",
       value: "6 / 6",
@@ -144,7 +144,7 @@ export function DeskMock() {
                 <MockIcon name="clock" className="size-4 text-muted" /> Checkpoints
               </div>
               {[
-                { t: "T1 · Sun 21:00 ET", d: "Overnight session, feed resumes" },
+                { t: "T1 · Sun 20:00 ET", d: "Overnight session, feed resumes" },
                 { t: "T2 · Mon 09:30 ET", d: "Regular session opens" },
               ].map((c) => (
                 <div
