@@ -1,0 +1,610 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Unfreeze API",
+    "version": "1.0.0",
+    "summary": "Weekend risk desk for stock-backed loans on Solana.",
+    "description": "Public JSON API behind https://unfreeze-market.vercel.app. No API key is needed and none is ever returned: the CoinGecko key stays on the server. Read routes (GET) are side-effect free. Write routes build unsigned transactions for the caller's own wallet (mainnet fixes) or act on Solana devnet only (gap cover, demo USDC faucet). Every figure is computed by @unfreeze/engine; a missing value is null, never 0. Shadow prices, bands, grades, probabilities and advice are Unfreeze computations, not CoinGecko fields. Market data: Data by CoinGecko API. Measures risk, not financial advice. Prose reference: https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "externalDocs": {
+    "description": "docs/api.md",
+    "url": "https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md"
+  },
+  "servers": [{ "url": "https://unfreeze-market.vercel.app" }],
+  "tags": [
+    { "name": "desk", "description": "Shadow price against the frozen oracle, per asset" },
+    {
+      "name": "position",
+      "description": "A wallet's stock-backed loans projected to the unfreeze"
+    },
+    { "name": "fix", "description": "Fix sizing, unsigned mainnet transactions, confirmation" },
+    { "name": "cover", "description": "Weekend gap cover on Solana devnet" },
+    { "name": "meta", "description": "Discovery" }
+  ],
+  "paths": {
+    "/api": {
+      "get": {
+        "tags": ["meta"],
+        "operationId": "index",
+        "summary": "List the API routes and agent-facing documents",
+        "responses": {
+          "200": {
+            "description": "Route index",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/api/desk": {
+      "get": {
+        "tags": ["desk"],
+        "operationId": "getDesk",
+        "summary": "One row per collateral asset: shadow price, band, grade, oracle per market, gap, freeze mode",
+        "parameters": [{ "$ref": "#/components/parameters/mode" }],
+        "responses": {
+          "200": {
+            "description": "DeskData",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/DeskData" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/desk/{asset}": {
+      "get": {
+        "tags": ["desk"],
+        "operationId": "getAsset",
+        "summary": "One asset: every source quote with weight, age and drop reason, and the shadow vs oracle series",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "description": "Ticker of the underlying stock",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NVDA",
+                "TSLA",
+                "SPY",
+                "QQQ",
+                "AAPL",
+                "GOOGL",
+                "META",
+                "HOOD",
+                "CRCL",
+                "MSTR",
+                "FWDI",
+                "GLXY",
+                "STRC"
+              ]
+            }
+          },
+          { "$ref": "#/components/parameters/mode" }
+        ],
+        "responses": {
+          "200": {
+            "description": "AssetDetail",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AssetDetail" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/position": {
+      "get": {
+        "tags": ["position"],
+        "operationId": "getPosition",
+        "summary": "Every stock-backed Kamino and Jupiter Lend loan of a wallet, projected to T1 and T2",
+        "description": "Without `wallet`, returns usage text and real wallets with stock-backed loans (`demoWallets`, `wallets`) to try.",
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "description": "Solana address (base58) of the loan owner",
+            "schema": { "type": "string" }
+          },
+          { "$ref": "#/components/parameters/mode" }
+        ],
+        "responses": {
+          "200": {
+            "description": "PositionData, or usage and demo wallets when wallet is omitted",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/PositionData" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "502": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/fix": {
+      "get": {
+        "tags": ["fix"],
+        "operationId": "getFixPlan",
+        "summary": "The three fixes of one loan sized to a target health at the conservative shadow price; no transaction",
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "description": "Loan owner. Omit to get usage text.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "loan",
+            "in": "query",
+            "required": false,
+            "description": "Loan id from /api/position (Kamino obligation address, or jup:<vault>:<nft>)",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "description": "Target health factor, 1.05 to 2.00",
+            "schema": { "type": "number", "default": 1.25 }
+          },
+          {
+            "name": "fresh",
+            "in": "query",
+            "required": false,
+            "description": "1 drops the cached loan read",
+            "schema": { "type": "string", "enum": ["1"] }
+          },
+          { "$ref": "#/components/parameters/mode" }
+        ],
+        "responses": {
+          "200": {
+            "description": "FixPlan",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/fix/build": {
+      "post": {
+        "tags": ["fix"],
+        "operationId": "buildFix",
+        "summary": "Build one fix as an unsigned mainnet v0 transaction for the loan owner and simulate it",
+        "description": "Re-reads the loan from chain, builds with @unfreeze/lending, runs simulateTransaction. The server never signs or sends. The caller's wallet signs and sends the returned base64.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["wallet", "loan", "kind"],
+                "properties": {
+                  "wallet": { "type": "string" },
+                  "loan": { "type": "string" },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["repay-from-wallet", "repay-with-collateral", "add-collateral"]
+                  },
+                  "target": { "type": "number", "default": 1.25 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "FixBuildResult: simulation message, guards, route, transaction preview and base64",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/fix/confirm": {
+      "get": {
+        "tags": ["fix"],
+        "operationId": "confirmFix",
+        "summary": "Status of a mainnet signature: confirmed, failed or pending",
+        "parameters": [
+          {
+            "name": "sig",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,90}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signature status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["confirmed", "failed", "pending"] }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/cover": {
+      "get": {
+        "tags": ["cover"],
+        "operationId": "getCover",
+        "summary": "Price weekend gap cover: premium, P(any payout), the series on sale, pool capacity, payout curve, gap histogram",
+        "parameters": [
+          {
+            "name": "stock",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["NVDA", "TSLA", "SPY", "QQQ", "AAPL", "GOOGL", "MSTR", "META"],
+              "default": "NVDA"
+            }
+          },
+          {
+            "name": "strike",
+            "in": "query",
+            "description": "Drop the buyer absorbs, basis points (0 to 5000)",
+            "schema": { "type": "integer", "default": 500 }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "description": "Range covered beyond the strike, basis points (50 to 5000)",
+            "schema": { "type": "integer", "default": 1000 }
+          },
+          {
+            "name": "notional",
+            "in": "query",
+            "description": "Whole USDC (10 to 5,000,000)",
+            "schema": { "type": "integer", "default": 10000 }
+          },
+          { "$ref": "#/components/parameters/mode" }
+        ],
+        "responses": {
+          "200": {
+            "description": "CoverView",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CoverView" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/cover/policies": {
+      "get": {
+        "tags": ["cover"],
+        "operationId": "getPolicies",
+        "summary": "A devnet wallet's gap-cover policies and demo balances",
+        "parameters": [
+          {
+            "name": "buyer",
+            "in": "query",
+            "required": false,
+            "description": "Devnet wallet. Omit to get usage text.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policies",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/cover/quote": {
+      "post": {
+        "tags": ["cover"],
+        "operationId": "quoteCover",
+        "summary": "A quote signed by the pool's quote signer (90 s expiry) and the unsigned devnet buy_cover transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["stock", "strike", "width", "notional", "buyer"],
+                "properties": {
+                  "stock": { "type": "string" },
+                  "strike": { "type": "integer", "description": "basis points" },
+                  "width": { "type": "integer", "description": "basis points" },
+                  "notional": { "type": "integer", "description": "whole USDC" },
+                  "buyer": { "type": "string", "description": "devnet wallet that will sign" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed quote and base64 transaction",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/cover/submit": {
+      "post": {
+        "tags": ["cover"],
+        "operationId": "submitCover",
+        "summary": "Relay a wallet-signed gap-cover transaction to devnet (only transactions that call the gap-cover program)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tx"],
+                "properties": {
+                  "tx": { "type": "string", "description": "base64, at most 4000 chars" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signature and confirmation",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/cover/faucet": {
+      "post": {
+        "tags": ["cover"],
+        "operationId": "faucet",
+        "summary": "1,000 demo USDC and 0.02 devnet SOL to a wallet (no value; once per 10 minutes per wallet)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["wallet"],
+                "properties": { "wallet": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Funding result",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "429": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "mode": {
+        "name": "mode",
+        "in": "query",
+        "required": false,
+        "description": "live (default) reads the recorder and Solana now; demo reads the recorded snapshot of Sat 12 Dec 2026 mid-freeze. Also settable with the uf_mode cookie.",
+        "schema": { "type": "string", "enum": ["live", "demo"] }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Plain-English error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["error"],
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Provenance": {
+        "type": "object",
+        "description": "Where a number came from: formula, inputs, source endpoints, time",
+        "properties": {
+          "label": { "type": "string" },
+          "formula": { "type": "string" },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "value": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "sources": { "type": "array", "items": { "type": "string" } },
+          "asOf": { "type": ["string", "null"] },
+          "note": { "type": "string" }
+        }
+      },
+      "Clock": {
+        "type": "object",
+        "properties": {
+          "now": { "type": "string", "format": "date-time" },
+          "phase": { "type": "string", "enum": ["open", "frozen", "between-t1-t2"] },
+          "freezeStart": { "type": "string", "format": "date-time" },
+          "t1": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Sunday 20:00 ET (holiday-aware)"
+          },
+          "t2": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Monday 09:30 ET (holiday-aware)"
+          }
+        }
+      },
+      "DeskRow": {
+        "type": "object",
+        "properties": {
+          "asset": { "type": "string" },
+          "name": { "type": "string" },
+          "shadow": { "type": ["number", "null"], "description": "Shadow price, USD per share" },
+          "band": {
+            "type": ["array", "null"],
+            "items": { "type": "number" },
+            "description": "Weighted 10th and 90th percentile"
+          },
+          "grade": { "type": ["string", "null"], "enum": ["A", "B", "C", null] },
+          "sources": { "type": ["integer", "null"] },
+          "mix": {
+            "type": ["object", "null"],
+            "description": "Weight share by source kind: perp, ticker, pool, treasury"
+          },
+          "oracle": {
+            "type": ["number", "null"],
+            "description": "Headline market's oracle price, USD per share"
+          },
+          "oracleUpdatedAt": { "type": ["string", "null"] },
+          "gap": { "type": ["number", "null"], "description": "shadow / oracle - 1" },
+          "mode": { "type": "string", "enum": ["frozen", "live", "fresh", "stale", "unknown"] },
+          "markets": {
+            "type": "array",
+            "items": { "type": "object" },
+            "description": "Oracle, last change, mode and gap per Kamino market and Jupiter vault"
+          },
+          "method": { "type": ["string", "null"], "enum": ["engine", "recorder-v1", null] },
+          "asOf": { "type": ["string", "null"] },
+          "prov": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/Provenance" }
+          }
+        }
+      },
+      "DeskData": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string", "enum": ["live", "demo"] },
+          "clock": { "$ref": "#/components/schemas/Clock" },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/DeskRow" } },
+          "notice": { "type": ["string", "null"] },
+          "recorder": {
+            "type": ["object", "null"],
+            "properties": {
+              "lastMinute": { "type": ["string", "null"] },
+              "ageSec": { "type": ["number", "null"] }
+            }
+          }
+        }
+      },
+      "AssetDetail": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string" },
+          "clock": { "$ref": "#/components/schemas/Clock" },
+          "row": { "$ref": "#/components/schemas/DeskRow" },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "source (perp, ticker, pool, treasury), venue, instrument, price per share, weightUsd, weightShare, observedAt, ageSec, basis, status, reason"
+            }
+          },
+          "dropped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "reason": { "type": "string" }, "count": { "type": "integer" } }
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "t": { "type": "string" },
+                "shadow": { "type": "number" },
+                "low": { "type": "number" },
+                "high": { "type": "number" },
+                "oracle": { "type": ["number", "null"] }
+              }
+            }
+          },
+          "notice": { "type": ["string", "null"] }
+        }
+      },
+      "PositionData": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string" },
+          "clock": { "$ref": "#/components/schemas/Clock" },
+          "wallet": { "type": "string" },
+          "loans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "LoanView: id, protocol, market, owner, collateral legs (amount, oracle, shadow, band, liquidationPrice, distance), debt, health {now, shadow, conservative}, probability {t1, t2} with sampleSize and Student-t, cost if liquidated, expectedLoss, fixes, cheapestFix, act {verdict: act | wait | no-advice}, bindingCheckpoint, prov"
+            }
+          },
+          "skipped": { "type": "integer" },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "notice": { "type": ["string", "null"] },
+          "readAt": { "type": "string" }
+        }
+      },
+      "CoverView": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string" },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "stock": { "type": "string" },
+              "strikeBps": { "type": "integer" },
+              "widthBps": { "type": "integer" },
+              "notional": { "type": "integer" }
+            }
+          },
+          "series": {
+            "type": ["object", "null"],
+            "description": "Devnet series on sale: address, freeze, settle, status, referenceClose, explorer link"
+          },
+          "pool": {
+            "type": ["object", "null"],
+            "description": "capitalUsd, lockedUsd, stockCapUsd, stockExposureUsd, maxNewPayoutUsd"
+          },
+          "pricing": {
+            "type": ["object", "null"],
+            "description": "method (conditional or unconditional), premiumUsd, fairUsd, stressUsd, lambda, probAnyPayout, expectedPayoutUsd, maxPayoutUsd, scenarios, prov"
+          },
+          "refusal": { "type": ["string", "null"] },
+          "shadow": { "type": ["object", "null"] },
+          "curve": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "drop": { "type": "number" }, "payout": { "type": "number" } }
+            }
+          },
+          "histogram": {
+            "type": "object",
+            "description": "Weekend gap distribution 2016-2026: bins, n, first, last, sigma, three largest drops"
+          }
+        }
+      }
+    }
+  }
+}
