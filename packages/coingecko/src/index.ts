@@ -10,3 +10,4 @@ export type { CatalogEntry, Caller } from "./catalog";
 export { sanitizeSample, assertNoKey } from "./sanitize";
 export type { SanitizeOptions } from "./sanitize";
 export * from "./types";
+export * from "./views";

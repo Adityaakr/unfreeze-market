@@ -6,7 +6,9 @@
   "description": "Server-only CoinGecko Pro client: typed REST endpoints, rate limiting, retries and WebSocket stream.",
   "exports": {
     ".": "./src/index.ts",
-    "./ws": "./src/ws.ts"
+    "./ws": "./src/ws.ts",
+    "./protocol": "./src/protocol.ts",
+    "./views": "./src/views.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

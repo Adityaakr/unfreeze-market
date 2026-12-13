@@ -27,7 +27,7 @@ const lendingExternals: ExternalFn = ({ request }, cb) => {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Workspace packages ship TypeScript source.
-  transpilePackages: ["@unfreeze/engine", "@unfreeze/lending", "@unfreeze/cover-client"],
+  transpilePackages: ["@unfreeze/coingecko", "@unfreeze/engine", "@unfreeze/lending", "@unfreeze/cover-client"],
   // Built with webpack (`--webpack`): @unfreeze/lending imports its TS files with NodeNext-style
   // `.js` extensions, which Turbopack does not map back to `.ts`.
   webpack: (config: WebpackConfig, { isServer }: { isServer: boolean }) => {
