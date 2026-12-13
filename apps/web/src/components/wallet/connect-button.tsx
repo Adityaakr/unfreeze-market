@@ -4,6 +4,7 @@ import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { APP_BUTTON, APP_BUTTON_BASE } from "@/components/ui/button-styles";
 import { cn } from "@/lib/cn";
 import { appearSpring } from "@/lib/motion";
 import { Icon } from "@/components/ui/icon";
@@ -16,12 +17,15 @@ export function ConnectButton({
   onAddress,
   className,
   variant = "primary",
+  compact = false,
   testId = "connect-wallet",
 }: {
   onAddress: (address: string) => void;
   className?: string;
-  /** light: white pill (top bar). primary: periwinkle gradient (inline forms). */
+  /** primary: Color 01 (top bar, forms). light: white button (on tinted banners). */
   variant?: "light" | "primary";
+  /** Hide the label on phones (top bar). */
+  compact?: boolean;
   testId?: string;
 }) {
   const { wallets, select, connect, publicKey, wallet, disconnect, connecting } = useWallet();
@@ -58,7 +62,7 @@ export function ConnectButton({
         <button
           type="button"
           onClick={() => onAddress(a)}
-          className="t-num inline-flex h-11 items-center gap-2 rounded-[13px] border border-line bg-surface-2 px-3.5 text-[13px] text-ink transition-colors hover:bg-surface-3"
+          className="t-num inline-flex h-11 items-center gap-2 rounded-[14px] border border-line bg-white px-3.5 text-[13px] text-ink transition-colors hover:border-lilac hover:bg-lilac-3"
         >
           <Icon name="wallet" className="size-4 text-primary" />
           {a.slice(0, 4)}…{a.slice(-4)}
@@ -84,14 +88,13 @@ export function ConnectButton({
           setOpen((o) => !o);
         }}
         className={cn(
-          "inline-flex h-11 items-center justify-center gap-2 rounded-[13px] px-4 text-[14px] font-medium whitespace-nowrap transition-[background-color,filter] duration-200 ease-template",
-          variant === "light"
-            ? "bg-paper text-night hover:bg-frost"
-            : "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper hover:brightness-110",
+          APP_BUTTON_BASE,
+          "h-11 gap-2 rounded-[14px] px-4 text-[15px]",
+          APP_BUTTON[variant],
         )}
       >
         <Icon name="wallet" className="size-4" />
-        <span className={variant === "light" ? "max-sm:hidden" : undefined}>
+        <span className={compact ? "max-sm:hidden" : undefined}>
           {connecting ? "Connecting…" : "Connect wallet"}
         </span>
       </button>

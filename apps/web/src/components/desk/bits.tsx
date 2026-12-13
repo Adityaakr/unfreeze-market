@@ -34,7 +34,7 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
         role="radiogroup"
         aria-label="Data mode"
         className={cn(
-          "inline-flex rounded-[13px] border border-white/10 bg-[#050913]/45 p-1 backdrop-blur-md",
+          "inline-flex rounded-[14px] border border-line bg-white/80 p-1 shadow-tag backdrop-blur-md",
           pending && "opacity-60",
         )}
       >
@@ -48,7 +48,7 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
             onClick={() => mode !== m && set(m)}
             className={cn(
               "flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ease-template",
-              mode === m ? "bg-paper text-night" : "text-paper/70 hover:text-paper",
+              mode === m ? "bg-primary text-white shadow-btn" : "text-body hover:text-ink",
             )}
           >
             {m === "live" ? "Live" : "Demo"}
@@ -56,7 +56,7 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
         ))}
       </div>
       {mode === "demo" && takenAt && (
-        <span className="t-num text-[11px] text-paper/60">
+        <span className="t-num text-[11px] text-muted">
           Recorded snapshot · {fmtTimeUtc(takenAt)}
         </span>
       )}
@@ -266,7 +266,7 @@ export { shortAddr } from "@/lib/desk/text";
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="rounded-[14px] border border-lilac-2 bg-lilac-3 px-4 py-3 text-[13px] leading-5 text-body"
+      className="flex items-start gap-2.5 rounded-[14px] border border-lilac-2 bg-lilac-3 px-4 py-3 text-[14px] leading-5 text-body"
       role="status"
     >
       {children}

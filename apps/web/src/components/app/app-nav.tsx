@@ -51,88 +51,117 @@ function useActive() {
   return (href: string) => path === href || path.startsWith(`${href}/`);
 }
 
-/** Desktop icon rail (lg+): mark, icon-over-label items, docs and home at the bottom. */
+/** Sidebar groups: explore, the loan flow, market-wide risk. Utilities sit at the bottom. */
+const GROUPS: { title: string; hrefs: string[] }[] = [
+  { title: "Explore", hrefs: ["/app/desk", "/app/markets"] },
+  { title: "Your loan", hrefs: ["/app/position", "/app/fix", "/app/cover"] },
+  { title: "Market risk", hrefs: ["/app/lender", "/app/replay"] },
+];
+
+/**
+ * Desktop sidebar (lg+): a floating white card like the homepage header, logo and wordmark on
+ * top, grouped labelled links with a sliding lilac highlight, utilities and the guide at the
+ * bottom.
+ */
 export function Rail() {
   const isActive = useActive();
+  const grouped = new Set(GROUPS.flatMap((g) => g.hrefs));
+  const extra = MAIN.filter((s) => !grouped.has(s.href));
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[84px] shrink-0 flex-col items-center gap-6 py-5 lg:flex">
-      <Link
-        href="/app/desk"
-        aria-label="Unfreeze app home"
-        className="rounded-[10px] transition-transform hover:scale-105"
-      >
-        <LogoMark className="size-9" />
-      </Link>
-      <nav aria-label="App screens" className="flex flex-col items-center gap-1.5">
-        {MAIN.map((s) => {
-          const active = isActive(s.href);
-          return (
-            <Link
+    <aside className="sticky top-0 hidden h-dvh w-[244px] shrink-0 p-3 pr-0 lg:block">
+      <div className="flex h-full flex-col rounded-[20px] border border-line bg-white px-3 pt-4 pb-3 shadow-card">
+        <Link
+          href="/app/desk"
+          aria-label="Unfreeze app home"
+          className="flex items-center gap-2.5 rounded-[12px] px-2 py-1 text-[20px] font-medium tracking-[-0.035em] text-ink"
+        >
+          <LogoMark className="size-8" />
+          Unfreeze
+          <span className="t-num ml-auto rounded-[7px] border border-line px-1.5 py-0.5 text-[10.5px] font-normal tracking-normal text-muted">
+            app
+          </span>
+        </Link>
+        <nav aria-label="App screens" className="mt-6 flex flex-col gap-5 overflow-y-auto">
+          {GROUPS.map((g, gi) => {
+            const items = g.hrefs.map(byHref).filter((s): s is Item => !!s);
+            if (gi === GROUPS.length - 1) items.push(...extra);
+            return (
+              <div key={g.title}>
+                <div className="px-3 pb-1.5 text-[11.5px] font-medium tracking-[0.02em] text-muted">
+                  {g.title}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {items.map((s) => (
+                    <SideLink
+                      key={s.href}
+                      href={s.href}
+                      icon={SCREEN_ICON[s.href as ScreenHref]}
+                      label={s.label}
+                      title={s.blurb}
+                      active={isActive(s.href)}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-line-2 pt-3">
+          {UTIL.map((s) => (
+            <SideLink
               key={s.href}
               href={s.href}
+              icon={SCREEN_ICON[s.href as ScreenHref]}
+              label={s.label}
               title={s.blurb}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "group relative flex w-[66px] flex-col items-center gap-1 rounded-[14px] py-2.5 text-[11px] leading-3 font-medium transition-colors",
-                active ? "text-ink" : "text-muted hover:text-ink",
-              )}
-            >
-              {active && (
-                <motion.span
-                  layoutId="rail-active"
-                  className="absolute inset-0 rounded-[14px] border border-white/12 bg-white/[0.04] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
-                  transition={{ type: "spring", stiffness: 420, damping: 38 }}
-                />
-              )}
-              <Icon name={SCREEN_ICON[s.href as ScreenHref]} className="relative size-5" />
-              <span className="relative">{s.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto flex flex-col items-center gap-1">
-        {UTIL.map((s) => (
-          <RailLink
-            key={s.href}
-            href={s.href}
-            icon={SCREEN_ICON[s.href as ScreenHref]}
-            label={s.label}
-            active={isActive(s.href)}
-          />
-        ))}
-        <RailLink href="/#how" icon="docs" label="Guide" />
+              active={isActive(s.href)}
+            />
+          ))}
+          <SideLink href="/#how" icon="docs" label="How it works" />
+        </div>
       </div>
     </aside>
   );
 }
 
-function RailLink({
+function SideLink({
   href,
   icon,
   label,
+  title,
   active,
 }: {
   href: string;
   icon: IconName;
   label: string;
+  title?: string;
   active?: boolean;
 }) {
-  const ext = href.startsWith("http");
   return (
     <Link
       href={href}
-      target={ext ? "_blank" : undefined}
-      rel={ext ? "noreferrer" : undefined}
+      title={title}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex w-[66px] flex-col items-center gap-1 rounded-[14px] border py-2 text-[11px] leading-3 transition-colors",
-        active
-          ? "border-white/12 bg-white/[0.04] text-ink"
-          : "border-transparent text-muted hover:text-ink",
+        "group relative flex h-10 items-center gap-3 rounded-[12px] px-3 text-[15px] leading-5 transition-colors duration-200",
+        active ? "font-medium text-primary" : "text-body hover:bg-surface-2 hover:text-ink",
       )}
     >
-      <Icon name={icon} className="size-5" />
-      {label}
+      {active && (
+        <motion.span
+          layoutId="rail-active"
+          className="absolute inset-0 rounded-[12px] bg-lilac-3 ring-1 ring-lilac-2 ring-inset"
+          transition={{ type: "spring", stiffness: 420, damping: 38 }}
+        />
+      )}
+      <Icon
+        name={icon}
+        className={cn(
+          "relative size-[18px] transition-colors",
+          active ? "text-primary" : "text-muted group-hover:text-ink",
+        )}
+      />
+      <span className="relative">{label}</span>
     </Link>
   );
 }
@@ -143,7 +172,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="App screens"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(55_35_160/0.18)] backdrop-blur-xl lg:hidden"
     >
       <div className="mx-auto flex max-w-[760px] overflow-x-auto [scrollbar-width:none]">
         {[...MAIN, ...UTIL].map((s) => {
@@ -155,13 +184,13 @@ export function TabBar() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex min-w-[68px] flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] leading-3 font-medium",
-                active ? "text-ink" : "text-muted",
+                active ? "text-primary" : "text-muted",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="tab-active"
-                  className="absolute inset-x-2 inset-y-1 rounded-[12px] border border-white/10 bg-white/[0.04]"
+                  className="absolute inset-x-2 inset-y-1 rounded-[12px] bg-lilac-3 ring-1 ring-lilac-2 ring-inset"
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}

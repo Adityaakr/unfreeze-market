@@ -46,7 +46,7 @@ function Round({
       width={size}
       height={size}
       onError={() => setFailed(true)}
-      className={cn("shrink-0 bg-surface-3 object-cover ring-1 ring-white/10", radius, className)}
+      className={cn("shrink-0 bg-surface-3 object-cover ring-1 ring-line", radius, className)}
       style={{ width: size, height: size }}
     />
   );

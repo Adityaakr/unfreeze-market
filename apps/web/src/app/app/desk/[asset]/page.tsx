@@ -74,7 +74,7 @@ export default async function Page({
       <Hero
         title={`${r.asset} · ${r.name}`}
         art="desk"
-        icon={<AssetLogo asset={r.asset} size={56} className="ring-2 ring-white/20" />}
+        icon={<AssetLogo asset={r.asset} size={56} className="shadow-card ring-4 ring-white" />}
         headline={r.gap !== null ? `Shadow ${fmtPct(r.gap)} from the frozen oracle.` : undefined}
         sub="The frozen oracle price of each lending market against the live shadow price, and every source behind the shadow price with its weight and staleness."
         aside={<ModeToggle mode={d.mode} takenAt={DEMO_TAKEN_AT} />}

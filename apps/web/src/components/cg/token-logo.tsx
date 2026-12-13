@@ -43,7 +43,7 @@ export function TokenLogo({
       decoding="async"
       style={style}
       className={cn(
-        "shrink-0 rounded-full bg-surface-3 object-cover ring-1 ring-white/10",
+        "shrink-0 rounded-full bg-surface-3 object-cover ring-1 ring-line",
         className,
       )}
     />

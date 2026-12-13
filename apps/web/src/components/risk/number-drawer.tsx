@@ -49,7 +49,7 @@ export function NumberDrawer({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex justify-end bg-[#02050c]/55 backdrop-blur-[3px]"
+            className="fixed inset-0 z-50 flex justify-end bg-ink/20 backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

@@ -46,13 +46,13 @@ export function TabPills<K extends string>({
             onClick={() => onChange(t.key)}
             className={cn(
               "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-[13.5px] font-medium transition-colors",
-              active ? "text-ink" : "text-muted hover:bg-surface hover:text-ink",
+              active ? "text-primary" : "text-muted hover:bg-white/70 hover:text-ink",
             )}
           >
             {active && (
               <motion.span
                 layoutId={`tab-pill-${id}`}
-                className="absolute inset-0 rounded-[12px] border border-white/10 bg-surface-2"
+                className="absolute inset-0 rounded-[12px] border border-lilac-2 bg-white shadow-card"
                 transition={{ type: "spring", stiffness: 480, damping: 40 }}
               />
             )}
@@ -64,7 +64,7 @@ export function TabPills<K extends string>({
             <span className="relative">{t.label}</span>
             {t.count !== undefined && (
               <span
-                className={cn("t-num relative text-[11.5px]", active ? "text-body" : "text-faint")}
+                className={cn("t-num relative text-[11.5px]", active ? "text-primary/70" : "text-faint")}
               >
                 {t.count}
               </span>

@@ -3,14 +3,17 @@ import { cn } from "@/lib/cn";
 import { Icon } from "@/components/ui/icon";
 import { HeroArt, type HeroArtName } from "./hero-art";
 
-/** Per-screen banner gradient: dark on the left, a soft colour wash behind the line-art. */
+/**
+ * Per-screen banner: the homepage's lavender stripe field (template hero background), placed so
+ * each screen gets its own part of it, washed to white on the left where the copy sits.
+ */
 const TONES: Record<HeroArtName, string> = {
-  desk: "radial-gradient(120% 140% at 100% 0%, #2f5a92 0%, #1a3157 38%, #0d1730 70%), #0d1730",
-  position: "radial-gradient(120% 140% at 100% 0%, #24636b 0%, #163c47 40%, #0c1a24 72%), #0c1a24",
-  fix: "radial-gradient(120% 140% at 100% 0%, #5a46a8 0%, #2f2766 40%, #131230 72%), #131230",
-  cover: "radial-gradient(120% 140% at 100% 0%, #3448a0 0%, #1e2a63 40%, #0e1430 72%), #0e1430",
-  lender: "radial-gradient(120% 140% at 100% 0%, #4a5f80 0%, #26344d 40%, #101826 72%), #101826",
-  replay: "radial-gradient(120% 140% at 100% 0%, #6a3a86 0%, #3a2152 40%, #170f28 72%), #170f28",
+  desk: "100% 60%",
+  position: "0% 70%",
+  fix: "70% 100%",
+  cover: "30% 90%",
+  lender: "85% 80%",
+  replay: "15% 100%",
 };
 
 function artFor(title: string): HeroArtName {
@@ -50,33 +53,37 @@ export function Hero({
   const name = art ?? artFor(title);
   return (
     <section
-      className="relative isolate mb-8 overflow-hidden rounded-[24px] border border-white/[0.07] px-5 pt-7 pb-7 md:px-10 md:pt-10 md:pb-10"
-      style={{ background: TONES[name] }}
+      className="relative isolate mb-8 overflow-hidden rounded-[24px] border border-line bg-white px-5 pt-7 pb-7 shadow-card md:px-10 md:pt-10 md:pb-10"
       data-testid="screen-hero"
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(4_8_18/0.55)_0%,rgb(4_8_18/0.15)_55%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[url(/framer/hero-bg.png)] bg-[length:140%_auto] bg-no-repeat md:bg-[length:110%_auto]"
+        style={{ backgroundPosition: TONES[name] }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#ffffff_0%,rgb(255_255_255/0.94)_38%,rgb(255_255_255/0.35)_75%,rgb(255_255_255/0.1)_100%)] max-md:bg-[linear-gradient(180deg,rgb(255_255_255/0.97)_0%,rgb(255_255_255/0.88)_60%,rgb(255_255_255/0.7)_100%)]"
       />
       <HeroArt
         name={name}
-        className="pointer-events-none absolute top-1/2 right-[-40px] -z-10 h-[115%] w-auto -translate-y-1/2 text-white/80 max-md:right-[-160px] max-md:opacity-35"
+        className="pointer-events-none absolute top-1/2 right-[-40px] -z-10 h-[115%] w-auto -translate-y-1/2 text-primary/45 max-md:right-[-160px] max-md:opacity-40"
       />
       <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[640px]">
+        <div className="max-w-[660px]">
           <div className="flex items-center gap-4">
             {icon}
-            <h1 className="text-[40px] leading-[44px] font-semibold tracking-[-0.045em] text-paper md:text-[56px] md:leading-[60px]">
+            <h1 className="text-[40px] leading-[44px] font-medium tracking-[-0.05em] text-ink md:text-[56px] md:leading-[60px] md:tracking-[-0.055em]">
               {title}
             </h1>
           </div>
           {headline && (
-            <p className="mt-3 text-[18px] leading-7 font-medium tracking-[-0.015em] text-paper md:mt-4 md:text-[22px] md:leading-8">
+            <p className="mt-3 text-[19px] leading-7 font-medium tracking-[-0.02em] text-ink md:mt-4 md:text-[22px] md:leading-8">
               {headline}
             </p>
           )}
           {sub && (
-            <p className="mt-2 max-w-[560px] text-[14px] leading-[22px] text-paper/65 md:text-[15px]">
+            <p className="mt-2 max-w-[580px] text-[15px] leading-6 text-body md:text-[16px]">
               {sub}
             </p>
           )}
@@ -89,9 +96,13 @@ export function Hero({
           {howHref && (
             <Link
               href={howHref}
-              className="inline-flex items-center gap-1 text-[14px] font-medium text-paper/80 transition-colors hover:text-paper"
+              className="group inline-flex items-center gap-1 text-[15px] font-medium text-ink transition-colors hover:text-primary"
             >
-              See how it works <Icon name="chev" className="size-4" />
+              See how it works{" "}
+              <Icon
+                name="chev"
+                className="size-4 transition-transform duration-300 ease-template group-hover:translate-x-0.5"
+              />
             </Link>
           )}
         </div>
@@ -140,7 +151,7 @@ export function SectionHead({
       <div className="min-w-0">
         <h2 className="t-section">{title}</h2>
         {description && (
-          <p className="mt-1 max-w-[640px] text-[14px] leading-[22px] text-muted">{description}</p>
+          <p className="mt-1.5 max-w-[640px] text-[15px] leading-[22px] text-muted">{description}</p>
         )}
       </div>
       {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
@@ -165,7 +176,7 @@ export function ScreenPanel({
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+            <h2 className="text-[18px] leading-6 font-medium tracking-[-0.02em] text-ink">{title}</h2>
           )}
           {aside}
         </div>
@@ -183,7 +194,7 @@ export function ScreenPlaceholder({ items }: { items: string[] }) {
         {items.map((it) => (
           <li
             key={it}
-            className="rounded-[14px] border border-dashed border-line px-4 py-3 text-[14px] text-body"
+            className="rounded-[14px] border border-dashed border-lilac-2 bg-lilac-3/60 px-4 py-3 text-[15px] text-body"
           >
             {it}
           </li>

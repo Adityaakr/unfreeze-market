@@ -67,7 +67,7 @@ function Pick() {
         />
         <button
           type="submit"
-          className="rounded-btn border-[1.5px] border-btn-line bg-primary px-6 py-3 text-[14px] font-bold text-white transition-colors duration-300 ease-template hover:bg-black"
+          className="rounded-btn border-[1.5px] border-btn-line bg-primary px-6 py-3 text-[14px] font-bold text-white transition-colors duration-300 ease-template hover:bg-ink"
         >
           Open
         </button>

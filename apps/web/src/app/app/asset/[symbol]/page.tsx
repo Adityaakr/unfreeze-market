@@ -80,14 +80,13 @@ export default async function Page({
         howHref={null}
         actions={
           <>
-            <AppButton href="/app/position" variant="light" icon="wallet">
+            <AppButton href="/app/position" variant="primary" icon="wallet">
               Check a loan
             </AppButton>
             <AppButton
               href={`/app/desk/${a.ticker}`}
-              variant="ghost"
+              variant="light"
               iconRight="chev"
-              className="bg-white/10 text-paper hover:bg-white/15"
             >
               Shadow price sources
             </AppButton>

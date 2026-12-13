@@ -63,19 +63,24 @@
   --shadow-panel: 0px 1px 2px 0px rgb(12 12 12 / 0.04), 0px 8px 24px -6px rgb(12 12 12 / 0.08);
 
   /*
-   * App surfaces (dark). Used by /app only; see .theme-app below, which also remaps the
-   * light tokens (white, ink, line...) so every app component turns dark through one class.
+   * App surfaces (/app). Light, built from the template palette so the app reads as the same
+   * product as the homepage: off-white canvas, white cards with the warm hairline, lilac tints.
    */
-  --color-canvas: #070b16; /* page behind the rail and the content panel */
-  --color-panel: #0a1020; /* content panel */
-  --color-surface: #0e1527; /* cards, tables */
-  --color-surface-2: #131c31; /* raised: hover rows, inputs */
-  --color-surface-3: #1a2440; /* pressed, active tiles */
-  --color-faint: #4f5a72; /* disabled text, axis ticks */
-  --color-ice: #9ad8ff; /* brand accent 2: ice blue */
-  --color-frost: #c9d5ff; /* hero headings tint */
-  --color-paper: #ffffff; /* literal white, never remapped (light buttons on dark) */
-  --color-night: #0a1020; /* literal dark text on paper */
+  --color-canvas: #f8f8fc; /* page behind the sidebar and the content (= off-white) */
+  --color-panel: #ffffff; /* raised content panel */
+  --color-surface: #ffffff; /* cards, tables */
+  --color-surface-2: #f7f7fb; /* hover rows, inputs, inner tiles */
+  --color-surface-3: #efecfb; /* pressed, active tiles (lilac-grey) */
+  --color-faint: #aeb3c0; /* disabled text, axis ticks */
+  --color-ice: #4d7dff; /* brand accent 2 (logo blue): price up, live */
+  --color-frost: #f1edff; /* soft lilac hover on white buttons */
+  --color-paper: #ffffff; /* literal white */
+  --color-night: #0c0c0c; /* literal dark text */
+
+  --shadow-card: 0px 1px 2px 0px rgb(12 12 12 / 0.03), 0px 6px 20px -10px rgb(55 35 160 / 0.12);
+  --shadow-card-hover:
+    0px 1px 2px 0px rgb(12 12 12 / 0.04), 0px 16px 36px -14px rgb(55 35 160 / 0.22);
+  --shadow-btn: 0px 8px 20px -10px rgb(115 80 255 / 0.6);
 
   /* Motion (template uses spring stiffness 320, damping 55) */
   --ease-template: cubic-bezier(0.44, 0, 0.56, 1);
@@ -117,60 +122,19 @@
 }
 
 /*
- * Dark app theme. Remaps the shared tokens inside /app so existing utilities (bg-white, text-ink,
- * border-line, bg-primary...) render the dark system, and switches type to Geist / Geist Mono.
- * New app code should prefer the semantic names: canvas, panel, surface, surface-2/3, ink, body,
+ * App theme. Same palette and type as the homepage (Satoshi + JetBrains Mono, #7350ff), on an
+ * off-white canvas. It only deepens the lilac tints so they read on white cards, and adds the
+ * app's font features. Prefer the semantic names: canvas, panel, surface, surface-2/3, ink, body,
  * muted, faint, line, line-2, primary, ice.
  */
 .theme-app {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --color-lilac-3: #f4f1ff; /* accent tint on white (homepage #f9f8ff is too faint on cards) */
+  --color-lilac-2: #e6deff;
 
-  --color-white: #0e1527; /* = surface */
-  --color-black: #e8edf7; /* hover:bg-black flips to a light fill */
-  --color-off-white: #0b1222;
-  --color-soft: #121a2d;
-  --color-soft-2: #18223a;
-  --color-ink: #eef2fa;
-  --color-body: #aab4c8;
-  --color-ink-4: #8c97ad;
-  --color-muted: #6f7b93;
-  --color-line: #1c2740;
-  --color-line-2: #172036;
-  --color-btn-line: rgb(255 255 255 / 0.08);
-  --color-glass: rgb(255 255 255 / 0.04);
-
-  --color-primary: #8b93ff; /* periwinkle: active nav, focus, bars */
-  --color-primary-2: #a3a9ff;
-  --color-primary-3: #7c6cff;
-  --color-lilac: rgb(139 147 255 / 0.55);
-  --color-lilac-2: rgb(139 147 255 / 0.24);
-  --color-lilac-3: rgb(139 147 255 / 0.1);
-  --color-sky: #5cb8ff;
-  --color-ocean: #3aa0e0;
-
-  --color-safe: #3ccb7f;
-  --color-safe-bg: rgb(60 203 127 / 0.12);
-  --color-watch: #f5a524;
-  --color-watch-bg: rgb(245 165 36 / 0.12);
-  --color-risk: #f4685c;
-  --color-risk-bg: rgb(244 104 92 / 0.12);
-  --color-grey-value: #6b7690;
-
-  --shadow-tag: 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-float: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.5);
-
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-sans);
   color: var(--color-body);
   background: var(--color-canvas);
-  font-feature-settings: "ss01", "cv11";
-}
-
-.theme-app ::selection {
-  background: rgb(139 147 255 / 0.35);
-  color: #fff;
 }
 
 @layer components {
@@ -206,7 +170,7 @@
     @apply font-mono tabular-nums;
   }
   .theme-app .t-num {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   /* App type: eyebrow labels and section titles. */
@@ -214,12 +178,29 @@
     @apply text-[11px] leading-4 font-medium tracking-[0.08em] text-muted uppercase;
   }
   .t-section {
-    @apply text-[20px] leading-7 font-semibold tracking-[-0.02em] text-ink md:text-[22px];
+    @apply text-[22px] leading-7 font-medium tracking-[-0.03em] text-ink md:text-[26px] md:leading-8;
   }
 
-  /* Card used by every app block: surface fill, hairline border, 20px radius. */
+  /* Card used by every app block: white, warm hairline, 20px radius, soft lilac shadow. */
   .app-card {
-    @apply rounded-[20px] border border-line bg-surface;
+    @apply rounded-[20px] border border-line bg-surface shadow-card;
+  }
+  /* Interactive card: lifts on hover. */
+  .app-card-hover {
+    @apply transition-[box-shadow,border-color,transform] duration-300 ease-template hover:-translate-y-0.5 hover:border-lilac hover:shadow-card-hover;
+  }
+
+  /* Loading shimmer for skeletons. */
+  .skeleton {
+    @apply relative overflow-hidden rounded-[8px] bg-surface-3/70;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+    animation: shimmer 1.4s infinite;
   }
 }
 
@@ -233,7 +214,28 @@
   }
 }
 
-/* The app is dark edge to edge (overscroll, safe areas). */
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Route content fades up on navigation (app screens). */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.screen-in {
+  animation: screen-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* The app canvas runs edge to edge (overscroll, safe areas). */
 html:has(.theme-app),
 body:has(.theme-app) {
   background: var(--color-canvas);

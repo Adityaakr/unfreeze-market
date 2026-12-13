@@ -13,7 +13,7 @@ export function FreezeStatus({
 }: {
   className?: string;
   compact?: boolean;
-  /** site: glass pill on the light homepage. app: dark top-bar chip. */
+  /** site: glass pill over the homepage hero. app: white top-bar chip. */
   tone?: "site" | "app";
 }) {
   const now = useNow(30_000);
@@ -34,7 +34,7 @@ export function FreezeStatus({
     <span
       className={cn(
         tone === "app"
-          ? "inline-flex h-11 items-center gap-2 rounded-[13px] border border-line bg-surface px-3.5 text-[13px] leading-5 text-ink"
+          ? "inline-flex h-11 items-center gap-2 rounded-[14px] border border-line bg-white px-3.5 text-[13px] leading-5 text-ink"
           : "inline-flex items-center gap-2 rounded-tag bg-glass px-[14px] py-[7px] text-[14px] leading-5 text-ink shadow-tag backdrop-blur-sm",
         className,
       )}
@@ -49,7 +49,7 @@ export function FreezeStatus({
         name={frozen ? "snow" : "clock"}
         className={cn(
           "size-4",
-          frozen ? (tone === "app" ? "text-ice" : "text-primary") : "text-sky",
+          frozen ? "text-primary" : "text-sky",
         )}
       />
       <span className="t-num">{label}</span>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import { APP_BUTTON, APP_BUTTON_BASE } from "@/components/ui/button-styles";
 import { cn } from "@/lib/cn";
 import type { DemoWallet } from "@/lib/desk/types";
 import { ConnectButton } from "@/components/wallet/connect-button";
@@ -57,7 +58,7 @@ export function WalletEntry({
     <SolanaWalletProvider>
       <section className={cn(hero ? "max-w-[760px]" : "app-card p-5 md:p-6", className)}>
         {title && (
-          <div className={cn("mb-3 text-[15px] font-medium", hero ? "text-paper/90" : "text-ink")}>
+          <div className={cn("mb-3 text-[15px] font-medium", "text-ink")}>
             {title}
           </div>
         )}
@@ -75,13 +76,13 @@ export function WalletEntry({
             className={cn(
               "flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border px-3.5 transition-colors",
               hero
-                ? "border-white/12 bg-[#050913]/55 backdrop-blur-md focus-within:border-white/30"
-                : "border-line bg-surface-2 focus-within:border-primary/60",
+                ? "border-line bg-white shadow-[0_1px_2px_rgb(12_12_12/0.04)] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-lilac-3"
+                : "border-line bg-surface-2 focus-within:border-primary/60 focus-within:bg-white",
             )}
           >
             <Icon
               name="wallet"
-              className={cn("size-[18px]", hero ? "text-paper/55" : "text-muted")}
+              className={cn("size-[18px]", "text-muted")}
             />
             <input
               id="wallet-input"
@@ -93,7 +94,7 @@ export function WalletEntry({
               autoComplete="off"
               className={cn(
                 "t-num min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:font-sans",
-                hero ? "text-paper placeholder:text-paper/45" : "text-ink placeholder:text-muted",
+                "text-ink placeholder:text-muted",
               )}
             />
           </div>
@@ -102,31 +103,26 @@ export function WalletEntry({
               type="submit"
               data-testid="wallet-submit"
               className={cn(
-                "inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[14px] px-5 text-[14px] font-medium transition-colors md:flex-none",
-                hero
-                  ? "bg-paper text-night hover:bg-frost"
-                  : "bg-surface-3 text-ink hover:bg-surface-2",
+                APP_BUTTON_BASE,
+                "h-12 flex-1 gap-1.5 rounded-[14px] px-5 text-[15px] md:flex-none",
+                APP_BUTTON.primary,
               )}
             >
               Open <Icon name="chev" className="size-4" />
             </button>
             <ConnectButton
               onAddress={go}
-              variant={hero ? "light" : "primary"}
-              className={
-                hero
-                  ? "[&>button]:h-12 [&>button]:bg-white/10 [&>button]:text-paper [&>button]:backdrop-blur-md [&>button:hover]:bg-white/20"
-                  : "[&>button]:h-12"
-              }
+              variant="light"
+              className="[&>button]:h-12"
             />
           </div>
         </form>
         {error && (
-          <p className={cn("mt-2 text-[12px]", hero ? "text-paper/70" : "text-muted")}>{error}</p>
+          <p className={cn("mt-2 text-[12px]", "text-muted")}>{error}</p>
         )}
         {demoWallets.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className={cn("mr-1 text-[12px]", hero ? "text-paper/60" : "text-muted")}>
+            <span className={cn("mr-1 text-[12px]", "text-muted")}>
               Real wallets with stock-backed loans
             </span>
             {demoWallets.map((w) => (
@@ -138,15 +134,15 @@ export function WalletEntry({
                 className={cn(
                   "inline-flex h-8 items-center gap-2 rounded-pill border pr-3 pl-1 text-[12px] transition-colors",
                   hero
-                    ? "border-white/12 bg-[#050913]/45 text-paper/85 backdrop-blur-md hover:border-white/30 hover:text-paper"
-                    : "border-line bg-surface-2 text-body hover:border-primary/50 hover:text-ink",
+                    ? "border-line bg-white/85 text-body backdrop-blur-sm hover:border-lilac hover:bg-white hover:text-ink"
+                    : "border-line bg-surface-2 text-body hover:border-lilac hover:bg-white hover:text-ink",
                 )}
                 title={`${w.owner} · ${w.label}`}
               >
                 <LogoStack symbols={tokensOf(w.label)} size={22} />
                 <span className="font-medium">{tokensOf(w.label).join(" + ")}</span>
                 <ProtocolLogo protocol={w.protocol} size={14} />
-                <span className={cn("t-num", hero ? "text-paper/50" : "text-muted")}>
+                <span className={cn("t-num", "text-muted")}>
                   {shortAddr(w.owner)}
                 </span>
               </button>

@@ -90,7 +90,7 @@ const ago = (iso: string | null) => {
 const input =
   "rounded-btn border border-line bg-off-white px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary focus:bg-white";
 const btn = "rounded-btn border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors duration-300 ease-template disabled:opacity-50";
-const btnPrimary = cn(btn, "border-btn-line bg-primary text-white hover:bg-black");
+const btnPrimary = cn(btn, "border-btn-line bg-primary text-white shadow-btn hover:bg-ink");
 const btnGhost = cn(btn, "border-line bg-white text-ink hover:border-primary hover:text-primary");
 
 export function AlertsView({
