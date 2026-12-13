@@ -19,8 +19,26 @@ import { cgCached } from "./server";
  * by cached REST polls instead, so the page keeps ticking either way.
  */
 export type LiveEvent =
-  | { type: "trade"; mint: string; pool: string | null; kind: "buy" | "sell"; priceUsd: number | null; volumeUsd: number | null; amount: number | null; at: number; tx: string; via: "ws" | "rest" }
-  | { type: "price"; mint: string; priceUsd: number; change24h: number | null; at: number; via: "ws" | "rest" }
+  | {
+      type: "trade";
+      mint: string;
+      pool: string | null;
+      kind: "buy" | "sell";
+      priceUsd: number | null;
+      volumeUsd: number | null;
+      amount: number | null;
+      at: number;
+      tx: string;
+      via: "ws" | "rest";
+    }
+  | {
+      type: "price";
+      mint: string;
+      priceUsd: number;
+      change24h: number | null;
+      at: number;
+      via: "ws" | "rest";
+    }
   | { type: "status"; source: "ws" | "rest"; detail?: string };
 
 interface Listener {
@@ -76,7 +94,9 @@ class Hub {
       ws.send(subscribeCommand("OnchainTrade"));
       ws.send(subscribeCommand("OnchainSimpleTokenPrice"));
     });
-    ws.addEventListener("message", (m) => this.onMessage(typeof m.data === "string" ? m.data : String(m.data)));
+    ws.addEventListener("message", (m) =>
+      this.onMessage(typeof m.data === "string" ? m.data : String(m.data)),
+    );
     const down = (detail: string) => {
       if (this.ws !== ws) return;
       this.ws = null;
@@ -99,7 +119,8 @@ class Hub {
 
   private subsFor(ch: StreamChannel): Subscription | null {
     if (ch === "OnchainTrade" && this.pools.size) return subs.trades("solana", [...this.pools]);
-    if (ch === "OnchainSimpleTokenPrice" && this.tokens.size) return subs.tokenPrice("solana", [...this.tokens]);
+    if (ch === "OnchainSimpleTokenPrice" && this.tokens.size)
+      return subs.tokenPrice("solana", [...this.tokens]);
     return null;
   }
 
@@ -156,7 +177,14 @@ class Hub {
     } else if ("c" in ev && ev.c === "G1") {
       for (const l of this.listeners) {
         if (!l.mints.has(ev.ta)) continue;
-        l.send({ type: "price", mint: ev.ta, priceUsd: ev.p, change24h: num(ev.pp), at: ev.t * (ev.t < 1e12 ? 1000 : 1), via: "ws" });
+        l.send({
+          type: "price",
+          mint: ev.ta,
+          priceUsd: ev.p,
+          change24h: num(ev.pp),
+          at: ev.t * (ev.t < 1e12 ? 1000 : 1),
+          via: "ws",
+        });
       }
     }
   }
@@ -187,20 +215,44 @@ export function hub(): Hub {
 export async function restSnapshot(mints: string[]): Promise<LiveEvent[]> {
   const out: LiveEvent[] = [];
   const [prices, ...trades] = await Promise.all([
-    cgCached(`live:price:${[...mints].sort().join(",")}`, 15, (cg) => cg.onchainTokenPrice("solana", mints)).catch(() => null),
-    ...mints.map((m) => cgCached(`trades:${m}`, 20, async (cg) => mapTrades((await cg.tokenTrades("solana", m)).data, m, 60)).catch(() => null)),
+    cgCached(`live:price:${[...mints].sort().join(",")}`, 15, (cg) =>
+      cg.onchainTokenPrice("solana", mints),
+    ).catch(() => null),
+    ...mints.map((m) =>
+      cgCached(`trades:${m}`, 20, async (cg) =>
+        mapTrades((await cg.tokenTrades("solana", m)).data, m, 60),
+      ).catch(() => null),
+    ),
   ]);
   const a = prices?.data?.attributes;
   for (const m of mints) {
     const p = num(a?.token_prices?.[m]);
     if (p !== null) {
       const ts = num(a?.last_trade_timestamp?.[m]);
-      out.push({ type: "price", mint: m, priceUsd: p, change24h: num(a?.h24_price_change_percentage?.[m]), at: ts ? ts * 1000 : Date.now(), via: "rest" });
+      out.push({
+        type: "price",
+        mint: m,
+        priceUsd: p,
+        change24h: num(a?.h24_price_change_percentage?.[m]),
+        at: ts ? ts * 1000 : Date.now(),
+        via: "rest",
+      });
     }
   }
   mints.forEach((m, i) => {
     for (const t of (trades[i] ?? []).slice(0, 25).reverse()) {
-      out.push({ type: "trade", mint: m, pool: t.pool, kind: t.kind, priceUsd: t.priceUsd, volumeUsd: t.volumeUsd, amount: t.amount, at: Date.parse(t.at), tx: t.tx, via: "rest" });
+      out.push({
+        type: "trade",
+        mint: m,
+        pool: t.pool,
+        kind: t.kind,
+        priceUsd: t.priceUsd,
+        volumeUsd: t.volumeUsd,
+        amount: t.amount,
+        at: Date.parse(t.at),
+        tx: t.tx,
+        via: "rest",
+      });
     }
   });
   return out;

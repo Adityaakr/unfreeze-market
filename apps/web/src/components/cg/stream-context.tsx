@@ -9,7 +9,13 @@ type StreamValue = ReturnType<typeof useCgStream>;
 const Ctx = createContext<StreamValue | null>(null);
 
 /** One EventSource shared by every live element on a page. */
-export function CgStreamProvider({ assets, children }: { assets: string[]; children: React.ReactNode }) {
+export function CgStreamProvider({
+  assets,
+  children,
+}: {
+  assets: string[];
+  children: React.ReactNode;
+}) {
   const v = useCgStream(assets, 60);
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>;
 }

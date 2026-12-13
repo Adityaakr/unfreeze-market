@@ -52,7 +52,10 @@ export function useCgStream(assets: string[], maxTrades = 40) {
       setPrices((cur) => {
         const old = cur[p.mint];
         if (old && old.at > p.at) return cur;
-        return { ...cur, [p.mint]: { priceUsd: p.priceUsd, change24h: p.change24h, at: p.at, via: p.via } };
+        return {
+          ...cur,
+          [p.mint]: { priceUsd: p.priceUsd, change24h: p.change24h, at: p.at, via: p.via },
+        };
       });
     });
     es.onerror = () => setStatus((s) => (s === "connecting" ? "offline" : s));

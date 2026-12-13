@@ -5,7 +5,13 @@ import { cgEnabled, cgSoft } from "./server";
 import type { CgCategory, CgMarketContext, CgMarketRow } from "./types";
 
 /** Categories that frame the tokenized-stock market, in display order. */
-const CATEGORY_IDS = ["tokenized-stock", "xstocks-ecosystem", "ondo-tokenized-assets", "tokenized-exchange-traded-funds-etfs", "real-world-assets-rwa"];
+const CATEGORY_IDS = [
+  "tokenized-stock",
+  "xstocks-ecosystem",
+  "ondo-tokenized-assets",
+  "tokenized-exchange-traded-funds-etfs",
+  "real-world-assets-rwa",
+];
 const STRIP_COINS = ["bitcoin", "solana", "ethereum", "usd-coin"] as const;
 const RWA_WORDS = /(stock|rwa|real world|tokeniz|etf|equit|xstock|ondo)/i;
 
@@ -33,7 +39,9 @@ export function loadMarketRows(): Promise<CgMarketRow[] | null> {
         marketCap: num(m?.market_cap),
         volume24h: num(m?.total_volume),
         change1h: num(m?.price_change_percentage_1h_in_currency),
-        change24h: num(m?.price_change_percentage_24h_in_currency ?? m?.price_change_percentage_24h),
+        change24h: num(
+          m?.price_change_percentage_24h_in_currency ?? m?.price_change_percentage_24h,
+        ),
         change7d: num(m?.price_change_percentage_7d_in_currency),
         sparkline: (m?.sparkline_in_7d?.price ?? []).filter((x) => Number.isFinite(x)),
       };
@@ -97,7 +105,15 @@ export async function loadMarketContext(): Promise<CgMarketContext> {
       return CATEGORY_IDS.flatMap((id): CgCategory[] => {
         const c = by.get(id);
         return c
-          ? [{ id, name: c.name, marketCap: num(c.market_cap), change24h: num(c.market_cap_change_24h), volume24h: num(c.volume_24h) }]
+          ? [
+              {
+                id,
+                name: c.name,
+                marketCap: num(c.market_cap),
+                change24h: num(c.market_cap_change_24h),
+                volume24h: num(c.volume_24h),
+              },
+            ]
           : [];
       });
     }),
@@ -106,7 +122,10 @@ export async function loadMarketContext(): Promise<CgMarketContext> {
       return (t.categories ?? [])
         .filter((c) => RWA_WORDS.test(c.name))
         .slice(0, 4)
-        .map((c) => ({ name: c.name, change24h: num(c.data?.market_cap_change_percentage_24h?.usd) }));
+        .map((c) => ({
+          name: c.name,
+          change24h: num(c.data?.market_cap_change_percentage_24h?.usd),
+        }));
     }),
     loadMarketRows(),
     loadLogos(),

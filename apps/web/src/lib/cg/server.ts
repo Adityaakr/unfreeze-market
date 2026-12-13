@@ -35,12 +35,24 @@ function state(): CgState {
           maxRetries: 2,
           timeoutMs: 12_000,
           onRequest: (e: RequestEvent) => {
-            log.push({ at: Date.now(), path: e.path, status: e.status, ms: e.ms, attempts: e.attempts, error: e.error });
+            log.push({
+              at: Date.now(),
+              path: e.path,
+              status: e.status,
+              ms: e.ms,
+              attempts: e.attempts,
+              error: e.error,
+            });
             if (log.length > 300) log.splice(0, log.length - 300);
           },
         })
       : null;
-    g.__ufCg = { client, cache: new TtlCache({ maxEntries: 1500, maxStaleMs: 60 * 60_000 }), log, startedAt: Date.now() };
+    g.__ufCg = {
+      client,
+      cache: new TtlCache({ maxEntries: 1500, maxStaleMs: 60 * 60_000 }),
+      log,
+      startedAt: Date.now(),
+    };
   }
   return g.__ufCg;
 }
@@ -50,7 +62,11 @@ export function cgEnabled(): boolean {
 }
 
 /** Cached CoinGecko read. Throws when there is no key or the call fails with nothing cached. */
-export function cgCached<T>(key: string, ttlSec: number, fn: (cg: CoinGecko) => Promise<T>): Promise<T> {
+export function cgCached<T>(
+  key: string,
+  ttlSec: number,
+  fn: (cg: CoinGecko) => Promise<T>,
+): Promise<T> {
   const s = state();
   const client = s.client;
   if (!client) return Promise.reject(new Error("COINGECKO_API_KEY is not set"));
@@ -58,7 +74,11 @@ export function cgCached<T>(key: string, ttlSec: number, fn: (cg: CoinGecko) => 
 }
 
 /** Same as cgCached but resolves null on any failure (sections render a dash instead). */
-export async function cgSoft<T>(key: string, ttlSec: number, fn: (cg: CoinGecko) => Promise<T>): Promise<T | null> {
+export async function cgSoft<T>(
+  key: string,
+  ttlSec: number,
+  fn: (cg: CoinGecko) => Promise<T>,
+): Promise<T | null> {
   try {
     return await cgCached(key, ttlSec, fn);
   } catch {
@@ -86,8 +106,16 @@ export function cgDiagnostics() {
     totals: s.client?.http.stats ?? null,
     cache: { ...s.cache.stats, entries: s.cache.size },
     byPath: [...byPath.entries()]
-      .map(([path, b]) => ({ path, calls: b.calls, errors: b.errors, avgMs: Math.round(b.ms / b.calls) }))
+      .map(([path, b]) => ({
+        path,
+        calls: b.calls,
+        errors: b.errors,
+        avgMs: Math.round(b.ms / b.calls),
+      }))
       .sort((a, b) => b.calls - a.calls),
-    recent: s.log.slice(-12).reverse().map((e) => ({ ...e, at: new Date(e.at).toISOString() })),
+    recent: s.log
+      .slice(-12)
+      .reverse()
+      .map((e) => ({ ...e, at: new Date(e.at).toISOString() })),
   };
 }

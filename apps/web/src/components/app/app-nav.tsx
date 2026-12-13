@@ -21,6 +21,8 @@ export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/lender": "lender",
   "/app/replay": "replay",
   "/app/alerts": "bell",
+  "/app/markets": "stock",
+  "/app/coingecko": "layers",
 };
 
 function useActive() {

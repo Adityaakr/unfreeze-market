@@ -33,13 +33,26 @@ const CASES: Case[] = [
     call: (cg) => cg.rwa("tesla"),
     url: `${BASE}/rwas/tesla?tokens=true&tokenized_market_data=true&perps_market_data=true`,
     body: { id: "tesla", tokens: [{ id: "tesla-xstock", platforms: { solana: MINT } }] },
-    check: (o) => expect((o as { tokens: { platforms: { solana: string } }[] }).tokens[0]!.platforms.solana).toBe(MINT),
+    check: (o) =>
+      expect(
+        (o as { tokens: { platforms: { solana: string } }[] }).tokens[0]!.platforms.solana,
+      ).toBe(MINT),
   },
   {
     name: "rwas markets by ids with sparkline",
-    call: (cg) => cg.rwasMarkets({ ids: ["tesla", "nvidia"], sparkline: true, priceChangePercentage: ["24h", "7d"] }),
+    call: (cg) =>
+      cg.rwasMarkets({
+        ids: ["tesla", "nvidia"],
+        sparkline: true,
+        priceChangePercentage: ["24h", "7d"],
+      }),
     url: `${BASE}/rwas/markets?ids=tesla%2Cnvidia&sparkline=true&price_change_percentage=24h%2C7d`,
-    body: [{ id: "tesla", tokenized_market_data: { current_price: 352.7, sparkline_in_7d: { price: [1, 2] } } }],
+    body: [
+      {
+        id: "tesla",
+        tokenized_market_data: { current_price: 352.7, sparkline_in_7d: { price: [1, 2] } },
+      },
+    ],
   },
   {
     name: "rwa tickers with depth",
@@ -65,7 +78,12 @@ const CASES: Case[] = [
   },
   {
     name: "pool minute ohlcv aggregated",
-    call: (cg) => cg.poolOhlcv("solana", "POOL", "minute", { aggregate: 15, limit: 400, beforeTimestamp: 1797142000 }),
+    call: (cg) =>
+      cg.poolOhlcv("solana", "POOL", "minute", {
+        aggregate: 15,
+        limit: 400,
+        beforeTimestamp: 1797142000,
+      }),
     url: `${BASE}/onchain/networks/solana/pools/POOL/ohlcv/minute?aggregate=15&before_timestamp=1797142000&limit=400`,
   },
   {
@@ -163,7 +181,9 @@ describe("endpoint adapters", () => {
     expect(pathLabel("/rwas/tesla/market_chart")).toBe("/rwas/:id/market_chart");
     expect(pathLabel("/coins/markets")).toBe("/coins/markets");
     expect(pathLabel("/coins/tesla-xstock")).toBe("/coins/:id");
-    expect(pathLabel(`/onchain/networks/solana/tokens/multi/${MINT},x`)).toBe("/onchain/networks/solana/tokens/multi/:id");
+    expect(pathLabel(`/onchain/networks/solana/tokens/multi/${MINT},x`)).toBe(
+      "/onchain/networks/solana/tokens/multi/:id",
+    );
   });
 });
 
@@ -179,6 +199,8 @@ describe("catalog", () => {
   });
 
   it("keeps the shared budget under the plan limit", () => {
-    expect(BUDGET.recorderPerMinute + BUDGET.webPerMinute + BUDGET.headroomPerMinute).toBeLessThanOrEqual(BUDGET.planPerMinute);
+    expect(
+      BUDGET.recorderPerMinute + BUDGET.webPerMinute + BUDGET.headroomPerMinute,
+    ).toBeLessThanOrEqual(BUDGET.planPerMinute);
   });
 });

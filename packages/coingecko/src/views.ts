@@ -196,7 +196,11 @@ export function mapRwa(d: RwaDetail, collateralMint: string): CgRwaSummary {
       collateral: sol !== null && sol === collateralMint,
     };
   });
-  tokens.sort((a, b) => Number(b.collateral) - Number(a.collateral) || Number(!!b.solanaMint) - Number(!!a.solanaMint));
+  tokens.sort(
+    (a, b) =>
+      Number(b.collateral) - Number(a.collateral) ||
+      Number(!!b.solanaMint) - Number(!!a.solanaMint),
+  );
   return {
     name: d.name,
     image: d.image?.large ?? d.image?.small ?? null,
@@ -310,7 +314,12 @@ export function mapTrades(rows: OnchainTrade[], mint: string, limit = 50): CgTra
     .slice(0, limit);
 }
 
-const DIST_LABEL: Record<string, string> = { top_10: "Top 10", "11_20": "11–20", "21_40": "21–40", rest: "Rest" };
+const DIST_LABEL: Record<string, string> = {
+  top_10: "Top 10",
+  "11_20": "11–20",
+  "21_40": "21–40",
+  rest: "Rest",
+};
 
 export function mapTokenInfo(r: OnchainTokenInfo): CgTokenFacts {
   const a = r.data.attributes;
@@ -336,7 +345,11 @@ export function mapTokenInfo(r: OnchainTokenInfo): CgTokenFacts {
   };
 }
 
-export function mapHolders(r: OnchainTopHolders, labels: Record<string, string> = {}, limit = 10): CgHolder[] {
+export function mapHolders(
+  r: OnchainTopHolders,
+  labels: Record<string, string> = {},
+  limit = 10,
+): CgHolder[] {
   return (r.data?.attributes?.holders ?? []).slice(0, limit).map((h) => ({
     rank: h.rank,
     address: h.address,
@@ -346,7 +359,11 @@ export function mapHolders(r: OnchainTopHolders, labels: Record<string, string> 
   }));
 }
 
-export function mapTreasury(e: PublicTreasuryEntity, coin: string, coinPrice: number | null): CgTreasury {
+export function mapTreasury(
+  e: PublicTreasuryEntity,
+  coin: string,
+  coinPrice: number | null,
+): CgTreasury {
   const h = e.holdings.find((x) => x.coin_id === coin) ?? e.holdings[0];
   return {
     entity: e.id,

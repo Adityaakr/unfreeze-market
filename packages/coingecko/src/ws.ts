@@ -1,6 +1,14 @@
 import WebSocket from "ws";
 
-import { COINGECKO_WS_URL, classify, setCommand, subscribeCommand, type StreamChannel, type StreamEvent, type Subscription } from "./protocol";
+import {
+  COINGECKO_WS_URL,
+  classify,
+  setCommand,
+  subscribeCommand,
+  type StreamChannel,
+  type StreamEvent,
+  type Subscription,
+} from "./protocol";
 
 export * from "./protocol";
 
@@ -72,7 +80,8 @@ export class CoinGeckoStream {
         const ch = (JSON.parse(msg.identifier) as { channel: StreamChannel }).channel;
         if (!confirmed.has(ch)) {
           confirmed.add(ch);
-          for (const s of this.opts.subscriptions.filter((x) => x.channel === ch)) ws.send(setCommand(s));
+          for (const s of this.opts.subscriptions.filter((x) => x.channel === ch))
+            ws.send(setCommand(s));
           this.opts.onStatus?.({ state: "subscribed", detail: ch });
         }
         return;

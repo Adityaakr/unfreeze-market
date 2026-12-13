@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ScreenPanel } from "@/components/app/screen";
+import { Hero, ScreenPanel } from "@/components/app/screen";
+import { AppButton } from "@/components/ui/app-button";
 import {
   FactsPanel,
   IssuersPanel,
@@ -27,7 +28,11 @@ import { fmtPct } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ symbol: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ symbol: string }>;
+}): Promise<Metadata> {
   const { symbol } = await params;
   const a = findAsset(symbol);
   return { title: a ? `${a.symbol} · ${a.name}` : "Asset" };
@@ -56,40 +61,35 @@ export default async function Page({
 
   return (
     <CgStreamProvider assets={[a.symbol]}>
-      <Link href="/app/desk" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
-        <span aria-hidden>←</span> Desk
-      </Link>
-
-      <header className="mb-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between" data-testid="asset-header">
-        <div className="flex items-center gap-4">
-          <TokenLogo src={logo} symbol={a.symbol} size={56} />
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="text-[30px] leading-9 font-medium tracking-[-0.03em] text-ink md:text-[36px] md:leading-11">{a.symbol}</h1>
-              <span className="text-[15px] text-muted">
-                {a.name} · {a.issuer} on Solana
-              </span>
-            </div>
-            <LivePrice
-              mint={a.mint}
-              initial={topPool?.priceUsd ?? d.rwa?.price ?? null}
-              initialChange={topPool?.change24h ?? d.rwa?.change24h ?? null}
-              className="text-[22px] font-medium text-ink"
-            />
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/app/desk/${a.ticker}`}
-            className="rounded-btn border border-line bg-white px-4 py-2.5 text-[14px] font-medium text-ink transition-colors hover:border-ink"
-          >
-            Shadow price sources
-          </Link>
-          <Link href="/app/position" className="rounded-btn bg-ink px-4 py-2.5 text-[14px] font-medium text-white transition-opacity hover:opacity-90">
-            Check a loan
-          </Link>
-        </div>
-      </header>
+      <Hero
+        title={a.symbol}
+        art={a.kind === "treasury" ? "lender" : a.kind === "etf" ? "cover" : "desk"}
+        headline={
+          <LivePrice
+            mint={a.mint}
+            initial={topPool?.priceUsd ?? d.rwa?.price ?? null}
+            initialChange={topPool?.change24h ?? d.rwa?.change24h ?? null}
+          />
+        }
+        sub={`${a.name} · ${a.issuer} ${a.kind === "etf" ? "ETF" : "stock"} token on Solana. Every market number on this page is live CoinGecko data: the tokenized aggregate, equity perps, Solana pools, swaps and holders.`}
+        aside={<TokenLogo src={logo} symbol={a.symbol} size={64} />}
+        howHref={null}
+        actions={
+          <>
+            <AppButton href="/app/position" variant="light" icon="wallet">
+              Check a loan
+            </AppButton>
+            <AppButton
+              href={`/app/desk/${a.ticker}`}
+              variant="ghost"
+              iconRight="chev"
+              className="bg-white/10 text-paper hover:bg-white/15"
+            >
+              Shadow price sources
+            </AppButton>
+          </>
+        }
+      />
 
       {!d.enabled && (
         <p className="mb-6 rounded-card border border-line bg-white px-4 py-3 text-[13px] text-muted">
@@ -105,7 +105,9 @@ export default async function Page({
             {d.chart ? (
               <WeekendChart chart={d.chart} oracle={chartOracle} symbol={a.symbol} />
             ) : (
-              <p className="py-10 text-center text-[13px] text-muted">No chart data from CoinGecko right now.</p>
+              <p className="py-10 text-center text-[13px] text-muted">
+                No chart data from CoinGecko right now.
+              </p>
             )}
           </ScreenPanel>
           <ScreenPanel title="Lending oracle against shadow" aside={<CoinGeckoAttribution />}>
@@ -122,18 +124,24 @@ export default async function Page({
                 />
                 <div className="flex items-center justify-between border-t border-line-2 pt-3 text-[13px]">
                   <span className="text-muted">Gap at the unfreeze</span>
-                  <NumberDrawer provenance={row.prov.gap} className="t-num text-[16px] font-medium text-ink">
+                  <NumberDrawer
+                    provenance={row.prov.gap}
+                    className="t-num text-[16px] font-medium text-ink"
+                  >
                     {fmtPct(row.gap)}
                   </NumberDrawer>
                 </div>
                 <p className="text-[12px] leading-5 text-muted">
-                  The shadow price is built from the perps, venues and Solana pools on this page. Lending markets hold the oracle until
-                  pricing resumes; the gap lands on every loan at once.
+                  The shadow price is built from the perps, venues and Solana pools on this page.
+                  Lending markets hold the oracle until pricing resumes; the gap lands on every loan
+                  at once.
                 </p>
                 {desk?.notice && <p className="text-[12px] text-muted">{desk.notice}</p>}
               </div>
             ) : (
-              <p className="text-[13px] text-muted">The shadow price for {a.ticker} is not available right now.</p>
+              <p className="text-[13px] text-muted">
+                The shadow price for {a.ticker} is not available right now.
+              </p>
             )}
           </ScreenPanel>
         </div>
@@ -161,7 +169,11 @@ export default async function Page({
 
         <nav aria-label="Other assets" className="flex flex-wrap gap-2 text-[13px]">
           {CG_ASSETS.filter((x) => x.symbol !== a.symbol).map((x) => (
-            <Link key={x.symbol} href={`/app/asset/${x.symbol}`} className="rounded-pill border border-line bg-white px-3 py-1.5 text-body hover:border-ink hover:text-ink">
+            <Link
+              key={x.symbol}
+              href={`/app/asset/${x.symbol}`}
+              className="rounded-pill border border-line bg-white px-3 py-1.5 text-body hover:border-ink hover:text-ink"
+            >
               {x.symbol}
             </Link>
           ))}

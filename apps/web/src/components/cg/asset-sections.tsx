@@ -1,8 +1,16 @@
 import { ScreenPanel } from "@/components/app/screen";
+import { compactUsd } from "@/lib/cg/format";
 import { CoinGeckoAttribution, NumberDrawer } from "@/components/risk";
 import { cn } from "@/lib/cn";
-import type { CgAssetBundle, CgHolder, CgPerpSummary, CgPool, CgTokenFacts, CgTreasury } from "@/lib/cg/types";
-import { DASH, fmtCompactUsd, fmtNum, fmtUsd } from "@/lib/format";
+import type {
+  CgAssetBundle,
+  CgHolder,
+  CgPerpSummary,
+  CgPool,
+  CgTokenFacts,
+  CgTreasury,
+} from "@/lib/cg/types";
+import { DASH, fmtNum, fmtUsd } from "@/lib/format";
 import type { Provenance } from "@/lib/provenance";
 import { Change } from "./change";
 
@@ -16,9 +24,10 @@ const DEX: Record<string, string> = {
   "meteora-dlmm": "Meteora DLMM",
   "meteora-damm-v2": "Meteora DAMM",
   "pump-swap": "PumpSwap",
-  "byreal": "Byreal",
+  byreal: "Byreal",
 };
-const dexName = (id: string) => DEX[id] ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const dexName = (id: string) =>
+  DEX[id] ?? id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 function ago(sec: number | null): string {
   if (sec === null) return DASH;
@@ -43,7 +52,10 @@ export function Kpi({
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-card border border-line bg-white px-4 py-3.5">
       <span className="text-[12px] text-muted">{label}</span>
-      <NumberDrawer provenance={provenance} className="t-num truncate text-left text-[20px] leading-7 font-medium text-ink">
+      <NumberDrawer
+        provenance={provenance}
+        className="t-num truncate text-left text-[20px] leading-7 font-medium text-ink"
+      >
         {children}
       </NumberDrawer>
       {sub && <span className="truncate text-[12px] text-muted">{sub}</span>}
@@ -64,7 +76,8 @@ export function KpiRow({ d }: { d: CgAssetBundle }) {
         sub={<Change pct={r?.change24h} className="text-[12px]" />}
         provenance={{
           label: "Tokenized price",
-          formula: "CoinGecko's aggregate price across every wrapper of the stock (xStocks, Ondo, bStocks…)",
+          formula:
+            "CoinGecko's aggregate price across every wrapper of the stock (xStocks, Ondo, bStocks…)",
           inputs: [
             { name: "Price", value: fmtUsd(r?.price) },
             { name: "24h high / low", value: `${fmtUsd(r?.high24h)} / ${fmtUsd(r?.low24h)}` },
@@ -78,35 +91,91 @@ export function KpiRow({ d }: { d: CgAssetBundle }) {
       <Kpi
         label="Tokenized market cap"
         sub={r ? `${r.tokens.length} wrappers` : undefined}
-        provenance={{ label: "Tokenized market cap", formula: "Sum over wrappers, as CoinGecko reports it", inputs: [{ name: "Market cap", value: fmtCompactUsd(r?.marketCap) }, { name: "24h volume", value: fmtCompactUsd(r?.volume24h) }], sources: [rwaSrc], asOf: r?.lastUpdated ?? at }}
+        provenance={{
+          label: "Tokenized market cap",
+          formula: "Sum over wrappers, as CoinGecko reports it",
+          inputs: [
+            { name: "Market cap", value: compactUsd(r?.marketCap) },
+            { name: "24h volume", value: compactUsd(r?.volume24h) },
+          ],
+          sources: [rwaSrc],
+          asOf: r?.lastUpdated ?? at,
+        }}
       >
-        {fmtCompactUsd(r?.marketCap)}
+        {compactUsd(r?.marketCap)}
       </Kpi>
       <Kpi
         label="Perp open interest"
         sub={p ? `${p.venues} venues` : undefined}
-        provenance={{ label: "Perp open interest", formula: "Σ open interest over perpetual venues", inputs: [{ name: "Venues", value: String(p?.venues ?? DASH) }, { name: "24h volume", value: fmtCompactUsd(p?.volume24h) }], sources: [drvSrc], asOf: at }}
+        provenance={{
+          label: "Perp open interest",
+          formula: "Σ open interest over perpetual venues",
+          inputs: [
+            { name: "Venues", value: String(p?.venues ?? DASH) },
+            { name: "24h volume", value: compactUsd(p?.volume24h) },
+          ],
+          sources: [drvSrc],
+          asOf: at,
+        }}
       >
-        {fmtCompactUsd(p?.openInterest)}
+        {compactUsd(p?.openInterest)}
       </Kpi>
       <Kpi
         label="Funding (OI-weighted)"
         sub="per interval"
-        provenance={{ label: "Funding rate", formula: "Σ(funding_i × OI_i) / Σ OI_i over perpetual venues (our aggregate of CoinGecko fields)", inputs: (p?.rows ?? []).slice(0, 5).map((x) => ({ name: x.venue, value: x.fundingRate === null ? DASH : `${x.fundingRate.toFixed(4)}%` })), sources: [drvSrc], asOf: at }}
+        provenance={{
+          label: "Funding rate",
+          formula:
+            "Σ(funding_i × OI_i) / Σ OI_i over perpetual venues (our aggregate of CoinGecko fields)",
+          inputs: (p?.rows ?? [])
+            .slice(0, 5)
+            .map((x) => ({
+              name: x.venue,
+              value: x.fundingRate === null ? DASH : `${x.fundingRate.toFixed(4)}%`,
+            })),
+          sources: [drvSrc],
+          asOf: at,
+        }}
       >
-        {p?.fundingRate === null || p?.fundingRate === undefined ? DASH : `${p.fundingRate.toFixed(4)}%`}
+        {p?.fundingRate === null || p?.fundingRate === undefined
+          ? DASH
+          : `${p.fundingRate.toFixed(4)}%`}
       </Kpi>
       <Kpi
         label="Basis (OI-weighted)"
         sub="perp vs index"
-        provenance={{ label: "Basis", formula: "Σ(basis_i × OI_i) / Σ OI_i; basis is CoinGecko's perp-vs-index spread in percent", inputs: (p?.rows ?? []).slice(0, 5).map((x) => ({ name: x.venue, value: x.basis === null ? DASH : `${x.basis.toFixed(3)}%` })), sources: [drvSrc], asOf: at }}
+        provenance={{
+          label: "Basis",
+          formula:
+            "Σ(basis_i × OI_i) / Σ OI_i; basis is CoinGecko's perp-vs-index spread in percent",
+          inputs: (p?.rows ?? [])
+            .slice(0, 5)
+            .map((x) => ({
+              name: x.venue,
+              value: x.basis === null ? DASH : `${x.basis.toFixed(3)}%`,
+            })),
+          sources: [drvSrc],
+          asOf: at,
+        }}
       >
-        {p?.basis === null || p?.basis === undefined ? DASH : `${p.basis > 0 ? "+" : ""}${p.basis.toFixed(3)}%`}
+        {p?.basis === null || p?.basis === undefined
+          ? DASH
+          : `${p.basis > 0 ? "+" : ""}${p.basis.toFixed(3)}%`}
       </Kpi>
       <Kpi
         label="Solana holders"
-        sub={d.facts?.top10Share !== null && d.facts?.top10Share !== undefined ? `top 10 hold ${d.facts.top10Share.toFixed(1)}%` : undefined}
-        provenance={{ label: "Holders", formula: "Holder count of the collateral mint", inputs: [{ name: "Holders", value: fmtNum(d.facts?.holders, 0) }], sources: [`CoinGecko /onchain/networks/solana/tokens/${d.mint}/info`], asOf: at }}
+        sub={
+          d.facts?.top10Share !== null && d.facts?.top10Share !== undefined
+            ? `top 10 hold ${d.facts.top10Share.toFixed(1)}%`
+            : undefined
+        }
+        provenance={{
+          label: "Holders",
+          formula: "Holder count of the collateral mint",
+          inputs: [{ name: "Holders", value: fmtNum(d.facts?.holders, 0) }],
+          sources: [`CoinGecko /onchain/networks/solana/tokens/${d.mint}/info`],
+          asOf: at,
+        }}
       >
         {fmtNum(d.facts?.holders, 0)}
       </Kpi>
@@ -134,18 +203,34 @@ export function PerpsPanel({ perps }: { perps: CgPerpSummary | null }) {
             </thead>
             <tbody>
               {perps.rows.map((r) => (
-                <tr key={`${r.venue}:${r.symbol}`} className="border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6">
+                <tr
+                  key={`${r.venue}:${r.symbol}`}
+                  className="border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6"
+                >
                   <td className="max-w-[200px]">
-                    <div className="truncate font-medium text-ink">{r.venue.replace(/ \((Futures|Derivatives)\)$/, "")}</div>
+                    <div className="truncate font-medium text-ink">
+                      {r.venue.replace(/ \((Futures|Derivatives)\)$/, "")}
+                    </div>
                     <div className="t-num truncate text-[11px] text-muted">{r.symbol}</div>
                   </td>
                   <td className="t-num text-right text-ink">{fmtUsd(r.price)}</td>
-                  <td className="t-num text-right">{r.basis === null ? DASH : `${r.basis.toFixed(3)}%`}</td>
-                  <td className={cn("t-num text-right", (r.fundingRate ?? 0) > 0 ? "text-emerald-600" : (r.fundingRate ?? 0) < 0 ? "text-orange-500" : "")}>
+                  <td className="t-num text-right">
+                    {r.basis === null ? DASH : `${r.basis.toFixed(3)}%`}
+                  </td>
+                  <td
+                    className={cn(
+                      "t-num text-right",
+                      (r.fundingRate ?? 0) > 0
+                        ? "text-emerald-400"
+                        : (r.fundingRate ?? 0) < 0
+                          ? "text-orange-400"
+                          : "",
+                    )}
+                  >
                     {r.fundingRate === null ? DASH : `${r.fundingRate.toFixed(4)}%`}
                   </td>
-                  <td className="t-num text-right">{fmtCompactUsd(r.openInterest)}</td>
-                  <td className="t-num text-right text-muted">{ago(r.lastTradedAt)}</td>
+                  <td className="t-num text-right">{compactUsd(r.openInterest)}</td>
+                  <td className="t-num text-right whitespace-nowrap text-muted">{ago(r.lastTradedAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -154,14 +239,23 @@ export function PerpsPanel({ perps }: { perps: CgPerpSummary | null }) {
       )}
       {perps && perps.venues > perps.rows.length && (
         <p className="mt-3 text-[12px] text-muted">
-          Top {perps.rows.length} of {perps.venues} venues by open interest. Weighted funding and basis are our aggregate of CoinGecko fields.
+          Top {perps.rows.length} of {perps.venues} venues by open interest. Weighted funding and
+          basis are our aggregate of CoinGecko fields.
         </p>
       )}
     </ScreenPanel>
   );
 }
 
-export function PoolsPanel({ pools, symbol, mint }: { pools: CgPool[] | null; symbol: string; mint: string }) {
+export function PoolsPanel({
+  pools,
+  symbol,
+  mint,
+}: {
+  pools: CgPool[] | null;
+  symbol: string;
+  mint: string;
+}) {
   return (
     <ScreenPanel title={`Solana pools · ${symbol}`} aside={<CoinGeckoAttribution />}>
       {!pools || pools.length === 0 ? (
@@ -180,7 +274,10 @@ export function PoolsPanel({ pools, symbol, mint }: { pools: CgPool[] | null; sy
             </thead>
             <tbody>
               {pools.map((p) => (
-                <tr key={p.address} className="border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6">
+                <tr
+                  key={p.address}
+                  className="border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6"
+                >
                   <td className="max-w-[220px]">
                     <a
                       href={`https://www.geckoterminal.com/solana/pools/${p.address}`}
@@ -195,11 +292,17 @@ export function PoolsPanel({ pools, symbol, mint }: { pools: CgPool[] | null; sy
                       {p.baseMint !== mint && " · stock is the quote"}
                     </div>
                   </td>
-                  <td className="t-num text-right text-ink">{p.baseMint === mint ? fmtUsd(p.priceUsd) : DASH}</td>
-                  <td className="t-num text-right">{fmtCompactUsd(p.reserveUsd)}</td>
-                  <td className="t-num text-right">{fmtCompactUsd(p.volume24h)}</td>
+                  <td className="t-num text-right text-ink">
+                    {p.baseMint === mint ? fmtUsd(p.priceUsd) : DASH}
+                  </td>
+                  <td className="t-num text-right">{compactUsd(p.reserveUsd)}</td>
+                  <td className="t-num text-right">{compactUsd(p.volume24h)}</td>
                   <td className="text-right">
-                    {p.baseMint === mint ? <Change pct={p.change24h} /> : <span className="text-muted">{DASH}</span>}
+                    {p.baseMint === mint ? (
+                      <Change pct={p.change24h} />
+                    ) : (
+                      <span className="text-muted">{DASH}</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -231,12 +334,20 @@ export function IssuersPanel({ d }: { d: CgAssetBundle }) {
             </thead>
             <tbody>
               {tokens.slice(0, 12).map((t) => (
-                <tr key={t.coinId} className={cn("border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6", t.collateral && "bg-lilac-3")}>
+                <tr
+                  key={t.coinId}
+                  className={cn(
+                    "border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6",
+                    t.collateral && "bg-lilac-3",
+                  )}
+                >
                   <td>
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-ink">{t.symbol}</span>
                       {t.collateral && (
-                        <span className="rounded-pill border border-primary/25 px-2 py-0.5 text-[10px] font-medium text-primary">Loan collateral</span>
+                        <span className="rounded-pill border border-primary/25 px-2 py-0.5 text-[10px] font-medium text-primary">
+                          Loan collateral
+                        </span>
                       )}
                     </div>
                     <div className="truncate text-[11px] text-muted">{t.name}</div>
@@ -245,14 +356,19 @@ export function IssuersPanel({ d }: { d: CgAssetBundle }) {
                   <td className="text-[12px] text-muted">{t.chains.length}</td>
                   <td className="t-num text-[12px]">
                     {t.solanaMint ? (
-                      <a href={`https://solscan.io/token/${t.solanaMint}`} target="_blank" rel="noreferrer" className="hover:text-primary">
+                      <a
+                        href={`https://solscan.io/token/${t.solanaMint}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-primary"
+                      >
                         {short(t.solanaMint)}
                       </a>
                     ) : (
                       DASH
                     )}
                   </td>
-                  <td className="t-num text-right">{fmtCompactUsd(t.perpsOpenInterest)}</td>
+                  <td className="t-num text-right">{compactUsd(t.perpsOpenInterest)}</td>
                 </tr>
               ))}
             </tbody>
@@ -263,7 +379,15 @@ export function IssuersPanel({ d }: { d: CgAssetBundle }) {
   );
 }
 
-export function FactsPanel({ facts, holders, mint }: { facts: CgTokenFacts | null; holders: CgHolder[] | null; mint: string }) {
+export function FactsPanel({
+  facts,
+  holders,
+  mint,
+}: {
+  facts: CgTokenFacts | null;
+  holders: CgHolder[] | null;
+  mint: string;
+}) {
   const authority = (v: string | null) => (v === null ? DASH : v === "no" ? "Revoked" : "Active");
   return (
     <ScreenPanel title="Token facts" aside={<CoinGeckoAttribution />}>
@@ -272,13 +396,20 @@ export function FactsPanel({ facts, holders, mint }: { facts: CgTokenFacts | nul
       ) : (
         <div className="flex flex-col gap-5" data-testid="token-facts">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] md:grid-cols-3">
-            <Fact label="GT score">{facts.gtScore === null ? DASH : `${facts.gtScore.toFixed(0)} / 100`}</Fact>
+            <Fact label="GT score">
+              {facts.gtScore === null ? DASH : `${facts.gtScore.toFixed(0)} / 100`}
+            </Fact>
             <Fact label="Holders">{fmtNum(facts.holders, 0)}</Fact>
             <Fact label="Decimals">{facts.decimals ?? DASH}</Fact>
             <Fact label="Mint authority">{authority(facts.mintAuthority)}</Fact>
             <Fact label="Freeze authority">{authority(facts.freezeAuthority)}</Fact>
             <Fact label="Mint">
-              <a href={`https://solscan.io/token/${mint}`} target="_blank" rel="noreferrer" className="t-num hover:text-primary">
+              <a
+                href={`https://solscan.io/token/${mint}`}
+                target="_blank"
+                rel="noreferrer"
+                className="t-num hover:text-primary"
+              >
                 {short(mint)}
               </a>
             </Fact>
@@ -308,22 +439,34 @@ export function FactsPanel({ facts, holders, mint }: { facts: CgTokenFacts | nul
           {holders && holders.length > 0 && (
             <div>
               <div className="mb-1 text-[12px] text-muted">Largest holders</div>
-              <ul className="flex flex-col divide-y divide-line-2 text-[13px]" data-testid="top-holders">
+              <ul
+                className="flex flex-col divide-y divide-line-2 text-[13px]"
+                data-testid="top-holders"
+              >
                 {holders.slice(0, 6).map((h) => (
                   <li key={h.address} className="flex items-center justify-between gap-3 py-1.5">
-                    <a href={`https://solscan.io/account/${h.address}`} target="_blank" rel="noreferrer" className="t-num truncate text-body hover:text-primary">
+                    <a
+                      href={`https://solscan.io/account/${h.address}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="t-num truncate text-body hover:text-primary"
+                    >
                       #{h.rank} {h.label ?? short(h.address)}
                     </a>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="t-num text-muted">{fmtCompactUsd(h.valueUsd)}</span>
-                      <span className="t-num w-14 text-right text-ink">{h.pct === null ? DASH : `${h.pct.toFixed(1)}%`}</span>
+                      <span className="t-num text-muted">{compactUsd(h.valueUsd)}</span>
+                      <span className="t-num w-14 text-right text-ink">
+                        {h.pct === null ? DASH : `${h.pct.toFixed(1)}%`}
+                      </span>
                     </span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-          {facts.description && <p className="line-clamp-3 text-[12px] leading-5 text-muted">{facts.description}</p>}
+          {facts.description && (
+            <p className="line-clamp-3 text-[12px] leading-5 text-muted">{facts.description}</p>
+          )}
         </div>
       )}
     </ScreenPanel>
@@ -340,36 +483,77 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export function TreasuryPanel({ t, shadow }: { t: CgTreasury; shadow?: number | null }) {
-  const coin = t.coin === "bitcoin" ? "BTC" : t.coin === "solana" ? "SOL" : t.coin === "ethereum" ? "ETH" : t.coin;
+  const coin =
+    t.coin === "bitcoin"
+      ? "BTC"
+      : t.coin === "solana"
+        ? "SOL"
+        : t.coin === "ethereum"
+          ? "ETH"
+          : t.coin;
   const src = `CoinGecko /public_treasury/${t.entity} + /simple/price?ids=${t.coin}`;
   return (
     <ScreenPanel title={`Treasury · ${t.name}`} aside={<CoinGeckoAttribution />}>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="treasury">
-        <Kpi label={`${coin} held`} provenance={{ label: `${coin} held`, formula: "Holdings reported for the entity", inputs: [{ name: "Amount", value: fmtNum(t.amount, 0) }], sources: [src] }}>
+        <Kpi
+          label={`${coin} held`}
+          provenance={{
+            label: `${coin} held`,
+            formula: "Holdings reported for the entity",
+            inputs: [{ name: "Amount", value: fmtNum(t.amount, 0) }],
+            sources: [src],
+          }}
+        >
           {fmtNum(t.amount, 0)}
         </Kpi>
-        <Kpi label={`${coin} per share`} provenance={{ label: "Amount per share", formula: "Holdings / shares outstanding (CoinGecko amount_per_share)", inputs: [{ name: "Per share", value: t.perShare === null ? DASH : t.perShare.toPrecision(4) }], sources: [src] }}>
+        <Kpi
+          label={`${coin} per share`}
+          provenance={{
+            label: "Amount per share",
+            formula: "Holdings / shares outstanding (CoinGecko amount_per_share)",
+            inputs: [
+              { name: "Per share", value: t.perShare === null ? DASH : t.perShare.toPrecision(4) },
+            ],
+            sources: [src],
+          }}
+        >
           {t.perShare === null ? DASH : t.perShare.toPrecision(4)}
         </Kpi>
         <Kpi
           label="Asset value / share"
           sub={t.coinPrice ? `${coin} ${fmtUsd(t.coinPrice, 0)}` : undefined}
-          provenance={{ label: "Asset value per share", formula: "Treasury value / shares (CoinGecko total_asset_value_per_share_usd)", inputs: [{ name: "Value per share", value: fmtUsd(t.navPerShare) }, { name: "Coin price", value: fmtUsd(t.coinPrice) }], sources: [src] }}
+          provenance={{
+            label: "Asset value per share",
+            formula: "Treasury value / shares (CoinGecko total_asset_value_per_share_usd)",
+            inputs: [
+              { name: "Value per share", value: fmtUsd(t.navPerShare) },
+              { name: "Coin price", value: fmtUsd(t.coinPrice) },
+            ],
+            sources: [src],
+          }}
         >
           {fmtUsd(t.navPerShare)}
         </Kpi>
         <Kpi
           label="mNAV"
-          sub={shadow && t.navPerShare ? `shadow / NAV ${(shadow / t.navPerShare).toFixed(2)}×` : undefined}
-          provenance={{ label: "mNAV", formula: "Market cap / treasury value (CoinGecko m_nav)", inputs: [{ name: "mNAV", value: t.mNav === null ? DASH : t.mNav.toFixed(2) }], sources: [src] }}
+          sub={
+            shadow && t.navPerShare
+              ? `shadow / NAV ${(shadow / t.navPerShare).toFixed(2)}×`
+              : undefined
+          }
+          provenance={{
+            label: "mNAV",
+            formula: "Market cap / treasury value (CoinGecko m_nav)",
+            inputs: [{ name: "mNAV", value: t.mNav === null ? DASH : t.mNav.toFixed(2) }],
+            sources: [src],
+          }}
         >
           {t.mNav === null ? DASH : `${t.mNav.toFixed(2)}×`}
         </Kpi>
       </div>
       <p className="mt-3 text-[12px] leading-5 text-muted">
-        Over a weekend the stock is shut but {coin} trades. The treasury model moves the shadow price with the coin leg: holdings per share × live
-        {" "}
-        {coin} price × mNAV.
+        Over a weekend the stock is shut but {coin} trades. The treasury model moves the shadow
+        price with the coin leg: holdings per share × live {coin} price × mNAV.
       </p>
     </ScreenPanel>
   );
@@ -382,10 +566,22 @@ export function NewsPanel({ news }: { news: CgAssetBundle["news"] }) {
       <ul className="flex flex-col divide-y divide-line-2" data-testid="news">
         {news.map((n) => (
           <li key={n.url} className="py-2.5 first:pt-0 last:pb-0">
-            <a href={n.url} target="_blank" rel="noreferrer" className="group flex flex-col gap-0.5">
-              <span className="text-[13px] leading-5 text-ink group-hover:text-primary">{n.title}</span>
+            <a
+              href={n.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex flex-col gap-0.5"
+            >
+              <span className="text-[13px] leading-5 text-ink group-hover:text-primary">
+                {n.title}
+              </span>
               <span className="text-[11px] text-muted">
-                {n.source ?? "CoinGecko"} · {new Date(n.postedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                {n.source ?? "CoinGecko"} ·{" "}
+                {new Date(n.postedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
               </span>
             </a>
           </li>

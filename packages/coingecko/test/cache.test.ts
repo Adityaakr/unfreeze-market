@@ -51,7 +51,9 @@ describe("TtlCache", () => {
 
   it("throws on a cold failure and does not cache it", async () => {
     const c = new TtlCache();
-    await expect(c.get("k", 100, async () => Promise.reject(new Error("boom")))).rejects.toThrow("boom");
+    await expect(c.get("k", 100, async () => Promise.reject(new Error("boom")))).rejects.toThrow(
+      "boom",
+    );
     expect(c.size).toBe(0);
   });
 
@@ -77,7 +79,10 @@ describe("TtlCache", () => {
 
 describe("sanitizeSample", () => {
   it("cuts arrays and long strings and marks what was dropped", () => {
-    const out = sanitizeSample({ a: [1, 2, 3, 4], s: "x".repeat(300) }, { maxItems: 2, maxString: 10 }) as {
+    const out = sanitizeSample(
+      { a: [1, 2, 3, 4], s: "x".repeat(300) },
+      { maxItems: 2, maxString: 10 },
+    ) as {
       a: unknown[];
       s: string;
     };
@@ -86,7 +91,10 @@ describe("sanitizeSample", () => {
   });
 
   it("removes credential-looking fields", () => {
-    const out = sanitizeSample({ api_key: "k", x_cg_pro_api_key: "k", price: 1 }) as Record<string, unknown>;
+    const out = sanitizeSample({ api_key: "k", x_cg_pro_api_key: "k", price: 1 }) as Record<
+      string,
+      unknown
+    >;
     expect(out).toEqual({ price: 1 });
   });
 

@@ -19,7 +19,11 @@ const etFmt = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 });
-const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", day: "numeric" });
+const dayFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+  day: "numeric",
+});
 
 /**
  * Pool price (CoinGecko onchain OHLCV, 15-minute candles) and the aggregate tokenized price
@@ -45,7 +49,9 @@ export function WeekendChart({
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => e && setW(Math.max(320, Math.round(e.contentRect.width))));
+    const ro = new ResizeObserver(
+      ([e]) => e && setW(Math.max(320, Math.round(e.contentRect.width))),
+    );
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -71,9 +77,16 @@ export function WeekendChart({
     const y1 = hi + padY;
     const sx = (t: number) => PAD.l + ((t - x0) / (x1 - x0 || 1)) * (W - PAD.l - PAD.r);
     const sy = (p: number) => PAD.t + (1 - (p - y0) / (y1 - y0 || 1)) * (H - PAD.t - PAD.b);
-    const line = candles.map((c, i) => `${i ? "L" : "M"}${sx(c.t).toFixed(1)},${sy(c.c).toFixed(1)}`).join("");
-    const area = candles.length > 1 ? `${line}L${sx(candles.at(-1)!.t).toFixed(1)},${H - PAD.b}L${sx(candles[0]!.t).toFixed(1)},${H - PAD.b}Z` : "";
-    const aggLine = agg.map(([t, p], i) => `${i ? "L" : "M"}${sx(t).toFixed(1)},${sy(p).toFixed(1)}`).join("");
+    const line = candles
+      .map((c, i) => `${i ? "L" : "M"}${sx(c.t).toFixed(1)},${sy(c.c).toFixed(1)}`)
+      .join("");
+    const area =
+      candles.length > 1
+        ? `${line}L${sx(candles.at(-1)!.t).toFixed(1)},${H - PAD.b}L${sx(candles[0]!.t).toFixed(1)},${H - PAD.b}Z`
+        : "";
+    const aggLine = agg
+      .map(([t, p], i) => `${i ? "L" : "M"}${sx(t).toFixed(1)},${sy(p).toFixed(1)}`)
+      .join("");
     const bands = chart.freezes
       .filter((f) => f.t2 > x0 && f.start < x1)
       .map((f) => ({
@@ -92,10 +105,20 @@ export function WeekendChart({
     return { candles, agg, sx, sy, line, area, aggLine, bands, oracleSeg, ticks, days, x0, x1 };
   }, [chart, range, oracle, W]);
 
-  if (!view) return <p className="py-10 text-center text-[13px] text-muted">No candles from CoinGecko for this token yet.</p>;
+  if (!view)
+    return (
+      <p className="py-10 text-center text-[13px] text-muted">
+        No candles from CoinGecko for this token yet.
+      </p>
+    );
 
   const hc = hover !== null ? view.candles[hover] : null;
-  const hAgg = hc ? view.agg.reduce<[number, number] | null>((best, p) => (!best || Math.abs(p[0] - hc.t) < Math.abs(best[0] - hc.t) ? p : best), null) : null;
+  const hAgg = hc
+    ? view.agg.reduce<[number, number] | null>(
+        (best, p) => (!best || Math.abs(p[0] - hc.t) < Math.abs(best[0] - hc.t) ? p : best),
+        null,
+      )
+    : null;
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const r = svgRef.current?.getBoundingClientRect();
@@ -114,14 +137,17 @@ export function WeekendChart({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-[12px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-4 rounded bg-primary" /> {chart.pool?.name ?? symbol} pool, 15 min
+            <span className="h-0.5 w-4 rounded bg-primary" /> {chart.pool?.name ?? symbol} pool, 15
+            min
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0 w-4 border-t-2 border-dashed border-sky" /> Tokenized aggregate, hourly
+            <span className="h-0 w-4 border-t-2 border-dashed border-sky" /> Tokenized aggregate,
+            hourly
           </span>
           {view.oracleSeg && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0 w-4 border-t-2 border-dotted border-ink" /> Lending oracle (frozen)
+              <span className="h-0 w-4 border-t-2 border-dotted border-ink" /> Lending oracle
+              (frozen)
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
@@ -166,12 +192,31 @@ export function WeekendChart({
           </defs>
           {view.bands.map(({ frozen, between, f }) => (
             <g key={f.start}>
-              <rect x={frozen[0]} y={PAD.t - 18} width={Math.max(0, frozen[1] - frozen[0])} height={H - PAD.b - PAD.t + 18} fill="var(--color-primary)" opacity="0.07" />
+              <rect
+                x={frozen[0]}
+                y={PAD.t - 18}
+                width={Math.max(0, frozen[1] - frozen[0])}
+                height={H - PAD.b - PAD.t + 18}
+                fill="var(--color-primary)"
+                opacity="0.07"
+              />
               {between && (
-                <rect x={between[0]} y={PAD.t - 18} width={Math.max(0, between[1] - between[0])} height={H - PAD.b - PAD.t + 18} fill="var(--color-sky)" opacity="0.05" />
+                <rect
+                  x={between[0]}
+                  y={PAD.t - 18}
+                  width={Math.max(0, between[1] - between[0])}
+                  height={H - PAD.b - PAD.t + 18}
+                  fill="var(--color-sky)"
+                  opacity="0.05"
+                />
               )}
               {frozen[1] - frozen[0] > 90 && (
-                <text x={frozen[0] + 8} y={PAD.t - 6} className="fill-primary text-[11px]" style={{ fontSize: 11 }}>
+                <text
+                  x={frozen[0] + 8}
+                  y={PAD.t - 6}
+                  className="fill-primary text-[11px]"
+                  style={{ fontSize: 11 }}
+                >
                   Oracle frozen
                 </text>
               )}
@@ -179,39 +224,108 @@ export function WeekendChart({
           ))}
           {view.ticks.map((p) => (
             <g key={p}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={view.sy(p)} y2={view.sy(p)} stroke="var(--color-line-2)" strokeDasharray="2 4" />
-              <text x={W - PAD.r + 8} y={view.sy(p) + 4} className="fill-muted" style={{ fontSize: 11, fontFamily: "var(--font-mono)" }}>
+              <line
+                x1={PAD.l}
+                x2={W - PAD.r}
+                y1={view.sy(p)}
+                y2={view.sy(p)}
+                stroke="var(--color-line-2)"
+                strokeDasharray="2 4"
+              />
+              <text
+                x={W - PAD.r + 8}
+                y={view.sy(p) + 4}
+                className="fill-muted"
+                style={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
+              >
                 {p >= 1000 ? p.toFixed(0) : p.toFixed(2)}
               </text>
             </g>
           ))}
           {view.days.map((t) => (
-            <text key={t} x={view.sx(t)} y={H - 8} textAnchor="middle" className="fill-muted" style={{ fontSize: 11 }}>
+            <text
+              key={t}
+              x={view.sx(t)}
+              y={H - 8}
+              textAnchor="middle"
+              className="fill-muted"
+              style={{ fontSize: 11 }}
+            >
               {dayFmt.format(new Date(t * 1000))}
             </text>
           ))}
           {view.area && <path d={view.area} fill="url(#wc-fill)" />}
-          {view.aggLine && <path d={view.aggLine} fill="none" stroke="var(--color-sky)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />}
-          <path d={view.line} fill="none" stroke="var(--color-primary)" strokeWidth="1.8" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {view.aggLine && (
+            <path
+              d={view.aggLine}
+              fill="none"
+              stroke="var(--color-sky)"
+              strokeWidth="1.5"
+              strokeDasharray="5 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          <path
+            d={view.line}
+            fill="none"
+            stroke="var(--color-primary)"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
           {view.oracleSeg && (
             <g>
-              <line x1={view.oracleSeg.x1} x2={view.oracleSeg.x2} y1={view.oracleSeg.y} y2={view.oracleSeg.y} stroke="var(--color-ink)" strokeWidth="1.5" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-              <text x={view.oracleSeg.x2 - 6} y={view.oracleSeg.y + 16} textAnchor="end" style={{ fontSize: 11, paintOrder: "stroke" }} stroke="white" strokeWidth={3} className="fill-ink">
+              <line
+                x1={view.oracleSeg.x1}
+                x2={view.oracleSeg.x2}
+                y1={view.oracleSeg.y}
+                y2={view.oracleSeg.y}
+                stroke="var(--color-ink)"
+                strokeWidth="1.5"
+                strokeDasharray="2 3"
+                vectorEffect="non-scaling-stroke"
+              />
+              <text
+                x={view.oracleSeg.x2 - 6}
+                y={view.oracleSeg.y + 16}
+                textAnchor="end"
+                style={{ fontSize: 11, paintOrder: "stroke" }}
+                stroke="var(--color-surface)"
+                strokeWidth={3}
+                className="fill-ink"
+              >
                 oracle {fmtUsd(oracle)}
               </text>
             </g>
           )}
           {hc && (
             <g>
-              <line x1={view.sx(hc.t)} x2={view.sx(hc.t)} y1={PAD.t - 18} y2={H - PAD.b} stroke="var(--color-ink)" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
-              <circle cx={view.sx(hc.t)} cy={view.sy(hc.c)} r="4" fill="var(--color-primary)" stroke="white" strokeWidth="2" />
+              <line
+                x1={view.sx(hc.t)}
+                x2={view.sx(hc.t)}
+                y1={PAD.t - 18}
+                y2={H - PAD.b}
+                stroke="var(--color-ink)"
+                strokeOpacity="0.25"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx={view.sx(hc.t)}
+                cy={view.sy(hc.c)}
+                r="4"
+                fill="var(--color-primary)"
+                stroke="var(--color-surface)"
+                strokeWidth="2"
+              />
             </g>
           )}
         </svg>
         {hc && (
           <div
             className="pointer-events-none absolute top-2 rounded-[10px] border border-line bg-white/95 px-3 py-2 text-[12px] shadow-panel backdrop-blur"
-            style={{ left: `clamp(8px, calc(${(view.sx(hc.t) / W) * 100}% + 12px), calc(100% - 200px))` }}
+            style={{
+              left: `clamp(8px, calc(${(view.sx(hc.t) / W) * 100}% + 12px), calc(100% - 200px))`,
+            }}
           >
             <div className="text-muted">{etFmt.format(new Date(hc.t * 1000))} ET</div>
             <div className="t-num text-ink">Pool {fmtUsd(hc.c)}</div>

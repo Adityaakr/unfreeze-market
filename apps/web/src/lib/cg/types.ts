@@ -72,7 +72,13 @@ export interface CgCategory {
 export interface CgMarketContext {
   fetchedAt: string;
   enabled: boolean;
-  coins: { id: string; symbol: string; price: number | null; change24h: number | null; image: string | null }[];
+  coins: {
+    id: string;
+    symbol: string;
+    price: number | null;
+    change24h: number | null;
+    image: string | null;
+  }[];
   global: { marketCap: number | null; change24h: number | null; volume24h: number | null } | null;
   categories: CgCategory[];
   trendingCategories: { name: string; change24h: number | null }[];

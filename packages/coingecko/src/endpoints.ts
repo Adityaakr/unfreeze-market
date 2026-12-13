@@ -41,7 +41,10 @@ export class CoinGecko {
     this.http = new CoinGeckoHttp(opts);
   }
 
-  static fromEnv(env: Record<string, string | undefined> = process.env, opts: Partial<CoinGeckoClientOptions> = {}): CoinGecko {
+  static fromEnv(
+    env: Record<string, string | undefined> = process.env,
+    opts: Partial<CoinGeckoClientOptions> = {},
+  ): CoinGecko {
     const apiKey = env.COINGECKO_API_KEY;
     if (!apiKey) throw new Error("COINGECKO_API_KEY is not set");
     return new CoinGecko({ apiKey, ...opts });
@@ -52,7 +55,10 @@ export class CoinGecko {
     return this.http.get("/rwas/list");
   }
 
-  rwa(id: string, opts: { tokens?: boolean; tokenizedMarketData?: boolean; perpsMarketData?: boolean } = {}): Promise<RwaDetail> {
+  rwa(
+    id: string,
+    opts: { tokens?: boolean; tokenizedMarketData?: boolean; perpsMarketData?: boolean } = {},
+  ): Promise<RwaDetail> {
     return this.http.get(`/rwas/${enc(id)}`, {
       tokens: opts.tokens ?? true,
       tokenized_market_data: opts.tokenizedMarketData ?? true,
@@ -61,7 +67,15 @@ export class CoinGecko {
   }
 
   /** Market data for many RWAs at once (up to 250 ids), optionally with a 7-day sparkline. */
-  rwasMarkets(opts: { ids?: string[]; assetType?: "stock" | "etf" | "commodity"; sparkline?: boolean; priceChangePercentage?: string[]; perPage?: number } = {}): Promise<RwaMarket[]> {
+  rwasMarkets(
+    opts: {
+      ids?: string[];
+      assetType?: "stock" | "etf" | "commodity";
+      sparkline?: boolean;
+      priceChangePercentage?: string[];
+      perPage?: number;
+    } = {},
+  ): Promise<RwaMarket[]> {
     return this.http.get("/rwas/markets", {
       ids: opts.ids,
       asset_type: opts.assetType,
@@ -71,12 +85,21 @@ export class CoinGecko {
     });
   }
 
-  rwaTickers(id: string, opts: { depth?: boolean; page?: number } = {}): Promise<RwaTickersResponse> {
-    return this.http.get(`/rwas/${enc(id)}/tickers`, { depth: opts.depth ?? true, page: opts.page });
+  rwaTickers(
+    id: string,
+    opts: { depth?: boolean; page?: number } = {},
+  ): Promise<RwaTickersResponse> {
+    return this.http.get(`/rwas/${enc(id)}/tickers`, {
+      depth: opts.depth ?? true,
+      page: opts.page,
+    });
   }
 
   /** Aggregate tokenized price, market cap and volume across every wrapper of the stock. */
-  rwaMarketChart(id: string, opts: { vsCurrency?: string; days: number | "max"; interval?: string }): Promise<RwaMarketChartResponse> {
+  rwaMarketChart(
+    id: string,
+    opts: { vsCurrency?: string; days: number | "max"; interval?: string },
+  ): Promise<RwaMarketChartResponse> {
     return this.http.get(`/rwas/${enc(id)}/market_chart`, {
       vs_currency: opts.vsCurrency ?? "usd",
       days: opts.days,
@@ -85,7 +108,10 @@ export class CoinGecko {
   }
 
   // ---- Derivatives (equity perps) ----
-  derivatives(opts: { rwaIds: string[]; contractType?: "perpetual" | "futures" }): Promise<DerivativeTicker[]> {
+  derivatives(opts: {
+    rwaIds: string[];
+    contractType?: "perpetual" | "futures";
+  }): Promise<DerivativeTicker[]> {
     return this.http.get("/derivatives", {
       rwa_ids: opts.rwaIds,
       contract_type: opts.contractType ?? "perpetual",
@@ -93,7 +119,11 @@ export class CoinGecko {
   }
 
   // ---- Onchain (GeckoTerminal) ----
-  tokenPools(network: string, mint: string, opts: { page?: number; sort?: string } = {}): Promise<OnchainPoolsResponse> {
+  tokenPools(
+    network: string,
+    mint: string,
+    opts: { page?: number; sort?: string } = {},
+  ): Promise<OnchainPoolsResponse> {
     return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(mint)}/pools`, {
       page: opts.page,
       sort: opts.sort,
@@ -103,25 +133,40 @@ export class CoinGecko {
   /** Up to 30 pools per call. */
   poolsMulti(network: string, pools: string[]): Promise<OnchainPoolsResponse> {
     if (pools.length === 0) return Promise.resolve({ data: [] });
-    return this.http.get(`/onchain/networks/${enc(network)}/pools/multi/${pools.map(enc).join(",")}`);
+    return this.http.get(
+      `/onchain/networks/${enc(network)}/pools/multi/${pools.map(enc).join(",")}`,
+    );
   }
 
   poolOhlcv(
     network: string,
     pool: string,
     timeframe: OhlcvTimeframe,
-    opts: { aggregate?: number; beforeTimestamp?: number; limit?: number; currency?: "usd" | "token"; token?: "base" | "quote" | string } = {},
+    opts: {
+      aggregate?: number;
+      beforeTimestamp?: number;
+      limit?: number;
+      currency?: "usd" | "token";
+      token?: "base" | "quote" | string;
+    } = {},
   ): Promise<OnchainOhlcvResponse> {
-    return this.http.get(`/onchain/networks/${enc(network)}/pools/${enc(pool)}/ohlcv/${timeframe}`, {
-      aggregate: opts.aggregate,
-      before_timestamp: opts.beforeTimestamp,
-      limit: opts.limit,
-      currency: opts.currency,
-      token: opts.token,
-    });
+    return this.http.get(
+      `/onchain/networks/${enc(network)}/pools/${enc(pool)}/ohlcv/${timeframe}`,
+      {
+        aggregate: opts.aggregate,
+        before_timestamp: opts.beforeTimestamp,
+        limit: opts.limit,
+        currency: opts.currency,
+        token: opts.token,
+      },
+    );
   }
 
-  poolTrades(network: string, pool: string, opts: { minVolumeUsd?: number } = {}): Promise<OnchainTradesResponse> {
+  poolTrades(
+    network: string,
+    pool: string,
+    opts: { minVolumeUsd?: number } = {},
+  ): Promise<OnchainTradesResponse> {
     return this.http.get(`/onchain/networks/${enc(network)}/pools/${enc(pool)}/trades`, {
       trade_volume_in_usd_greater_than: opts.minVolumeUsd,
     });
@@ -141,14 +186,22 @@ export class CoinGecko {
   }
 
   /** Recent trades across a token's pools (last 24h, up to 300). */
-  tokenTrades(network: string, address: string, opts: { minVolumeUsd?: number } = {}): Promise<OnchainTradesResponse> {
+  tokenTrades(
+    network: string,
+    address: string,
+    opts: { minVolumeUsd?: number } = {},
+  ): Promise<OnchainTradesResponse> {
     return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}/trades`, {
       trade_volume_in_usd_greater_than: opts.minVolumeUsd,
     });
   }
 
   /** Token market data; with includeTopPools the top pools come back in `included`. */
-  onchainToken(network: string, address: string, opts: { includeTopPools?: boolean } = {}): Promise<OnchainTokenResponse> {
+  onchainToken(
+    network: string,
+    address: string,
+    opts: { includeTopPools?: boolean } = {},
+  ): Promise<OnchainTokenResponse> {
     return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}`, {
       include: opts.includeTopPools ? "top_pools" : undefined,
     });
@@ -162,11 +215,17 @@ export class CoinGecko {
   /** Up to 30 token addresses per call: names, logos and prices in one request. */
   onchainTokensMulti(network: string, addresses: string[]): Promise<OnchainTokensMultiResponse> {
     if (addresses.length === 0) return Promise.resolve({ data: [] });
-    return this.http.get(`/onchain/networks/${enc(network)}/tokens/multi/${addresses.map(enc).join(",")}`);
+    return this.http.get(
+      `/onchain/networks/${enc(network)}/tokens/multi/${addresses.map(enc).join(",")}`,
+    );
   }
 
   /** Largest holders of a token (Analyst plan). */
-  tokenTopHolders(network: string, address: string, opts: { holders?: number } = {}): Promise<OnchainTopHolders> {
+  tokenTopHolders(
+    network: string,
+    address: string,
+    opts: { holders?: number } = {},
+  ): Promise<OnchainTopHolders> {
     return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}/top_holders`, {
       holders: opts.holders,
     });
@@ -174,13 +233,16 @@ export class CoinGecko {
 
   /** Up to 100 token addresses per call. */
   onchainTokenPrice(network: string, addresses: string[]): Promise<OnchainTokenPriceResponse> {
-    return this.http.get(`/onchain/simple/networks/${enc(network)}/token_price/${addresses.map(enc).join(",")}`, {
-      include_market_cap: true,
-      include_24hr_vol: true,
-      include_24hr_price_change: true,
-      include_total_reserve_in_usd: true,
-      include_last_trade_timestamp: true,
-    });
+    return this.http.get(
+      `/onchain/simple/networks/${enc(network)}/token_price/${addresses.map(enc).join(",")}`,
+      {
+        include_market_cap: true,
+        include_24hr_vol: true,
+        include_24hr_price_change: true,
+        include_total_reserve_in_usd: true,
+        include_last_trade_timestamp: true,
+      },
+    );
   }
 
   // ---- Treasury companies ----
@@ -194,7 +256,10 @@ export class CoinGecko {
 
   // ---- Coins ----
   /** Price history between two unix-second timestamps. */
-  coinMarketChartRange(id: string, opts: { from: number; to: number; vsCurrency?: string }): Promise<MarketChartResponse> {
+  coinMarketChartRange(
+    id: string,
+    opts: { from: number; to: number; vsCurrency?: string },
+  ): Promise<MarketChartResponse> {
     return this.http.get(`/coins/${enc(id)}/market_chart/range`, {
       vs_currency: opts.vsCurrency ?? "usd",
       from: opts.from,
@@ -203,7 +268,10 @@ export class CoinGecko {
   }
 
   /** Price, market cap and volume history; days >= 2 gives hourly points, <= 1 gives 5-minute points. */
-  coinMarketChart(id: string, opts: { days: number | "max"; vsCurrency?: string; interval?: "daily" }): Promise<MarketChartResponse> {
+  coinMarketChart(
+    id: string,
+    opts: { days: number | "max"; vsCurrency?: string; interval?: "daily" },
+  ): Promise<MarketChartResponse> {
     return this.http.get(`/coins/${enc(id)}/market_chart`, {
       vs_currency: opts.vsCurrency ?? "usd",
       days: opts.days,
@@ -263,7 +331,11 @@ export class CoinGecko {
 
   /** News and guides, optionally for one coin (Analyst plan). */
   news(opts: { coinId?: string; perPage?: number; page?: number } = {}): Promise<NewsItem[]> {
-    return this.http.get("/news", { coin_id: opts.coinId, per_page: opts.perPage, page: opts.page });
+    return this.http.get("/news", {
+      coin_id: opts.coinId,
+      per_page: opts.perPage,
+      page: opts.page,
+    });
   }
 
   /** Plan, rate limit and monthly credit usage of the key. */

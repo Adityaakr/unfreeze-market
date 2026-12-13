@@ -332,7 +332,11 @@ export interface TrendingResponse {
       small?: string;
       large?: string;
       market_cap_rank?: number | null;
-      data?: { price?: number | null; price_change_percentage_24h?: Record<string, number> | null; [k: string]: unknown };
+      data?: {
+        price?: number | null;
+        price_change_percentage_24h?: Record<string, number> | null;
+        [k: string]: unknown;
+      };
       [k: string]: unknown;
     };
   }[];
@@ -341,7 +345,11 @@ export interface TrendingResponse {
     name: string;
     slug?: string;
     market_cap_1h_change?: number | null;
-    data?: { market_cap?: number | null; market_cap_change_percentage_24h?: Record<string, number> | null; [k: string]: unknown };
+    data?: {
+      market_cap?: number | null;
+      market_cap_change_percentage_24h?: Record<string, number> | null;
+      [k: string]: unknown;
+    };
     [k: string]: unknown;
   }[];
   [k: string]: unknown;
@@ -376,7 +384,12 @@ export interface OnchainTokenAttributes {
 
 /** /onchain/networks/{n}/tokens/{a} (optionally include=top_pools) and /tokens/multi/{a,b}. */
 export interface OnchainTokenResponse {
-  data: { id: string; type: "token"; attributes: OnchainTokenAttributes; relationships?: Record<string, unknown> };
+  data: {
+    id: string;
+    type: "token";
+    attributes: OnchainTokenAttributes;
+    relationships?: Record<string, unknown>;
+  };
   included?: OnchainPool[];
 }
 
@@ -421,7 +434,14 @@ export interface OnchainTopHolders {
     type: string;
     attributes: {
       last_updated_at?: string;
-      holders: { rank: number; address: string; label: string | null; amount: string; percentage: string; value: string | null }[];
+      holders: {
+        rank: number;
+        address: string;
+        label: string | null;
+        amount: string;
+        percentage: string;
+        value: string | null;
+      }[];
     };
   };
 }

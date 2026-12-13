@@ -1,7 +1,8 @@
 import { CoinGeckoAttribution } from "@/components/risk";
+import { compactUsd } from "@/lib/cg/format";
 import { cn } from "@/lib/cn";
 import { loadMarketContext } from "@/lib/cg/market";
-import { fmtCompactUsd, fmtUsd } from "@/lib/format";
+import { fmtUsd } from "@/lib/format";
 import { Change } from "./change";
 import { TokenLogo } from "./token-logo";
 
@@ -31,21 +32,29 @@ export async function MarketStrip({ className }: { className?: string }) {
           <div key={c.id} className="flex shrink-0 items-center gap-2">
             <TokenLogo src={c.image} symbol={c.symbol} size={18} />
             <span className="font-medium text-ink">{c.symbol}</span>
-            <span className="t-num text-body">{fmtUsd(c.price, c.price !== null && c.price < 10 ? 4 : 2)}</span>
+            <span className="t-num text-body">
+              {fmtUsd(c.price, c.price !== null && c.price < 10 ? 4 : 2)}
+            </span>
             <Change pct={c.change24h} className="text-[12px]" />
           </div>
         ))}
         {m.global && (
           <div className="flex shrink-0 items-center gap-2 border-l border-line-2 pl-6">
             <span className="text-muted">Crypto market</span>
-            <span className="t-num text-ink">{fmtCompactUsd(m.global.marketCap)}</span>
+            <span className="t-num text-ink">{compactUsd(m.global.marketCap)}</span>
             <Change pct={m.global.change24h} className="text-[12px]" />
           </div>
         )}
         {m.categories.map((c, i) => (
-          <div key={c.id} className={cn("flex shrink-0 items-center gap-2", i === 0 && "border-l border-line-2 pl-6")}>
+          <div
+            key={c.id}
+            className={cn(
+              "flex shrink-0 items-center gap-2",
+              i === 0 && "border-l border-line-2 pl-6",
+            )}
+          >
             <span className="text-muted">{SHORT[c.id] ?? c.name}</span>
-            <span className="t-num text-ink">{fmtCompactUsd(c.marketCap)}</span>
+            <span className="t-num text-ink">{compactUsd(c.marketCap)}</span>
             <Change pct={c.change24h} className="text-[12px]" />
           </div>
         ))}
@@ -53,7 +62,10 @@ export async function MarketStrip({ className }: { className?: string }) {
           <div className="flex shrink-0 items-center gap-2 border-l border-line-2 pl-6">
             <span className="text-muted">Trending</span>
             {m.trendingCategories.map((t) => (
-              <span key={t.name} className="rounded-pill bg-soft-2 px-2 py-0.5 text-[12px] text-ink">
+              <span
+                key={t.name}
+                className="rounded-pill bg-soft-2 px-2 py-0.5 text-[12px] text-ink"
+              >
                 {t.name}
               </span>
             ))}

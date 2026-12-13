@@ -10,5 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ symbol:
   const a = findAsset(symbol);
   if (!a) return NextResponse.json({ error: `unknown asset ${symbol}` }, { status: 404 });
   const data = await loadCgAsset(a);
-  return NextResponse.json(data, { headers: { "cache-control": "public, s-maxage=30, stale-while-revalidate=120" } });
+  return NextResponse.json(data, {
+    headers: { "cache-control": "public, s-maxage=30, stale-while-revalidate=120" },
+  });
 }

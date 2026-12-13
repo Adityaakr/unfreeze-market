@@ -35,8 +35,19 @@ describe("mapRwa", () => {
     asset_type: "stock",
     image: { small: "s.png", large: "l.png" },
     tokens: [
-      { id: "tesla-ondo", symbol: "tslaon", name: "Tesla (Ondo)", platforms: { ethereum: "0x1", solana: "Ke..ondo" }, issuer_details: { id: "ondo", name: "Ondo Finance" } },
-      { id: "tesla-b", symbol: "tslab", name: "Tesla (bStocks)", platforms: { "binance-smart-chain": "0x2" } },
+      {
+        id: "tesla-ondo",
+        symbol: "tslaon",
+        name: "Tesla (Ondo)",
+        platforms: { ethereum: "0x1", solana: "Ke..ondo" },
+        issuer_details: { id: "ondo", name: "Ondo Finance" },
+      },
+      {
+        id: "tesla-b",
+        symbol: "tslab",
+        name: "Tesla (bStocks)",
+        platforms: { "binance-smart-chain": "0x2" },
+      },
       {
         id: "tesla-xstock",
         symbol: "tslax",
@@ -61,7 +72,13 @@ describe("mapRwa", () => {
 
   it("puts the collateral wrapper first and keeps issuer and chains", () => {
     const s = mapRwa(rwa, TSLAX);
-    expect(s.tokens[0]).toMatchObject({ coinId: "tesla-xstock", symbol: "TSLAx", issuer: "xStocks", collateral: true, solanaMint: TSLAX });
+    expect(s.tokens[0]).toMatchObject({
+      coinId: "tesla-xstock",
+      symbol: "TSLAx",
+      issuer: "xStocks",
+      collateral: true,
+      solanaMint: TSLAX,
+    });
     expect(s.tokens[1]!.solanaMint).toBe("Ke..ondo");
     expect(s.tokens[2]!.solanaMint).toBeNull();
     expect(s.tokens[0]!.chains).toEqual(["solana", "ethereum"]);
@@ -69,12 +86,25 @@ describe("mapRwa", () => {
 
   it("reads the aggregate and perps market data", () => {
     const s = mapRwa(rwa, TSLAX);
-    expect(s).toMatchObject({ image: "l.png", price: 352.69, change7d: -13.7, perpsOpenInterest: 225505883.6, change30d: null });
+    expect(s).toMatchObject({
+      image: "l.png",
+      price: 352.69,
+      change7d: -13.7,
+      perpsOpenInterest: 225505883.6,
+      change30d: null,
+    });
   });
 });
 
 describe("summarizePerps", () => {
-  const row = (market: string, price: string, oi: number, funding: number, basis: number, extra: Partial<DerivativeTicker> = {}): DerivativeTicker => ({
+  const row = (
+    market: string,
+    price: string,
+    oi: number,
+    funding: number,
+    basis: number,
+    extra: Partial<DerivativeTicker> = {},
+  ): DerivativeTicker => ({
     market,
     symbol: "TSLAUSDT",
     index_id: "TSLA",
@@ -94,7 +124,11 @@ describe("summarizePerps", () => {
   });
 
   it("weights funding, basis and price by open interest and sorts by it", () => {
-    const s = summarizePerps([row("A", "350", 100, 0.01, -0.1), row("B", "354", 300, 0.03, 0.1), row("C", "1", 0, 9, 9)]);
+    const s = summarizePerps([
+      row("A", "350", 100, 0.01, -0.1),
+      row("B", "354", 300, 0.03, 0.1),
+      row("C", "1", 0, 9, 9),
+    ]);
     expect(s.rows.map((r) => r.venue)).toEqual(["B", "A", "C"]);
     expect(s.openInterest).toBe(400);
     expect(s.fundingRate).toBeCloseTo(0.025, 10);
@@ -104,7 +138,10 @@ describe("summarizePerps", () => {
   });
 
   it("drops dated futures and expired contracts", () => {
-    const s = summarizePerps([row("A", "350", 100, 0, 0, { contract_type: "futures" }), row("B", "350", 100, 0, 0, { expired_at: 1 })]);
+    const s = summarizePerps([
+      row("A", "350", 100, 0, 0, { contract_type: "futures" }),
+      row("B", "350", 100, 0, 0, { expired_at: 1 }),
+    ]);
     expect(s.venues).toBe(0);
     expect(s.fundingRate).toBeNull();
     expect(s.price).toBeNull();
@@ -136,7 +173,17 @@ describe("mapPools", () => {
   it("sorts by reserve and parses strings", () => {
     const out = mapPools([pool("small", "10"), pool("big", "1917033.1"), pool("none", null)]);
     expect(out.map((p) => p.address)).toEqual(["big", "small", "none"]);
-    expect(out[0]).toMatchObject({ dex: "raydium-clmm", priceUsd: 353.72, reserveUsd: 1917033.1, volume24h: 430370.79, change24h: 0.36, buys24h: 4487, sells24h: 4224, baseMint: TSLAX, quoteMint: USDC });
+    expect(out[0]).toMatchObject({
+      dex: "raydium-clmm",
+      priceUsd: 353.72,
+      reserveUsd: 1917033.1,
+      volume24h: 430370.79,
+      change24h: 0.36,
+      buys24h: 4487,
+      sells24h: 4224,
+      baseMint: TSLAX,
+      quoteMint: USDC,
+    });
     expect(out[2]!.reserveUsd).toBeNull();
   });
 });
@@ -186,11 +233,22 @@ describe("mapTrades", () => {
 
   it("takes the stock side's price and amount, newest first, without anomalies", () => {
     const out = mapTrades(
-      [trade("1", "2026-12-13T06:00:00Z", true), trade("2", "2026-12-13T06:05:00Z", false), trade("3", "2026-12-13T06:06:00Z", false, true)],
+      [
+        trade("1", "2026-12-13T06:00:00Z", true),
+        trade("2", "2026-12-13T06:05:00Z", false),
+        trade("3", "2026-12-13T06:06:00Z", false, true),
+      ],
       TSLAX,
     );
     expect(out.map((t) => t.id)).toEqual(["2", "1"]);
-    expect(out[0]).toMatchObject({ kind: "buy", priceUsd: 352, amount: 0.5, volumeUsd: 176, dex: "orca", tx: "tx2" });
+    expect(out[0]).toMatchObject({
+      kind: "buy",
+      priceUsd: 352,
+      amount: 0.5,
+      volumeUsd: 176,
+      dex: "orca",
+      tx: "tx2",
+    });
     expect(out[1]).toMatchObject({ kind: "sell", priceUsd: 352, amount: 0.5 });
   });
 });
@@ -209,7 +267,10 @@ describe("mapTokenInfo", () => {
           image: { large: "l.png" },
           gt_score: 79.2,
           gt_verified: true,
-          holders: { count: 71700, distribution_percentage: { top_10: "66.54", "11_20": "9.1", rest: "18.45" } },
+          holders: {
+            count: 71700,
+            distribution_percentage: { top_10: "66.54", "11_20": "9.1", rest: "18.45" },
+          },
           mint_authority: "yes",
           freeze_authority: "yes",
           description: '"Tokenized stocks."',
@@ -218,7 +279,14 @@ describe("mapTokenInfo", () => {
         },
       },
     });
-    expect(f).toMatchObject({ image: "l.png", gtScore: 79.2, holders: 71700, top10Share: 66.54, mintAuthority: "yes", description: "Tokenized stocks." });
+    expect(f).toMatchObject({
+      image: "l.png",
+      gtScore: 79.2,
+      holders: 71700,
+      top10Share: 66.54,
+      mintAuthority: "yes",
+      description: "Tokenized stocks.",
+    });
     expect(f.distribution).toEqual([
       { label: "Top 10", pct: 66.54 },
       { label: "11–20", pct: 9.1 },
@@ -236,7 +304,14 @@ describe("mapHolders", () => {
           type: "top_holder",
           attributes: {
             holders: [
-              { rank: 1, address: "A", label: null, amount: "1", percentage: "39.0", value: "3169" },
+              {
+                rank: 1,
+                address: "A",
+                label: null,
+                amount: "1",
+                percentage: "39.0",
+                value: "3169",
+              },
               { rank: 2, address: "B", label: "cex", amount: "1", percentage: "9.6", value: null },
             ],
           },
@@ -263,18 +338,41 @@ describe("mapTreasury", () => {
         m_nav: 0.82,
         total_asset_value_per_share_usd: 96.14,
         unrealized_pnl: -23e9,
-        holdings: [{ coin_id: "bitcoin", amount: 853000, amount_per_share: 0.001985, current_value_usd: 41e9, average_entry_value_usd: 75408 }],
+        holdings: [
+          {
+            coin_id: "bitcoin",
+            amount: 853000,
+            amount_per_share: 0.001985,
+            current_value_usd: 41e9,
+            average_entry_value_usd: 75408,
+          },
+        ],
       },
       "bitcoin",
       48433,
     );
-    expect(t).toMatchObject({ coin: "bitcoin", amount: 853000, perShare: 0.001985, mNav: 0.82, navPerShare: 96.14, coinPrice: 48433, avgEntry: 75408, unrealizedPnl: -23e9 });
+    expect(t).toMatchObject({
+      coin: "bitcoin",
+      amount: 853000,
+      perShare: 0.001985,
+      mNav: 0.82,
+      navPerShare: 96.14,
+      coinPrice: 48433,
+      avgEntry: 75408,
+      unrealizedPnl: -23e9,
+    });
   });
 });
 
 describe("mapNews", () => {
   it("keeps the source and limits the list", () => {
-    const items = Array.from({ length: 9 }, (_, i) => ({ title: `t${i}`, url: `u${i}`, posted_at: "2026-12-13T00:00:00Z", type: "news", source_name: "CoinGecko" }));
+    const items = Array.from({ length: 9 }, (_, i) => ({
+      title: `t${i}`,
+      url: `u${i}`,
+      posted_at: "2026-12-13T00:00:00Z",
+      type: "news",
+      source_name: "CoinGecko",
+    }));
     const out = mapNews(items, 3);
     expect(out).toHaveLength(3);
     expect(out[0]).toMatchObject({ title: "t0", source: "CoinGecko", image: null });

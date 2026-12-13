@@ -19,7 +19,9 @@ export function sanitizeSample(value: unknown, opts: SanitizeOptions = {}, depth
   const maxKeys = opts.maxKeys ?? 24;
   if (value === null || typeof value === "number" || typeof value === "boolean") return value;
   if (typeof value === "string") {
-    return value.length > maxString ? `${value.slice(0, maxString)}… (${value.length} chars)` : value;
+    return value.length > maxString
+      ? `${value.slice(0, maxString)}… (${value.length} chars)`
+      : value;
   }
   if (depth >= maxDepth) return Array.isArray(value) ? `[… ${value.length} items]` : "{…}";
   if (Array.isArray(value)) {
@@ -29,7 +31,9 @@ export function sanitizeSample(value: unknown, opts: SanitizeOptions = {}, depth
   }
   if (typeof value === "object") {
     const out: Record<string, unknown> = {};
-    const entries = Object.entries(value as Record<string, unknown>).filter(([k]) => !SECRET_KEY.test(k));
+    const entries = Object.entries(value as Record<string, unknown>).filter(
+      ([k]) => !SECRET_KEY.test(k),
+    );
     for (const [k, v] of entries.slice(0, maxKeys)) out[k] = sanitizeSample(v, opts, depth + 1);
     if (entries.length > maxKeys) out["…"] = `${entries.length - maxKeys} more fields`;
     return out;

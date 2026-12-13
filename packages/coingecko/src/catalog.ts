@@ -6,7 +6,14 @@ export type Caller = "recorder" | "web";
 
 export interface CatalogEntry {
   id: string;
-  group: "Tokenized stocks" | "Equity perps" | "Solana onchain" | "Treasury companies" | "Coins and market" | "Live stream" | "Account";
+  group:
+    | "Tokenized stocks"
+    | "Equity perps"
+    | "Solana onchain"
+    | "Treasury companies"
+    | "Coins and market"
+    | "Live stream"
+    | "Account";
   path: string;
   plan: "All" | "Paid" | "Analyst+";
   powers: string;
@@ -27,7 +34,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Tokenized stocks",
     path: "/rwas/{id}?tokens=true&tokenized_market_data=true&perps_market_data=true",
     plan: "Paid",
-    powers: "Every wrapper of a stock (xStocks, Ondo, bStocks…) with issuer and mint per chain, the aggregate tokenized price, 24h range, perp volume and open interest. Gives the asset page its header, issuer table and logo.",
+    powers:
+      "Every wrapper of a stock (xStocks, Ondo, bStocks…) with issuer and mint per chain, the aggregate tokenized price, 24h range, perp volume and open interest. Gives the asset page its header, issuer table and logo.",
     screens: ["Asset", "Desk"],
     callers: ["recorder", "web"],
     ttlSec: 120,
@@ -39,7 +47,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Tokenized stocks",
     path: "/rwas/markets?ids={13 stocks}&sparkline=true&price_change_percentage=1h,24h,7d",
     plan: "Paid",
-    powers: "All 13 collateral stocks in one call: logo, aggregate tokenized price, market cap, volume, 1h/24h/7d change and a 7-day sparkline. The Markets table and the Desk logos.",
+    powers:
+      "All 13 collateral stocks in one call: logo, aggregate tokenized price, market cap, volume, 1h/24h/7d change and a 7-day sparkline. The Markets table and the Desk logos.",
     screens: ["Markets", "Desk"],
     callers: ["web"],
     ttlSec: 120,
@@ -50,7 +59,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Tokenized stocks",
     path: "/rwas/{id}/tickers?depth=true",
     plan: "Paid",
-    powers: "Every CEX and DEX market for the wrappers: last price, volume, spread, 2% depth, stale and anomaly flags. Venue quotes in the shadow price.",
+    powers:
+      "Every CEX and DEX market for the wrappers: last price, volume, spread, 2% depth, stale and anomaly flags. Venue quotes in the shadow price.",
     screens: ["Desk", "Asset"],
     callers: ["recorder"],
     ttlSec: 0,
@@ -62,7 +72,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Tokenized stocks",
     path: "/rwas/{id}/market_chart?days=7",
     plan: "Paid",
-    powers: "Hourly aggregate tokenized price for the last week: the asset chart's background line across the weekend.",
+    powers:
+      "Hourly aggregate tokenized price for the last week: the asset chart's background line across the weekend.",
     screens: ["Asset", "Replay"],
     callers: ["web"],
     ttlSec: 600,
@@ -85,7 +96,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Equity perps",
     path: "/derivatives?rwa_ids={id}&contract_type=perpetual",
     plan: "All",
-    powers: "Equity perps by venue: price, index, basis, funding rate, open interest and last trade. The heaviest input to the weekend shadow price, and the funding/basis table on the asset page.",
+    powers:
+      "Equity perps by venue: price, index, basis, funding rate, open interest and last trade. The heaviest input to the weekend shadow price, and the funding/basis table on the asset page.",
     screens: ["Desk", "Asset", "Position"],
     callers: ["recorder", "web"],
     ttlSec: 60,
@@ -97,7 +109,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Solana onchain",
     path: "/onchain/networks/solana/tokens/{mint}/pools",
     plan: "All",
-    powers: "The Solana pools for each wrapper with reserves, 24h volume and buy/sell counts: the top-pools table and the pool picked for minute candles.",
+    powers:
+      "The Solana pools for each wrapper with reserves, 24h volume and buy/sell counts: the top-pools table and the pool picked for minute candles.",
     screens: ["Asset", "Desk"],
     callers: ["recorder", "web"],
     ttlSec: 120,
@@ -121,7 +134,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Solana onchain",
     path: "/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15",
     plan: "All",
-    powers: "15-minute candles of the deepest Solana pool across the weekend, drawn over the frozen oracle with the freeze window shaded.",
+    powers:
+      "15-minute candles of the deepest Solana pool across the weekend, drawn over the frozen oracle with the freeze window shaded.",
     screens: ["Asset"],
     callers: ["web"],
     ttlSec: 120,
@@ -132,7 +146,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Solana onchain",
     path: "/onchain/networks/solana/tokens/{mint}/trades",
     plan: "Paid",
-    powers: "The last 300 swaps across every pool of the wrapper: the recent-trades table and the opening frame of the live trade ticker.",
+    powers:
+      "The last 300 swaps across every pool of the wrapper: the recent-trades table and the opening frame of the live trade ticker.",
     screens: ["Asset", "Desk"],
     callers: ["web"],
     ttlSec: 30,
@@ -155,7 +170,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Solana onchain",
     path: "/onchain/networks/solana/tokens/{mint}/info",
     plan: "All",
-    powers: "Token logo, GT score, holder count and distribution, mint and freeze authority: the token facts card.",
+    powers:
+      "Token logo, GT score, holder count and distribution, mint and freeze authority: the token facts card.",
     screens: ["Asset"],
     callers: ["web"],
     ttlSec: 1800,
@@ -177,7 +193,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Solana onchain",
     path: "/onchain/networks/solana/tokens/{mint}/top_holders",
     plan: "Analyst+",
-    powers: "The largest holders of the wrapper, with lending vaults labelled: how much of the supply sits as collateral.",
+    powers:
+      "The largest holders of the wrapper, with lending vaults labelled: how much of the supply sits as collateral.",
     screens: ["Asset", "Lender"],
     callers: ["web"],
     ttlSec: 1800,
@@ -200,7 +217,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Treasury companies",
     path: "/public_treasury/{entity_id}",
     plan: "All",
-    powers: "Holdings, amount per share, mNAV and asset value per share for Strategy, Forward Industries and Galaxy: the treasury model of the shadow price and the treasury card.",
+    powers:
+      "Holdings, amount per share, mNAV and asset value per share for Strategy, Forward Industries and Galaxy: the treasury model of the shadow price and the treasury card.",
     screens: ["Desk", "Asset"],
     callers: ["recorder", "web"],
     ttlSec: 900,
@@ -224,7 +242,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Coins and market",
     path: "/coins/markets?category=xstocks-ecosystem&sparkline=true",
     plan: "All",
-    powers: "Every xStock with price, 24h and 7d change and a 7-day sparkline: the tokenized-stocks movers in the market strip.",
+    powers:
+      "Every xStock with price, 24h and 7d change and a 7-day sparkline: the tokenized-stocks movers in the market strip.",
     screens: ["Desk", "Everywhere"],
     callers: ["web"],
     ttlSec: 120,
@@ -246,7 +265,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Coins and market",
     path: "/coins/categories",
     plan: "All",
-    powers: "Market cap and 24h change of Tokenized Stocks, xStocks, Ondo and RWA categories: the tokenization context strip.",
+    powers:
+      "Market cap and 24h change of Tokenized Stocks, xStocks, Ondo and RWA categories: the tokenization context strip.",
     screens: ["Desk", "Everywhere"],
     callers: ["web"],
     ttlSec: 600,
@@ -302,7 +322,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Live stream",
     path: "wss://stream.coingecko.com/v1 · OnchainTrade, OnchainSimpleTokenPrice, CGSimplePrice",
     plan: "Analyst+",
-    powers: "Live swaps and token prices for the shadow-price inputs, bridged to the browser as server-sent events (/api/cg/stream) so the key stays on the server.",
+    powers:
+      "Live swaps and token prices for the shadow-price inputs, bridged to the browser as server-sent events (/api/cg/stream) so the key stays on the server.",
     screens: ["Desk", "Asset"],
     callers: ["recorder", "web"],
     ttlSec: 0,
@@ -314,7 +335,8 @@ export const CATALOG: CatalogEntry[] = [
     group: "Account",
     path: "/key",
     plan: "All",
-    powers: "Monthly credits used and left: the budget meter on this page and the recorder's credit floor.",
+    powers:
+      "Monthly credits used and left: the budget meter on this page and the recorder's credit floor.",
     screens: ["CoinGecko"],
     callers: ["recorder", "web"],
     ttlSec: 120,

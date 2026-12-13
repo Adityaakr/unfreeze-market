@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { compactUsd } from "@/lib/cg/format";
 import { useEffect, useState } from "react";
 import { CoinGeckoAttribution } from "@/components/risk";
 import { cn } from "@/lib/cn";
 import { CG_ASSETS } from "@/lib/cg/assets";
-import { DASH, fmtCompactUsd, fmtNum, fmtUsd } from "@/lib/format";
+import { DASH, fmtNum, fmtUsd } from "@/lib/format";
 import { Change } from "./change";
 import { LiveBadge } from "./live-badge";
 import { TokenLogo } from "./token-logo";
@@ -32,7 +33,15 @@ function useNowTick(ms = 1000) {
 }
 
 /** Live swaps of one or more collateral tokens on Solana, newest first. */
-export function LiveTrades({ assets, rows = 14, className }: { assets: string[]; rows?: number; className?: string }) {
+export function LiveTrades({
+  assets,
+  rows = 14,
+  className,
+}: {
+  assets: string[];
+  rows?: number;
+  className?: string;
+}) {
   const shared = useSharedStream();
   const own = useCgStream(shared ? [] : assets, 60);
   const { status, trades } = shared ?? own;
@@ -72,17 +81,31 @@ export function LiveTrades({ assets, rows = 14, className }: { assets: string[];
                     className="border-t border-line-2 [&>td]:px-5 [&>td]:py-2 md:[&>td]:px-6"
                   >
                     <td className="t-num whitespace-nowrap text-muted">
-                      <a href={`https://solscan.io/tx/${t.tx}`} target="_blank" rel="noreferrer" className="hover:text-ink">
+                      <a
+                        href={`https://solscan.io/tx/${t.tx}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-ink"
+                      >
                         {ago(t.at, now)}
                       </a>
                     </td>
                     {multi && <td className="font-medium text-ink">{a?.symbol ?? DASH}</td>}
-                    <td className={cn("font-medium", t.kind === "buy" ? "text-emerald-600" : "text-rose-500")}>
+                    <td
+                      className={cn(
+                        "font-medium",
+                        t.kind === "buy" ? "text-emerald-400" : "text-rose-400",
+                      )}
+                    >
                       {t.kind === "buy" ? "Buy" : "Sell"}
                     </td>
-                    <td className="t-num text-right text-ink">{fmtUsd(t.priceUsd, t.priceUsd !== null && t.priceUsd < 10 ? 4 : 2)}</td>
-                    <td className="t-num text-right">{t.amount === null ? DASH : fmtNum(t.amount, t.amount < 1 ? 4 : 2)}</td>
-                    <td className="t-num text-right">{fmtCompactUsd(t.volumeUsd)}</td>
+                    <td className="t-num text-right text-ink">
+                      {fmtUsd(t.priceUsd, t.priceUsd !== null && t.priceUsd < 10 ? 4 : 2)}
+                    </td>
+                    <td className="t-num text-right">
+                      {t.amount === null ? DASH : fmtNum(t.amount, t.amount < 0.01 ? 6 : t.amount < 1 ? 4 : 2)}
+                    </td>
+                    <td className="t-num text-right">{compactUsd(t.volumeUsd)}</td>
                     <td className="text-muted">{t.pool ? `${t.pool.slice(0, 4)}…` : DASH}</td>
                   </motion.tr>
                 );
@@ -134,8 +157,10 @@ export function LiveTape({ logos }: { logos: Record<string, string> }) {
               >
                 <TokenLogo src={logos[a.symbol]} symbol={a.symbol} size={16} />
                 <span className="font-medium text-ink">{a.symbol}</span>
-                <span className={t.kind === "buy" ? "text-emerald-600" : "text-rose-500"}>{t.kind}</span>
-                <span className="t-num">{fmtCompactUsd(t.volumeUsd)}</span>
+                <span className={t.kind === "buy" ? "text-emerald-400" : "text-rose-400"}>
+                  {t.kind}
+                </span>
+                <span className="t-num">{compactUsd(t.volumeUsd)}</span>
                 <span className="t-num text-muted">@ {fmtUsd(t.priceUsd)}</span>
                 {p && <Change pct={p.change24h} className="text-[11px]" />}
                 <span className="t-num text-muted">{ago(t.at, now)}</span>

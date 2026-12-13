@@ -2,7 +2,8 @@ import { RateLimiter } from "./ratelimit";
 
 export const COINGECKO_PRO_BASE = "https://pro-api.coingecko.com/api/v3";
 
-export type QueryValue = string | number | boolean | undefined | null | readonly (string | number)[];
+export type QueryValue =
+  string | number | boolean | undefined | null | readonly (string | number)[];
 export type Query = Record<string, QueryValue>;
 
 export interface CoinGeckoClientOptions {
@@ -72,7 +73,8 @@ export function pathLabel(path: string): string {
       const prev = all[i - 1];
       if (!seg) return seg;
       if (prev === "rwas" && seg !== "list" && seg !== "issuers" && seg !== "markets") return ":id";
-      if (prev === "coins" && seg !== "markets" && seg !== "categories" && seg !== "list") return ":id";
+      if (prev === "coins" && seg !== "markets" && seg !== "categories" && seg !== "list")
+        return ":id";
       if (prev === "public_treasury" || prev === "tokens" || prev === "pools" || prev === "multi") {
         return seg === "multi" ? seg : ":id";
       }
@@ -142,24 +144,37 @@ export class CoinGeckoHttp {
           return body;
         }
         const text = await res.text().catch(() => "");
-        lastErr = new CoinGeckoError(`CoinGecko ${status} on ${label}`, status, label, text.slice(0, 500));
+        lastErr = new CoinGeckoError(
+          `CoinGecko ${status} on ${label}`,
+          status,
+          label,
+          text.slice(0, 500),
+        );
         const retryable = status === 429 || status >= 500;
         if (!retryable) break;
         const retryAfter = Number(res.headers.get("retry-after"));
-        const backoff = Number.isFinite(retryAfter) && retryAfter > 0
-          ? retryAfter * 1000
-          : Math.min(30_000, 500 * 2 ** (attempt - 1));
+        const backoff =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : Math.min(30_000, 500 * 2 ** (attempt - 1));
         if (attempt <= this.maxRetries) await this.sleep(backoff);
       } catch (e) {
         if (e instanceof CoinGeckoError) throw e;
         const msg = e instanceof Error ? e.message : String(e);
         lastErr = new CoinGeckoError(`CoinGecko network error on ${label}: ${msg}`, status, label);
-        if (attempt <= this.maxRetries) await this.sleep(Math.min(30_000, 500 * 2 ** (attempt - 1)));
+        if (attempt <= this.maxRetries)
+          await this.sleep(Math.min(30_000, 500 * 2 ** (attempt - 1)));
       }
     }
     this.stats.failed++;
     const err = lastErr ?? new CoinGeckoError(`CoinGecko request failed on ${label}`, null, label);
-    this.onRequest?.({ path: label, status: err.status, attempts: attempt, ms: Date.now() - started, error: err.message });
+    this.onRequest?.({
+      path: label,
+      status: err.status,
+      attempts: attempt,
+      ms: Date.now() - started,
+      error: err.message,
+    });
     throw err;
   }
 }

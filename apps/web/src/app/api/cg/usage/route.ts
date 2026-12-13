@@ -12,7 +12,9 @@ export async function GET(req: Request) {
   if (id) {
     const s = await loadSample(id);
     if (!s) return NextResponse.json({ error: `no live sample for ${id}` }, { status: 404 });
-    return NextResponse.json(s, { headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" } });
+    return NextResponse.json(s, {
+      headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" },
+    });
   }
   return NextResponse.json(await loadUsage(), { headers: { "cache-control": "no-store" } });
 }

@@ -26,7 +26,10 @@ export async function GET(req: Request) {
   const poolLists = await Promise.all(assets.map((a) => loadPools(a)));
   const pools = new Map<string, string>();
   assets.forEach((a, i) => {
-    for (const p of (poolLists[i] ?? []).filter((x) => x.baseMint === a.mint && (x.reserveUsd ?? 0) >= 25_000).slice(0, 3)) pools.set(p.address, a.mint);
+    for (const p of (poolLists[i] ?? [])
+      .filter((x) => x.baseMint === a.mint && (x.reserveUsd ?? 0) >= 25_000)
+      .slice(0, 3))
+      pools.set(p.address, a.mint);
   });
 
   const enc = new TextEncoder();

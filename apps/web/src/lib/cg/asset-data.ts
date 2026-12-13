@@ -35,7 +35,9 @@ export const TTL = {
 } as const;
 
 export function loadPools(a: CgAsset): Promise<CgPool[] | null> {
-  return cgSoft(`pools:${a.mint}`, TTL.pools, async (cg) => mapPools((await cg.tokenPools(NET, a.mint)).data, 10));
+  return cgSoft(`pools:${a.mint}`, TTL.pools, async (cg) =>
+    mapPools((await cg.tokenPools(NET, a.mint)).data, 10),
+  );
 }
 
 async function loadChart(a: CgAsset, pools: CgPool[] | null): Promise<CgChart | null> {
@@ -44,12 +46,20 @@ async function loadChart(a: CgAsset, pools: CgPool[] | null): Promise<CgChart | 
   const [candles, agg] = await Promise.all([
     top
       ? cgSoft(`ohlcv:${top.address}`, TTL.ohlcv, async (cg) =>
-          mapCandles(await cg.poolOhlcv(NET, top.address, "minute", { aggregate: CANDLE_AGG, limit: CANDLE_LIMIT, currency: "usd" })),
+          mapCandles(
+            await cg.poolOhlcv(NET, top.address, "minute", {
+              aggregate: CANDLE_AGG,
+              limit: CANDLE_LIMIT,
+              currency: "usd",
+            }),
+          ),
         )
       : Promise.resolve(null),
     cgSoft(`rwachart:${a.rwaId}`, TTL.rwaChart, async (cg) => {
       const r = await cg.rwaMarketChart(a.rwaId, { days: 10 });
-      return (r.tokenized_prices ?? []).map(([ms, p]) => [Math.floor(ms / 1000), p] as [number, number]);
+      return (r.tokenized_prices ?? []).map(
+        ([ms, p]) => [Math.floor(ms / 1000), p] as [number, number],
+      );
     }),
   ]);
   if (!candles?.length && !agg?.length) return null;
@@ -76,20 +86,33 @@ export async function loadCgAsset(a: CgAsset): Promise<CgAssetBundle> {
   const pools = loadPools(a);
   const [rwa, perps, poolRows, trades, facts, holders, treasury, news] = await Promise.all([
     cgSoft(`rwa:${a.rwaId}`, TTL.rwa, async (cg) => mapRwa(await cg.rwa(a.rwaId), a.mint)),
-    cgSoft(`perps:${a.rwaId}`, TTL.perps, async (cg) => summarizePerps(await cg.derivatives({ rwaIds: [a.rwaId] }), 12)),
+    cgSoft(`perps:${a.rwaId}`, TTL.perps, async (cg) =>
+      summarizePerps(await cg.derivatives({ rwaIds: [a.rwaId] }), 12),
+    ),
     pools,
-    cgSoft(`trades:${a.mint}`, TTL.trades, async (cg) => mapTrades((await cg.tokenTrades(NET, a.mint)).data, a.mint, 60)),
-    cgSoft(`info:${a.mint}`, TTL.info, async (cg) => mapTokenInfo(await cg.onchainTokenInfo(NET, a.mint))),
-    cgSoft(`holders:${a.mint}`, TTL.holders, async (cg) => mapHolders(await cg.tokenTopHolders(NET, a.mint), {}, 10)),
+    cgSoft(`trades:${a.mint}`, TTL.trades, async (cg) =>
+      mapTrades((await cg.tokenTrades(NET, a.mint)).data, a.mint, 60),
+    ),
+    cgSoft(`info:${a.mint}`, TTL.info, async (cg) =>
+      mapTokenInfo(await cg.onchainTokenInfo(NET, a.mint)),
+    ),
+    cgSoft(`holders:${a.mint}`, TTL.holders, async (cg) =>
+      mapHolders(await cg.tokenTopHolders(NET, a.mint), {}, 10),
+    ),
     a.treasury
       ? cgSoft(`treasury:${a.treasury.entity}`, TTL.treasury, async (cg) => {
           const t = a.treasury!;
-          const [e, px] = await Promise.all([cg.publicTreasury(t.entity), cg.simplePrice([t.coin])]);
+          const [e, px] = await Promise.all([
+            cg.publicTreasury(t.entity),
+            cg.simplePrice([t.coin]),
+          ]);
           return mapTreasury(e, t.coin, px[t.coin]?.usd ?? null);
         })
       : Promise.resolve(null),
     a.coinId
-      ? cgSoft(`news:${a.coinId}`, TTL.news, async (cg) => mapNews(await cg.news({ coinId: a.coinId!, perPage: 8 }), 6))
+      ? cgSoft(`news:${a.coinId}`, TTL.news, async (cg) =>
+          mapNews(await cg.news({ coinId: a.coinId!, perPage: 8 }), 6),
+        )
       : Promise.resolve(null),
   ]);
   const chart = await loadChart(a, poolRows);
