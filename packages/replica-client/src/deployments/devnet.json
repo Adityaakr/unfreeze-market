@@ -1,0 +1,401 @@
+{
+  "cluster": "devnet",
+  "programId": "CSdZJzEJibe3vGANmYAtY8YPECTbAk6o7CgfcHCxVb7h",
+  "admin": "FF8mt3QrrmscHJW2a2vjzVCJoeNzCk7doqg4tHTwnatB",
+  "keeper": "3YkbWehbZ5EXTu9LQFpEByCAW4uw89SoYoo93XBBke9G",
+  "usdcMint": "46c5Acpf2vRue1Je5Xm2qyKwAt254TcPSmejch4XKBVw",
+  "usdcDecimals": 6,
+  "markets": [
+    {
+      "key": "kamino-xstocks",
+      "id": 0,
+      "address": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "protocol": "kamino",
+      "name": "Kamino xStocks (devnet replica)",
+      "liquidityVault": "D8AaUvyHx7AC476aVgw18XAgbEkiHtrQ2KtDz3hojTeD",
+      "closeFactorBps": 2000,
+      "borrowRateBps": 700,
+      "mirrors": {
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "marketName": "Kamino xStocks Market"
+      },
+      "reserves": [
+        {
+          "slot": 0,
+          "symbol": "TSLAx",
+          "asset": "TSLA",
+          "name": "Tesla xStock",
+          "mint": "91gRYdgN8aS5zuKDXWcJ2CvBWvVMa8dsrS21PkzovAsv",
+          "feed": "GLvt6ZToRckQdpkktCzCqvuKZrzyMH6u6E1udWRVQST4",
+          "vault": "HaTgiHAD7PBqxWPF9NbDZRW71N1oBcVHpsJbLYi6x4Jm",
+          "decimals": 8,
+          "multiplier": "1",
+          "ltvBps": 5500,
+          "liqThresholdBps": 6500,
+          "liqBonusBps": 500,
+          "mainnetMint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+          "mainnetReserve": "5iTiczqgUegqA3PpoNpotizMbY9n1sRWr3oL6igKvWuf"
+        },
+        {
+          "slot": 1,
+          "symbol": "NVDAx",
+          "asset": "NVDA",
+          "name": "NVIDIA xStock",
+          "mint": "5dTyJbCGwcpBNGka8g1zQ9XhA4oFjKz3PW8Lima6TRpf",
+          "feed": "33uUjSXqEDHJGCkocMoNvrqUpTaQyvfraqWpBMj7MwQS",
+          "vault": "5TtA1PFBADJdtT7LMMcJ7twhLkMNXPFxybm8BrxBtoT5",
+          "decimals": 8,
+          "multiplier": "1.0028200945446666",
+          "ltvBps": 5500,
+          "liqThresholdBps": 6500,
+          "liqBonusBps": 500,
+          "mainnetMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+          "mainnetReserve": "7B66Az3tJhAo4bLkX8PzTixQ9ZGyHkkjxfVLhF26sP5q"
+        },
+        {
+          "slot": 2,
+          "symbol": "SPYx",
+          "asset": "SPY",
+          "name": "SP500 xStock",
+          "mint": "ELTJ2xzxtDm916ghjwBNtQTw14k4CnemnaHFwpPW2Nfp",
+          "feed": "7zSuyC7TgvNWagEdkaomP5qpNvDJWhHbY8JBn6nHppq4",
+          "vault": "6RfwmDdZdnESnazBFmqGTLP5MiiZCFbvN23KJfSGPVB9",
+          "decimals": 8,
+          "multiplier": "1.007474126658766",
+          "ltvBps": 7300,
+          "liqThresholdBps": 7500,
+          "liqBonusBps": 500,
+          "mainnetMint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+          "mainnetReserve": "UvXjBuC7YZYaGB9Rn1PpBD1GySmjzunXgE8Zev9ua8d"
+        },
+        {
+          "slot": 3,
+          "symbol": "QQQx",
+          "asset": "QQQ",
+          "name": "Nasdaq xStock",
+          "mint": "HdpWVDj3mh3Zt7zDsh74mj6LSaFGJe1BhK5ymbWM6Fbo",
+          "feed": "7cGw3Fm6p5uMMJDcHCykYrmeNX9hEsdiV3WZAwqjZBYF",
+          "vault": "13niPGrb6hrvvpNU9818JexzTUwzRjGsC9qXotd1aFdU",
+          "decimals": 8,
+          "multiplier": "1.0034560758968376",
+          "ltvBps": 7000,
+          "liqThresholdBps": 7200,
+          "liqBonusBps": 500,
+          "mainnetMint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+          "mainnetReserve": "2jerdAXR8r2B6z3P7P6VgSiePQX7wqcpbEqdDbm8mgeB"
+        },
+        {
+          "slot": 4,
+          "symbol": "MSTRx",
+          "asset": "MSTR",
+          "name": "MicroStrategy xStock",
+          "mint": "3KRrk8xoctjKqd3H9EtwRPZUNDYEARBJfbzVaxB2vwuZ",
+          "feed": "89BK7KG5rJXcx88bc2AYYXMf1HLhETaw8aHWrkzUtiLu",
+          "vault": "Hq8jR7u7icZEwrg2Qg849TUNXFv9MN3QT7rzYfkpZEC4",
+          "decimals": 8,
+          "multiplier": "1",
+          "ltvBps": 3000,
+          "liqThresholdBps": 4000,
+          "liqBonusBps": 500,
+          "mainnetMint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+          "mainnetReserve": "Cwy2WJoswCMyfPtWTrmiaDLXC3phz3qwr1TaT4kaSAyD"
+        },
+        {
+          "slot": 5,
+          "symbol": "CRCLx",
+          "asset": "CRCL",
+          "name": "Circle xStock",
+          "mint": "9oTS2fi1y3m8CLa3g5qXXJwXVeKMpJsSP9uugx1uoYUd",
+          "feed": "ESnFKRKpLTH3ucqcWanVTbVk9u33pqripxRKbSJAzYQG",
+          "vault": "5NzSiEkEf1Wcfpc5xrcWxFwSna1sEMYScLGY2Bem35eB",
+          "decimals": 8,
+          "multiplier": "1",
+          "ltvBps": 3000,
+          "liqThresholdBps": 4000,
+          "liqBonusBps": 500,
+          "mainnetMint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+          "mainnetReserve": "57qagnQFuWw1seEqi6Z5JBvkm5xH5svdmq9dtqxG1rYy"
+        }
+      ]
+    },
+    {
+      "key": "jupiter-lend",
+      "id": 1,
+      "address": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "protocol": "jupiter",
+      "name": "Jupiter Lend (devnet replica)",
+      "liquidityVault": "6UW4yieY8omxy88fw2ZDaWZYfDSKXrRkEuD5tSXSMWFy",
+      "closeFactorBps": 10000,
+      "borrowRateBps": 700,
+      "mirrors": {
+        "market": "jupiter-lend-usdc-vaults-77-80",
+        "marketName": "Jupiter Lend stock vaults (USDC)"
+      },
+      "reserves": [
+        {
+          "slot": 0,
+          "symbol": "TSLAx",
+          "asset": "TSLA",
+          "name": "Tesla xStock",
+          "mint": "91gRYdgN8aS5zuKDXWcJ2CvBWvVMa8dsrS21PkzovAsv",
+          "feed": "BX2HPCWBSoe3QQLJrZtjaq15HYR14YLxbKePrwy65xPT",
+          "vault": "FS6Ujw5mNbVA8WFdpxCJvng7cwsqEbaLGw5wzbKvGZw1",
+          "decimals": 8,
+          "multiplier": "1",
+          "ltvBps": 6500,
+          "liqThresholdBps": 7500,
+          "liqBonusBps": 300,
+          "mainnetMint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+          "mainnetReserve": "5f561RUPHDqRh98W62FdaYjHCqEvwzV7ePHXszdfQC5Z"
+        },
+        {
+          "slot": 1,
+          "symbol": "NVDAx",
+          "asset": "NVDA",
+          "name": "NVIDIA xStock",
+          "mint": "5dTyJbCGwcpBNGka8g1zQ9XhA4oFjKz3PW8Lima6TRpf",
+          "feed": "E9YtMWzTkUuiLrJQZ2NCc32wiLBd1ekbQ3Ke1wwbgjeJ",
+          "vault": "4WioW1W9iRaJL3pZnzqPq8RtPafVQFyzaViaKEAukZh7",
+          "decimals": 8,
+          "multiplier": "1.0028200945446666",
+          "ltvBps": 6500,
+          "liqThresholdBps": 7500,
+          "liqBonusBps": 300,
+          "mainnetMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+          "mainnetReserve": "Dnrc3CxMiDbcLPNaDVFZKf8SapkbQE6Az2obcKfWwBke"
+        },
+        {
+          "slot": 2,
+          "symbol": "SPYx",
+          "asset": "SPY",
+          "name": "SP500 xStock",
+          "mint": "ELTJ2xzxtDm916ghjwBNtQTw14k4CnemnaHFwpPW2Nfp",
+          "feed": "5ThrL4vFkfBWGHYxLbCHcuxUWZJBqif4pEwFSf4KpuRV",
+          "vault": "HarXZFz13M5i3nrFqihFiaiGcfhG8YK2CbLqZqzziiM",
+          "decimals": 8,
+          "multiplier": "1.007474126658766",
+          "ltvBps": 7500,
+          "liqThresholdBps": 8500,
+          "liqBonusBps": 300,
+          "mainnetMint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+          "mainnetReserve": "9ewVy9vTQ1R5Kgp5VDaygXU59z1k6H3AZhoaNyeKMYEr"
+        },
+        {
+          "slot": 3,
+          "symbol": "QQQx",
+          "asset": "QQQ",
+          "name": "Nasdaq xStock",
+          "mint": "HdpWVDj3mh3Zt7zDsh74mj6LSaFGJe1BhK5ymbWM6Fbo",
+          "feed": "J8sXYQR7HcZdETbWuiRDMAMto3fCL8w6ZqQq4z1yh7A1",
+          "vault": "AqUVzeNsKCzTZErRtJcHrftcy7P5CgKxycEozjA5mauv",
+          "decimals": 8,
+          "multiplier": "1.0034560758968376",
+          "ltvBps": 7500,
+          "liqThresholdBps": 8500,
+          "liqBonusBps": 300,
+          "mainnetMint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+          "mainnetReserve": "Fsn7PpTfBbdKi9MCjNWzq49uzJ2jSPsKRquMhHALjW6o"
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "label": "QQQx on Kamino, health 1.039",
+      "owner": "8KAwvA2ayXHrHRzKbZre7p4wnajN1ChfTWE6twigffpU",
+      "obligation": "GbM3kUjtxw6RWk5cFi2dSwJpahSfKMGp3ovN2Y5Tf3Ye",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "8nEmhR7V75RCxN9NqPyv5mdCt1FriUCWN5uP76DGZ6je",
+        "healthAtSeed": "1.0390",
+        "debtUsd": "69.84",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "SPYx on Kamino, health 1.030",
+      "owner": "EoFt6kRv3zRBKF6eWhZ2WAx8cMQEzfZfxbHDuDj26dXC",
+      "obligation": "CUB5bYh2UGuktdirCqgg5RaSMmNECUK3Fnu3MjRvvbJA",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "Bh9nqrnLiUrLF7QcBKCzk3pYuJ3zGiwzztn1vbh6nryV",
+        "healthAtSeed": "1.0297",
+        "debtUsd": "132.42",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "NVDAx on Kamino, health 1.055",
+      "owner": "FovTfxhYjLTxfjuGHNj7xPgCoL4585HbxvSZTEC5q3DQ",
+      "obligation": "GfQKXqsmjL3Y2NRdmkbUh8ZnKQEgXwZaERQ6gDxzJLiB",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "6nuadE8YM9mMTfvvL1cSkcj1D6WivTYvNo58vsX4yzyE",
+        "healthAtSeed": "1.0546",
+        "debtUsd": "52.98",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "TSLAx on Kamino, health 1.094",
+      "owner": "9qvyBompMAA2aMQDhjCvaTFs5d17Kbo39ogXK3uzTWe2",
+      "obligation": "ACmQUVbLhqj8oDvUMTo5f18DgG3h5DkfTunoxWJr9t1T",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "FP6Fh9TMqLisBtnPUqLYhZaC7vAyw5XVfGuM1AaGQ5g5",
+        "healthAtSeed": "1.0939",
+        "debtUsd": "5474.57",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "MSTRx on Kamino, health 1.087",
+      "owner": "Acbbf68gCee6g5wYybL1k6Q7hT6m4FdzeJzAfgfn52N5",
+      "obligation": "DVu1Je469r2LpVrp2V1FV41bG8Ji466QRGupNBgCum7c",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "DXjkpwcBwN8Jwp4k3eS62DD997sdwvLTxj73iSPNon4W",
+        "healthAtSeed": "1.0867",
+        "debtUsd": "354.66",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "CRCLx on Kamino, health 1.036",
+      "owner": "TuMRuaWNY6aqzzAxydkrBL4BSPEUWwJFu6ZQfPsHzXt",
+      "obligation": "8CnQ4YB2gSmJ71jpyz28CKqrAU38agahKa4rCXhzoi8w",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "Dq5hddLppmtN4YdHDeb7Qji9Sh4Z9z7PCeHSMmrYSLLp",
+        "healthAtSeed": "1.0360",
+        "debtUsd": "1967.21",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "QQQx on Kamino, health 1.957",
+      "owner": "HmgQTCaKuK1QJwgqLuwu7pjLUgiJfSavFqhUm8Kv7AKU",
+      "obligation": "EyM3ux1eT4EtAc6LvW91DHzorqpM5JpRmBieEkZsaMNW",
+      "market": "96S5S9dyyZa6moDTeZJz5FTgNmUChN7SVF86fMLf45rS",
+      "mirrors": {
+        "protocol": "kamino",
+        "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "account": "2t2S9VDZNGHoDkjCJdBrSn66eNBuby4NRgTX6uBQaSiA",
+        "healthAtSeed": "1.9575",
+        "debtUsd": "377395.97",
+        "scale": "0.039746"
+      }
+    },
+    {
+      "label": "SPYx on Jupiter Lend, health 1.029",
+      "owner": "5vz7TwTifhyVpB8nKT1qJhZuYQyYcrEQ4GeriPfmKbkE",
+      "obligation": "GWSZgYjDz8GHj79X18fm7m2nk874ENE1YTB7nE1mJXwE",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "9ewVy9vTQ1R5Kgp5VDaygXU59z1k6H3AZhoaNyeKMYEr",
+        "account": "jup:78:407",
+        "healthAtSeed": "1.0287",
+        "debtUsd": "50.72",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "NVDAx on Jupiter Lend, health 1.041",
+      "owner": "4bMwacEfe5ziW4L7b8EaEuRaEKP3z2vfY5z2ywkwsaDD",
+      "obligation": "56rYu5dNKsTBjgcVn74dCGLnfsJw1gFYWBKXadusg3Vr",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "Dnrc3CxMiDbcLPNaDVFZKf8SapkbQE6Az2obcKfWwBke",
+        "account": "jup:80:727",
+        "healthAtSeed": "1.0412",
+        "debtUsd": "193.30",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "TSLAx on Jupiter Lend, health 1.033",
+      "owner": "AvFD368ubLe2mA3qqkPrCSWXyE6G9dKw3LA8hGgU5RKP",
+      "obligation": "9yitY7RNhASNdfMUFWsvCfCwLibc9cHFz7cV2YyFiqAu",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "5f561RUPHDqRh98W62FdaYjHCqEvwzV7ePHXszdfQC5Z",
+        "account": "jup:77:661",
+        "healthAtSeed": "1.0333",
+        "debtUsd": "30380.71",
+        "scale": "0.493734"
+      }
+    },
+    {
+      "label": "QQQx on Jupiter Lend, health 1.056",
+      "owner": "4GsNs5RvVdi4pBCQ3BakwEKK2NoGpuZkteEZuvR6rUz7",
+      "obligation": "6xE2XbegLQk55FBkzb9ccTZskLVAhkcE46kqXJTJb8JN",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "Fsn7PpTfBbdKi9MCjNWzq49uzJ2jSPsKRquMhHALjW6o",
+        "account": "jup:79:302",
+        "healthAtSeed": "1.0562",
+        "debtUsd": "1633.13",
+        "scale": "1.000000"
+      }
+    },
+    {
+      "label": "SPYx on Jupiter Lend, health 1.281",
+      "owner": "43pCgShaxJ8QYFxyvuk9qNENks7cmFxnWgKQ8Ut52uQU",
+      "obligation": "5ppK1L8tMVhajqXwacCQ9cUszc5ATBzZuZNrwd6VWUqa",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "9ewVy9vTQ1R5Kgp5VDaygXU59z1k6H3AZhoaNyeKMYEr",
+        "account": "jup:78:3007",
+        "healthAtSeed": "1.2813",
+        "debtUsd": "383731.87",
+        "scale": "0.039090"
+      }
+    },
+    {
+      "label": "SPYx on Jupiter Lend, health 3.334",
+      "owner": "94De9FQuVjBEJmKdtxT7Qr2wRap4bAyDTaE4Xxq6hwKd",
+      "obligation": "EaQAb7cRg7Nyxr6m1c5JLsnVme2cPBsZE456p5NDfbup",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "9ewVy9vTQ1R5Kgp5VDaygXU59z1k6H3AZhoaNyeKMYEr",
+        "account": "jup:78:2315",
+        "healthAtSeed": "3.3340",
+        "debtUsd": "182307.13",
+        "scale": "0.082279"
+      }
+    },
+    {
+      "label": "NVDAx on Jupiter Lend, health 1.444",
+      "owner": "E5kAG9CrHungz2sYx1eF9WCnCmbnX6rbEnTAirWA9kTr",
+      "obligation": "8Ci39EnETbFxre2hZzwidUrvVUW1Awcbdes8KTWox4Qo",
+      "market": "6PVzqLvsZRVQtCfbEyV2dw9e9w6SbkRWCW2UFL6eGwK7",
+      "mirrors": {
+        "protocol": "jupiter",
+        "market": "Dnrc3CxMiDbcLPNaDVFZKf8SapkbQE6Az2obcKfWwBke",
+        "account": "jup:80:1017",
+        "healthAtSeed": "1.4444",
+        "debtUsd": "137200.02",
+        "scale": "0.109329"
+      }
+    }
+  ],
+  "updatedAt": "2026-12-13T06:36:08.905Z"
+}

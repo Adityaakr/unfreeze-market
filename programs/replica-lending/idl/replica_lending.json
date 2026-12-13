@@ -446,7 +446,8 @@
       "name": "post_price",
       "docs": [
         "Keeper posts the source oracle's price. An unchanged price keeps last_change_ts:",
-        "that is how a weekend freeze shows on chain."
+        "that is how a weekend freeze shows on chain. `source_change_ts` (0 = unknown) is when",
+        "the source oracle's price last changed, so a mirror started mid-freeze shows the freeze."
       ],
       "discriminator": [
         130,
@@ -485,6 +486,10 @@
         {
           "name": "market_open",
           "type": "bool"
+        },
+        {
+          "name": "source_change_ts",
+          "type": "i64"
         }
       ]
     },

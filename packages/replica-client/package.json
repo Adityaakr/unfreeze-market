@@ -1,0 +1,40 @@
+{
+  "name": "@unfreeze/replica-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript client for the devnet replica lending program: PDAs, readers that return @unfreeze/lending Loans, instruction and transaction builders, the oracle-mirror keeper and the demo faucet.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test scripts",
+    "test": "vitest run",
+    "sync-idl": "cp ../../programs/replica-lending/idl/replica_lending.json src/idl/replica_lending.json && prettier --write src/idl/replica_lending.json",
+    "devnet:bootstrap": "tsx scripts/bootstrap.ts",
+    "devnet:seed": "tsx scripts/seed.ts",
+    "devnet:keeper": "tsx scripts/keeper.ts",
+    "devnet:faucet": "tsx scripts/faucet.ts",
+    "devnet:e2e": "tsx scripts/e2e.ts",
+    "devnet:status": "tsx scripts/status.ts"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.14.1",
+    "@solana-program/token": "^0.16.1",
+    "@solana-program/token-2022": "^0.17.0",
+    "@solana/kit": "^8.6.0",
+    "@unfreeze/cover-client": "workspace:*",
+    "@unfreeze/engine": "workspace:*",
+    "@unfreeze/lending": "workspace:*",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "litesvm": "^1.6.4",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

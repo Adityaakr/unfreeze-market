@@ -1,0 +1,330 @@
+// Server-only: the devnet keeper (oracle mirror + liquidator) and the demo faucet.
+// Keys come from env (REPLICA_KEEPER_SECRET); nothing here runs in the browser.
+import { address, lamports, type Address, type Instruction, type KeyPairSigner } from "@solana/kit";
+import { getTransferSolInstruction } from "@solana-program/system";
+import { getMintToCheckedInstruction } from "@solana-program/token-2022";
+import {
+  devnetClients,
+  sendInstructions,
+  signerFromSecret,
+  type Clients,
+} from "@unfreeze/cover-client/server";
+import type { OracleReading } from "@unfreeze/lending";
+
+import { ata, createAtaIx } from "./actions";
+import type { Market, PriceFeed } from "./codec";
+import { DEVNET_RPC_URL, PRICE_SCALE } from "./constants";
+import {
+  REPLICA_DEPLOYMENT,
+  replicaMints,
+  type ReplicaDeployment,
+  type ReplicaMarket,
+} from "./deployment";
+import { getLiquidateInstruction, getPostPriceInstruction } from "./instructions";
+import { debtNow, limits } from "./math";
+import { listObligations, readMarkets, type ReplicaMarketState, type WithAddress } from "./read";
+
+export { devnetClients, sendInstructions, signerFromSecret, type Clients };
+
+export const replicaClients = (
+  url = process.env.REPLICA_RPC_URL ?? process.env.COVER_RPC_URL ?? DEVNET_RPC_URL,
+) => devnetClients(url);
+
+export function keeperFromEnv(): Promise<KeyPairSigner> {
+  const s = process.env.REPLICA_KEEPER_SECRET;
+  if (!s) throw new Error("REPLICA_KEEPER_SECRET is not set");
+  return signerFromSecret(s);
+}
+
+/** "123.456" USD -> price x 1e8 (rounded half up). */
+export function toPriceE8(usd: string): bigint {
+  const [i = "0", f = ""] = usd.split(".");
+  const frac = (f + "000000000").slice(0, 9);
+  const v = BigInt(i) * 1_000_000_000n + BigInt(frac);
+  return (v + 5n) / 10n;
+}
+
+/** The mainnet oracle reading a replica reserve copies: same protocol, same market (Kamino) or vault (Jupiter). */
+export function sourceReading(
+  dm: ReplicaMarket,
+  r: ReplicaMarket["reserves"][number],
+  readings: OracleReading[],
+): OracleReading | undefined {
+  return readings.find((x) =>
+    x.protocol === "kamino"
+      ? dm.protocol === "kamino" && x.market === dm.mirrors.market && x.symbol === r.symbol
+      : dm.protocol === "jupiter" && x.reserve === r.mainnetReserve,
+  );
+}
+
+export interface MirrorResult {
+  market: string;
+  symbol: string;
+  price: string | null;
+  mode: string;
+  changed: boolean;
+  skipped?: string;
+}
+
+/**
+ * Copy each mainnet oracle onto its replica feed (one transaction per market). A frozen
+ * mainnet price is posted unchanged, so the replica's last_change_ts freezes with it.
+ */
+export async function mirrorOracles(
+  c: Clients,
+  keeper: KeyPairSigner,
+  readings: OracleReading[],
+  d: ReplicaDeployment = REPLICA_DEPLOYMENT,
+  states?: ReplicaMarketState[],
+): Promise<{ results: MirrorResult[]; signatures: string[] }> {
+  const markets = states ?? (await readMarkets(c.rpc, d));
+  const results: MirrorResult[] = [];
+  const signatures: string[] = [];
+  for (const s of markets) {
+    const ixs: Instruction[] = [];
+    for (const r of s.deployment.reserves) {
+      const src = sourceReading(s.deployment, r, readings);
+      const feed = s.feeds.get(r.mint);
+      if (!src || !feed) {
+        results.push({
+          market: s.deployment.key,
+          symbol: r.symbol,
+          price: null,
+          mode: "unknown",
+          changed: false,
+          skipped: "no mainnet reading",
+        });
+        continue;
+      }
+      const price = toPriceE8(src.priceUsd);
+      ixs.push(
+        getPostPriceInstruction({
+          keeper: keeper.address,
+          market: s.market.address,
+          feed: feed.address,
+          price,
+          marketOpen: src.mode !== "frozen",
+          sourceChangeTs: src.lastPriceChangeTs ? BigInt(src.lastPriceChangeTs) : 0n,
+        }),
+      );
+      results.push({
+        market: s.deployment.key,
+        symbol: r.symbol,
+        price: src.priceUsd,
+        mode: src.mode,
+        changed: price !== feed.price,
+      });
+    }
+    if (ixs.length) signatures.push(await sendInstructions(c, keeper, ixs));
+  }
+  return { results, signatures };
+}
+
+/** Post one price by hand (scripts: rehearsals, tests). */
+export async function postPrice(
+  c: Clients,
+  keeper: KeyPairSigner,
+  market: Address,
+  feed: Address,
+  price: bigint,
+  open: boolean,
+) {
+  return sendInstructions(c, keeper, [
+    getPostPriceInstruction({ keeper: keeper.address, market, feed, price, marketOpen: open }),
+  ]);
+}
+
+export interface LiquidationResult {
+  market: string;
+  obligation: string;
+  owner: string;
+  health: number;
+  repaid?: string;
+  signature?: string;
+  error?: string;
+}
+
+/**
+ * Liquidate every replica obligation whose health is below 1 at the replica oracle, like the
+ * real markets' liquidator bots: repay up to the close factor against the largest collateral leg.
+ * The keeper mints itself the replica USDC it repays with (it is the mint authority).
+ */
+export async function liquidateUnhealthy(
+  c: Clients,
+  keeper: KeyPairSigner,
+  d: ReplicaDeployment = REPLICA_DEPLOYMENT,
+  states?: ReplicaMarketState[],
+): Promise<LiquidationResult[]> {
+  const markets = states ?? (await readMarkets(c.rpc, d));
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  const out: LiquidationResult[] = [];
+  for (const s of markets) {
+    const m = s.market;
+    const obs = await listObligations(c.rpc, m.address);
+    for (const o of obs) {
+      const debt = debtNow(m, o, now);
+      if (debt === 0n) continue;
+      let l;
+      try {
+        l = limits(m, { deposits: o.deposits, debt }, s.feeds);
+      } catch {
+        continue;
+      }
+      if (l.liquidation >= l.debt) continue;
+      const health = Number(l.liquidation) / Number(l.debt);
+      const r = biggestLeg(m, o.deposits, s.feeds);
+      if (!r) continue;
+      const one = 10n ** BigInt(m.quoteDecimals);
+      let repay = (debt * BigInt(m.closeFactorBps)) / 10_000n;
+      if (debt - repay < one) repay = debt;
+      try {
+        const sig = await liquidate(c, keeper, m, o.address, r, repay);
+        out.push({
+          market: s.deployment.key,
+          obligation: o.address,
+          owner: o.owner,
+          health,
+          repaid: repay.toString(),
+          signature: sig,
+        });
+      } catch (e) {
+        out.push({
+          market: s.deployment.key,
+          obligation: o.address,
+          owner: o.owner,
+          health,
+          error: e instanceof Error ? e.message.slice(0, 300) : String(e),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function biggestLeg(m: Market, deposits: bigint[], feeds: Map<string, PriceFeed>) {
+  let best: (Market["reserves"][number] & { value: bigint }) | null = null;
+  for (const r of m.reserves) {
+    const raw = deposits[r.slot] ?? 0n;
+    const p = feeds.get(r.mint)?.price;
+    if (!raw || !p) continue;
+    const value = (raw * p) / 10n ** BigInt(r.decimals);
+    if (!best || value > best.value) best = { ...r, value };
+  }
+  return best;
+}
+
+async function liquidate(
+  c: Clients,
+  keeper: KeyPairSigner,
+  m: WithAddress<Market>,
+  obligation: Address,
+  r: Market["reserves"][number],
+  repay: bigint,
+): Promise<string> {
+  const usdc = await ata(keeper.address, m.quoteMint, m.quoteTokenProgram);
+  const coll = await ata(keeper.address, r.mint, r.tokenProgram);
+  return sendInstructions(c, keeper, [
+    await createAtaIx(keeper, keeper.address, m.quoteMint, m.quoteTokenProgram),
+    await createAtaIx(keeper, keeper.address, r.mint, r.tokenProgram),
+    getMintToCheckedInstruction(
+      {
+        mint: m.quoteMint,
+        token: usdc,
+        mintAuthority: keeper,
+        amount: repay,
+        decimals: m.quoteDecimals,
+      },
+      { programAddress: m.quoteTokenProgram },
+    ),
+    getLiquidateInstruction({
+      liquidator: keeper.address,
+      market: m.address,
+      obligation,
+      collateralMint: r.mint,
+      collateralVault: r.vault,
+      liquidatorCollateral: coll,
+      quoteMint: m.quoteMint,
+      liquidityVault: m.liquidityVault,
+      liquidatorQuote: usdc,
+      collateralTokenProgram: r.tokenProgram,
+      quoteTokenProgram: m.quoteTokenProgram,
+      slot: r.slot,
+      repayAmount: repay,
+      feeds: m.reserves.map((x) => x.feed),
+    }),
+  ]);
+}
+
+/** Shares -> raw protocol units of a Scaled UI mint (floor). */
+export function sharesToRaw(shares: number, decimals: number, multiplier: string): bigint {
+  const raw = Math.floor((shares / Number(multiplier)) * 10 ** decimals);
+  return BigInt(raw);
+}
+
+export interface FundInput {
+  /** Replica USDC, whole dollars. */
+  usdc?: number;
+  /** Replica stock shares by symbol (e.g. { TSLAx: 5 }). */
+  shares?: Record<string, number>;
+  /** Devnet SOL for fees and rent, in SOL. */
+  sol?: number;
+}
+
+/** Mint replica USDC and stock to a wallet's ATAs and send it a little devnet SOL. */
+export async function fundWallet(
+  c: Clients,
+  keeper: KeyPairSigner,
+  wallet: Address,
+  input: FundInput,
+  d: ReplicaDeployment = REPLICA_DEPLOYMENT,
+): Promise<string> {
+  const ixs: Instruction[] = [];
+  if (input.sol && input.sol > 0)
+    ixs.push(
+      getTransferSolInstruction({
+        source: keeper,
+        destination: wallet,
+        amount: lamports(BigInt(Math.round(input.sol * 1e9))),
+      }),
+    );
+  const usdcProgram = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+  if (input.usdc && input.usdc > 0) {
+    const mint = d.usdcMint as Address;
+    ixs.push(await createAtaIx(keeper, wallet, mint, usdcProgram));
+    ixs.push(
+      getMintToCheckedInstruction(
+        {
+          mint,
+          token: await ata(wallet, mint, usdcProgram),
+          mintAuthority: keeper,
+          amount: BigInt(Math.round(input.usdc * 10 ** d.usdcDecimals)),
+          decimals: d.usdcDecimals,
+        },
+        { programAddress: usdcProgram },
+      ),
+    );
+  }
+  const t22 = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+  for (const [symbol, shares] of Object.entries(input.shares ?? {})) {
+    const r = replicaMints(d).find((x) => x.symbol === symbol);
+    if (!r || shares <= 0) continue;
+    const mint = r.mint as Address;
+    ixs.push(await createAtaIx(keeper, wallet, mint, t22));
+    ixs.push(
+      getMintToCheckedInstruction(
+        {
+          mint,
+          token: await ata(wallet, mint, t22),
+          mintAuthority: keeper,
+          amount: sharesToRaw(shares, r.decimals, r.multiplier),
+          decimals: r.decimals,
+        },
+        { programAddress: t22 },
+      ),
+    );
+  }
+  if (!ixs.length) throw new Error("nothing to fund");
+  return sendInstructions(c, keeper, ixs);
+}
+
+export const PRICE_E8 = PRICE_SCALE;

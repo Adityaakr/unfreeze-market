@@ -263,9 +263,17 @@ impl Env {
     pub fn post_price_as(&mut self, who: &Keypair, slot: usize, price: u64, open: bool) -> Result<(), String> {
         let i = Env::ix(
             acc::PostPrice { keeper: who.pubkey(), market: self.market, feed: self.feed(slot) },
-            ix::PostPrice { price, market_open: open },
+            ix::PostPrice { price, market_open: open, source_change_ts: 0 },
         );
         self.send(&[i], &[who])
+    }
+    pub fn post_price_src(&mut self, slot: usize, price: u64, open: bool, src: i64) -> Result<(), String> {
+        let i = Env::ix(
+            acc::PostPrice { keeper: self.keeper.pubkey(), market: self.market, feed: self.feed(slot) },
+            ix::PostPrice { price, market_open: open, source_change_ts: src },
+        );
+        let k = self.keeper.insecure_clone();
+        self.send(&[i], &[&k])
     }
     pub fn post_price(&mut self, slot: usize, price: u64, open: bool) -> Result<(), String> {
         let k = self.keeper.insecure_clone();

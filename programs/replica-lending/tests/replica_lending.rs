@@ -85,6 +85,17 @@ fn frozen_price_keeps_last_change_time() {
 }
 
 #[test]
+fn source_change_time_is_kept_but_never_in_the_future() {
+    let mut env = Env::new();
+    env.warp(7_200);
+    // A mirror started mid-freeze: the source last changed two hours ago.
+    env.post_price_src(0, 400 * E8, false, T0 + 60).unwrap();
+    assert_eq!(env.feed_state(0).last_change_ts, T0 + 60);
+    env.post_price_src(0, 400 * E8, false, env.now() + 999).unwrap();
+    assert_eq!(env.feed_state(0).last_change_ts, env.now());
+}
+
+#[test]
 fn only_the_keeper_posts_and_only_the_admin_lists() {
     let mut env = Env::new();
     let rogue = Keypair::new();

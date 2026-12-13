@@ -119,14 +119,18 @@ pub mod replica_lending {
     }
 
     /// Keeper posts the source oracle's price. An unchanged price keeps last_change_ts:
-    /// that is how a weekend freeze shows on chain.
-    pub fn post_price(ctx: Context<PostPrice>, price: u64, market_open: bool) -> Result<()> {
+    /// that is how a weekend freeze shows on chain. `source_change_ts` (0 = unknown) is when
+    /// the source oracle's price last changed, so a mirror started mid-freeze shows the freeze.
+    pub fn post_price(ctx: Context<PostPrice>, price: u64, market_open: bool, source_change_ts: i64) -> Result<()> {
         require!(price > 0, LendError::ZeroPrice);
         let now = Clock::get()?.unix_timestamp;
         let f = &mut ctx.accounts.feed;
         if f.price != price {
             f.last_change_ts = now;
             emit!(PriceChanged { feed: f.key(), old: f.price, new: price, ts: now });
+        }
+        if source_change_ts > 0 {
+            f.last_change_ts = source_change_ts.min(now);
         }
         f.price = price;
         f.publish_ts = now;
