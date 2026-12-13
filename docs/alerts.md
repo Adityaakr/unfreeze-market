@@ -57,7 +57,7 @@ or the Telegram chat.
 
 `GET /api/actions/fix?wallet=&loan=&target=1.25` returns the Action card: title, description with
 health at the shadow price, the band low and the frozen oracle, odds of liquidation, a generated
-image (`/api/actions/fix/icon`), and one button per feasible fix sized from live data ("Repay 2.51
+SVG image (`/api/actions/fix/icon`, plain SVG text, no server-side rendering), and one button per feasible fix sized from live data ("Repay 2.51
 USDC", "Sell 0.0587 MSTRx, repay", "Add 0.1239 MSTRx"). Without `wallet` the card is generic and
 the POST uses the signer's riskiest loan. If live numbers take more than 9 s, the generic card is
 returned and the fix is sized on the button press.

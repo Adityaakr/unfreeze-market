@@ -30,7 +30,7 @@ Geist Mono for every number.
 | `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
 | `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
 | `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
-| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                          |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `public/og.png` (social card, set in `src/app/layout.tsx`)                                                                                                                                             |
 | `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
 | `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
 
@@ -63,7 +63,7 @@ gradient (not an SVG gradient id) so several marks on one page never break each 
    `fmtCompactUsd` (hand-rolled so server and browser agree; `Intl` compact differs and breaks
    hydration).
 6. **Logos from CoinGecko.** Assets and tokens render with `AssetLogo` / `TokenLogo` (CoinGecko image
-   fields via `token-logos.json`, served through `next/image`, monogram fallback). Protocols use the
+   fields via `token-logos.json`, rendered with `next/image` unoptimized, so the browser loads them from CoinGecko's CDN and the server does no image work; monogram fallback). Protocols use the
    official marks in `public/logos/` on a white tile (`ProtocolLogo`). Add a token: put its id in
    `scripts/token-logos.mjs` and run `pnpm logos`.
 7. **Attribution and disclaimer.** The app layout renders "Measures risk, not financial advice" and
