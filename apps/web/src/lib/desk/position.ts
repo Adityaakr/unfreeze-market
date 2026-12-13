@@ -20,6 +20,7 @@ import { cached, invalidate, withTimeout } from "./cache";
 import { clockAt, hoursUntil } from "./clock";
 import { shadowProvenance } from "./desk";
 import { oracleReadings, symbolToAsset, type OracleRead } from "./oracles";
+import { recorderWalletLoans } from "./recorder-loans";
 import { recorder } from "./recorder";
 import { assetShadow, type AssetShadow } from "./shadow";
 import type { Clock, FixQuote, LegView, LoanView, PositionData, ProbabilityView } from "./types";
@@ -638,9 +639,17 @@ export async function shadowsFor(
   return out;
 }
 
+/** True on the Cloudflare build, which has no lending SDKs to read loans from chain. */
+const NO_CHAIN_READ = process.env.NEXT_PUBLIC_UNFREEZE_HOST === "cloudflare";
+
 export async function readWalletLoans(
   wallet: string,
-): Promise<{ loans: Loan[]; errors: string[] }> {
+): Promise<{ loans: Loan[]; errors: string[]; snapshot?: string | null }> {
+  if (NO_CHAIN_READ) {
+    const { reads } = await oracleReadings();
+    const r = await recorderWalletLoans(wallet, reads);
+    return { loans: r.loans, errors: [], snapshot: r.minute };
+  }
   const key = `loans:${wallet}`;
   const r = await cached(key, 60_000, async () => {
     const lending = await import("@unfreeze/lending");
@@ -681,7 +690,7 @@ export async function readWalletLoans(
 
 export async function buildLivePositions(wallet: string, now = new Date()): Promise<PositionData> {
   const clock = clockAt(now);
-  const { loans, errors } = await readWalletLoans(wallet);
+  const { loans, errors, snapshot } = await readWalletLoans(wallet);
   const withDebt = loans.filter((l) => l.hasStockCollateral && Number(l.debtValueUsd) > 0);
   const assets = [
     ...new Set(
@@ -702,7 +711,9 @@ export async function buildLivePositions(wallet: string, now = new Date()): Prom
     loans: views,
     skipped: loans.length - withDebt.length,
     errors,
-    notice: null,
+    notice: NO_CHAIN_READ
+      ? `Kamino loans from the Unfreeze recorder's snapshot${snapshot ? ` of ${snapshot.slice(11, 16)} UTC` : ""} (every open loan, revalued every 10 min), not a direct chain read; shares are value over the oracle price, and each leg carries the loan's own liquidation limit. Jupiter Lend positions and fix transactions need the full server.`
+      : null,
     readAt: now.toISOString(),
   };
 }

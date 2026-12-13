@@ -1,12 +1,74 @@
 # Deploy
 
-Live: **https://unfreeze-market.vercel.app**
+Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
+submitted **https://unfreeze-market.vercel.app** deployment is left as it is; new releases go to
+Cloudflare only.
+
+## Cloudflare Workers (free plan)
+
+`apps/web` builds for Workers with [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare).
+Config: `apps/web/wrangler.jsonc` (worker `unfreeze-market`, static assets, plain vars) and
+`apps/web/open-next.config.ts`.
+
+```sh
+pnpm install
+wrangler login                                   # once, in apps/web (npx wrangler login)
+pnpm --filter @unfreeze/web deploy:cf            # build:cf, then opennextjs-cloudflare deploy
+pnpm --filter @unfreeze/web preview:cf           # same build, served locally by workerd on :8787
+node scripts/smoke.mjs https://unfreeze-market.08quant.workers.dev
+```
+
+`build:cf` runs `next build --webpack` with `UNFREEZE_HOST=cloudflare`, bundles the worker, then
+`apps/web/scripts/cf-static.mjs` copies the prerendered landing page, `robots.txt` and
+`sitemap.xml` into the static assets so they are served without running the Worker.
+
+What the Cloudflare build changes (`next.config.ts`, `NEXT_PUBLIC_UNFREEZE_HOST=cloudflare`):
+
+| Area                | Vercel build                                                        | Cloudflare build                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@unfreeze/lending` | Kamino and Jupiter Lend SDKs (webpack externals)                    | `src/lib/host/lending-unavailable.ts`: the SDKs are ~9 MB of server code, 3x the free plan's 3 MiB worker limit. Every export rejects with one message; callers fall back to the recorder                              |
+| Oracles             | recorder by default (`ORACLE_SOURCE=chain` turns the chain read on) | recorder only                                                                                                                                                                                                          |
+| Loans of a wallet   | chain read through the SDKs                                         | Kamino loans from the recorder's loan snapshot (`src/lib/desk/recorder-loans.ts`, every open obligation, revalued every 10 min), with a notice; Jupiter Lend positions (NFTs, no owner in the snapshot) are not listed |
+| Fix transactions    | built and simulated on the server                                   | not available (they need the SDKs); the plan and sizes still show                                                                                                                                                      |
+| `/api/cg/stream`    | CoinGecko WebSocket hub, 50 s SSE sessions                          | one cached REST snapshot per connection, `retry: 30000`                                                                                                                                                                |
+
+Measured on the deployed worker (13 Dec 2026, `wrangler deploy --dry-run` and `wrangler tail`):
+upload 11.0 MiB, **2.27 MiB gzip** (limit 3 MiB; 5.29 MiB before the SDK swap and the removal of
+`next/og`); over 45 requests of the smoke run the median CPU time was 28 ms with none stopped. The
+free plan's 10 ms CPU limit is enforced with a burst allowance: the landing page now costs nothing,
+cached views take tens of ms, and a cold isolate building the Lender view or a wallet's loans takes
+200 to 700 ms (it parses the recorder's 4 MB loan snapshot), so a burst of those can still answer
+503 (`exceededCpu`). Requests to static assets do not count against the 100,000 requests a day.
+
+Solana's public RPC (`api.mainnet-beta.solana.com`, `api.devnet.solana.com`) refuses requests from
+Workers ("Your IP or provider is blocked"). Mainnet reads use `https://solana-rpc.publicnode.com`.
+For devnet no keyless endpoint tested holds up from Workers (OnFinality's public endpoint and
+Omnia answer 429, Tatum allows 5 calls a minute and no `getProgramAccounts`), so the devnet
+Portfolio and the gap-cover program reads time out until `COVER_RPC_URL` is set to a keyed
+endpoint, for example a free Helius devnet URL, as a secret.
+
+### Variables on Cloudflare
+
+Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret put NAME` in
+`apps/web` (never in the repo). For `wrangler dev` / `preview:cf`, put secrets in
+`apps/web/.dev.vars` (gitignored).
+
+| Name                                                                                | Kind   | Value / source                                                                                              |
+| ----------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| `RECORDER_API_URL`                                                                  | var    | `https://recorder-production-0e34e716.up.railway.app`                                                       |
+| `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
+| `COVER_RPC_URL`                                                                     | var    | `https://solana-devnet.api.onfinality.io/public` (see above; override with a keyed URL as a secret)         |
+| `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
+| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
+
+`NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time.
 
 ## Vercel
 
 - Project `unfreeze` in team `adityaakrs-projects` (`prj_tY5Ik8Uy2Ki6TbSh3FG0xbs1FjkM`).
-- Git: GitHub `Adityaakr/unfreeze-market`, production branch `main`. Every push to `main` deploys to
-  production; other branches get protected preview deploys.
+- Git: GitHub `Adityaakr/unfreeze-market`, production branch `main`. Git deploys are off
+  (`apps/web/vercel.json`: `"git": { "deploymentEnabled": false }`), so pushes no longer build on
+  Vercel; the last production deployment keeps serving.
 - Root directory `apps/web`, framework Next.js, Node 22.x, pnpm workspaces (install runs at the repo
   root, so `@unfreeze/*` workspace packages resolve). Source outside the root directory is included.
 - Domains: `unfreeze-market.vercel.app` (primary), `unfreeze-adityaakrs-projects.vercel.app`.

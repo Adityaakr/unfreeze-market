@@ -14,6 +14,22 @@ interface Entry<T> {
   at: number;
   value?: T;
   pending?: Promise<T>;
+  pendingAt?: number;
+}
+
+/** A refresh still pending after this long is treated as lost and started again. */
+const PENDING_MAX_MS = 60_000;
+
+/**
+ * Keep a background refresh running after the response is sent. On Cloudflare Workers a request's
+ * unfinished promises are cancelled when it ends unless registered with `ctx.waitUntil`, which
+ * OpenNext exposes per request under this symbol; elsewhere it is a no-op.
+ */
+function keepAlive(p: Promise<unknown>): void {
+  const cf = (
+    globalThis as Record<symbol, { ctx?: { waitUntil?: (p: Promise<unknown>) => void } }>
+  )[Symbol.for("__cloudflare-context__")];
+  cf?.ctx?.waitUntil?.(p.catch(() => undefined));
 }
 
 export class TtlCache {
@@ -47,7 +63,7 @@ export class TtlCache {
       return e.value;
     }
     const usable = e?.value !== undefined && now - e.at < ttlMs + maxStale;
-    if (e?.pending) {
+    if (e?.pending && now - (e.pendingAt ?? 0) < PENDING_MAX_MS) {
       if (usable) {
         this.stats.stale++;
         return e.value as T;
@@ -69,10 +85,11 @@ export class TtlCache {
         throw err;
       },
     );
-    this.store.set(key, { at: e?.at ?? 0, value: e?.value, pending });
+    this.store.set(key, { at: e?.at ?? 0, value: e?.value, pending, pendingAt: now });
     if (usable) {
       this.stats.stale++;
       pending.catch(() => undefined);
+      keepAlive(pending);
       return e!.value as T;
     }
     return pending;

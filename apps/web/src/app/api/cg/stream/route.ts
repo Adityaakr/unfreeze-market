@@ -8,11 +8,17 @@ export const maxDuration = 60;
 
 const SESSION_MS = 50_000;
 const POLL_MS = 15_000;
+/** Cloudflare build: one REST snapshot per connection, then the browser reconnects after this. */
+const CF_RETRY_MS = 30_000;
 
 /**
  * GET /api/cg/stream?assets=TSLAx,NVDAx → text/event-stream of `trade`, `price` and `status`
  * events from CoinGecko (WebSocket when live, cached REST otherwise). Sessions end after ~50 s and
  * the browser's EventSource reconnects on its own. Never carries the API key.
+ *
+ * On the Cloudflare build (Workers free plan: 10 ms CPU per request, no process that outlives a
+ * request) there is no WebSocket hub: each connection gets one cached REST snapshot and closes,
+ * and `retry` brings the browser back in 30 s.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -33,6 +39,19 @@ export async function GET(req: Request) {
   });
 
   const enc = new TextEncoder();
+  if (process.env.NEXT_PUBLIC_UNFREEZE_HOST === "cloudflare") {
+    const events = await restSnapshot(mints).catch(() => [] as LiveEvent[]);
+    const body =
+      `retry: ${CF_RETRY_MS}\n\n` +
+      `event: status\ndata: ${JSON.stringify({ type: "status", source: "rest" })}\n\n` +
+      events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
+    return new Response(enc.encode(body), {
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache, no-transform",
+      },
+    });
+  }
   let unsubscribe: (() => void) | null = null;
   let timers: ReturnType<typeof setInterval>[] = [];
   const stream = new ReadableStream<Uint8Array>({

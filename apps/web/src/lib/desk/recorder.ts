@@ -129,11 +129,14 @@ export const recorder = {
       return r.rows.filter((x) => !idleAt(x.oracle_updated_at, x.minute));
     }),
   assets: () => cached("rec:assets", 30 * 60_000, () => get<RecAsset[]>("/api/assets")),
-  /** Latest open-loan snapshot of each protocol (~3k loans, ~4 MB): cached 5 min. */
+  /**
+   * Latest open-loan snapshot of each protocol (~3k loans, ~4 MB): cached 10 min, the recorder's
+   * Kamino snapshot cadence (Jupiter Lend is every 30 min).
+   */
   loans: () =>
     cached(
       "rec:loans",
-      5 * 60_000,
+      10 * 60_000,
       async () => (await get<{ rows: LoanRow[] }>("/api/loans", 20_000)).rows,
     ),
 };

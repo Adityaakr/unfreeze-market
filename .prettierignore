@@ -8,3 +8,5 @@ pnpm-lock.yaml
 research/data
 docs/diagrams/vendor
 docs/diagrams/*.excalidraw
+.open-next
+.wrangler

@@ -1,0 +1,20 @@
+// Cloudflare Workers (free plan) deployment of apps/web, built by @opennextjs/cloudflare.
+// Build and deploy: `pnpm --filter @unfreeze/web deploy:cf` (docs/deploy.md). Secrets such as
+// COINGECKO_API_KEY are set with `wrangler secret put`, never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unfreeze-market",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // JS, CSS, fonts and images are served from static assets without running the Worker.
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    "RECORDER_API_URL": "https://recorder-production-0e34e716.up.railway.app",
+    // Solana's public RPC (api.*.solana.com) refuses requests from Cloudflare Workers
+    // ("Your IP or provider is blocked"): use public endpoints that accept them.
+    "SOLANA_RPC_URL": "https://solana-rpc.publicnode.com",
+    "COVER_RPC_URL": "https://solana-devnet.api.onfinality.io/public",
+  },
+}

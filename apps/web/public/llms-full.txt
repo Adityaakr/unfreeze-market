@@ -762,7 +762,7 @@ or the Telegram chat.
 
 `GET /api/actions/fix?wallet=&loan=&target=1.25` returns the Action card: title, description with
 health at the shadow price, the band low and the frozen oracle, odds of liquidation, a generated
-image (`/api/actions/fix/icon`), and one button per feasible fix sized from live data ("Repay 2.51
+SVG image (`/api/actions/fix/icon`, plain SVG text, no server-side rendering), and one button per feasible fix sized from live data ("Repay 2.51
 USDC", "Sell 0.0587 MSTRx, repay", "Add 0.1239 MSTRx"). Without `wallet` the card is generic and
 the POST uses the signer's riskiest loan. If live numbers take more than 9 s, the generic card is
 returned and the fix is sized on the button press.
@@ -1300,13 +1300,13 @@ sanitised samples and at README "How CoinGecko API is used".
 
 ## Routes
 
-| Route                                   | Returns                                                                                                                                                | CDN cache       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| `GET /api/cg/asset/{symbol}`            | RWA summary and wrappers, perps summary, pools, chart (15-min candles, hourly aggregate, freeze windows), trades, token facts, holders, treasury, news | 30 s, swr 120 s |
-| `GET /api/cg/market`                    | Coin strip, global, categories, trending RWA categories, 13 market rows, logos                                                                         | 60 s, swr 300 s |
-| `GET /api/cg/logos`                     | `{ TSLAx: url, TSLA: url, kamino, jupiter, usdc, sol, btc, eth }`                                                                                      | 1 h             |
-| `GET /api/cg/stream?assets=TSLAx,NVDAx` | Server-sent events `trade`, `price`, `status` (`ws` or `rest`); 50 s sessions, EventSource reconnects                                                  | none            |
-| `GET /api/cg/usage[?sample=id]`         | Catalog, budget, key credits, this instance's call stats and stream state; or one live sample                                                          | none / 2 min    |
+| Route                                   | Returns                                                                                                                                                           | CDN cache       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `GET /api/cg/asset/{symbol}`            | RWA summary and wrappers, perps summary, pools, chart (15-min candles, hourly aggregate, freeze windows), trades, token facts, holders, treasury, news            | 30 s, swr 120 s |
+| `GET /api/cg/market`                    | Coin strip, global, categories, trending RWA categories, 13 market rows, logos                                                                                    | 60 s, swr 300 s |
+| `GET /api/cg/logos`                     | `{ TSLAx: url, TSLA: url, kamino, jupiter, usdc, sol, btc, eth }`                                                                                                 | 1 h             |
+| `GET /api/cg/stream?assets=TSLAx,NVDAx` | Server-sent events `trade`, `price`, `status` (`ws` or `rest`); 50 s sessions, EventSource reconnects (Cloudflare build: one REST snapshot, reconnect after 30 s) | none            |
+| `GET /api/cg/usage[?sample=id]`         | Catalog, budget, key credits, this instance's call stats and stream state; or one live sample                                                                     | none / 2 min    |
 
 ## Live stream
 
@@ -1728,6 +1728,10 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 track-record: the pass bar (shadow closer than the Friday close on 80% of stock-weekends, 95% band coverage 90-97%) was set before the backtest and is missed on the first half (54% at the cut-off, 68% before the open); the page and docs publish the real numbers.
 - 2026-12-13 submission: README screenshots are captured from the live app in live mode during the freeze (not demo mode), so they show the state the product exists for; the video is cut only from the owner's recordings, following docs/submission/shot-list.md.
 - 2026-12-13 web: type is Instrument Sans (text) + Geist Mono (numbers), both variable OFL via next/font, replacing Satoshi + JetBrains Mono; real 600 weight, metric-matched fallback, tracking moved into `tracking-*` tokens.
+- 2026-12-13 deploy: apps/web moves to Cloudflare Workers' free plan via @opennextjs/cloudflare (Vercel Hobby paused the project for CPU); Vercel git deploys are off and the submitted .vercel.app deployment is left untouched.
+- 2026-12-13 web: oracle readings come from the recorder's minute series by default (mode and last change read off the last 40 minutes); the per-instance chain read (~15 s of SDK decoding) is opt-in with ORACLE_SOURCE=chain; it was most of the web server's CPU.
+- 2026-12-13 web: the Cloudflare build swaps @unfreeze/lending for a stub (the SDKs are 3x the worker size limit); wallet loans there come from the recorder's Kamino snapshot and fix transactions are unavailable.
+- 2026-12-13 web: no server-side image work: next/image is unoptimized (logos load from CoinGecko's CDN), the social card is a static public/og.png, and the Blink icon is plain SVG.
 
 
 ---
@@ -1736,13 +1740,75 @@ One line per decision: date, area, decision, why.
 
 # Deploy
 
-Live: **https://unfreeze-market.vercel.app**
+Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
+submitted **https://unfreeze-market.vercel.app** deployment is left as it is; new releases go to
+Cloudflare only.
+
+## Cloudflare Workers (free plan)
+
+`apps/web` builds for Workers with [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare).
+Config: `apps/web/wrangler.jsonc` (worker `unfreeze-market`, static assets, plain vars) and
+`apps/web/open-next.config.ts`.
+
+```sh
+pnpm install
+wrangler login                                   # once, in apps/web (npx wrangler login)
+pnpm --filter @unfreeze/web deploy:cf            # build:cf, then opennextjs-cloudflare deploy
+pnpm --filter @unfreeze/web preview:cf           # same build, served locally by workerd on :8787
+node scripts/smoke.mjs https://unfreeze-market.08quant.workers.dev
+```
+
+`build:cf` runs `next build --webpack` with `UNFREEZE_HOST=cloudflare`, bundles the worker, then
+`apps/web/scripts/cf-static.mjs` copies the prerendered landing page, `robots.txt` and
+`sitemap.xml` into the static assets so they are served without running the Worker.
+
+What the Cloudflare build changes (`next.config.ts`, `NEXT_PUBLIC_UNFREEZE_HOST=cloudflare`):
+
+| Area                | Vercel build                                                        | Cloudflare build                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@unfreeze/lending` | Kamino and Jupiter Lend SDKs (webpack externals)                    | `src/lib/host/lending-unavailable.ts`: the SDKs are ~9 MB of server code, 3x the free plan's 3 MiB worker limit. Every export rejects with one message; callers fall back to the recorder                              |
+| Oracles             | recorder by default (`ORACLE_SOURCE=chain` turns the chain read on) | recorder only                                                                                                                                                                                                          |
+| Loans of a wallet   | chain read through the SDKs                                         | Kamino loans from the recorder's loan snapshot (`src/lib/desk/recorder-loans.ts`, every open obligation, revalued every 10 min), with a notice; Jupiter Lend positions (NFTs, no owner in the snapshot) are not listed |
+| Fix transactions    | built and simulated on the server                                   | not available (they need the SDKs); the plan and sizes still show                                                                                                                                                      |
+| `/api/cg/stream`    | CoinGecko WebSocket hub, 50 s SSE sessions                          | one cached REST snapshot per connection, `retry: 30000`                                                                                                                                                                |
+
+Measured on the deployed worker (13 Dec 2026, `wrangler deploy --dry-run` and `wrangler tail`):
+upload 11.0 MiB, **2.27 MiB gzip** (limit 3 MiB; 5.29 MiB before the SDK swap and the removal of
+`next/og`); over 45 requests of the smoke run the median CPU time was 28 ms with none stopped. The
+free plan's 10 ms CPU limit is enforced with a burst allowance: the landing page now costs nothing,
+cached views take tens of ms, and a cold isolate building the Lender view or a wallet's loans takes
+200 to 700 ms (it parses the recorder's 4 MB loan snapshot), so a burst of those can still answer
+503 (`exceededCpu`). Requests to static assets do not count against the 100,000 requests a day.
+
+Solana's public RPC (`api.mainnet-beta.solana.com`, `api.devnet.solana.com`) refuses requests from
+Workers ("Your IP or provider is blocked"). Mainnet reads use `https://solana-rpc.publicnode.com`.
+For devnet no keyless endpoint tested holds up from Workers (OnFinality's public endpoint and
+Omnia answer 429, Tatum allows 5 calls a minute and no `getProgramAccounts`), so the devnet
+Portfolio and the gap-cover program reads time out until `COVER_RPC_URL` is set to a keyed
+endpoint, for example a free Helius devnet URL, as a secret.
+
+### Variables on Cloudflare
+
+Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret put NAME` in
+`apps/web` (never in the repo). For `wrangler dev` / `preview:cf`, put secrets in
+`apps/web/.dev.vars` (gitignored).
+
+| Name                                                                                | Kind   | Value / source                                                                                              |
+| ----------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| `RECORDER_API_URL`                                                                  | var    | `https://recorder-production-0e34e716.up.railway.app`                                                       |
+| `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
+| `COVER_RPC_URL`                                                                     | var    | `https://solana-devnet.api.onfinality.io/public` (see above; override with a keyed URL as a secret)         |
+| `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
+| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
+
+`NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time.
 
 ## Vercel
 
 - Project `unfreeze` in team `adityaakrs-projects` (`prj_tY5Ik8Uy2Ki6TbSh3FG0xbs1FjkM`).
-- Git: GitHub `Adityaakr/unfreeze-market`, production branch `main`. Every push to `main` deploys to
-  production; other branches get protected preview deploys.
+- Git: GitHub `Adityaakr/unfreeze-market`, production branch `main`. Git deploys are off
+  (`apps/web/vercel.json`: `"git": { "deploymentEnabled": false }`), so pushes no longer build on
+  Vercel; the last production deployment keeps serving.
 - Root directory `apps/web`, framework Next.js, Node 22.x, pnpm workspaces (install runs at the repo
   root, so `@unfreeze/*` workspace packages resolve). Source outside the root directory is included.
 - Domains: `unfreeze-market.vercel.app` (primary), `unfreeze-adityaakrs-projects.vercel.app`.
@@ -1815,7 +1881,7 @@ Geist Mono for every number.
 | `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
 | `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
 | `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
-| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                          |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `public/og.png` (social card, set in `src/app/layout.tsx`)                                                                                                                                             |
 | `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
 | `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
 
@@ -1848,7 +1914,7 @@ gradient (not an SVG gradient id) so several marks on one page never break each 
    `fmtCompactUsd` (hand-rolled so server and browser agree; `Intl` compact differs and breaks
    hydration).
 6. **Logos from CoinGecko.** Assets and tokens render with `AssetLogo` / `TokenLogo` (CoinGecko image
-   fields via `token-logos.json`, served through `next/image`, monogram fallback). Protocols use the
+   fields via `token-logos.json`, rendered with `next/image` unoptimized, so the browser loads them from CoinGecko's CDN and the server does no image work; monogram fallback). Protocols use the
    official marks in `public/logos/` on a white tile (`ProtocolLogo`). Add a token: put its id in
    `scripts/token-logos.mjs` and run `pnpm logos`.
 7. **Attribution and disclaimer.** The app layout renders "Measures risk, not financial advice" and
@@ -1996,16 +2062,16 @@ sources by kind (perps, venues, pools) and the lending markets, then every sourc
 
 ## Data flow (live mode)
 
-| Number                                                             | Where it comes from                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shadow price, band, grade, source mix, per-source weights          | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives.                                                                                                                                                   |
-| Oracle price per market, last price change, freeze/lag mode        | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows every market's oracle from the recorder's last 5 minutes (`/api/oracle`, the same Scope feeds and Jupiter vaults read each minute; idle oracles skipped) and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
-| T1, T2, freeze start                                               | Engine `checkpoints()` (holiday-aware calendar).                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Loans of a wallet                                                  | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet).                                                                                                                                                                                                                                                                                                                                                                                    |
-| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`).                                                                                                                                                                                                                                                                                                                                                                                                            |
-| P(liquidated at T1), P(by T2)                                      | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit.                                                                                                                                                                                                                                                      |
-| Cost if liquidated                                                 | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price.                                                                                                                                                                                                                                          |
-| Expected loss, fixes, act-when                                     | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice.                                                                                                                                                                                                                                                                                                                                                       |
+| Number                                                             | Where it comes from                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shadow price, band, grade, source mix, per-source weights          | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives.                                                                                                                                                                                                                                                                                                                     |
+| Oracle price per market, last price change, freeze/lag mode        | Recorder `/api/oracle?asset=` over the last 40 minutes (the same Kamino Scope feeds and Jupiter Lend vaults, read each minute; idle oracles skipped), cached 60 s. Last change = the first minute at the latest price; unchanged for the whole window counts as frozen with the change time unknown. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. With `ORACLE_SOURCE=chain` (Vercel build only) the server reads `@unfreeze/lending` `readOracleSnapshot()` from chain instead (~15 s cold, cached 5 min; a page waits at most 6 s and shows the recorder meanwhile). |
+| T1, T2, freeze start                                               | Engine `checkpoints()` (holiday-aware calendar).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Loans of a wallet                                                  | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet). On the Cloudflare build: Kamino loans from the recorder's loan snapshot (`src/lib/desk/recorder-loans.ts`), with a notice (docs/deploy.md).                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| P(liquidated at T1), P(by T2)                                      | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Cost if liquidated                                                 | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Expected loss, fixes, act-when                                     | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 Every number carries a `Provenance` (formula, inputs, source endpoint, time) and opens a `NumberDrawer`.
 

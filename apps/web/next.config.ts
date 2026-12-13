@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 type ExternalFn = (
@@ -5,7 +6,7 @@ type ExternalFn = (
   cb: (err?: Error | null, result?: string) => void,
 ) => void;
 type WebpackConfig = {
-  resolve: { extensionAlias?: Record<string, string[]> };
+  resolve: { extensionAlias?: Record<string, string[]>; alias?: Record<string, unknown> };
   externals?: unknown;
 };
 
@@ -24,13 +25,22 @@ const lendingExternals: ExternalFn = ({ request }, cb) => {
   cb();
 };
 
+/**
+ * The Cloudflare Workers build (`pnpm build:cf`, docs/deploy.md) sets UNFREEZE_HOST=cloudflare. It
+ * swaps @unfreeze/lending for a stub (src/lib/host/lending-unavailable.ts): the Kamino and Jupiter
+ * SDKs would put the worker at 3x the free plan's 3 MiB limit. Oracles and loans then come from
+ * the recorder; fix transactions need the Vercel build.
+ */
+const CLOUDFLARE = process.env.UNFREEZE_HOST === "cloudflare";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Token, stock and protocol logos come from CoinGecko's image CDN (src/data/token-logos.json);
-  // next/image resizes and caches them on the server.
+  env: { NEXT_PUBLIC_UNFREEZE_HOST: CLOUDFLARE ? "cloudflare" : "vercel" },
+  // Token, stock and protocol logos come from CoinGecko's image CDN (src/data/token-logos.json)
+  // and load straight from it: no server-side resizing, so no image-optimisation CPU on any host.
   images: {
+    unoptimized: true,
     remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com", pathname: "/**" }],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   // Workspace packages ship TypeScript source.
   transpilePackages: [
@@ -62,6 +72,12 @@ const nextConfig: NextConfig = {
       ...config.resolve.extensionAlias,
       ".js": [".ts", ".tsx", ".js"],
     };
+    if (isServer && CLOUDFLARE) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "@unfreeze/lending$": path.resolve(process.cwd(), "src/lib/host/lending-unavailable.ts"),
+      };
+    }
     if (isServer) {
       const ext = config.externals;
       config.externals = [lendingExternals, ...(Array.isArray(ext) ? ext : ext ? [ext] : [])];

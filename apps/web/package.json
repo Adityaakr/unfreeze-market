@@ -6,6 +6,9 @@
     "dev": "next dev --webpack --port 3000",
     "build": "next build --webpack",
     "start": "next start",
+    "build:cf": "UNFREEZE_HOST=cloudflare opennextjs-cloudflare build && node scripts/cf-static.mjs",
+    "preview:cf": "pnpm build:cf && opennextjs-cloudflare preview",
+    "deploy:cf": "pnpm build:cf && opennextjs-cloudflare deploy",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "demo:snapshot": "node scripts/demo-snapshot.mjs",
@@ -34,6 +37,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.0",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
@@ -42,6 +46,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
   }
 }

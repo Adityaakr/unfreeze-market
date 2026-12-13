@@ -21,13 +21,13 @@ sanitised samples and at README "How CoinGecko API is used".
 
 ## Routes
 
-| Route                                   | Returns                                                                                                                                                | CDN cache       |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| `GET /api/cg/asset/{symbol}`            | RWA summary and wrappers, perps summary, pools, chart (15-min candles, hourly aggregate, freeze windows), trades, token facts, holders, treasury, news | 30 s, swr 120 s |
-| `GET /api/cg/market`                    | Coin strip, global, categories, trending RWA categories, 13 market rows, logos                                                                         | 60 s, swr 300 s |
-| `GET /api/cg/logos`                     | `{ TSLAx: url, TSLA: url, kamino, jupiter, usdc, sol, btc, eth }`                                                                                      | 1 h             |
-| `GET /api/cg/stream?assets=TSLAx,NVDAx` | Server-sent events `trade`, `price`, `status` (`ws` or `rest`); 50 s sessions, EventSource reconnects                                                  | none            |
-| `GET /api/cg/usage[?sample=id]`         | Catalog, budget, key credits, this instance's call stats and stream state; or one live sample                                                          | none / 2 min    |
+| Route                                   | Returns                                                                                                                                                           | CDN cache       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `GET /api/cg/asset/{symbol}`            | RWA summary and wrappers, perps summary, pools, chart (15-min candles, hourly aggregate, freeze windows), trades, token facts, holders, treasury, news            | 30 s, swr 120 s |
+| `GET /api/cg/market`                    | Coin strip, global, categories, trending RWA categories, 13 market rows, logos                                                                                    | 60 s, swr 300 s |
+| `GET /api/cg/logos`                     | `{ TSLAx: url, TSLA: url, kamino, jupiter, usdc, sol, btc, eth }`                                                                                                 | 1 h             |
+| `GET /api/cg/stream?assets=TSLAx,NVDAx` | Server-sent events `trade`, `price`, `status` (`ws` or `rest`); 50 s sessions, EventSource reconnects (Cloudflare build: one REST snapshot, reconnect after 30 s) | none            |
+| `GET /api/cg/usage[?sample=id]`         | Catalog, budget, key credits, this instance's call stats and stream state; or one live sample                                                                     | none / 2 min    |
 
 ## Live stream
 
