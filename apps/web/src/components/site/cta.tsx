@@ -15,12 +15,12 @@ export function Cta() {
           <FreezeStatus />
           <h2 className="t-h2 text-balance">Check your loan before Sunday 20:00 ET</h2>
           <p className="t-body max-w-[520px] text-pretty">
-            Paste a wallet or open the desk. If the projection says act, the fix is one simulated
+            Paste a wallet or open Markets. If the projection says act, the fix is one simulated
             transaction away. If it says wait, you will know why.
           </p>
           <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
             <Button href="/app/desk" size="lg">
-              Launch the desk
+              Launch app
             </Button>
             <Button href="/#faq" variant="ghost" size="lg">
               Read the FAQ

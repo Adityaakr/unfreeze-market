@@ -6,8 +6,6 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { FreezeStatus } from "@/components/ui/freeze-status";
 import { Reveal } from "@/components/ui/reveal";
-import { ScaledFrame } from "@/components/ui/scaled-frame";
-import { DeskMock } from "@/components/mocks/desk-mock";
 import { appearSpring } from "@/lib/motion";
 
 export function Hero() {
@@ -56,11 +54,11 @@ export function Hero() {
           <div className="flex w-full flex-col items-stretch justify-center gap-4 sm:w-auto sm:flex-row sm:items-center sm:gap-5">
             <Reveal delay={0.2}>
               <Button href="/app/desk" size="lg" className="w-full sm:w-auto">
-                Launch the desk
+                Launch app
               </Button>
             </Reveal>
             <Reveal delay={0.3}>
-              <Button href="/app/position" variant="white" size="lg" className="w-full sm:w-auto">
+              <Button href="/app/portfolio" variant="white" size="lg" className="w-full sm:w-auto">
                 Paste a wallet
               </Button>
             </Reveal>
@@ -78,9 +76,15 @@ export function Hero() {
             style={reduce ? undefined : { rotateX, scale, y, transformOrigin: "50% 0%" }}
             className="rounded-[26px] border-[2.66px] border-white bg-white/40 p-[6px] shadow-[0_30px_80px_-30px_rgba(55,35,160,0.35)] backdrop-blur-sm"
           >
-            <ScaledFrame width={1080} height={640}>
-              <DeskMock />
-            </ScaledFrame>
+            <Image
+              src="/screens/app.jpg"
+              alt="Unfreeze Markets screen: frozen oracle prices beside live shadow prices"
+              width={2160}
+              height={1280}
+              priority
+              sizes="(min-width: 1140px) 1068px, 94vw"
+              className="h-auto w-full rounded-[20px]"
+            />
           </motion.div>
         </motion.div>
       </div>
