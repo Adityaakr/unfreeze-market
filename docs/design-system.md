@@ -118,3 +118,25 @@ Copied from the Framer project's image CDN into `apps/web/public/framer/`:
 
 Template avatars, flags, customer logos, testimonials and metrics were not copied. They were
 replaced with sourced events (The Defiant, Solana Compass, RedStone) and real integrations.
+
+## Integration logos
+
+`apps/web/public/logos/` holds the official marks of the projects Unfreeze reads or runs on. They
+appear in the homepage sources band (`SourcesBand`) and, for CoinGecko, in `<CoinGeckoAttribution />`.
+They name integrations only: no customer, partner or endorsement wording next to them (CoinGecko's
+attribution guide forbids it, and the other kits ask the same). Each file is the brand's own
+artwork in full colour, unaltered except where noted. Solana and CoinGecko forbid recolouring.
+
+| File            | Mark                           | Source                                                                                                                                                                     |
+| --------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coingecko.svg` | CoinGecko symbol (full colour) | Brand kit zip `CG-GT Logos/CG/CG-Symbol.svg`, linked from https://brand.coingecko.com/resources/brand-kit (usage: https://brand.coingecko.com/resources/attribution-guide) |
+| `solana.svg`    | Solana gradient logomark       | https://solana.com/src/img/branding/solanaLogoMark.svg, from https://solana.com/branding                                                                                   |
+| `kamino.svg`    | Kamino "K" mark                | `KaminoMark` paths in https://github.com/Kamino-Finance/kamino-blog-frontend/blob/main/src/design/BrandMarks.tsx, filled black as in that repo's `public/favicon.svg`      |
+| `jupiter.svg`   | Jupiter logo, light-background | `JupiterLogo/logo-bright.svg` in https://github.com/jup-ag/docs/tree/main/static/files/brand-kit (linked from https://developers.jup.ag/docs/resources/brand-kit)          |
+| `chainlink.svg` | Chainlink symbol, blue         | `Chainlink-Symbol-Blue.svg` from https://chain.link/brand-assets                                                                                                           |
+| `xstocks.svg`   | xStocks symbol                 | https://xstocks.fi/favicon.svg (the gradient symbol of the xstocks.fi header logo); `viewBox` added so it scales                                                           |
+| `anchor.svg`    | Anchor mark                    | Mark path from https://github.com/solana-foundation/anchor/blob/master/docs-v2/public/favicon.svg (light variant, `#4B5169`), unwrapped from the favicon generator wrapper |
+
+Jupiter Lend and Jupiter Swap share `jupiter.svg`. Render them with `next/image` (SVGs are served
+unoptimized automatically) in a fixed square slot with `object-contain`, so marks of different aspect
+keep their proportions.
