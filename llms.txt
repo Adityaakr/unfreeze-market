@@ -60,6 +60,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - [docs/references.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/references.md): every outside source on the weekend-gap problem, with URLs and verbatim quotes
 - [docs/replay.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/replay.md): /app/replay puts a past weekend on a timeline:
 - [docs/research.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/research.md): replays of November 2026, calibration over 75 weekends, ten years of weekend gaps
+- [docs/track-record.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/track-record.md): The shadow price scored as a forecast of the lending oracle's first print after a weekend freeze, on every weekend since the xStocks reserves opened on Kamino (July 2025), plus tonight's called shot as held-out data.
 
 ## Optional
 

@@ -17,6 +17,7 @@ node --env-file=.env research/scripts/calibration.ts             # needs COINGEC
 node --env-file=.env research/scripts/replay.ts
 node research/scripts/kamino-loans.ts
 node --env-file=.env research/scripts/live-weekend.ts            # after T2
+node --env-file=.env research/scripts/track-record.ts            # track record (docs/track-record.md)
 ```
 
 Daily bars: Yahoo Finance chart API. Prices and pools: CoinGecko API. Loans and oracle history:

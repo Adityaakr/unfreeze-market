@@ -12,7 +12,8 @@
     "lint": "pnpm -r --if-present lint",
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "track-record": "node --env-file-if-exists=.env research/scripts/track-record.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

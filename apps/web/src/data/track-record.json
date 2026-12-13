@@ -1,0 +1,632 @@
+{
+  "generatedAt": "2026-12-13T10:36:17.580Z",
+  "script": "research/scripts/track-record.ts",
+  "dataset": "research/out/track-record.json",
+  "market": "Kamino xStocks Market",
+  "headline": {
+    "market": "Kamino xStocks Market",
+    "cutoff": {
+      "n": 661,
+      "weekends": 73,
+      "medianAbsErrorPct": {
+        "shadow": 1.156828,
+        "fridayClose": 1.179152,
+        "perpOnly": null
+      },
+      "meanAbsErrorPct": {
+        "shadow": 1.652664,
+        "fridayClose": 1.796933,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.540091,
+      "beatsPerpOnly": null,
+      "band95": {
+        "n": 556,
+        "covered": 502,
+        "coverage": 0.902878,
+        "belowBand": 25,
+        "aboveBand": 29
+      },
+      "crpsPct": {
+        "n": 556,
+        "shadow": 1.259683,
+        "fridayClosePoint": 1.881304,
+        "fridayCloseWithGapHistory": 1.398459
+      },
+      "verdict": {
+        "beatRate": 0.540091,
+        "coverage": 0.902878,
+        "beatPass": false,
+        "coveragePass": true,
+        "pass": false
+      },
+      "judgeOfficialOpen": {
+        "medianAbsErrorPct": {
+          "shadow": 0.876206,
+          "fridayClose": 0.901004
+        },
+        "beatsFridayClose": 0.496218
+      }
+    },
+    "preopen": {
+      "n": 664,
+      "weekends": 73,
+      "medianAbsErrorPct": {
+        "shadow": 0.687498,
+        "fridayClose": 1.193722,
+        "perpOnly": null
+      },
+      "meanAbsErrorPct": {
+        "shadow": 1.111108,
+        "fridayClose": 1.80597,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.683735,
+      "beatsPerpOnly": null,
+      "band95": {
+        "n": 564,
+        "covered": 525,
+        "coverage": 0.930851,
+        "belowBand": 22,
+        "aboveBand": 17
+      },
+      "crpsPct": {
+        "n": 564,
+        "shadow": 0.844658,
+        "fridayClosePoint": 1.883706,
+        "fridayCloseWithGapHistory": 1.398628
+      },
+      "verdict": {
+        "beatRate": 0.683735,
+        "coverage": 0.930851,
+        "beatPass": false,
+        "coveragePass": true,
+        "pass": false
+      },
+      "judgeOfficialOpen": {
+        "medianAbsErrorPct": {
+          "shadow": 0.366832,
+          "fridayClose": 0.901348
+        },
+        "beatsFridayClose": 0.730422
+      }
+    }
+  },
+  "byStock": {
+    "AAPL": {
+      "n": 72,
+      "medianAbsErrorPct": {
+        "shadow": 0.736551,
+        "fridayClose": 0.807432,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.486111,
+      "band95": {
+        "n": 58,
+        "covered": 58,
+        "coverage": 1,
+        "belowBand": 0,
+        "aboveBand": 0
+      },
+      "crpsPct": {
+        "n": 58,
+        "shadow": 0.651956,
+        "fridayClosePoint": 0.934183,
+        "fridayCloseWithGapHistory": 0.639242
+      },
+      "worstPrint": "2025-09-19",
+      "ltv": {
+        "maxLtv": 0.4,
+        "liqLtv": 0.5,
+        "safeLtvMedian": 0.488332,
+        "safeLtvMin": 0.480732,
+        "safeLtvBreached": 0,
+        "weekends": 58
+      }
+    },
+    "GOOGL": {
+      "n": 70,
+      "medianAbsErrorPct": {
+        "shadow": 0.999605,
+        "fridayClose": 0.977472,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.571429,
+      "band95": {
+        "n": 59,
+        "covered": 46,
+        "coverage": 0.779661,
+        "belowBand": 5,
+        "aboveBand": 8
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 0.979309,
+        "fridayClosePoint": 1.471046,
+        "fridayCloseWithGapHistory": 1.147061
+      },
+      "worstPrint": "2025-11-14",
+      "ltv": {
+        "maxLtv": 0.6,
+        "liqLtv": 0.7,
+        "safeLtvMedian": 0.681258,
+        "safeLtvMin": 0.486195,
+        "safeLtvBreached": 5,
+        "weekends": 59
+      }
+    },
+    "HOOD": {
+      "n": 70,
+      "medianAbsErrorPct": {
+        "shadow": 1.814459,
+        "fridayClose": 1.501256,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.485714,
+      "band95": {
+        "n": 59,
+        "covered": 53,
+        "coverage": 0.898305,
+        "belowBand": 3,
+        "aboveBand": 3
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 1.609587,
+        "fridayClosePoint": 2.364307,
+        "fridayCloseWithGapHistory": 1.768369
+      },
+      "worstPrint": "2025-09-05",
+      "ltv": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "safeLtvMedian": 0.383153,
+        "safeLtvMin": 0.364698,
+        "safeLtvBreached": 3,
+        "weekends": 59
+      }
+    },
+    "MSTR": {
+      "n": 73,
+      "medianAbsErrorPct": {
+        "shadow": 2.256183,
+        "fridayClose": 2.627383,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.60274,
+      "band95": {
+        "n": 59,
+        "covered": 52,
+        "coverage": 0.881356,
+        "belowBand": 5,
+        "aboveBand": 2
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 2.194356,
+        "fridayClosePoint": 3.294491,
+        "fridayCloseWithGapHistory": 2.445534
+      },
+      "worstPrint": "2026-11-20",
+      "ltv": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "safeLtvMedian": 0.379096,
+        "safeLtvMin": 0.341066,
+        "safeLtvBreached": 5,
+        "weekends": 59
+      }
+    },
+    "NVDA": {
+      "n": 72,
+      "medianAbsErrorPct": {
+        "shadow": 1.384616,
+        "fridayClose": 1.339168,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.527778,
+      "band95": {
+        "n": 59,
+        "covered": 56,
+        "coverage": 0.949153,
+        "belowBand": 2,
+        "aboveBand": 1
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 1.304412,
+        "fridayClosePoint": 2.034604,
+        "fridayCloseWithGapHistory": 1.540181
+      },
+      "worstPrint": "2026-11-20",
+      "ltv": {
+        "maxLtv": 0.55,
+        "liqLtv": 0.65,
+        "safeLtvMedian": 0.62724,
+        "safeLtvMin": 0.42942,
+        "safeLtvBreached": 2,
+        "weekends": 59
+      }
+    },
+    "QQQ": {
+      "n": 73,
+      "medianAbsErrorPct": {
+        "shadow": 0.617059,
+        "fridayClose": 0.659079,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.534247,
+      "band95": {
+        "n": 59,
+        "covered": 56,
+        "coverage": 0.949153,
+        "belowBand": 2,
+        "aboveBand": 1
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 0.540105,
+        "fridayClosePoint": 0.907483,
+        "fridayCloseWithGapHistory": 0.661941
+      },
+      "worstPrint": "2026-11-20",
+      "ltv": {
+        "maxLtv": 0.7,
+        "liqLtv": 0.72,
+        "safeLtvMedian": 0.706722,
+        "safeLtvMin": 0.586633,
+        "safeLtvBreached": 2,
+        "weekends": 59
+      }
+    },
+    "SPY": {
+      "n": 73,
+      "medianAbsErrorPct": {
+        "shadow": 0.413858,
+        "fridayClose": 0.437663,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.547945,
+      "band95": {
+        "n": 59,
+        "covered": 56,
+        "coverage": 0.949153,
+        "belowBand": 2,
+        "aboveBand": 1
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 0.385612,
+        "fridayClosePoint": 0.586941,
+        "fridayCloseWithGapHistory": 0.419696
+      },
+      "worstPrint": "2026-11-20",
+      "ltv": {
+        "maxLtv": 0.73,
+        "liqLtv": 0.75,
+        "safeLtvMedian": 0.737649,
+        "safeLtvMin": 0.586383,
+        "safeLtvBreached": 2,
+        "weekends": 59
+      }
+    },
+    "TSLA": {
+      "n": 73,
+      "medianAbsErrorPct": {
+        "shadow": 1.566135,
+        "fridayClose": 1.871616,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.657534,
+      "band95": {
+        "n": 59,
+        "covered": 55,
+        "coverage": 0.932203,
+        "belowBand": 1,
+        "aboveBand": 3
+      },
+      "crpsPct": {
+        "n": 59,
+        "shadow": 1.459185,
+        "fridayClosePoint": 2.351217,
+        "fridayCloseWithGapHistory": 1.685473
+      },
+      "worstPrint": "2026-12-04",
+      "ltv": {
+        "maxLtv": 0.55,
+        "liqLtv": 0.65,
+        "safeLtvMedian": 0.620709,
+        "safeLtvMin": 0.42302,
+        "safeLtvBreached": 1,
+        "weekends": 59
+      }
+    },
+    "META": {
+      "n": 42,
+      "medianAbsErrorPct": {
+        "shadow": 1.405098,
+        "fridayClose": 1.098543,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.452381,
+      "band95": {
+        "n": 42,
+        "covered": 31,
+        "coverage": 0.738095,
+        "belowBand": 4,
+        "aboveBand": 7
+      },
+      "crpsPct": {
+        "n": 42,
+        "shadow": 1.298197,
+        "fridayClosePoint": 1.668341,
+        "fridayCloseWithGapHistory": 1.325443
+      },
+      "worstPrint": "2026-09-18",
+      "ltv": {
+        "maxLtv": 0.35,
+        "liqLtv": 0.45,
+        "safeLtvMedian": 0.440414,
+        "safeLtvMin": 0.427241,
+        "safeLtvBreached": 4,
+        "weekends": 42
+      }
+    },
+    "CRCL": {
+      "n": 43,
+      "medianAbsErrorPct": {
+        "shadow": 2.881298,
+        "fridayClose": 2.729214,
+        "perpOnly": null
+      },
+      "beatsFridayClose": 0.465116,
+      "band95": {
+        "n": 43,
+        "covered": 39,
+        "coverage": 0.906977,
+        "belowBand": 1,
+        "aboveBand": 3
+      },
+      "crpsPct": {
+        "n": 43,
+        "shadow": 2.515457,
+        "fridayClosePoint": 3.585037,
+        "fridayCloseWithGapHistory": 2.659803
+      },
+      "worstPrint": "2026-05-01",
+      "ltv": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "safeLtvMedian": 0.377289,
+        "safeLtvMin": 0.348636,
+        "safeLtvBreached": 1,
+        "weekends": 43
+      }
+    }
+  },
+  "errorQuantiles": {
+    "note": "z = ln(print / forecast) / sigma, xStocks market, all history; tonight's bands use these.",
+    "cutoff": {
+      "n": 661,
+      "q025": -1.77697,
+      "q50": 0.039412,
+      "q975": 2.100359
+    },
+    "preopen": {
+      "n": 664,
+      "q025": -1.283808,
+      "q50": -0.00386,
+      "q975": 1.491698
+    }
+  },
+  "sigma": {
+    "NVDA": 0.025316,
+    "TSLA": 0.027059,
+    "SPY": 0.009589,
+    "QQQ": 0.010874,
+    "GOOGL": 0.012868,
+    "AAPL": 0.014544,
+    "MSTR": 0.037866,
+    "HOOD": 0.027817,
+    "CRCL": 0.04119,
+    "META": 0.013394,
+    "FWDI": 0.045646
+  },
+  "loans": [
+    {
+      "event": "E1",
+      "weekend": "2026-11-06",
+      "label": "Nov 7-8: the drop",
+      "market": "Kamino xStocks Market",
+      "printRatio": 0.943365,
+      "bandLowRatio": 0.932971,
+      "safeLtvAtFullNvdax": 0.606431,
+      "loans": 38,
+      "debtUsd": 1100529.5907,
+      "overSafeLtv": {
+        "loans": 2,
+        "debtUsd": 2878.6724
+      },
+      "liquidatableAtPrint": {
+        "loans": 1,
+        "debtUsd": 2853.7738,
+        "avoidedLoans": 1,
+        "avoidedDebtUsd": 2853.7738
+      },
+      "liquidatableAccounts": ["H3PyTc8j5Xq4EmDh1vS7AbY73293evzXXsAbxkm1QUj"],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 2,
+        "repaidUsd": 575.8101,
+        "penaltyUsd": 76.9446,
+        "ofLoansOverSafeLtv": 1,
+        "avoidedRepaidUsd": 570.8297,
+        "avoidedPenaltyUsd": 76.2791
+      }
+    },
+    {
+      "event": "E1",
+      "weekend": "2026-11-06",
+      "label": "Nov 7-8: the drop",
+      "market": "Kamino Sentora xStocks Market",
+      "printRatio": 0.926217,
+      "bandLowRatio": 0.932971,
+      "safeLtvAtFullNvdax": 0.681069,
+      "loans": 9,
+      "debtUsd": 562755.0334,
+      "overSafeLtv": {
+        "loans": 0,
+        "debtUsd": 0
+      },
+      "liquidatableAtPrint": {
+        "loans": 0,
+        "debtUsd": 0,
+        "avoidedLoans": 0,
+        "avoidedDebtUsd": 0
+      },
+      "liquidatableAccounts": [],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 0,
+        "repaidUsd": 0,
+        "penaltyUsd": 0,
+        "ofLoansOverSafeLtv": 0,
+        "avoidedRepaidUsd": 0,
+        "avoidedPenaltyUsd": 0
+      }
+    },
+    {
+      "event": "E2",
+      "weekend": "2026-11-13",
+      "label": "Nov 14-15: rally then reversal",
+      "market": "Kamino xStocks Market",
+      "printRatio": 0.991915,
+      "bandLowRatio": 0.976512,
+      "safeLtvAtFullNvdax": 0.634733,
+      "loans": 39,
+      "debtUsd": 982613.0147,
+      "overSafeLtv": {
+        "loans": 0,
+        "debtUsd": 0
+      },
+      "liquidatableAtPrint": {
+        "loans": 0,
+        "debtUsd": 0,
+        "avoidedLoans": 0,
+        "avoidedDebtUsd": 0
+      },
+      "liquidatableAccounts": [],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 1,
+        "repaidUsd": 2.6926,
+        "penaltyUsd": 0.3235,
+        "ofLoansOverSafeLtv": 0,
+        "avoidedRepaidUsd": 0,
+        "avoidedPenaltyUsd": 0
+      }
+    },
+    {
+      "event": "E2",
+      "weekend": "2026-11-13",
+      "label": "Nov 14-15: rally then reversal",
+      "market": "Kamino Sentora xStocks Market",
+      "printRatio": 0.979926,
+      "bandLowRatio": 0.976512,
+      "safeLtvAtFullNvdax": 0.712854,
+      "loans": 9,
+      "debtUsd": 584336.7432,
+      "overSafeLtv": {
+        "loans": 0,
+        "debtUsd": 0
+      },
+      "liquidatableAtPrint": {
+        "loans": 0,
+        "debtUsd": 0,
+        "avoidedLoans": 0,
+        "avoidedDebtUsd": 0
+      },
+      "liquidatableAccounts": [],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 0,
+        "repaidUsd": 0,
+        "penaltyUsd": 0,
+        "ofLoansOverSafeLtv": 0,
+        "avoidedRepaidUsd": 0,
+        "avoidedPenaltyUsd": 0
+      }
+    },
+    {
+      "event": "E3",
+      "weekend": "2026-11-20",
+      "label": "Nov 23: the pre-open jump",
+      "market": "Kamino xStocks Market",
+      "printRatio": 1.254369,
+      "bandLowRatio": 1.040138,
+      "safeLtvAtFullNvdax": 0.65,
+      "loans": 60,
+      "debtUsd": 928595.6486,
+      "overSafeLtv": {
+        "loans": 0,
+        "debtUsd": 0
+      },
+      "liquidatableAtPrint": {
+        "loans": 0,
+        "debtUsd": 0,
+        "avoidedLoans": 0,
+        "avoidedDebtUsd": 0
+      },
+      "liquidatableAccounts": [],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 0,
+        "repaidUsd": 0,
+        "penaltyUsd": 0,
+        "ofLoansOverSafeLtv": 0,
+        "avoidedRepaidUsd": 0,
+        "avoidedPenaltyUsd": 0
+      }
+    },
+    {
+      "event": "E3",
+      "weekend": "2026-11-20",
+      "label": "Nov 23: the pre-open jump",
+      "market": "Kamino Sentora xStocks Market",
+      "printRatio": 1.310772,
+      "bandLowRatio": 1.040138,
+      "safeLtvAtFullNvdax": 0.73,
+      "loans": 8,
+      "debtUsd": 760403.0461,
+      "overSafeLtv": {
+        "loans": 0,
+        "debtUsd": 0
+      },
+      "liquidatableAtPrint": {
+        "loans": 0,
+        "debtUsd": 0,
+        "avoidedLoans": 0,
+        "avoidedDebtUsd": 0
+      },
+      "liquidatableAccounts": [],
+      "badDebtAtPrintUsd": 0,
+      "badDebtAvoidedUsd": 0,
+      "onchainLiquidationsNearPrint": {
+        "count": 0,
+        "repaidUsd": 0,
+        "penaltyUsd": 0,
+        "ofLoansOverSafeLtv": 0,
+        "avoidedRepaidUsd": 0,
+        "avoidedPenaltyUsd": 0
+      }
+    }
+  ],
+  "tonight": {
+    "status": "no forecast locked yet"
+  }
+}
