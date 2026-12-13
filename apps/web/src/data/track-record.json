@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T10:36:17.580Z",
+  "generatedAt": "2026-12-13T10:38:04.381Z",
   "script": "research/scripts/track-record.ts",
   "dataset": "research/out/track-record.json",
   "market": "Kamino xStocks Market",
@@ -432,6 +432,113 @@
     "META": 0.013394,
     "FWDI": 0.045646
   },
+  "ltvByMarket": {
+    "AAPL": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.4,
+        "liqLtv": 0.5,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    },
+    "GOOGL": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.6,
+        "liqLtv": 0.7,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    },
+    "HOOD": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    },
+    "MSTR": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    },
+    "NVDA": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.55,
+        "liqLtv": 0.65,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Kamino Sentora xStocks Market": {
+        "maxLtv": 0.62,
+        "liqLtv": 0.73,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Jupiter Lend": {
+        "maxLtv": 0.65,
+        "liqLtv": 0.75,
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 80 (NVDAx/USDC), 2026-12-13"
+      }
+    },
+    "QQQ": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.7,
+        "liqLtv": 0.72,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Kamino Sentora xStocks Market": {
+        "maxLtv": 0.7,
+        "liqLtv": 0.78,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Jupiter Lend": {
+        "maxLtv": 0.75,
+        "liqLtv": 0.85,
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 79 (QQQx/USDC), 2026-12-13"
+      }
+    },
+    "SPY": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.73,
+        "liqLtv": 0.75,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Kamino Sentora xStocks Market": {
+        "maxLtv": 0.72,
+        "liqLtv": 0.79,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Jupiter Lend": {
+        "maxLtv": 0.75,
+        "liqLtv": 0.85,
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 78 (SPYx/USDC), 2026-12-13"
+      }
+    },
+    "TSLA": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.55,
+        "liqLtv": 0.65,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      },
+      "Jupiter Lend": {
+        "maxLtv": 0.65,
+        "liqLtv": 0.75,
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 77 (TSLAx/USDC), 2026-12-13"
+      }
+    },
+    "META": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.35,
+        "liqLtv": 0.45,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    },
+    "CRCL": {
+      "Kamino xStocks Market": {
+        "maxLtv": 0.3,
+        "liqLtv": 0.4,
+        "source": "Kamino reserve history, weekend of 2026-12-04"
+      }
+    }
+  },
   "loans": [
     {
       "event": "E1",
@@ -453,7 +560,9 @@
         "avoidedLoans": 1,
         "avoidedDebtUsd": 2853.7738
       },
-      "liquidatableAccounts": ["H3PyTc8j5Xq4EmDh1vS7AbY73293evzXXsAbxkm1QUj"],
+      "liquidatableAccounts": [
+        "H3PyTc8j5Xq4EmDh1vS7AbY73293evzXXsAbxkm1QUj"
+      ],
       "badDebtAtPrintUsd": 0,
       "badDebtAvoidedUsd": 0,
       "onchainLiquidationsNearPrint": {

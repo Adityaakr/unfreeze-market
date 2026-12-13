@@ -1,7 +1,7 @@
 {
  "meta": {
   "script": "research/scripts/track-record.ts",
-  "generatedAt": "2026-12-13T10:36:17.580Z",
+  "generatedAt": "2026-12-13T10:38:04.381Z",
   "judge": "The lending oracle's own first print after the freeze: Kamino reserve history (api.kamino.finance /kamino-market/{market}/reserves/{reserve}/metrics/history, hourly assetPriceUSD), first hourly value after the Sunday 19:15 ET cut-off that differs from the frozen price. Tonight: the recorder's minute oracle readings (first print per market, /api/forecast/reconcile).",
   "method": ["Rows: every weekend and long weekend since 2025-06-30 for each stock in Kamino's xStocks market (headline) and Sentora xStocks market (robustness), where the reserve held one price from Saturday 00:00 ET through the cut-off. Weekends where it did not, or that had no print by Monday 16:00 ET, are listed in skipped.", "Ratios: every price is divided by the frozen oracle price, so the Token-2022 multiplier cancels. y = print / frozen.", "Shadow forecast (history): token-market proxy, reserve-weighted median of hourly closes across each wrapper's Solana pools (CoinGecko onchain OHLCV, as calibration.ts), as a ratio to the same proxy at the Friday close: f = token(t) / token(close). Horizons: cutoff = the candle ending Sunday 19:00 ET (the called shot locks at 19:15 ET); preopen = the candle ending Monday 09:00 ET. A missing candle falls back up to 3 hours. Equity perps have no history on CoinGecko, so the history is token-only and the perp-only baseline is null.", "Friday close baseline: the frozen oracle price itself (f = 1). It is the Friday close as the lending market holds it.", "Errors: ln(print / forecast). Beat rate: share of stock-weekends where |shadow error| < |Friday close error|.", "95% band: forecast x exp(sigma x z) at z's 2.5% and 97.5% quantiles, z = standardized errors ln(y/f)/sigma of weekends that closed before this one (expanding window, all stocks pooled, same market and horizon; built once 100 earlier rows exist). sigma = std of the stock's weekend gaps before this weekend (research/out/gaps.json). Nothing is fit on the weekend it scores.", "CRPS (% log points, lower is better): the shadow's band distribution (the same earlier z), the Friday close as a point (CRPS = absolute error), and the Friday close with the stock's earlier weekend gaps as its distribution.", "Weekend-safe LTV: liquidation LTV x min(1, band low / frozen). A loan at or under it at the frozen price stays under its liquidation LTV unless the print lands below the band. With mixed collateral only the stock's share s moves: liqLtv x (1 - s + s x min(1, band low)).", "Bad debt avoided (recorded loans, Nov NVDAx and tonight): each loan's last state before the print restated at the print, with and without being held to its weekend-safe LTV; liquidatable when LTV at the print passes its liquidation LTV, bad debt = debt x (1 - 1/LTV) when LTV passes 1.", "Tonight is held out: scored with the history's error distribution only, never added to it. Jupiter Lend rows (print 45 minutes after the cut-off) use the preopen distribution; Kamino rows (print at T2) the cutoff one."],
   "passBar": {"beatRateMin": 0.8, "coverageMin": 0.9, "coverageMax": 0.97},
@@ -677,6 +677,45 @@
   "preopen": {"n": 664, "q025": -1.283808, "q50": -0.00386, "q975": 1.491698}
  },
  "sigmaNow": {"NVDA": 0.025316, "TSLA": 0.027059, "SPY": 0.009589, "QQQ": 0.010874, "GOOGL": 0.012868, "AAPL": 0.014544, "MSTR": 0.037866, "HOOD": 0.027817, "CRCL": 0.04119, "META": 0.013394, "FWDI": 0.045646},
+ "ltvByMarket": {
+  "AAPL": {
+   "Kamino xStocks Market": {"maxLtv": 0.4, "liqLtv": 0.5, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  },
+  "GOOGL": {
+   "Kamino xStocks Market": {"maxLtv": 0.6, "liqLtv": 0.7, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  },
+  "HOOD": {
+   "Kamino xStocks Market": {"maxLtv": 0.3, "liqLtv": 0.4, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  },
+  "MSTR": {
+   "Kamino xStocks Market": {"maxLtv": 0.3, "liqLtv": 0.4, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  },
+  "NVDA": {
+   "Kamino xStocks Market": {"maxLtv": 0.55, "liqLtv": 0.65, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Kamino Sentora xStocks Market": {"maxLtv": 0.62, "liqLtv": 0.73, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Jupiter Lend": {"maxLtv": 0.65, "liqLtv": 0.75, "source": "api.jup.ag/lend/v1/borrow/vaults, vault 80 (NVDAx/USDC), 2026-12-13"}
+  },
+  "QQQ": {
+   "Kamino xStocks Market": {"maxLtv": 0.7, "liqLtv": 0.72, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Kamino Sentora xStocks Market": {"maxLtv": 0.7, "liqLtv": 0.78, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Jupiter Lend": {"maxLtv": 0.75, "liqLtv": 0.85, "source": "api.jup.ag/lend/v1/borrow/vaults, vault 79 (QQQx/USDC), 2026-12-13"}
+  },
+  "SPY": {
+   "Kamino xStocks Market": {"maxLtv": 0.73, "liqLtv": 0.75, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Kamino Sentora xStocks Market": {"maxLtv": 0.72, "liqLtv": 0.79, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Jupiter Lend": {"maxLtv": 0.75, "liqLtv": 0.85, "source": "api.jup.ag/lend/v1/borrow/vaults, vault 78 (SPYx/USDC), 2026-12-13"}
+  },
+  "TSLA": {
+   "Kamino xStocks Market": {"maxLtv": 0.55, "liqLtv": 0.65, "source": "Kamino reserve history, weekend of 2026-12-04"},
+   "Jupiter Lend": {"maxLtv": 0.65, "liqLtv": 0.75, "source": "api.jup.ag/lend/v1/borrow/vaults, vault 77 (TSLAx/USDC), 2026-12-13"}
+  },
+  "META": {
+   "Kamino xStocks Market": {"maxLtv": 0.35, "liqLtv": 0.45, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  },
+  "CRCL": {
+   "Kamino xStocks Market": {"maxLtv": 0.3, "liqLtv": 0.4, "source": "Kamino reserve history, weekend of 2026-12-04"}
+  }
+ },
  "loans": [
   {
    "event": "E1",

@@ -34,6 +34,7 @@ import { loadBars } from "../lib/bars.ts";
 import {
   CACHE_DIR,
   ensureDir,
+  fetchJsonCached,
   OUT_DIR,
   readOut,
   REPO_DIR,
@@ -1086,6 +1087,7 @@ async function main() {
     xs.filter((r) => r.f.preopen !== null).map((r) => Math.log(r.y / r.f.preopen!) / r.sigma),
   );
   const printLag = medianOf(xs.map((r) => r.printHoursAfterT2));
+  const ltvByMarket = await marketLtvs(rows);
   const out = {
     meta: {
       script: SCRIPT,
@@ -1144,6 +1146,7 @@ async function main() {
         std(g.filter((x) => x.kind !== "H").map((x) => x.logGap)),
       ]),
     ),
+    ltvByMarket,
     loans,
     tonight: live,
     skipped,
@@ -1181,6 +1184,37 @@ async function main() {
   writeOut("track-record.json", out);
   writeWebData(out);
   charts(xs);
+}
+
+/**
+ * Each stock's max and liquidation LTV per lending market: Kamino's from the reserve's latest
+ * scored weekend (reserve history), Jupiter Lend's from its vault list (collateralFactor and
+ * liquidationThreshold, per mille; the USDC vault when there are several).
+ */
+async function marketLtvs(rows: Row[]) {
+  const out: Record<string, Record<string, { maxLtv: number; liqLtv: number; source: string }>> = {};
+  for (const r of rows) {
+    const name = KAMINO_MARKETS[r.market].name;
+    (out[r.ticker] ??= {})[name] = { maxLtv: r.maxLtv, liqLtv: r.liqLtv, source: `Kamino reserve history, weekend of ${r.close}` };
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    const vaults = await fetchJsonCached<Array<{ id: number; supplyToken?: { symbol?: string }; borrowToken?: { symbol?: string }; collateralFactor: number; liquidationThreshold: number }>>(
+      "https://api.jup.ag/lend/v1/borrow/vaults",
+      { cacheKey: `jup/vaults-${day}` },
+    );
+    for (const v of vaults.sort((a, b) => a.id - b.id)) {
+      const sym = v.supplyToken?.symbol ?? "";
+      const t = sym.endsWith("x") ? sym.slice(0, -1) : null;
+      if (!t || !RESERVES[t]) continue;
+      const cur = out[t]?.["Jupiter Lend"];
+      if (cur && v.borrowToken?.symbol !== "USDC") continue;
+      (out[t] ??= {})["Jupiter Lend"] = { maxLtv: v.collateralFactor / 1000, liqLtv: v.liquidationThreshold / 1000, source: `api.jup.ag/lend/v1/borrow/vaults, vault ${v.id} (${sym}/${v.borrowToken?.symbol ?? "?"}), ${day}` };
+    }
+  } catch (err) {
+    console.warn(`Jupiter vaults not read: ${(err as Error).message}`);
+  }
+  return out;
 }
 
 function compactRow(r: Row) {
@@ -1226,6 +1260,7 @@ function writeWebData(
     };
     errorQuantiles: unknown;
     sigmaNow: Record<string, number>;
+    ltvByMarket: unknown;
     loans: unknown;
     tonight: unknown;
   };
@@ -1238,6 +1273,7 @@ function writeWebData(
     byStock: o.byStock.cutoff,
     errorQuantiles: o.errorQuantiles,
     sigma: o.sigmaNow,
+    ltvByMarket: o.ltvByMarket,
     loans: o.loans,
     tonight: o.tonight,
   };
