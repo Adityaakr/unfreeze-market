@@ -93,3 +93,4 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 called-shot: listed loans are those healthy at the frozen price that fall below 1.15 at the forecast; loans already below 1 (118 today, mostly stale dust) are counted, not credited to the reopen.
 - 2026-12-13 called-shot: the hash goes on chain as an SPL Memo the owner signs with their own wallet from the page; the stamped signature and X post URL live in apps/web/src/data/called-shot.json and the page verifies the memo log on chain.
 - 2026-12-13 called-shot: /app opens the called-shot page (recorded reopen, scrubber, countdown) when the engine phase is open, and the live Desk while frozen or before T2.
+- 2026-12-13 web: the app uses the homepage's light template palette and type (Satoshi, JetBrains Mono, #7350ff, warm hairline cards on #f8f8fc) instead of the dark Kamino-like theme; the captain wants app and homepage to read as one product, and the homepage has no dark mode.

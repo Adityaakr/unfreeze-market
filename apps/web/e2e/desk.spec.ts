@@ -31,10 +31,10 @@ test.describe("Desk · demo mode", () => {
     const r = rows(page, isMobile);
     await expect(r.first()).toBeVisible();
     expect(await r.count()).toBeGreaterThanOrEqual(10);
-    const nvda = r
-      .filter({ has: page.locator('[data-asset="NVDA"]') })
-      .or(page.locator('[data-asset="NVDA"]'))
-      .first();
+    // The table and the phone cards both carry data-asset; pick the one that is shown.
+    const nvda = page.locator(
+      `[data-testid="${isMobile ? "desk-card" : "desk-row"}"][data-asset="NVDA"]`,
+    );
     await expect(nvda).toContainText("$");
     await expect(nvda).toContainText("%");
     // Logos come from CoinGecko's image CDN (through next/image).

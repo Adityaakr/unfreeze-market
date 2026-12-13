@@ -237,6 +237,17 @@
   animation: screen-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* Scrolled-to content clears the sticky top bar and, below lg, the fixed tab bar. */
+html:has(.theme-app) {
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 96px;
+}
+@media (min-width: 75rem) {
+  html:has(.theme-app) {
+    scroll-padding-bottom: 16px;
+  }
+}
+
 /* The app canvas runs edge to edge (overscroll, safe areas). */
 html:has(.theme-app),
 body:has(.theme-app) {

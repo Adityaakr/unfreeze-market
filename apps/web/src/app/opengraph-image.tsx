@@ -4,7 +4,7 @@ export const alt = "Unfreeze: weekend risk desk for stock-backed loans on Solana
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Social card: the mark, the wordmark and the one-line promise over the app's dark gradient. */
+/** Social card: the mark, the wordmark and the one-line promise over the template's lavender wash, as on the homepage. */
 export default function OpengraphImage() {
   return new ImageResponse(
     <div
@@ -15,8 +15,9 @@ export default function OpengraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "radial-gradient(120% 140% at 100% 0%, #2f5a92 0%, #1a3157 38%, #0a1020 72%)",
-        color: "#fff",
+        background:
+          "radial-gradient(90% 120% at 100% 100%, #8b8cf6 0%, #c9c4fb 38%, #f1efff 70%, #ffffff 100%)",
+        color: "#0c0c0c",
         fontFamily: "sans-serif",
       }}
     >
@@ -60,7 +61,7 @@ export default function OpengraphImage() {
         >
           See your stock-backed loan at the unfreeze.
         </div>
-        <div style={{ fontSize: 30, color: "rgba(255,255,255,0.7)", maxWidth: 940 }}>
+        <div style={{ fontSize: 30, color: "#3d3d3d", maxWidth: 940 }}>
           Live shadow prices from CoinGecko data for Kamino and Jupiter Lend loans on Solana, while
           the oracle is frozen.
         </div>
@@ -70,7 +71,7 @@ export default function OpengraphImage() {
           display: "flex",
           justifyContent: "space-between",
           fontSize: 24,
-          color: "rgba(255,255,255,0.6)",
+          color: "#818898",
         }}
       >
         <span>unfreeze-market.vercel.app</span>
