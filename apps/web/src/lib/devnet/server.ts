@@ -134,7 +134,10 @@ export async function buildDevnetPositions(
     20_000,
     "devnet loan read",
   );
-  const withDebt = loans.filter((l) => l.hasStockCollateral && Number(l.debtValueUsd) > 0);
+  // replica-client's Loan carries the deployment name ("Kamino xStocks (devnet replica)").
+  const withDebt = loans
+    .filter((l) => l.hasStockCollateral && Number(l.debtValueUsd) > 0)
+    .map((l) => ({ ...l, marketName: marketLabel(l.marketName) }));
   const assets = [
     ...new Set(withDebt.flatMap((l) => l.collateral.map((x) => x.symbol.replace(/x$/, "")))),
   ];
