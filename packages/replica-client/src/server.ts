@@ -9,6 +9,7 @@ import {
   signerFromSecret,
   type Clients,
 } from "@unfreeze/cover-client/server";
+import { CoinGecko } from "@unfreeze/coingecko";
 import type { OracleReading } from "@unfreeze/lending";
 
 import { ata, createAtaIx } from "./actions";
@@ -63,12 +64,73 @@ export interface MirrorResult {
   price: string | null;
   mode: string;
   changed: boolean;
+  /** Where the posted price came from. */
+  source?: "coingecko" | "mainnet-oracle";
   skipped?: string;
 }
 
+/** Live USD price per share of each real (mainnet) xStock mint, from CoinGecko's on-chain price. */
+export type LivePrices = Map<string, { perShareUsd: number; at: string }>;
+
 /**
- * Copy each mainnet oracle onto its replica feed (one transaction per market). A frozen
- * mainnet price is posted unchanged, so the replica's last_change_ts freezes with it.
+ * One CoinGecko call for every mainnet xStock mint the replica lists. The on-chain token price is
+ * per UI token (one share); the replica oracle is per protocol unit, so it is multiplied by the
+ * Scaled UI multiplier when posted.
+ */
+export async function coingeckoPrices(
+  d: ReplicaDeployment = REPLICA_DEPLOYMENT,
+  cg: CoinGecko = CoinGecko.fromEnv(),
+): Promise<LivePrices> {
+  const mints = [...new Set(d.markets.flatMap((m) => m.reserves.map((r) => r.mainnetMint)))];
+  const r = await cg.onchainTokenPrice("solana", mints);
+  const prices = r.data.attributes.token_prices;
+  const at = new Date().toISOString();
+  const out: LivePrices = new Map();
+  for (const m of mints) {
+    const v = Number(prices[m] ?? prices[m.toLowerCase()]);
+    if (Number.isFinite(v) && v > 0) out.set(m, { perShareUsd: v, at });
+  }
+  return out;
+}
+
+/**
+ * What one replica feed posts. The real oracle's mode is the schedule: frozen -> its held price,
+ * market closed, its last change time; publishing -> CoinGecko's live price per share times the
+ * multiplier (or the real oracle's price if CoinGecko has none), and the program stamps the change.
+ */
+export function feedPrice(
+  src: Pick<OracleReading, "mode" | "priceUsd" | "lastPriceChangeTs">,
+  r: { mainnetMint: string; multiplier: string },
+  live: LivePrices,
+): { usd: string; open: boolean; sourceChangeTs: bigint; source: "coingecko" | "mainnet-oracle" } {
+  const open = src.mode !== "frozen";
+  const cg = open ? live.get(r.mainnetMint) : undefined;
+  if (cg)
+    return {
+      usd: perUnitUsd(cg.perShareUsd, r.multiplier),
+      open,
+      sourceChangeTs: 0n,
+      source: "coingecko",
+    };
+  return {
+    usd: src.priceUsd,
+    open,
+    sourceChangeTs: src.lastPriceChangeTs ? BigInt(src.lastPriceChangeTs) : 0n,
+    source: "mainnet-oracle",
+  };
+}
+
+/** USD per share x multiplier -> the protocol-unit price string the program takes. */
+export function perUnitUsd(perShareUsd: number, multiplier: string): string {
+  return (perShareUsd * Number(multiplier)).toFixed(8);
+}
+
+/**
+ * Post every replica feed (one transaction per market). The real market's own oracle decides the
+ * schedule: while it is frozen (weekend, holiday) the replica posts the same held price with
+ * market_open = false and the source's last change time, so it freezes and unfreezes with the real
+ * market. While it publishes, the replica posts the live CoinGecko price of the real xStock
+ * (`live`), falling back to the mainnet oracle's own price when CoinGecko has none.
  */
 export async function mirrorOracles(
   c: Clients,
@@ -76,6 +138,7 @@ export async function mirrorOracles(
   readings: OracleReading[],
   d: ReplicaDeployment = REPLICA_DEPLOYMENT,
   states?: ReplicaMarketState[],
+  live: LivePrices = new Map(),
 ): Promise<{ results: MirrorResult[]; signatures: string[] }> {
   const markets = states ?? (await readMarkets(c.rpc, d));
   const results: MirrorResult[] = [];
@@ -96,23 +159,25 @@ export async function mirrorOracles(
         });
         continue;
       }
-      const price = toPriceE8(src.priceUsd);
+      const pick = feedPrice(src, r, live);
+      const price = toPriceE8(pick.usd);
       ixs.push(
         getPostPriceInstruction({
           keeper: keeper.address,
           market: s.market.address,
           feed: feed.address,
           price,
-          marketOpen: src.mode !== "frozen",
-          sourceChangeTs: src.lastPriceChangeTs ? BigInt(src.lastPriceChangeTs) : 0n,
+          marketOpen: pick.open,
+          sourceChangeTs: pick.sourceChangeTs,
         }),
       );
       results.push({
         market: s.deployment.key,
         symbol: r.symbol,
-        price: src.priceUsd,
+        price: pick.usd,
         mode: src.mode,
         changed: price !== feed.price,
+        source: pick.source,
       });
     }
     if (ixs.length) signatures.push(await sendInstructions(c, keeper, ixs));
@@ -148,13 +213,18 @@ export interface LiquidationResult {
  * Liquidate every replica obligation whose health is below 1 at the replica oracle, like the
  * real markets' liquidator bots: repay up to the close factor against the largest collateral leg.
  * The keeper mints itself the replica USDC it repays with (it is the mint authority).
+ * `graceSecs` leaves a loan alone that long after it is first seen unhealthy, so a user can
+ * liquidate it from their own wallet first; `seen` carries first-seen times between passes.
  */
 export async function liquidateUnhealthy(
   c: Clients,
   keeper: KeyPairSigner,
   d: ReplicaDeployment = REPLICA_DEPLOYMENT,
   states?: ReplicaMarketState[],
+  opts: { graceSecs?: number; seen?: Map<string, number> } = {},
 ): Promise<LiquidationResult[]> {
+  const grace = opts.graceSecs ?? 0;
+  const seen = opts.seen ?? new Map<string, number>();
   const markets = states ?? (await readMarkets(c.rpc, d));
   const now = BigInt(Math.floor(Date.now() / 1000));
   const out: LiquidationResult[] = [];
@@ -170,7 +240,13 @@ export async function liquidateUnhealthy(
       } catch {
         continue;
       }
-      if (l.liquidation >= l.debt) continue;
+      if (l.liquidation >= l.debt) {
+        seen.delete(o.address);
+        continue;
+      }
+      const first = seen.get(o.address) ?? Number(now);
+      seen.set(o.address, first);
+      if (Number(now) - first < grace) continue;
       const health = Number(l.liquidation) / Number(l.debt);
       const r = biggestLeg(m, o.deposits, s.feeds);
       if (!r) continue;

@@ -139,3 +139,52 @@ describe("devnet deployment", () => {
     expect(REPLICA_DEPLOYMENT.positions.length).toBeGreaterThanOrEqual(10);
   });
 });
+
+describe("keeper pricing", async () => {
+  const { feedPrice, perUnitUsd, toPriceE8 } = await import("../src/server");
+  const r = {
+    mainnetMint: "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+    multiplier: "1.007474126658766",
+  };
+  const live = new Map([[r.mainnetMint, { perShareUsd: 712.47, at: "2026-12-13T07:00:00Z" }]]);
+
+  it("frozen: holds the real oracle's price and last change, market closed", () => {
+    const p = feedPrice(
+      { mode: "frozen", priceUsd: "711.12", lastPriceChangeTs: 1_765_400_000 },
+      r,
+      live,
+    );
+    expect(p).toEqual({
+      usd: "711.12",
+      open: false,
+      sourceChangeTs: 1_765_400_000n,
+      source: "mainnet-oracle",
+    });
+  });
+
+  it("publishing: posts CoinGecko's live price per share times the multiplier", () => {
+    const p = feedPrice(
+      { mode: "live", priceUsd: "711.12", lastPriceChangeTs: 1_765_400_000 },
+      r,
+      live,
+    );
+    expect(p.source).toBe("coingecko");
+    expect(p.open).toBe(true);
+    expect(p.sourceChangeTs).toBe(0n);
+    expect(Number(p.usd)).toBeCloseTo(712.47 * 1.007474126658766, 6);
+  });
+
+  it("publishing without a CoinGecko price falls back to the real oracle", () => {
+    const p = feedPrice(
+      { mode: "live", priceUsd: "711.12", lastPriceChangeTs: null },
+      r,
+      new Map(),
+    );
+    expect(p).toEqual({ usd: "711.12", open: true, sourceChangeTs: 0n, source: "mainnet-oracle" });
+  });
+
+  it("price strings convert to the program's 1e8 scale", () => {
+    expect(toPriceE8(perUnitUsd(100, "1"))).toBe(100_00000000n);
+    expect(toPriceE8("0.000000015")).toBe(2n);
+  });
+});
