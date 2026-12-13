@@ -56,7 +56,19 @@ export const SESSION = {
   earlyClose: 13 * 60,
   /** End of the post-market and start of the overnight session, 20:00. The equity feed's freeze edge. */
   overnightStart: 20 * 60,
+  /** Sunday reopen under 23/5 trading (since 2026-12-06): 21:00, after the 20:00-21:00 daily break. */
+  reopen23x5: 21 * 60,
 } as const;
+
+/** First ET date of 23/5 trading: from here the week reopens at 21:00 ET, not 20:00 (docs/decisions.md). */
+export const TWENTY_THREE_FIVE_SINCE = "2026-12-06";
+
+/** ET minutes at which trading (and the equity feed) resumes on the day before trading day `next`. */
+export function reopenMinutes(dayBeforeNext: EtDate): number {
+  return etDateKey(dayBeforeNext) >= TWENTY_THREE_FIVE_SINCE
+    ? SESSION.reopen23x5
+    : SESSION.overnightStart;
+}
 
 const DAY = 86_400;
 
@@ -177,10 +189,11 @@ export function previousTradingDay(d: EtDate): EtDate {
 }
 
 /**
- * One oracle freeze: from 20:00 ET on the last trading day before a market closure to 20:00 ET on the
- * calendar day before the next trading day (T1), with the regular open of that trading day as T2.
- * A normal weekend gives Fri 20:00 -> Sun 20:00 (T1) -> Mon 09:30 (T2). A Monday holiday moves T1 to
- * Mon 20:00 and T2 to Tue 09:30; a Friday holiday moves the freeze start to Thursday 20:00.
+ * One oracle freeze: from 20:00 ET on the last trading day before a market closure to the reopen on
+ * the calendar day before the next trading day (T1), with the regular open of that trading day as T2.
+ * The reopen is 21:00 ET under 23/5 trading (from 2026-12-06) and 20:00 ET before it.
+ * A normal weekend gives Fri 20:00 -> Sun 21:00 (T1) -> Mon 09:30 (T2). A Monday holiday moves T1 to
+ * Mon 21:00 and T2 to Tue 09:30; a Friday holiday moves the freeze start to Thursday 20:00.
  */
 export interface FreezeWindow {
   /** Last trading day before the closure (ET). */
@@ -189,7 +202,7 @@ export interface FreezeWindow {
   nextTradingDay: EtDate;
   /** Freeze start, Unix seconds (20:00 ET on the last trading day). */
   freezeStart: number;
-  /** T1: overnight session resumes and the feed publishes again (20:00 ET the day before the next trading day). */
+  /** T1: trading resumes and the feed publishes again (21:00 ET the day before the next trading day; 20:00 before 2026-12-06). */
   t1: number;
   /** T2: regular session open of the next trading day. */
   t2: number;
@@ -208,7 +221,7 @@ function windowAfter(last: EtDate): FreezeWindow | null {
     lastTradingDay: last,
     nextTradingDay: next,
     freezeStart: etToUnix(last, SESSION.overnightStart),
-    t1: etToUnix(before, SESSION.overnightStart),
+    t1: etToUnix(before, reopenMinutes(before)),
     t2: etToUnix(next, SESSION.regularOpen),
     closedDays: closed,
   };

@@ -218,7 +218,7 @@ describe("series window (engine calendar)", () => {
     // Sunday 13 Dec 2026: frozen since Fri 11 Dec 20:00 EST.
     expect(seriesWindow(u("2026-12-13T12:00:00Z"))).toEqual({
       freezeTs: u("2026-12-12T01:00:00Z"),
-      t1Ts: u("2026-12-14T01:00:00Z"),
+      t1Ts: u("2026-12-14T02:00:00Z"), // Sun 21:00 ET under 23/5
       settleTs: u("2026-12-14T14:30:00Z"),
     });
   });
