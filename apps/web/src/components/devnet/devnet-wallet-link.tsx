@@ -1,20 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { ConnectButton } from "@/components/wallet/connect-button";
 import { useDevnetWallet } from "./devnet-console";
 
-/** On the devnet Position screen: jump to the connected devnet wallet's loans. */
+/** On the devnet Position screen: connect a devnet wallet and jump to its loans. */
 export function DevnetWalletLink({ current }: { current: string }) {
   const dw = useDevnetWallet();
   if (!dw.address)
     return (
-      <button
-        type="button"
-        onClick={() => dw.connectDemo()}
-        className="self-start text-[13px] text-primary underline-offset-4 hover:underline"
-      >
-        Connect my demo wallet
-      </button>
+      <ConnectButton onAddress={() => undefined} testId="devnet-connect" className="self-start" />
     );
   if (dw.address === current) return null;
   return (

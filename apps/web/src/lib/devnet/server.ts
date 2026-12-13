@@ -1,14 +1,18 @@
 import "server-only";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { address, type Address, type Base64EncodedWireTransaction } from "@solana/kit";
 import {
   REPLICA_DEPLOYMENT,
   REPLICA_LENDING_PROGRAM_ADDRESS,
   REPLICA_NOTE,
+  ata,
   buildUnsignedTransaction,
+  createAtaIx,
   debtNow,
   fetchObligation,
   findObligationPda,
   fixInstructions,
+  getLiquidateInstruction,
   health,
   limits,
   listObligations,
@@ -319,11 +323,62 @@ function explain(err: string, logs: string[]): string {
   const all = `${err} ${logs.join(" ")}`;
   const msg = /Error Message: ([^.]+)\./.exec(all)?.[1];
   if (/AccountNotFound|no record of a prior credit|debit an account/i.test(all))
-    return "The wallet has no devnet SOL for fees. Get demo funds first.";
+    return "The wallet has no devnet SOL for fees. Get some at faucet.solana.com, then try again.";
   if (/insufficient funds/i.test(all))
-    return "The wallet does not hold enough of that token. Get demo funds first.";
+    return "The wallet does not hold enough of that token. Use the devnet faucet first.";
   if (msg) return msg;
   return err.slice(0, 200);
+}
+
+// -- relay tickets ------------------------------------------------------------------------------
+// The relay sends only transactions this server built in the last 10 minutes: each build returns a
+// ticket, an HMAC over the transaction message and an expiry. Stateless, so it works across
+// serverless instances.
+
+const TICKET_TTL_MS = 10 * 60_000;
+
+function relayKey(): Buffer {
+  const s = process.env.REPLICA_KEEPER_SECRET;
+  if (!s) throw new DevnetError("The devnet relay is not configured on this server.", 503);
+  return createHmac("sha256", "unfreeze-devnet-relay").update(s).digest();
+}
+
+async function messageHash(txBase64: string): Promise<string> {
+  const { VersionedTransaction } = await import("@solana/web3.js");
+  const tx = VersionedTransaction.deserialize(Buffer.from(txBase64, "base64"));
+  return createHash("sha256").update(tx.message.serialize()).digest("hex");
+}
+
+async function ticketFor(txBase64: string, now = Date.now()): Promise<string> {
+  const exp = now + TICKET_TTL_MS;
+  const mac = createHmac("sha256", relayKey())
+    .update(`${exp}.${await messageHash(txBase64)}`)
+    .digest("hex");
+  return `${exp}.${mac}`;
+}
+
+async function checkTicket(ticket: unknown, signedBase64: string, now = Date.now()) {
+  const [expS, mac] = typeof ticket === "string" ? ticket.split(".") : [];
+  const exp = Number(expS);
+  if (!mac || !Number.isFinite(exp)) throw new DevnetError("Build the transaction here first.");
+  if (now > exp)
+    throw new DevnetError("That transaction is older than 10 minutes. Build it again.", 410);
+  const want = createHmac("sha256", relayKey())
+    .update(`${exp}.${await messageHash(signedBase64)}`)
+    .digest();
+  const got = Buffer.from(mac, "hex");
+  if (got.length !== want.length || !timingSafeEqual(got, want))
+    throw new DevnetError("The relay sends only transactions this server built.", 403);
+}
+
+/** Simulate a built transaction and attach its relay ticket. */
+async function finish(
+  txBase64: string,
+  summary: string,
+  after: DevnetBuild["after"],
+): Promise<DevnetBuild> {
+  const simulation = await simulate(txBase64);
+  return { ok: true, txBase64, ticket: await ticketFor(txBase64), summary, simulation, after };
 }
 
 /** Open (or add to) a replica loan: deposit `shares` of one stock and borrow `borrowUsd`. */
@@ -366,17 +421,15 @@ export async function buildOpen(i: {
       `That borrow is over the ${(r.ltvBps / 100).toFixed(0)}% max LTV at the replica oracle: borrow at most ${((Number(l.borrow) - Number(l.debt) + Number(borrow) * 100) / 1e8).toFixed(2)} USDC.`,
     );
   const txBase64 = await buildUnsignedTransaction(c.rpc, owner, instructions);
-  return {
-    ok: true,
+  return finish(
     txBase64,
-    summary: `${existing ? "" : "Create the loan, "}deposit ${i.shares} ${i.symbol}${borrow > 0n ? ` and borrow ${i.borrowUsd.toLocaleString("en-US")} USDC` : ""} on ${s.deployment.name}`,
-    simulation: await simulate(txBase64),
-    after: {
+    `${existing ? "" : "Create the loan, "}deposit ${i.shares} ${i.symbol}${borrow > 0n ? ` and borrow ${i.borrowUsd.toLocaleString("en-US")} USDC` : ""} on ${s.deployment.name}`,
+    {
       health: health(l),
       debtUsd: Number(debt) / USDC,
       collateralShares: (Number(deposits[r.slot]) / 10 ** r.decimals) * Number(rr.multiplier),
     },
-  };
+  );
 }
 
 /** One of the three fixes on a replica loan, built for the owner's wallet and simulated on devnet. */
@@ -452,12 +505,112 @@ export async function buildFix(i: {
     const rr = reserveOf(s.deployment.key, r.symbol);
     return n + (Number(deposits[r.slot] ?? 0n) / 10 ** r.decimals) * Number(rr?.multiplier ?? 1);
   }, 0);
+  return finish(txBase64, what, {
+    health: health(l),
+    debtUsd: Number(debt) / USDC,
+    collateralShares: shares,
+  });
+}
+
+/**
+ * Liquidate an unhealthy replica loan from the user's own wallet, as a liquidator bot would on
+ * mainnet: repay up to the close factor in replica USDC and receive that value of the loan's largest
+ * collateral leg plus the liquidation bonus.
+ */
+export async function buildLiquidate(i: {
+  wallet: string;
+  obligation: string;
+}): Promise<DevnetBuild> {
+  const liquidator = parseWallet(i.wallet);
+  const obligationAddr = parseWallet(i.obligation);
+  const c = await clients();
+  const o = await fetchObligation(c.rpc, obligationAddr);
+  if (!o) throw new DevnetError("No replica loan at that address.", 404);
+  invalidate("devnet:markets");
+  const states = await markets();
+  const s = states.find((x) => x.market.address === o.market);
+  if (!s) throw new DevnetError("The loan's market is not in this deployment.");
+  const m = s.market;
+  const nowSec = BigInt(Math.floor(Date.now() / 1000));
+  const debt = debtNow(m, o, nowSec);
+  if (debt === 0n) throw new DevnetError("The loan has no debt.");
+  const l = limits(m, { deposits: o.deposits, debt }, s.feeds);
+  const h = health(l);
+  if (l.liquidation >= l.debt)
+    throw new DevnetError(
+      `The loan is healthy (${h?.toFixed(3)}): only loans below 1 can be liquidated.`,
+      409,
+    );
+  let leg: (typeof m.reserves)[number] | null = null;
+  let best = -1n;
+  for (const r of m.reserves) {
+    const v =
+      ((o.deposits[r.slot] ?? 0n) * (s.feeds.get(r.mint)?.price ?? 0n)) / 10n ** BigInt(r.decimals);
+    if (v > best) [best, leg] = [v, r];
+  }
+  if (!leg) throw new DevnetError("The loan holds no collateral.");
+  const one = 10n ** BigInt(m.quoteDecimals);
+  let repay = (debt * BigInt(m.closeFactorBps)) / 10_000n;
+  if (debt - repay < one) repay = debt;
+  const bal = await balances(liquidator);
+  if (bal.usdc * USDC < Number(repay))
+    throw new DevnetError(
+      `Liquidating repays ${(Number(repay) / USDC).toFixed(2)} replica USDC; the wallet holds ${bal.usdc.toFixed(2)}. Use the devnet faucet first.`,
+    );
+  const ixs = [
+    await createAtaIx(liquidator, liquidator, leg.mint, leg.tokenProgram),
+    await getLiquidateInstruction({
+      liquidator,
+      market: m.address,
+      obligation: obligationAddr,
+      collateralMint: leg.mint,
+      collateralVault: leg.vault,
+      liquidatorCollateral: await ata(liquidator, leg.mint, leg.tokenProgram),
+      quoteMint: m.quoteMint,
+      liquidityVault: m.liquidityVault,
+      liquidatorQuote: await ata(liquidator, m.quoteMint, m.quoteTokenProgram),
+      collateralTokenProgram: leg.tokenProgram,
+      quoteTokenProgram: m.quoteTokenProgram,
+      slot: leg.slot,
+      repayAmount: repay,
+      feeds: m.reserves.map((x) => x.feed),
+    }),
+  ];
+  const txBase64 = await buildUnsignedTransaction(c.rpc, liquidator, ixs);
+  const rr = reserveOf(s.deployment.key, leg.symbol);
+  const price = Number(s.feeds.get(leg.mint)!.price) / 1e8 / Number(rr?.multiplier ?? 1);
+  const seizedShares = ((Number(repay) / USDC) * (1 + leg.liqBonusBps / 10_000)) / price;
+  return finish(
+    txBase64,
+    `Liquidate at health ${h?.toFixed(3)}: repay ${(Number(repay) / USDC).toFixed(2)} USDC, receive about ${seizedShares.toFixed(4)} ${leg.symbol} (${leg.liqBonusBps / 100}% bonus)`,
+    undefined,
+  );
+}
+
+/** Claim a settled gap-cover policy to the buyer's wallet (relayed by /api/cover/submit). */
+export async function buildCoverClaim(i: { wallet: string; policy: string }): Promise<DevnetBuild> {
+  const buyer = parseWallet(i.wallet);
+  const policy = parseWallet(i.policy);
+  const { DEVNET_DEPLOYMENT, buildClaimTransaction, fetchPolicy } =
+    await import("@unfreeze/cover-client");
+  if (!DEVNET_DEPLOYMENT) throw new DevnetError("Gap cover is not deployed.", 503);
+  const c = await clients();
+  const p = await fetchPolicy(c.rpc, policy);
+  if (!p) throw new DevnetError("No policy at that address.", 404);
+  if (p.buyer !== buyer) throw new DevnetError("Only the policy's buyer can claim it.", 403);
+  if (p.claimed) throw new DevnetError("This policy was already claimed.", 409);
+  const txBase64 = await buildClaimTransaction(c.rpc, {
+    buyer,
+    pool: DEVNET_DEPLOYMENT.pool,
+    series: p.series,
+    policy,
+    usdcMint: DEVNET_DEPLOYMENT.usdcMint,
+  });
   return {
     ok: true,
     txBase64,
-    summary: what,
+    summary: "Claim the policy's payout",
     simulation: await simulate(txBase64),
-    after: { health: health(l), debtUsd: Number(debt) / USDC, collateralShares: shares },
   };
 }
 
@@ -470,9 +623,10 @@ const RELAY_PROGRAMS = new Set([
   "ComputeBudget111111111111111111111111111111",
 ]);
 
-/** Relay a wallet-signed replica transaction to devnet and wait for confirmation. */
+/** Relay a wallet-signed replica transaction (built here: see the ticket) to devnet and confirm it. */
 export async function submit(
   signedBase64: string,
+  ticket: unknown,
 ): Promise<{ signature: string; explorer: string }> {
   const { VersionedTransaction } = await import("@solana/web3.js");
   let tx;
@@ -489,6 +643,7 @@ export async function submit(
     throw new DevnetError("The transaction calls a program the relay does not send.");
   if (tx.signatures.every((s) => s.every((b) => b === 0)))
     throw new DevnetError("The transaction is not signed.");
+  await checkTicket(ticket, signedBase64);
   const c = await clients();
   let signature: string;
   try {
@@ -524,20 +679,32 @@ export async function submit(
 }
 
 const faucetLog = new Map<string, number>();
-/** Demo funds: replica USDC, replica stock shares and a little devnet SOL. No value. */
+const faucetIps = new Map<string, number[]>();
+/**
+ * Devnet faucet: replica USDC and replica stock shares, minted by the keeper (their mint
+ * authority), which also pays the fees. No SOL: the wallet brings its own devnet SOL for its
+ * transactions, as on mainnet. Limits: once per wallet per 5 minutes, 5 per IP per hour (per
+ * server instance), refused above 200,000 replica USDC.
+ */
 export const FAUCET = {
   usdc: 25_000,
-  sol: 0.05,
   shares: { TSLAx: 20, NVDAx: 60, SPYx: 10, QQQx: 10, MSTRx: 100, CRCLx: 150 } as Record<
     string,
     number
   >,
 };
 
-export async function faucet(wallet: Address) {
+export async function faucet(wallet: Address, ip?: string | null) {
+  const now = Date.now();
   const last = faucetLog.get(wallet) ?? 0;
-  if (Date.now() - last < 5 * 60_000)
+  if (now - last < 5 * 60_000)
     throw new DevnetError("This wallet was funded in the last 5 minutes.", 429);
+  if (ip) {
+    const hits = (faucetIps.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+    if (hits.length >= 5)
+      throw new DevnetError("Too many faucet requests from here; try in an hour.", 429);
+    faucetIps.set(ip, [...hits, now]);
+  }
   const server = await import("@unfreeze/replica-client/server");
   let keeper;
   try {
@@ -551,18 +718,17 @@ export async function faucet(wallet: Address) {
       `This wallet already holds ${Math.round(b.usdc).toLocaleString("en-US")} replica USDC.`,
       409,
     );
-  faucetLog.set(wallet, Date.now());
+  faucetLog.set(wallet, now);
   const c = await clients();
   const sig = await server.fundWallet(c, keeper, wallet, {
     usdc: FAUCET.usdc,
     shares: FAUCET.shares,
-    sol: b.sol < 0.02 ? FAUCET.sol : 0,
   });
   return {
     signature: sig,
     explorer: explorerTx(sig),
     usdc: FAUCET.usdc,
     shares: FAUCET.shares,
-    sol: b.sol < 0.02 ? FAUCET.sol : 0,
+    needsSol: b.sol < 0.01,
   };
 }

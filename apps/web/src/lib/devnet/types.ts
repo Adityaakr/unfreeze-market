@@ -64,6 +64,8 @@ export interface DevnetBuild {
   ok: boolean;
   error?: string;
   txBase64?: string;
+  /** Relay ticket: /api/devnet/submit sends only transactions this server built. */
+  ticket?: string;
   summary?: string;
   simulation?: { ok: boolean; message: string; unitsConsumed: number | null; logs: string[] };
   /** What the transaction does to the loan, at the replica oracle. */

@@ -1,6 +1,7 @@
 "use client";
 
 import type { VersionedTransaction } from "@solana/web3.js";
+import type { DevnetBuild } from "./types";
 
 const b64ToBytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const bytesToB64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
@@ -16,13 +17,34 @@ export async function postJson<T>(url: string, body: unknown): Promise<T> {
   return j;
 }
 
-/** Have the wallet sign an unsigned devnet transaction, then relay it through /api/devnet/submit. */
-export async function signAndSend(
-  txBase64: string,
-  signTransaction: <T extends VersionedTransaction>(tx: T) => Promise<T>,
-): Promise<{ signature: string; explorer: string }> {
+export type SignTx = <T extends VersionedTransaction>(tx: T) => Promise<T>;
+export type ActionResult = { build: DevnetBuild; signature: string; explorer: string };
+
+/**
+ * One devnet action, end to end: the server builds the transaction for the connected wallet and
+ * simulates it; if devnet would reject it the action stops there with the reason; otherwise the
+ * wallet signs and the server relays it to devnet and waits for confirmation.
+ * `relay` is /api/devnet/submit (replica lending, needs the build's ticket) or /api/cover/submit.
+ */
+export async function runAction(
+  buildUrl: string,
+  body: Record<string, unknown>,
+  signTransaction: SignTx,
+  relay = "/api/devnet/submit",
+  onBuilt?: (b: DevnetBuild) => void,
+): Promise<ActionResult> {
+  const build = await postJson<DevnetBuild>(buildUrl, body);
+  onBuilt?.(build);
+  if (!build.txBase64) throw new Error(build.error ?? "Nothing to sign.");
+  if (build.simulation && !build.simulation.ok)
+    throw new Error(`Devnet would reject this: ${build.simulation.message}`);
   const { VersionedTransaction } = await import("@solana/web3.js");
-  const tx = VersionedTransaction.deserialize(b64ToBytes(txBase64));
-  const signed = await signTransaction(tx);
-  return postJson("/api/devnet/submit", { tx: bytesToB64(signed.serialize()) });
+  const signed = await signTransaction(
+    VersionedTransaction.deserialize(b64ToBytes(build.txBase64)),
+  );
+  const sent = await postJson<{ signature: string; explorer: string }>(relay, {
+    tx: bytesToB64(signed.serialize()),
+    ticket: build.ticket,
+  });
+  return { build, ...sent };
 }

@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BTN_GHOST, BTN_PRIMARY } from "@/components/act/ui";
+import { BTN_PRIMARY } from "@/components/act/ui";
 import { ScreenPanel } from "@/components/app/screen";
-import { postJson, signAndSend } from "@/lib/devnet/client";
-import type { DevnetBuild } from "@/lib/devnet/types";
+import { ConnectButton } from "@/components/wallet/connect-button";
 import type { FixQuote, LoanView } from "@/lib/desk/types";
 import { FIX_TEXT } from "@/lib/fix/types";
 import { fmtNum, fmtUsd } from "@/lib/format";
-import { BuildResult, Msg, useDevnetWallet } from "./devnet-console";
+import { ActionOutcome, useDevnetAction, useDevnetWallet } from "./devnet-console";
 
 const input =
   "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
@@ -23,7 +22,7 @@ const REPLICA_HOW: Record<FixQuote["kind"], string> = {
   "add-collateral": "Deposit more of the same replica stock into the loan.",
 };
 
-/** The three fixes for a devnet replica loan, built, simulated and signed with the devnet wallet. */
+/** The three fixes for a devnet replica loan, each one transaction signed by the connected wallet. */
 export function DevnetFix({ loan, wallet }: { loan: LoanView; wallet: string }) {
   const dw = useDevnetWallet();
   const router = useRouter();
@@ -34,12 +33,10 @@ export function DevnetFix({ loan, wallet }: { loan: LoanView; wallet: string }) 
       {!dw.address ? (
         <ScreenPanel title="Connect the loan's wallet">
           <p className="mb-3 text-[14px] text-body">
-            Fixes are signed by the wallet that owns the loan. Use the demo wallet that opened it in
-            this browser, or the wallet you connected on the Devnet page.
+            Fixes are signed by the wallet that owns the loan: connect it with its network set to
+            Devnet. Any wallet can repay a loan for its owner.
           </p>
-          <button type="button" className={BTN_PRIMARY} onClick={() => dw.connectDemo()}>
-            Use my demo wallet
-          </button>
+          <ConnectButton onAddress={() => undefined} testId="devnet-connect" />
         </ScreenPanel>
       ) : (
         !isOwner && (
@@ -56,11 +53,8 @@ export function DevnetFix({ loan, wallet }: { loan: LoanView; wallet: string }) 
             f={f}
             loan={loan}
             symbol={stock?.symbol}
-            canSign={
-              !!dw.signTransaction && (isOwner || (f.kind === "repay-from-wallet" && !!dw.address))
-            }
+            canSign={isOwner || (f.kind === "repay-from-wallet" && !!dw.address)}
             signer={dw.address}
-            sign={dw.signTransaction}
             onDone={() => router.refresh()}
           />
         ))}
@@ -75,7 +69,6 @@ function FixOption({
   symbol,
   canSign,
   signer,
-  sign,
   onDone,
 }: {
   f: FixQuote;
@@ -83,55 +76,24 @@ function FixOption({
   symbol?: string;
   canSign: boolean;
   signer: string | null;
-  sign: ReturnType<typeof useDevnetWallet>["signTransaction"];
   onDone: () => void;
 }) {
   const unit = f.kind === "repay-from-wallet" ? "USDC" : (symbol ?? "shares");
   const suggested =
     f.amountToken !== null && f.amountToken > 0 ? Math.ceil(f.amountToken * 10_000) / 10_000 : 0;
   const [amount, setAmount] = useState(suggested ? String(suggested) : "");
-  const [build, setBuild] = useState<DevnetBuild | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<{ text: string; link?: string; tone?: "error" } | null>(null);
+  const act = useDevnetAction();
 
-  const doBuild = async () => {
+  const sign = async () => {
     if (!signer) return;
-    setBusy("build");
-    setMsg(null);
-    setBuild(null);
-    try {
-      setBuild(
-        await postJson<DevnetBuild>("/api/devnet/fix", {
-          wallet: signer,
-          obligation: loan.id,
-          kind: f.kind,
-          amount: Number(amount),
-          symbol,
-        }),
-      );
-    } catch (e) {
-      setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
-    } finally {
-      setBusy(null);
-    }
-  };
-  const doSign = async () => {
-    if (!build?.txBase64 || !sign) return;
-    setBusy("sign");
-    setMsg(null);
-    try {
-      const r = await signAndSend(build.txBase64, sign);
-      setMsg({
-        text: "Signed and confirmed on devnet. The loan is re-read from chain below.",
-        link: r.explorer,
-      });
-      setBuild(null);
-      onDone();
-    } catch (e) {
-      setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
-    } finally {
-      setBusy(null);
-    }
+    const r = await act.run("/api/devnet/fix", {
+      wallet: signer,
+      obligation: loan.id,
+      kind: f.kind,
+      amount: Number(amount),
+      symbol,
+    });
+    if (r) onDone();
   };
 
   return (
@@ -160,26 +122,15 @@ function FixOption({
         <div className="mt-auto flex flex-wrap gap-2">
           <button
             type="button"
-            className={build?.ok ? BTN_GHOST : BTN_PRIMARY}
-            disabled={!canSign || !(Number(amount) > 0) || busy !== null}
-            onClick={doBuild}
+            className={BTN_PRIMARY}
+            disabled={!canSign || !(Number(amount) > 0) || act.busy}
+            onClick={sign}
+            data-testid={`devnet-sign-${f.kind}`}
           >
-            {busy === "build" ? "Simulating…" : "Build and simulate"}
+            {act.busy ? act.busyText : FIX_TEXT[f.kind].label}
           </button>
-          {build?.ok && (
-            <button
-              type="button"
-              className={BTN_PRIMARY}
-              disabled={busy !== null || !build.simulation?.ok}
-              onClick={doSign}
-              data-testid={`devnet-sign-${f.kind}`}
-            >
-              {busy === "sign" ? "Signing…" : "Sign"}
-            </button>
-          )}
         </div>
-        {build && <BuildResult b={build} />}
-        {msg && <Msg {...msg} />}
+        <ActionOutcome act={act} done="Confirmed on devnet." />
       </div>
     </ScreenPanel>
   );

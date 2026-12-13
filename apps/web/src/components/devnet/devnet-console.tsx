@@ -2,52 +2,92 @@
 
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BTN_GHOST, BTN_PRIMARY } from "@/components/act/ui";
 import { ScreenPanel } from "@/components/app/screen";
+import { ConnectButton } from "@/components/wallet/connect-button";
 import { cn } from "@/lib/cn";
-import { postJson, signAndSend } from "@/lib/devnet/client";
+import { postJson, runAction, type ActionResult } from "@/lib/devnet/client";
 import { explorerAddr } from "@/lib/devnet/net";
 import type { DevnetBalances, DevnetBuild, DevnetStatus } from "@/lib/devnet/types";
 import { fmtNum, fmtUsd } from "@/lib/format";
-import { DEMO_WALLET_NAME, resetDemoWallet } from "./demo-wallet-adapter";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-const primary = BTN_PRIMARY;
-const ghost = BTN_GHOST;
 const input =
   "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
+const SOL_FAUCET = "https://faucet.solana.com";
 
-/** The devnet wallet: the in-browser demo wallet or any connected wallet set to devnet. */
+/** The connected wallet (Phantom, Solflare, Backpack… set to devnet). */
 export function useDevnetWallet() {
   const w = useWallet();
-  const connectDemo = useCallback(async () => {
-    if (w.wallet?.adapter.name !== DEMO_WALLET_NAME) w.select(DEMO_WALLET_NAME);
-    else await w.connect();
-  }, [w]);
-  useEffect(() => {
-    // select() then connect once the adapter is the selected one.
-    if (w.wallet?.adapter.name === DEMO_WALLET_NAME && !w.publicKey && !w.connecting)
-      w.connect().catch(() => undefined);
-  }, [w]);
   return {
     address: w.publicKey?.toBase58() ?? null,
-    isDemo: w.wallet?.adapter.name === DEMO_WALLET_NAME,
     walletName: w.wallet?.adapter.name ?? null,
     signTransaction: w.signTransaction,
-    connectDemo,
     disconnect: w.disconnect,
   };
+}
+
+type Stage = "idle" | "building" | "signing" | "sending";
+const STAGE_TEXT: Record<Stage, string> = {
+  idle: "",
+  building: "Preparing…",
+  signing: "Approve in your wallet…",
+  sending: "Sending to devnet…",
+};
+
+/** One signed devnet action: build for the connected wallet, stop if devnet would reject it, sign, relay, confirm. */
+export function useDevnetAction() {
+  const { signTransaction } = useWallet();
+  const [stage, setStage] = useState<Stage>("idle");
+  const [result, setResult] = useState<ActionResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [built, setBuilt] = useState<DevnetBuild | null>(null);
+  const run = useCallback(
+    async (buildUrl: string, body: Record<string, unknown>, relay?: string) => {
+      if (!signTransaction) {
+        setError("This wallet cannot sign transactions.");
+        return null;
+      }
+      setStage("building");
+      setError(null);
+      setResult(null);
+      setBuilt(null);
+      try {
+        const r = await runAction(
+          buildUrl,
+          body,
+          async (tx) => {
+            setStage("signing");
+            const signed = await signTransaction(tx);
+            setStage("sending");
+            return signed;
+          },
+          relay,
+          setBuilt,
+        );
+        setResult(r);
+        return r;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+        return null;
+      } finally {
+        setStage("idle");
+      }
+    },
+    [signTransaction],
+  );
+  return { run, stage, busy: stage !== "idle", busyText: STAGE_TEXT[stage], result, error, built };
 }
 
 export function DevnetConsole({ status }: { status: DevnetStatus }) {
   const dw = useDevnetWallet();
   const [bal, setBal] = useState<DevnetBalances | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((t) => t + 1), []);
+  const [funding, setFunding] = useState(false);
   const [msg, setMsg] = useState<{ text: string; link?: string; tone?: "error" } | null>(null);
 
-  const [tick, setTick] = useState(0);
-  const refresh = useCallback(async () => setTick((t) => t + 1), []);
   useEffect(() => {
     if (!dw.address) return;
     let live = true;
@@ -61,151 +101,123 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
   }, [dw.address, tick]);
   // Balances of a wallet that is no longer connected are not shown.
   const shown = bal && bal.wallet === dw.address ? bal : null;
+  const noSol = shown !== null && shown.sol < 0.01;
 
   const fund = async () => {
     if (!dw.address) return;
-    setBusy("fund");
+    setFunding(true);
     setMsg(null);
     try {
       const r = await postJson<{ explorer: string }>("/api/devnet/faucet", { wallet: dw.address });
       // Gap cover premiums are paid in the cover pool's own demo USDC.
       await postJson("/api/cover/faucet", { wallet: dw.address }).catch(() => undefined);
-      setMsg({
-        text: "Funded: replica USDC, replica stock, demo USDC for cover and devnet SOL.",
-        link: r.explorer,
-      });
-      await refresh();
+      setMsg({ text: "Sent replica USDC, replica stock and cover USDC.", link: r.explorer });
+      refresh();
     } catch (e) {
       setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
     } finally {
-      setBusy(null);
+      setFunding(false);
     }
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-      <ScreenPanel title="1. A devnet wallet" aside={<Step done={!!dw.address} />}>
-        {dw.address ? (
-          <div className="flex flex-col gap-4" data-testid="devnet-wallet">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-[12px] text-muted">
-                  {dw.isDemo ? "Demo wallet in this browser" : dw.walletName}
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <ScreenPanel title="1. Your devnet wallet" aside={<Step done={!!dw.address} />}>
+          {dw.address ? (
+            <div className="flex flex-col gap-4" data-testid="devnet-wallet">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[12px] text-muted">{dw.walletName} · devnet</div>
+                  <a
+                    className="t-num text-[15px] text-ink underline-offset-4 hover:underline"
+                    href={explorerAddr(dw.address)}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-testid="devnet-address"
+                  >
+                    {short(dw.address)}
+                  </a>
                 </div>
-                <a
-                  className="t-num text-[15px] text-ink underline-offset-4 hover:underline"
-                  href={explorerAddr(dw.address)}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-testid="devnet-address"
-                >
-                  {short(dw.address)}
-                </a>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" className={ghost} onClick={() => dw.disconnect()}>
+                <button type="button" className={BTN_GHOST} onClick={() => dw.disconnect()}>
                   Disconnect
                 </button>
-                {dw.isDemo && (
-                  <button
-                    type="button"
-                    className={ghost}
-                    title="Forget this demo wallet and make a new one"
-                    onClick={async () => {
-                      await dw.disconnect();
-                      resetDemoWallet();
-                    }}
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] md:grid-cols-3">
+                <Bal label="SOL" v={shown?.sol} d={3} />
+                <Bal label="Replica USDC" v={shown?.usdc} d={2} />
+                {Object.entries(shown?.shares ?? {}).map(([s, v]) => (
+                  <Bal key={s} label={s} v={v} d={3} />
+                ))}
+              </dl>
+              {noSol && (
+                <p
+                  className="rounded-card border border-line bg-surface-2 p-3 text-[13px] leading-5 text-body"
+                  data-testid="devnet-no-sol"
+                >
+                  This wallet has no devnet SOL for transaction fees. Get some at{" "}
+                  <a
+                    className="text-primary underline-offset-4 hover:underline"
+                    href={SOL_FAUCET}
+                    target="_blank"
+                    rel="noreferrer"
                   >
-                    New
-                  </button>
-                )}
+                    faucet.solana.com
+                  </a>{" "}
+                  (choose Devnet), then refresh.
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className={BTN_PRIMARY}
+                  onClick={fund}
+                  disabled={funding}
+                  data-testid="devnet-fund"
+                >
+                  {funding ? "Sending…" : "Get replica tokens"}
+                </button>
+                <button type="button" className={BTN_GHOST} onClick={refresh}>
+                  Refresh
+                </button>
+                <span className="text-[12px] leading-4 text-muted">
+                  25,000 replica USDC, six replica xStocks and 1,000 cover USDC. Devnet only, no
+                  value.
+                </span>
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] md:grid-cols-3">
-              <Bal label="SOL" v={shown?.sol} d={3} />
-              <Bal label="Replica USDC" v={shown?.usdc} d={2} />
-              {Object.entries(shown?.shares ?? {}).map(([s, v]) => (
-                <Bal key={s} label={s} v={v} d={3} />
-              ))}
-            </dl>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                className={primary}
-                onClick={fund}
-                disabled={busy === "fund"}
-                data-testid="devnet-fund"
-              >
-                {busy === "fund" ? "Funding…" : "Get demo funds"}
-              </button>
-              <span className="text-[12px] leading-4 text-muted">
-                25,000 replica USDC, six replica stocks, 1,000 cover USDC, 0.05 SOL. No value.
-              </span>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <p className="text-[14px] leading-5 text-body">
+                Connect Phantom, Solflare or Backpack with its network set to{" "}
+                <b className="font-medium text-ink">Devnet</b>. Every action here is a transaction
+                your wallet signs, on the devnet replica market.
+              </p>
+              <ConnectButton
+                onAddress={() => undefined}
+                testId="devnet-connect"
+                className="self-start"
+              />
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            <p className="text-[14px] leading-5 text-body">
-              Use a demo wallet kept in this browser (nothing to install), or connect Phantom,
-              Solflare or Backpack switched to devnet.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                className={primary}
-                onClick={() => dw.connectDemo()}
-                data-testid="devnet-demo-wallet"
-              >
-                Use a demo wallet
-              </button>
-              <ConnectInjected />
-            </div>
-          </div>
-        )}
-        {msg && <Msg {...msg} />}
-      </ScreenPanel>
+          )}
+          {msg && <Msg {...msg} />}
+        </ScreenPanel>
 
-      <OpenLoan status={status} wallet={dw.address} sign={dw.signTransaction} onDone={refresh} />
+        <OpenLoan status={status} wallet={dw.address} onDone={refresh} />
+      </div>
+      {dw.address && <CoverPolicies wallet={dw.address} />}
     </div>
-  );
-}
-
-function ConnectInjected() {
-  const { wallets, select } = useWallet();
-  const injected = wallets.filter(
-    (w) =>
-      w.adapter.name !== DEMO_WALLET_NAME &&
-      (w.readyState === "Installed" || w.readyState === "Loadable"),
-  );
-  if (!injected.length) return null;
-  return (
-    <>
-      {injected.slice(0, 3).map((w) => (
-        <button
-          key={w.adapter.name}
-          type="button"
-          className={ghost}
-          onClick={() => select(w.adapter.name)}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={w.adapter.icon} alt="" className="size-5 rounded-pill" />
-          {w.adapter.name}
-        </button>
-      ))}
-    </>
   );
 }
 
 function OpenLoan({
   status,
   wallet,
-  sign,
   onDone,
 }: {
   status: DevnetStatus;
   wallet: string | null;
-  sign: ReturnType<typeof useDevnetWallet>["signTransaction"];
-  onDone: () => Promise<void>;
+  onDone: () => void;
 }) {
   const [marketKey, setMarketKey] = useState(status.markets[0]?.key ?? "");
   const market = status.markets.find((m) => m.key === marketKey) ?? status.markets[0];
@@ -219,49 +231,21 @@ function OpenLoan({
   const borrow = feed ? Math.min(maxBorrow, (value * feed.liquidationThreshold) / target) : 0;
   const health = borrow > 0 && feed ? (value * feed.liquidationThreshold) / borrow : null;
   const minHealth = feed ? feed.liquidationThreshold / feed.ltv : 1;
-  // A built transaction belongs to the inputs it was built from; changing any input drops it.
-  const inputsKey = `${marketKey}|${feed?.symbol}|${shares}|${target}|${wallet}`;
-  const [built, setBuilt] = useState<{ key: string; b: DevnetBuild } | null>(null);
-  const build = built?.key === inputsKey ? built.b : null;
-  const setBuild = (b: DevnetBuild | null) => setBuilt(b ? { key: inputsKey, b } : null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<{ text: string; link?: string; tone?: "error" } | null>(null);
+  const act = useDevnetAction();
   const [opened, setOpened] = useState(false);
 
-  const doBuild = async () => {
+  const open = async () => {
     if (!wallet || !market || !feed) return;
-    setBusy("build");
-    setMsg(null);
-    try {
-      setBuild(
-        await postJson<DevnetBuild>("/api/devnet/open", {
-          wallet,
-          market: market.key,
-          symbol: feed.symbol,
-          shares: Number(shares),
-          borrowUsd: Math.floor(borrow * 100) / 100,
-        }),
-      );
-    } catch (e) {
-      setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
-    } finally {
-      setBusy(null);
-    }
-  };
-  const doSign = async () => {
-    if (!build?.txBase64 || !sign) return;
-    setBusy("sign");
-    setMsg(null);
-    try {
-      const r = await signAndSend(build.txBase64, sign);
-      setMsg({ text: "Loan opened on devnet.", link: r.explorer });
+    const r = await act.run("/api/devnet/open", {
+      wallet,
+      market: market.key,
+      symbol: feed.symbol,
+      shares: Number(shares),
+      borrowUsd: Math.floor(borrow * 100) / 100,
+    });
+    if (r) {
       setOpened(true);
-      setBuild(null);
-      await onDone();
-    } catch (e) {
-      setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
-    } finally {
-      setBusy(null);
+      onDone();
     }
   };
 
@@ -345,34 +329,22 @@ function OpenLoan({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className={build?.ok ? ghost : primary}
-            onClick={doBuild}
-            disabled={!wallet || busy !== null || !(Number(shares) > 0)}
-            data-testid="devnet-build-open"
+            className={BTN_PRIMARY}
+            onClick={open}
+            disabled={!wallet || act.busy || !(Number(shares) > 0)}
+            data-testid="devnet-open-loan"
           >
-            {busy === "build" ? "Building…" : "Build and simulate"}
+            {act.busy ? act.busyText : "Deposit and borrow"}
           </button>
-          {build?.ok && (
-            <button
-              type="button"
-              className={primary}
-              onClick={doSign}
-              disabled={busy !== null || !build.simulation?.ok || !sign}
-              data-testid="devnet-sign-open"
-            >
-              {busy === "sign" ? "Signing…" : "Sign and send"}
-            </button>
-          )}
           {!wallet && (
             <span className="text-[12px] text-muted">Connect a devnet wallet first.</span>
           )}
         </div>
-        {build && <BuildResult b={build} />}
-        {msg && <Msg {...msg} />}
+        <ActionOutcome act={act} done="Loan opened on devnet." />
         {opened && wallet && (
           <Link
             href={`/app/position?net=devnet&wallet=${wallet}`}
-            className={cn(primary, "self-start")}
+            className={cn(BTN_PRIMARY, "self-start")}
             data-testid="devnet-open-position"
           >
             3. See it on Position →
@@ -383,32 +355,153 @@ function OpenLoan({
   );
 }
 
-export function BuildResult({ b }: { b: DevnetBuild }) {
+interface PolicyRow {
+  address: string;
+  stock: string;
+  notionalUsd: number;
+  maxPayoutUsd: number;
+  claimed: boolean;
+  payoutUsd: number;
+  seriesStatus: string | null;
+  explorer: string;
+}
+
+/** The wallet's gap-cover policies, with Claim once the series has settled. */
+function CoverPolicies({ wallet }: { wallet: string }) {
+  const [rows, setRows] = useState<PolicyRow[] | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/cover/policies?buyer=${wallet}`)
+      .then((r) => r.json() as Promise<{ policies?: PolicyRow[] }>)
+      .then((j) => live && setRows(j.policies ?? []))
+      .catch(() => live && setRows([]));
+    return () => {
+      live = false;
+    };
+  }, [wallet, tick]);
   return (
-    <div
-      className="flex flex-col gap-2 rounded-card border border-line p-4 text-[13px]"
-      data-testid="devnet-build"
+    <ScreenPanel
+      title="Your gap cover"
+      aside={
+        <Link
+          href="/app/cover"
+          className="text-[13px] text-primary underline-offset-4 hover:underline"
+        >
+          Buy cover →
+        </Link>
+      }
     >
-      {b.summary && <div className="text-ink">{b.summary}</div>}
-      {b.after && (
-        <div className="t-num text-body">
-          After: health {b.after.health !== null ? fmtNum(b.after.health, 3) : "no debt"} · debt{" "}
-          {fmtNum(b.after.debtUsd, 2)} USDC · collateral {fmtNum(b.after.collateralShares, 4)}{" "}
-          shares
-        </div>
+      {rows === null ? (
+        <p className="text-[13px] text-muted">Reading policies…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-[13px] text-body">
+          No policies yet. Cover pays if the stock reopens below your strike after the weekend; buy
+          it on the Cover screen with this wallet.
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line" data-testid="devnet-policies">
+          {rows.map((p) => (
+            <li
+              key={p.address}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 text-[13px]"
+            >
+              <span className="text-ink">
+                {p.stock} · {fmtUsd(p.notionalUsd, 0)} covered · max {fmtUsd(p.maxPayoutUsd, 2)}
+              </span>
+              <span className="text-muted">
+                {p.claimed
+                  ? `claimed ${fmtUsd(p.payoutUsd, 2)}`
+                  : p.seriesStatus === "settled"
+                    ? `pays ${fmtUsd(p.payoutUsd, 2)}`
+                    : (p.seriesStatus ?? "open")}
+              </span>
+              {!p.claimed && p.seriesStatus === "settled" && (
+                <ClaimButton
+                  wallet={wallet}
+                  policy={p.address}
+                  onDone={() => setTick((t) => t + 1)}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-      {b.simulation && (
-        <div className={b.simulation.ok ? "text-ink" : "text-ink"} data-testid="devnet-sim">
-          <span className="font-medium">
-            {b.simulation.ok ? "Simulation passed" : "Simulation failed"}
-          </span>
-          {!b.simulation.ok && `: ${b.simulation.message}`}
-          {b.simulation.unitsConsumed !== null && (
-            <span className="t-num text-muted">
-              {" "}
-              · {b.simulation.unitsConsumed.toLocaleString("en-US")} CU
-            </span>
-          )}
+    </ScreenPanel>
+  );
+}
+
+function ClaimButton({
+  wallet,
+  policy,
+  onDone,
+}: {
+  wallet: string;
+  policy: string;
+  onDone: () => void;
+}) {
+  const act = useDevnetAction();
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        className={BTN_PRIMARY}
+        disabled={act.busy}
+        onClick={async () => {
+          if (await act.run("/api/devnet/claim", { wallet, policy }, "/api/cover/submit")) onDone();
+        }}
+      >
+        {act.busy ? act.busyText : "Claim"}
+      </button>
+      <ActionOutcome act={act} done="Claimed to your wallet." />
+    </div>
+  );
+}
+
+/** Liquidate a replica loan below health 1 from the connected wallet. */
+export function LiquidateButton({ obligation }: { obligation: string }) {
+  const dw = useDevnetWallet();
+  const act = useDevnetAction();
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        className={BTN_PRIMARY}
+        disabled={!dw.address || act.busy}
+        title={dw.address ? undefined : "Connect a devnet wallet first"}
+        onClick={() =>
+          dw.address && act.run("/api/devnet/liquidate", { wallet: dw.address, obligation })
+        }
+        data-testid="devnet-liquidate"
+      >
+        {act.busy ? act.busyText : "Liquidate"}
+      </button>
+      <ActionOutcome act={act} done="Liquidated." />
+    </div>
+  );
+}
+
+/** What a signed action did: the transaction link, or why it stopped. */
+export function ActionOutcome({
+  act,
+  done,
+}: {
+  act: ReturnType<typeof useDevnetAction>;
+  done: string;
+}) {
+  if (act.error) return <Msg text={act.error} tone="error" />;
+  if (!act.result) return null;
+  const a = act.result.build.after;
+  return (
+    <div className="flex flex-col gap-1">
+      <Msg
+        text={act.result.build.summary ? `${done} ${act.result.build.summary}.` : done}
+        link={act.result.explorer}
+      />
+      {a && (
+        <div className="t-num text-[12px] text-muted">
+          Now: health {a.health !== null ? fmtNum(a.health, 3) : "no debt"} · debt{" "}
+          {fmtNum(a.debtUsd, 2)} USDC · collateral {fmtNum(a.collateralShares, 4)} shares
         </div>
       )}
     </div>
@@ -418,11 +511,11 @@ export function BuildResult({ b }: { b: DevnetBuild }) {
 export function Msg({ text, link, tone }: { text: string; link?: string; tone?: "error" }) {
   return (
     <p
-      className={cn("text-[13px] leading-5", tone === "error" ? "text-ink" : "text-body")}
+      className="text-[13px] leading-5 text-body"
       role={tone === "error" ? "alert" : "status"}
       data-testid="devnet-msg"
     >
-      {tone === "error" && <span className="font-medium">Could not do that: </span>}
+      {tone === "error" && <span className="font-medium text-ink">Could not do that: </span>}
       {text}{" "}
       {link && (
         <a
@@ -459,17 +552,14 @@ function Kv({ k, v, sub }: { k: string; v: string; sub?: string }) {
 }
 
 function Step({ done }: { done: boolean }) {
-  return useMemo(
-    () => (
-      <span
-        className={cn(
-          "rounded-pill px-2.5 py-1 text-[11px] font-medium",
-          done ? "bg-ink text-white" : "bg-surface-2 text-muted",
-        )}
-      >
-        {done ? "Done" : "To do"}
-      </span>
-    ),
-    [done],
+  return (
+    <span
+      className={cn(
+        "rounded-pill px-2.5 py-1 text-[11px] font-medium",
+        done ? "bg-ink text-surface" : "bg-surface-2 text-muted",
+      )}
+    >
+      {done ? "Done" : "To do"}
+    </span>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { REPLICA_DEPLOYMENT, REPLICA_NOTE } from "@unfreeze/replica-client";
 import { ScreenHeader, ScreenPanel } from "@/components/app/screen";
 import { Checkpoints, Notice } from "@/components/desk/bits";
-import { DevnetConsole } from "@/components/devnet/devnet-console";
+import { DevnetConsole, LiquidateButton } from "@/components/devnet/devnet-console";
 import { NumberDrawer } from "@/components/risk";
 import { explorerAddr } from "@/lib/devnet/net";
 import { devnetStatus } from "@/lib/devnet/server";
@@ -31,7 +31,7 @@ export default async function Page() {
     <>
       <ScreenHeader
         title="Devnet live"
-        lead="The whole flow with real signed transactions, on a devnet replica of Kamino xStocks and Jupiter Lend. Its oracle copies the mainnet market's own oracle every minute, so it is frozen now if the real one is, and it unfreezes at the same moment. Open a loan, watch it at the shadow price, fix it, insure it."
+        lead="The whole product on a devnet replica of Kamino xStocks and Jupiter Lend, with your own wallet set to devnet: every action is a transaction you sign. While the real market's oracle publishes, the replica oracle posts CoinGecko's live price of the real xStock every minute; when the real oracle freezes for the weekend, the replica freezes at the same price and unfreezes at the same moment."
       />
       {error || !status ? (
         <ScreenPanel title="Devnet unavailable">
@@ -40,110 +40,114 @@ export default async function Page() {
           </p>
         </ScreenPanel>
       ) : (
-        <div className="flex flex-col gap-6" data-testid="devnet-page">
-          <Checkpoints clock={status.clock} mode="live" />
-          <SolanaWalletProvider>
+        <SolanaWalletProvider>
+          <div className="flex flex-col gap-6" data-testid="devnet-page">
+            <Checkpoints clock={status.clock} mode="live" />
             <DevnetConsole status={status} />
-          </SolanaWalletProvider>
-          {status.markets.map((m) => (
-            <MarketPanel key={m.key} m={m} />
-          ))}
-          <ScreenPanel
-            title="Replicas of real loans"
-            aside={
-              <span className="text-[12px] text-muted">
-                copied from the recorder&apos;s latest mainnet snapshot
-              </span>
-            }
-          >
-            <div className="overflow-x-auto">
-              <table
-                className="w-full min-w-[720px] text-left text-[13px]"
-                data-testid="devnet-replicas"
-              >
-                <thead className="text-[11px] text-muted">
-                  <tr className="border-b border-line">
-                    <th className="py-2 pr-3 font-normal">Loan</th>
-                    <th className="py-2 pr-3 font-normal">Copies</th>
-                    <th className="py-2 pr-3 text-right font-normal">Debt</th>
-                    <th className="py-2 pr-3 text-right font-normal">Health now</th>
-                    <th className="py-2 pr-3 text-right font-normal">Real loan&apos;s health</th>
-                    <th className="py-2 font-normal" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {status.positions.map((p) => (
-                    <tr key={p.obligation} className="border-b border-line-2 last:border-0">
-                      <td className="py-2.5 pr-3 text-ink">
-                        {p.symbol}{" "}
-                        <span className="text-muted">
-                          · {p.marketName.replace(" (devnet replica)", "")}
-                        </span>
-                      </td>
-                      <td className="t-num py-2.5 pr-3 text-muted" title={p.mirrors.account}>
-                        {p.mirrors.protocol} {short(p.mirrors.account)}
-                        {p.mirrors.scale < 1 && (
-                          <>
-                            {" "}
-                            · ×{fmtNum(p.mirrors.scale, 4)} of {fmtUsd(p.mirrors.debtUsd, 0)}
-                          </>
-                        )}
-                      </td>
-                      <td className="t-num py-2.5 pr-3 text-right text-ink">
-                        {fmtUsd(p.debtUsd, 2)}
-                      </td>
-                      <td className="t-num py-2.5 pr-3 text-right text-ink">
-                        {p.health !== null ? fmtNum(p.health, 3) : "liquidated"}
-                      </td>
-                      <td className="t-num py-2.5 pr-3 text-right text-muted">
-                        {fmtNum(p.healthAtSeed, 3)}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <Link
-                          className="text-primary underline-offset-4 hover:underline"
-                          href={`/app/position?net=devnet&wallet=${p.owner}`}
-                        >
-                          Open
-                        </Link>
-                      </td>
+            {status.markets.map((m) => (
+              <MarketPanel key={m.key} m={m} />
+            ))}
+            <ScreenPanel
+              title="Replicas of real loans"
+              aside={
+                <span className="text-[12px] text-muted">
+                  copied from the recorder&apos;s latest mainnet snapshot
+                </span>
+              }
+            >
+              <div className="overflow-x-auto">
+                <table
+                  className="w-full min-w-[720px] text-left text-[13px]"
+                  data-testid="devnet-replicas"
+                >
+                  <thead className="text-[11px] text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2 pr-3 font-normal">Loan</th>
+                      <th className="py-2 pr-3 font-normal">Copies</th>
+                      <th className="py-2 pr-3 text-right font-normal">Debt</th>
+                      <th className="py-2 pr-3 text-right font-normal">Health now</th>
+                      <th className="py-2 pr-3 text-right font-normal">Real loan&apos;s health</th>
+                      <th className="py-2 font-normal" />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </ScreenPanel>
-          <Notice>{REPLICA_NOTE}</Notice>
-          <p className="text-[12px] leading-5 text-muted">
-            Program{" "}
-            <a
-              className="t-num underline-offset-4 hover:underline"
-              href={explorerAddr(REPLICA_DEPLOYMENT.programId)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              replica_lending {short(REPLICA_DEPLOYMENT.programId)}
-            </a>{" "}
-            · keeper{" "}
-            <a
-              className="t-num underline-offset-4 hover:underline"
-              href={explorerAddr(status.keeper)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {short(status.keeper)}
-            </a>{" "}
-            (
-            <a
-              className="underline-offset-4 hover:underline"
-              href={KEEPER_STATUS}
-              target="_blank"
-              rel="noreferrer"
-            >
-              last pass
-            </a>
-            ) · read {fmtTimeUtc(status.readAt)}
-          </p>
-        </div>
+                  </thead>
+                  <tbody>
+                    {status.positions.map((p) => (
+                      <tr key={p.obligation} className="border-b border-line-2 last:border-0">
+                        <td className="py-2.5 pr-3 text-ink">
+                          {p.symbol}{" "}
+                          <span className="text-muted">
+                            · {p.marketName.replace(" (devnet replica)", "")}
+                          </span>
+                        </td>
+                        <td className="t-num py-2.5 pr-3 text-muted" title={p.mirrors.account}>
+                          {p.mirrors.protocol} {short(p.mirrors.account)}
+                          {p.mirrors.scale < 1 && (
+                            <>
+                              {" "}
+                              · ×{fmtNum(p.mirrors.scale, 4)} of {fmtUsd(p.mirrors.debtUsd, 0)}
+                            </>
+                          )}
+                        </td>
+                        <td className="t-num py-2.5 pr-3 text-right text-ink">
+                          {fmtUsd(p.debtUsd, 2)}
+                        </td>
+                        <td className="t-num py-2.5 pr-3 text-right text-ink">
+                          {p.health !== null ? fmtNum(p.health, 3) : "liquidated"}
+                        </td>
+                        <td className="t-num py-2.5 pr-3 text-right text-muted">
+                          {fmtNum(p.healthAtSeed, 3)}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          {p.health !== null && p.health < 1 ? (
+                            <LiquidateButton obligation={p.obligation} />
+                          ) : (
+                            <Link
+                              className="text-primary underline-offset-4 hover:underline"
+                              href={`/app/position?net=devnet&wallet=${p.owner}`}
+                            >
+                              Open
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ScreenPanel>
+            <Notice>{REPLICA_NOTE}</Notice>
+            <p className="text-[12px] leading-5 text-muted">
+              Program{" "}
+              <a
+                className="t-num underline-offset-4 hover:underline"
+                href={explorerAddr(REPLICA_DEPLOYMENT.programId)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                replica_lending {short(REPLICA_DEPLOYMENT.programId)}
+              </a>{" "}
+              · keeper{" "}
+              <a
+                className="t-num underline-offset-4 hover:underline"
+                href={explorerAddr(status.keeper)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {short(status.keeper)}
+              </a>{" "}
+              (
+              <a
+                className="underline-offset-4 hover:underline"
+                href={KEEPER_STATUS}
+                target="_blank"
+                rel="noreferrer"
+              >
+                last pass
+              </a>
+              ) · read {fmtTimeUtc(status.readAt)}
+            </p>
+          </div>
+        </SolanaWalletProvider>
       )}
     </>
   );
@@ -194,7 +198,10 @@ function MarketPanel({ m }: { m: DevnetMarketView }) {
                       ],
                       sources: [
                         `replica_lending PriceFeed ${f.feed}`,
-                        `copied from mainnet ${m.protocol === "kamino" ? "Kamino reserve" : "Jupiter Lend vault"} ${f.mainnetReserve}`,
+                        f.open
+                          ? "CoinGecko on-chain price of the real xStock (per share × multiplier), posted by the keeper"
+                          : `held at the frozen price of mainnet ${m.protocol === "kamino" ? "Kamino reserve" : "Jupiter Lend vault"} ${f.mainnetReserve}`,
+                        `freeze schedule: mainnet ${m.protocol === "kamino" ? "Kamino reserve" : "Jupiter Lend vault"} ${f.mainnetReserve}`,
                       ],
                       asOf: f.lastPost,
                     }}
@@ -205,7 +212,7 @@ function MarketPanel({ m }: { m: DevnetMarketView }) {
                 <td className="t-num py-2.5 pr-3 text-right text-ink">{fmtUsd(f.shadow, 2)}</td>
                 <td className="t-num py-2.5 pr-3 text-right text-ink">{fmtPct(f.gap, 2)}</td>
                 <td className="py-2.5 pr-3 text-body">
-                  {f.open ? "Publishing" : `Frozen since ${fmtTimeUtc(f.lastChange)}`}
+                  {f.open ? "Live · CoinGecko price" : `Frozen since ${fmtTimeUtc(f.lastChange)}`}
                 </td>
                 <td className="t-num py-2.5 pr-3 text-right text-muted">
                   {fmtPct(f.ltv, 0, false)} / {fmtPct(f.liquidationThreshold, 0, false)}
