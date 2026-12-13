@@ -10,8 +10,18 @@ import { APP_EXTRA_SCREENS, SCREENS } from "@/components/site/nav-links";
 
 type ScreenHref = (typeof SCREENS)[number]["href"] | (typeof APP_EXTRA_SCREENS)[number]["href"];
 
-/** Every app screen: the six product screens, then app-only ones (Alerts). */
+/** Every app screen: the six product screens, then app-only ones (Markets, Alerts, Data). */
 export const APP_SCREENS = [...SCREENS, ...APP_EXTRA_SCREENS];
+
+type Item = (typeof APP_SCREENS)[number];
+const byHref = (h: string) => APP_SCREENS.find((s) => s.href === h);
+/** Rail order: Desk and Markets first (explore), then the loan flow; utilities at the bottom. */
+const MAIN_HREFS = ["/app/desk", "/app/markets", "/app/position", "/app/fix", "/app/cover", "/app/lender", "/app/replay"];
+const MAIN: Item[] = [
+  ...MAIN_HREFS.map(byHref).filter((s): s is Item => !!s),
+  ...APP_SCREENS.filter((s) => !MAIN_HREFS.includes(s.href) && SCREENS.some((x) => x.href === s.href)),
+];
+const UTIL: Item[] = APP_SCREENS.filter((s) => !MAIN.includes(s));
 
 export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/desk": "desk",
@@ -39,7 +49,7 @@ export function Rail() {
         <LogoMark className="size-9" />
       </Link>
       <nav aria-label="App screens" className="flex flex-col items-center gap-1.5">
-        {SCREENS.map((s) => {
+        {MAIN.map((s) => {
           const active = isActive(s.href);
           return (
             <Link
@@ -59,18 +69,17 @@ export function Rail() {
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}
-              <Icon name={SCREEN_ICON[s.href]} className="relative size-5" />
+              <Icon name={SCREEN_ICON[s.href as ScreenHref]} className="relative size-5" />
               <span className="relative">{s.label}</span>
             </Link>
           );
         })}
       </nav>
       <div className="mt-auto flex flex-col items-center gap-1">
-        {APP_EXTRA_SCREENS.map((s) => (
-          <RailLink key={s.href} href={s.href} icon={SCREEN_ICON[s.href]} label={s.label} active={isActive(s.href)} />
+        {UTIL.map((s) => (
+          <RailLink key={s.href} href={s.href} icon={SCREEN_ICON[s.href as ScreenHref]} label={s.label} active={isActive(s.href)} />
         ))}
         <RailLink href="/#how" icon="docs" label="Guide" />
-        <RailLink href="/" icon="home" label="Site" />
       </div>
     </aside>
   );
@@ -103,8 +112,8 @@ export function TabBar() {
       aria-label="App screens"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
-      <div className="mx-auto grid max-w-[680px] grid-cols-7">
-        {APP_SCREENS.map((s) => {
+      <div className="mx-auto flex max-w-[760px] overflow-x-auto [scrollbar-width:none]">
+        {[...MAIN, ...UTIL].map((s) => {
           const active = isActive(s.href);
           return (
             <Link
@@ -112,7 +121,7 @@ export function TabBar() {
               href={s.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex flex-col items-center gap-1 py-2.5 text-[10.5px] leading-3 font-medium",
+                "relative flex min-w-[68px] flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] leading-3 font-medium",
                 active ? "text-ink" : "text-muted",
               )}
             >
@@ -123,7 +132,7 @@ export function TabBar() {
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}
-              <Icon name={SCREEN_ICON[s.href]} className="relative size-5" />
+              <Icon name={SCREEN_ICON[s.href as ScreenHref]} className="relative size-5" />
               <span className="relative">{s.label}</span>
             </Link>
           );
