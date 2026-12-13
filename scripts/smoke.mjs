@@ -33,6 +33,14 @@ for (const file of walk(appDir)) {
 }
 targets.sort((a, b) => a.path.localeCompare(b.path));
 
+// GET routes that answer 400 without a parameter: call them with a sample value instead.
+const SAMPLE_QUERY = {
+  "/api/devnet/balances": "wallet=54JMujhRfdfFq7ixFu6S4LTcThihaxoz6yPzWF8MgJ4Y",
+  "/api/fix/confirm": `sig=${"1".repeat(64)}`,
+  "/api/lender/open": "owner=E3NiM5n6s5CKKWrrhaeVjVSTKscRrysCtZeXnxn6yMgp",
+};
+for (const t of targets) if (SAMPLE_QUERY[t.path]) t.path += `?${SAMPLE_QUERY[t.path]}`;
+
 // No-wallet paths: demo mode, a pasted address (first demo wallet) and one asset page.
 const has = (p) => targets.some((t) => t.path === p);
 if (has("/app/desk"))
