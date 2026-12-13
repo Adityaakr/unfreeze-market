@@ -51,7 +51,7 @@ export default async function Page({
   const mode = resolveMode(sp.mode, (await cookies()).get(MODE_COOKIE)?.value);
   const [d, desk] = await Promise.all([
     loadCgAsset(a),
-    withTimeout(loadAsset(a.ticker, mode), 9_000, "desk").catch(() => null),
+    withTimeout(loadAsset(a.ticker, mode), 6_000, "desk").catch(() => null),
   ]);
   const row = desk?.row ?? null;
   const topPool = d.pools?.find((p) => p.baseMint === a.mint) ?? null;

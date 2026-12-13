@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
   const [rows, logos, desk] = await Promise.all([
     loadMarketRows(),
     loadLogos(),
-    withTimeout(loadDesk(mode), 9_000, "desk").catch(() => null),
+    withTimeout(loadDesk(mode), 4_000, "desk").catch(() => null),
   ]);
   const gaps = new Map((desk?.rows ?? []).map((r) => [r.asset, r]));
   const data: MarketsRow[] = (rows ?? []).map((r) => ({
