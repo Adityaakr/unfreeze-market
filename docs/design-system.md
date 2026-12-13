@@ -7,31 +7,32 @@ JetBrains Mono for every number.
 
 - **Homepage (`/`):** the marketing page recreated from the template.
 - **App (`/app/*`):** the same tokens on an off-white canvas (`#f8f8fc`, the template's tinted
-  section colour). A floating white sidebar (lg+) or bottom tab bar, a top bar with ⌘K search, and
-  per screen a hero banner cut from the template's stripe background (`public/framer/hero-bg.png`),
-  washed to white behind the copy, with the screen's line-art in Color 01. Cards are white with the
-  hairline border; tables, tabs, pills and buttons follow the template's buttons and section tags.
+  section colour). A floating white sidebar (lg+) or bottom tab bar with five destinations and no
+  group headings, a top bar with ⌘K search, and per screen a calm header: a large title and one
+  short line, no banner. Explanations live in labels, numbers, tooltips and drawers, not
+  paragraphs. Cards are white with the hairline border; tables, tabs, pills and buttons follow the
+  template's buttons and section tags.
   There is no dark mode, because the homepage has none.
 
 ## Where things live
 
-| Path                                             | What                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/globals.css`                            | Every token (`@theme`), `.theme-app` (lilac tints, font features), type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`, `app-card-hover`, `skeleton`, `screen-in`                                                                                                  |
-| `src/app/fonts.ts`                               | Satoshi (400/500/700) + JetBrains Mono, for both the homepage and the app                                                                                                                                                                                                   |
-| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` sidebar (lg+), `<TopBar>`, main column, footer (disclaimer + attribution), `<TabBar>` (below lg); `template.tsx` fades each screen in; `loading.tsx` is the skeleton                                                                 |
-| `src/components/app/app-nav.tsx`                 | The app's information architecture: `NAV_GROUPS` (Market: Markets, Lender risk; Account: Portfolio, Cover; Insights: Called shot, Replay) and `NAV_UTIL` (Alerts, Data sources), each with icon and the routes it owns (`also`); `Rail`, `TabBar`, `APP_SCREENS`, `iconFor` |
-| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"` (sm+), the wallet: Connect, or once connected the wallet menu (Portfolio, Get test funds, explorer, Disconnect, a quiet "Solana devnet" label). No network switch                                                                 |
-| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                                                                                                               |
-| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                                                                                                                  |
-| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock)                                                                                               |
-| `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                           |
-| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                                |
-| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                                 |
-| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                              |
-| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                                   |
-| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                                  |
-| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                                     |
+| Path                                             | What                                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/globals.css`                            | Every token (`@theme`), `.theme-app` (lilac tints, font features), type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`, `app-card-hover`, `skeleton`, `screen-in`                                                                                         |
+| `src/app/fonts.ts`                               | Satoshi (400/500/700) + JetBrains Mono, for both the homepage and the app                                                                                                                                                                                          |
+| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` sidebar (lg+), `<TopBar>`, main column, footer (disclaimer + attribution), `<TabBar>` (below lg); `template.tsx` fades each screen in; `loading.tsx` is the skeleton                                                        |
+| `src/components/app/app-nav.tsx`                 | The app's information architecture: `NAV_MAIN` (Markets, Portfolio, Cover, Called shot, Replay; Lender risk sits inside Markets) and `NAV_UTIL` (Alerts, Data sources), each with icon and the routes it owns (`also`); `Rail`, `TabBar`, `APP_SCREENS`, `iconFor` |
+| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"` (sm+), the wallet: Connect, or once connected the wallet menu (Portfolio, Get test funds, explorer, Disconnect, a quiet "Solana devnet" label). No network switch                                                        |
+| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                                                                                                      |
+| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                                                                                                         |
+| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock)                                                                                      |
+| `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                  |
+| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
+| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                          |
+| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
+| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
 
 ## Brand
 
@@ -76,15 +77,12 @@ gradient (not an SVG gradient id) so several marks on one page never break each 
 ```tsx
 // src/app/app/<screen>/page.tsx (server component)
 <Hero
-  title="Desk"                       // h1; tests find screens by this name
-  art="desk"                          // line-art + gradient; defaults from the title
-  headline="One line that says what the screen answers."
-  sub="One or two sentences of context."
-  aside={<ModeToggle mode={mode} />}  // top right
+  title="Cover"                       // h1; tests find screens by this name
+  headline="One short line."          // the only line under the title; no paragraphs
+  aside={<ModeToggle mode={mode} />}  // right; renders only for a recorded snapshot
   actions={<AppButton variant="light">Primary action</AppButton>}
-  howHref="/#how"                     // "See how it works" link; null hides it
 >
-  {/* optional: a form inside the banner (WalletEntry variant="hero") */}
+  {/* optional: content under the header (a form) */}
 </Hero>
 <section>
   <SectionHead title="Explore assets" description="Muted one-liner." aside={<CoinGeckoAttribution />} />

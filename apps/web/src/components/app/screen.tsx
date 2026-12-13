@@ -1,39 +1,18 @@
-import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { Icon } from "@/components/ui/icon";
-import { HeroArt, type HeroArtName } from "./hero-art";
+import type { HeroArtName } from "./hero-art";
 
 /**
- * Per-screen banner: the homepage's lavender stripe field (template hero background), placed so
- * each screen gets its own part of it, washed to white on the left where the copy sits.
- */
-const TONES: Record<HeroArtName, string> = {
-  desk: "100% 60%",
-  position: "0% 70%",
-  fix: "70% 100%",
-  cover: "30% 90%",
-  lender: "85% 80%",
-  replay: "15% 100%",
-};
-
-function artFor(title: string): HeroArtName {
-  const k = title.toLowerCase();
-  return (k in TONES ? k : "desk") as HeroArtName;
-}
-
-/**
- * Screen hero banner: large title (h1), a one-line headline, a subline, actions, over a gradient
- * with the screen's own line-art. `art` defaults to the screen named by `title`.
+ * Screen header: a large calm title and one short line, actions on the right. No banner, no art:
+ * the screen's own data carries it. `headline` is the one line; `sub` is used only when there is no
+ * headline. `art` and `howHref` are accepted for older callers and ignored.
  */
 export function Hero({
   title,
   headline,
   sub,
-  art,
   actions,
   aside,
   children,
-  howHref = "/#how",
   icon,
 }: {
   title: string;
@@ -42,73 +21,43 @@ export function Hero({
   headline?: React.ReactNode;
   sub?: React.ReactNode;
   art?: HeroArtName;
-  /** Buttons under the copy. */
+  /** Buttons on the right. */
   actions?: React.ReactNode;
-  /** Top-right slot (mode toggle). */
+  /** Right slot after the actions (snapshot note). */
   aside?: React.ReactNode;
-  /** Extra content inside the banner, under the actions (e.g. a wallet form). */
+  /** Content under the header (e.g. a search or wallet form). */
   children?: React.ReactNode;
   howHref?: string | null;
 }) {
-  const name = art ?? artFor(title);
+  const line = headline ?? sub;
   return (
-    <section
-      className="relative isolate mb-8 overflow-hidden rounded-[24px] border border-line bg-white px-5 pt-7 pb-7 md:px-10 md:pt-10 md:pb-10"
-      data-testid="screen-hero"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-20 bg-[url(/framer/hero-bg.png)] bg-[length:140%_auto] bg-no-repeat md:bg-[length:110%_auto]"
-        style={{ backgroundPosition: TONES[name] }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,#ffffff_0%,rgb(255_255_255/0.94)_38%,rgb(255_255_255/0.35)_75%,rgb(255_255_255/0.1)_100%)] max-md:bg-[linear-gradient(180deg,rgb(255_255_255/0.97)_0%,rgb(255_255_255/0.88)_60%,rgb(255_255_255/0.7)_100%)]"
-      />
-      <HeroArt
-        name={name}
-        className="pointer-events-none absolute top-1/2 right-[-40px] -z-10 h-[115%] w-auto -translate-y-1/2 text-primary/45 max-md:right-[-160px] max-md:opacity-40"
-      />
-      <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[660px]">
+    <>
+      <header
+        className="mb-8 flex flex-col gap-4 pt-3 md:flex-row md:items-end md:justify-between md:pt-6"
+        data-testid="screen-hero"
+      >
+        <div className="min-w-0">
           <div className="flex items-center gap-4">
             {icon}
-            <h1 className="text-[40px] leading-[44px] font-medium tracking-[-0.05em] text-balance text-ink md:text-[56px] md:leading-[60px] md:tracking-[-0.055em]">
+            <h1 className="text-[34px] leading-[40px] font-medium tracking-[-0.045em] text-balance text-ink md:text-[44px] md:leading-[48px]">
               {title}
             </h1>
           </div>
-          {headline && (
-            <p className="mt-3 text-[19px] leading-7 font-medium tracking-[-0.02em] text-balance text-ink md:mt-4 md:text-[22px] md:leading-8">
-              {headline}
-            </p>
-          )}
-          {sub && (
-            <p className="mt-2 max-w-[580px] text-[15px] leading-6 text-pretty text-body md:text-[16px]">
-              {sub}
+          {line && (
+            <p className="mt-2 max-w-[62ch] text-[15px] leading-6 text-pretty text-muted md:text-[16px]">
+              {line}
             </p>
           )}
         </div>
-        {aside && <div className="shrink-0">{aside}</div>}
-      </div>
-      {(actions || howHref) && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          {actions}
-          {howHref && (
-            <Link
-              href={howHref}
-              className="group inline-flex items-center gap-1 text-[15px] font-medium text-ink transition-colors hover:text-primary"
-            >
-              See how it works{" "}
-              <Icon
-                name="chev"
-                className="size-4 transition-transform duration-300 ease-template group-hover:translate-x-0.5"
-              />
-            </Link>
-          )}
-        </div>
-      )}
-      {children && <div className="mt-6">{children}</div>}
-    </section>
+        {(actions || aside) && (
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            {actions}
+            {aside}
+          </div>
+        )}
+      </header>
+      {children && <div className="mb-8">{children}</div>}
+    </>
   );
 }
 

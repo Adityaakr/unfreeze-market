@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { MarketsSwitch } from "@/components/desk/markets-switch";
 import { Hero } from "@/components/app/screen";
 import { ModeToggle } from "@/components/desk/bits";
 import { LenderView } from "@/components/lender/lender-view";
@@ -27,11 +28,11 @@ export default async function Page({
       <Hero
         title="Lender risk"
         art="lender"
-        headline="Stress a whole market before the unfreeze."
-        sub="Every stock-backed loan on Kamino and Jupiter Lend restated at the shadow price: debt at risk, shortfall if stocks gap 5, 10 or 20%, how much the pools can absorb, and borrowing that passes only at the frozen price."
+        headline="Every loan in a market, restated at the shadow price."
         aside={<ModeToggle mode={mode} takenAt={LENDER_DEMO_TAKEN_AT} />}
         actions={
           <>
+            <MarketsSwitch active="lenders" />
             <AppButton variant="light" icon="docs" href={`/app/lender/report?${q}`}>
               Weekend report
             </AppButton>

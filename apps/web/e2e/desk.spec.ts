@@ -3,15 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 const LIVE = process.env.E2E_LIVE !== "0";
 
 async function setMode(page: Page, mode: "demo" | "live") {
-  await page
-    .context()
-    .addCookies([
-      {
-        name: "uf_mode",
-        value: mode,
-        url: test.info().project.use.baseURL ?? "http://localhost:3200",
-      },
-    ]);
+  await page.context().addCookies([
+    {
+      name: "uf_mode",
+      value: mode,
+      url: test.info().project.use.baseURL ?? "http://localhost:3200",
+    },
+  ]);
 }
 
 function rows(page: Page, isPhone: boolean) {
@@ -119,9 +117,10 @@ test.describe("Desk · demo mode", () => {
     await expect(page.getByRole("dialog")).toContainText("Share of total weight");
   });
 
-  test("demo wallet opens the position screen", async ({ page }) => {
+  test("a wallet pasted into the search opens its loans", async ({ page }) => {
     await page.goto("/app/desk");
-    await page.getByTestId("demo-wallet").first().click();
+    await page.getByTestId("desk-filter").fill("UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR");
+    await page.getByTestId("desk-open-wallet").click();
     await expect(page).toHaveURL(/\/app\/position\?wallet=/);
     await expect(page.getByTestId("loan-card").first()).toBeVisible();
   });

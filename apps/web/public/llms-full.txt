@@ -1703,6 +1703,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: the app uses the homepage's light template palette and type (Satoshi, JetBrains Mono, #7350ff, warm hairline cards on #f8f8fc) instead of the dark Kamino-like theme; the captain wants app and homepage to read as one product, and the homepage has no dark mode.
 - 2026-12-13 web: one product, no network switch: Markets (`/app/desk`, merged with `/app/markets`) is the one live mainnet picture, Portfolio (`/app/portfolio`) holds the connected wallet's loans and every signed action (devnet), the old `/app/devnet` routes and `?net=devnet` redirect there, one wallet provider spans the shell, the network shows only in the wallet menu; the Live/Demo toggle became a "Recorded snapshot" note shown only when `?mode=demo` asks for it; owner direction, modelled on roster.
 - 2026-12-13 called-shot: page rebuilt around one status line, a per-stock table and a proof row (hash, stamp, post drawer); no proof row before the lock, since a preview hash proves nothing; owner feedback said the first page read as a demo.
+- 2026-12-13 web: owner feedback: five-item sidebar without group headings (Lender risk moves inside Markets behind an Assets / Lender risk switch), screen headers are a title and one line with no banner, and Markets follows a token-explorer layout (search, three highlights with lines, tabs, one sortable table); the duplicate collateral table, KPI row, sector panel and wallet chips are cut.
 
 
 ---
@@ -1767,31 +1768,32 @@ JetBrains Mono for every number.
 
 - **Homepage (`/`):** the marketing page recreated from the template.
 - **App (`/app/*`):** the same tokens on an off-white canvas (`#f8f8fc`, the template's tinted
-  section colour). A floating white sidebar (lg+) or bottom tab bar, a top bar with ⌘K search, and
-  per screen a hero banner cut from the template's stripe background (`public/framer/hero-bg.png`),
-  washed to white behind the copy, with the screen's line-art in Color 01. Cards are white with the
-  hairline border; tables, tabs, pills and buttons follow the template's buttons and section tags.
+  section colour). A floating white sidebar (lg+) or bottom tab bar with five destinations and no
+  group headings, a top bar with ⌘K search, and per screen a calm header: a large title and one
+  short line, no banner. Explanations live in labels, numbers, tooltips and drawers, not
+  paragraphs. Cards are white with the hairline border; tables, tabs, pills and buttons follow the
+  template's buttons and section tags.
   There is no dark mode, because the homepage has none.
 
 ## Where things live
 
-| Path                                             | What                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/globals.css`                            | Every token (`@theme`), `.theme-app` (lilac tints, font features), type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`, `app-card-hover`, `skeleton`, `screen-in`                                                                                                  |
-| `src/app/fonts.ts`                               | Satoshi (400/500/700) + JetBrains Mono, for both the homepage and the app                                                                                                                                                                                                   |
-| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` sidebar (lg+), `<TopBar>`, main column, footer (disclaimer + attribution), `<TabBar>` (below lg); `template.tsx` fades each screen in; `loading.tsx` is the skeleton                                                                 |
-| `src/components/app/app-nav.tsx`                 | The app's information architecture: `NAV_GROUPS` (Market: Markets, Lender risk; Account: Portfolio, Cover; Insights: Called shot, Replay) and `NAV_UTIL` (Alerts, Data sources), each with icon and the routes it owns (`also`); `Rail`, `TabBar`, `APP_SCREENS`, `iconFor` |
-| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"` (sm+), the wallet: Connect, or once connected the wallet menu (Portfolio, Get test funds, explorer, Disconnect, a quiet "Solana devnet" label). No network switch                                                                 |
-| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                                                                                                               |
-| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                                                                                                                  |
-| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock)                                                                                               |
-| `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                           |
-| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                                |
-| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                                 |
-| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                              |
-| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                                   |
-| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                                  |
-| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                                     |
+| Path                                             | What                                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/globals.css`                            | Every token (`@theme`), `.theme-app` (lilac tints, font features), type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`, `app-card-hover`, `skeleton`, `screen-in`                                                                                         |
+| `src/app/fonts.ts`                               | Satoshi (400/500/700) + JetBrains Mono, for both the homepage and the app                                                                                                                                                                                          |
+| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` sidebar (lg+), `<TopBar>`, main column, footer (disclaimer + attribution), `<TabBar>` (below lg); `template.tsx` fades each screen in; `loading.tsx` is the skeleton                                                        |
+| `src/components/app/app-nav.tsx`                 | The app's information architecture: `NAV_MAIN` (Markets, Portfolio, Cover, Called shot, Replay; Lender risk sits inside Markets) and `NAV_UTIL` (Alerts, Data sources), each with icon and the routes it owns (`also`); `Rail`, `TabBar`, `APP_SCREENS`, `iconFor` |
+| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"` (sm+), the wallet: Connect, or once connected the wallet menu (Portfolio, Get test funds, explorer, Disconnect, a quiet "Solana devnet" label). No network switch                                                        |
+| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                                                                                                      |
+| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                                                                                                         |
+| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock)                                                                                      |
+| `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                  |
+| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
+| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                                                                                                          |
+| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
+| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
 
 ## Brand
 
@@ -1836,15 +1838,12 @@ gradient (not an SVG gradient id) so several marks on one page never break each 
 ```tsx
 // src/app/app/<screen>/page.tsx (server component)
 <Hero
-  title="Desk"                       // h1; tests find screens by this name
-  art="desk"                          // line-art + gradient; defaults from the title
-  headline="One line that says what the screen answers."
-  sub="One or two sentences of context."
-  aside={<ModeToggle mode={mode} />}  // top right
+  title="Cover"                       // h1; tests find screens by this name
+  headline="One short line."          // the only line under the title; no paragraphs
+  aside={<ModeToggle mode={mode} />}  // right; renders only for a recorded snapshot
   actions={<AppButton variant="light">Primary action</AppButton>}
-  howHref="/#how"                     // "See how it works" link; null hides it
 >
-  {/* optional: a form inside the banner (WalletEntry variant="hero") */}
+  {/* optional: content under the header (a form) */}
 </Hero>
 <section>
   <SectionHead title="Explore assets" description="Muted one-liner." aside={<CoinGeckoAttribution />} />
@@ -1937,27 +1936,36 @@ keep their proportions.
 `/app/desk`, `/app/desk/[asset]` and `/app/position` in `apps/web`, with their route handlers. Server
 code lives in `apps/web/src/lib/desk/` (all `server-only`); UI in `src/components/{desk,position,wallet}`.
 
+## Markets layout
+
+`/app/desk` (`DeskView`): a centred title and one search that filters stocks or, given a Solana
+address, opens that wallet's loans (`/app/position?wallet=`); the Assets / Lender risk switch; three
+highlights (widest gap on a stock with loans, the stock with most loans slipping at the shadow
+price, T1 and T2 countdowns on a freeze track); tabs by kind and protocol; one sortable table:
+oracle, shadow price with grade, gap, 24h change and 7-day line and 24h volume (CoinGecko
+`/rwas/markets`), loans at the shadow price. Phones get one card per stock.
+
 ## Data flow (live mode)
 
-| Number | Where it comes from |
-|---|---|
-| Shadow price, band, grade, source mix, per-source weights | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives. |
-| Oracle price per market, last price change, freeze/lag mode | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows the recorder's latest oracle and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
-| T1, T2, freeze start | Engine `checkpoints()` (holiday-aware calendar). |
-| Loans of a wallet | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet). |
-| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`). |
-| P(liquidated at T1), P(by T2) | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit. |
-| Cost if liquidated | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price. |
-| Expected loss, fixes, act-when | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice. |
+| Number                                                             | Where it comes from                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shadow price, band, grade, source mix, per-source weights          | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives.                       |
+| Oracle price per market, last price change, freeze/lag mode        | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows the recorder's latest oracle and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
+| T1, T2, freeze start                                               | Engine `checkpoints()` (holiday-aware calendar).                                                                                                                                                                                                                                                                                                      |
+| Loans of a wallet                                                  | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet).                                                                                                                                                                                                                                                        |
+| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`).                                                                                                                                                                                                                                                                                |
+| P(liquidated at T1), P(by T2)                                      | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit.                                                                                                                          |
+| Cost if liquidated                                                 | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price.                                                                                                              |
+| Expected loss, fixes, act-when                                     | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice.                                                                                                                                                                                                                           |
 
 Every number carries a `Provenance` (formula, inputs, source endpoint, time) and opens a `NumberDrawer`.
 
 ## Routes (server-only; the CoinGecko key never leaves the server, and the Desk does not need it)
 
-| Route | Returns |
-|---|---|
-| `GET /api/desk?mode=live\|demo` | `DeskData`: clock, one `DeskRow` per asset |
-| `GET /api/desk/[asset]?mode=` | `AssetDetail`: row, every source with weight and age, shadow/oracle series |
+| Route                             | Returns                                                                                              |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/desk?mode=live\|demo`   | `DeskData`: clock, one `DeskRow` per asset                                                           |
+| `GET /api/desk/[asset]?mode=`     | `AssetDetail`: row, every source with weight and age, shadow/oracle series                           |
 | `GET /api/position?wallet=&mode=` | `PositionData`: each stock-backed loan as a `LoanView`; without `wallet`, usage and the demo wallets |
 
 Types: `apps/web/src/lib/desk/types.ts`. The Fix screen is linked as `/app/fix?wallet=<owner>&loan=<loan id>`.

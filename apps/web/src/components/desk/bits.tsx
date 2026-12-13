@@ -54,7 +54,7 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
   );
 }
 
-function etLabel(iso: string) {
+export function etLabel(iso: string) {
   return new Date(iso).toLocaleString("en-US", {
     timeZone: "America/New_York",
     weekday: "short",

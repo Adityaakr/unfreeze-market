@@ -18,59 +18,37 @@ export interface AppDest {
 }
 
 /**
- * The app's information architecture: few destinations. Markets is the one live picture of the
- * real market (every asset and every loan); Portfolio is the connected wallet, where every action
- * is a signed transaction; Insights prove the numbers.
+ * The app's information architecture: five destinations, no group headings. Markets is the one
+ * live picture of the real market (assets, loans, lender stress); Portfolio is the connected
+ * wallet, where every action is a signed transaction; Cover insures it; Called shot and Replay
+ * prove the numbers.
  */
-export const NAV_GROUPS: { title: string; items: AppDest[] }[] = [
+export const NAV_MAIN: AppDest[] = [
   {
-    title: "Market",
-    items: [
-      {
-        href: "/app/desk",
-        label: "Markets",
-        blurb: "Every stock that backs a loan: frozen oracle against the live shadow price",
-        icon: "desk",
-        also: ["/app/asset", "/app/position", "/app/fix", "/app/markets"],
-      },
-      {
-        href: "/app/lender",
-        label: "Lender risk",
-        blurb: "Every loan in a market at the shadow price: debt at risk and shortfall",
-        icon: "lender",
-      },
-    ],
+    href: "/app/desk",
+    label: "Markets",
+    blurb: "Every stock that backs a loan: frozen oracle against the live shadow price",
+    icon: "desk",
+    also: ["/app/asset", "/app/position", "/app/fix", "/app/lender", "/app/markets"],
   },
   {
-    title: "Account",
-    items: [
-      {
-        href: "/app/portfolio",
-        label: "Portfolio",
-        blurb: "Your loans: open, watch and fix them",
-        icon: "wallet",
-      },
-      { href: "/app/cover", label: "Cover", blurb: "Weekend gap protection", icon: "cover" },
-    ],
+    href: "/app/portfolio",
+    label: "Portfolio",
+    blurb: "Your loans: open, watch and fix them",
+    icon: "wallet",
   },
+  { href: "/app/cover", label: "Cover", blurb: "Weekend gap protection", icon: "cover" },
   {
-    title: "Insights",
-    items: [
-      {
-        href: "/app/called-shot",
-        label: "Called shot",
-        blurb: "The reopen price, called in advance",
-        icon: "spark",
-      },
-      {
-        href: "/app/replay",
-        label: "Replay",
-        blurb: "Past weekends, hour by hour",
-        icon: "replay",
-      },
-    ],
+    href: "/app/called-shot",
+    label: "Called shot",
+    blurb: "The reopen price, called in advance",
+    icon: "spark",
   },
+  { href: "/app/replay", label: "Replay", blurb: "Past weekends, hour by hour", icon: "replay" },
 ];
+
+/** Kept for callers of the grouped API: one untitled group. */
+export const NAV_GROUPS: { title: string; items: AppDest[] }[] = [{ title: "", items: NAV_MAIN }];
 
 export const NAV_UTIL: AppDest[] = [
   { href: "/app/alerts", label: "Alerts", blurb: "Get a Blink when a loan slips", icon: "bell" },
@@ -83,7 +61,16 @@ export const NAV_UTIL: AppDest[] = [
 ];
 
 /** Every destination, for the command palette and the phone tab bar. */
-export const APP_SCREENS: AppDest[] = [...NAV_GROUPS.flatMap((g) => g.items), ...NAV_UTIL];
+export const APP_SCREENS: AppDest[] = [
+  ...NAV_MAIN,
+  ...NAV_UTIL,
+  {
+    href: "/app/lender",
+    label: "Lender risk",
+    blurb: "Every loan in a market at the shadow price: debt at risk and shortfall",
+    icon: "lender",
+  },
+];
 
 export const iconFor = (href: string): IconName =>
   APP_SCREENS.find((s) => s.href === href)?.icon ?? "grid";
@@ -113,25 +100,16 @@ export function Rail() {
           Unfreeze
         </Link>
         <nav aria-label="App screens" className="mt-6 flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-col gap-5 overflow-y-auto">
-            {NAV_GROUPS.map((g) => (
-              <div key={g.title}>
-                <div className="px-3 pb-1.5 text-[11.5px] font-medium tracking-[0.02em] text-muted">
-                  {g.title}
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  {g.items.map((d) => (
-                    <SideLink
-                      key={d.href}
-                      href={d.href}
-                      icon={d.icon}
-                      label={d.label}
-                      title={d.blurb}
-                      active={isActive(d)}
-                    />
-                  ))}
-                </div>
-              </div>
+          <div className="flex flex-col gap-0.5 overflow-y-auto">
+            {NAV_MAIN.map((d) => (
+              <SideLink
+                key={d.href}
+                href={d.href}
+                icon={d.icon}
+                label={d.label}
+                title={d.blurb}
+                active={isActive(d)}
+              />
             ))}
           </div>
 
@@ -146,7 +124,6 @@ export function Rail() {
                 active={isActive(d)}
               />
             ))}
-            <SideLink href="/#how" icon="docs" label="How it works" />
           </div>
         </nav>
       </div>
@@ -205,7 +182,7 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgb(55_35_160/0.18)] backdrop-blur-xl lg:hidden"
     >
       <div className="mx-auto flex max-w-[760px] overflow-x-auto [scrollbar-width:none]">
-        {APP_SCREENS.map((s) => {
+        {[...NAV_MAIN, ...NAV_UTIL].map((s) => {
           const active = isActive(s);
           return (
             <Link

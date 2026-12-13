@@ -3,27 +3,36 @@
 `/app/desk`, `/app/desk/[asset]` and `/app/position` in `apps/web`, with their route handlers. Server
 code lives in `apps/web/src/lib/desk/` (all `server-only`); UI in `src/components/{desk,position,wallet}`.
 
+## Markets layout
+
+`/app/desk` (`DeskView`): a centred title and one search that filters stocks or, given a Solana
+address, opens that wallet's loans (`/app/position?wallet=`); the Assets / Lender risk switch; three
+highlights (widest gap on a stock with loans, the stock with most loans slipping at the shadow
+price, T1 and T2 countdowns on a freeze track); tabs by kind and protocol; one sortable table:
+oracle, shadow price with grade, gap, 24h change and 7-day line and 24h volume (CoinGecko
+`/rwas/markets`), loans at the shadow price. Phones get one card per stock.
+
 ## Data flow (live mode)
 
-| Number | Where it comes from |
-|---|---|
-| Shadow price, band, grade, source mix, per-source weights | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives. |
-| Oracle price per market, last price change, freeze/lag mode | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows the recorder's latest oracle and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
-| T1, T2, freeze start | Engine `checkpoints()` (holiday-aware calendar). |
-| Loans of a wallet | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet). |
-| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`). |
-| P(liquidated at T1), P(by T2) | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit. |
-| Cost if liquidated | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price. |
-| Expected loss, fixes, act-when | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice. |
+| Number                                                             | Where it comes from                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shadow price, band, grade, source mix, per-source weights          | Recorder `/api/quotes?asset=` (CoinGecko perps, RWA tickers, Solana pools, every minute), recomputed with `@unfreeze/engine` `computeShadowPrice` (ticker depth capped at $2M like the recorder). Falls back to the recorder's `recorder-v1` value when the market weight is under $250k (treasury model) or no quote survives.                       |
+| Oracle price per market, last price change, freeze/lag mode        | `@unfreeze/lending` `readOracleSnapshot()` from chain (24 stock oracles, ~15 s cold, cached 5 min, served stale while refreshing). A page waits at most 6 s; past that it shows the recorder's latest oracle and labels it. Mode = engine `oracleMode(lastPriceChange)`: frozen when unchanged 30+ min inside the freeze, lag mode when still moving. |
+| T1, T2, freeze start                                               | Engine `checkpoints()` (holiday-aware calendar).                                                                                                                                                                                                                                                                                                      |
+| Loans of a wallet                                                  | `@unfreeze/lending` `getKaminoWalletLoans` + `getJupiterWalletLoans` (cached 60 s per wallet).                                                                                                                                                                                                                                                        |
+| Health now / at shadow / conservative, liquidation price, distance | Engine `viewLoan` with stock legs in shares (`priceUsd / multiplier`).                                                                                                                                                                                                                                                                                |
+| P(liquidated at T1), P(by T2)                                      | Engine `liquidationZ` + `probabilityBelow` on `research/out/error-distribution.json` (copied to `src/data/`), per checkpoint; σ from its `sigmaByStock`. Shown with `sampleSize[b]` and `weekends[b]` and the Student-t fit.                                                                                                                          |
+| Cost if liquidated                                                 | Engine `liquidationCost`: Kamino close factor 20%, bonus 5% (reserve min; up to 10%); Jupiter Lend penalty 3%, whole debt. Concession from a live Jupiter `/swap/v2/build` quote for selling the seized stock, against the shadow price.                                                                                                              |
+| Expected loss, fixes, act-when                                     | Engine `expectedLoss`, `sizeFixes` (target 1.25 at the band low), `shouldAct`. Grade C or a missing shadow gives no advice.                                                                                                                                                                                                                           |
 
 Every number carries a `Provenance` (formula, inputs, source endpoint, time) and opens a `NumberDrawer`.
 
 ## Routes (server-only; the CoinGecko key never leaves the server, and the Desk does not need it)
 
-| Route | Returns |
-|---|---|
-| `GET /api/desk?mode=live\|demo` | `DeskData`: clock, one `DeskRow` per asset |
-| `GET /api/desk/[asset]?mode=` | `AssetDetail`: row, every source with weight and age, shadow/oracle series |
+| Route                             | Returns                                                                                              |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/desk?mode=live\|demo`   | `DeskData`: clock, one `DeskRow` per asset                                                           |
+| `GET /api/desk/[asset]?mode=`     | `AssetDetail`: row, every source with weight and age, shadow/oracle series                           |
 | `GET /api/position?wallet=&mode=` | `PositionData`: each stock-backed loan as a `LoanView`; without `wallet`, usage and the demo wallets |
 
 Types: `apps/web/src/lib/desk/types.ts`. The Fix screen is linked as `/app/fix?wallet=<owner>&loan=<loan id>`.

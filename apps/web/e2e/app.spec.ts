@@ -2,11 +2,16 @@ import { expect, test } from "@playwright/test";
 
 /** One product: few destinations, old routes redirect, no network switch in the shell. */
 test.describe("App · information architecture", () => {
-  test("the nav lists the destinations and nothing internal", async ({ page, isMobile }) => {
+  test("the nav lists five destinations and nothing internal", async ({ page, isMobile }) => {
     await page.goto("/app/lender");
     const nav = page.getByRole("navigation", { name: "App screens" }).filter({ visible: true });
-    for (const name of ["Markets", "Lender risk", "Portfolio", "Cover", "Replay", "Alerts"])
+    for (const name of ["Markets", "Portfolio", "Cover", "Called shot", "Replay"])
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    // Lender risk lives inside Markets: the Markets item stays active on it.
+    await expect(nav.getByRole("link", { name: "Markets", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(nav.getByRole("link", { name: /devnet/i })).toHaveCount(0);
     await expect(page.getByTestId("network-switch")).toHaveCount(0);
     if (!isMobile) await expect(page.getByTestId("topbar-connect")).toBeVisible();
