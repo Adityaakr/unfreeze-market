@@ -125,8 +125,12 @@ class Harness {
   }
 }
 
-describe.skipIf(!existsSync(SO))("client against the program (LiteSVM)", () => {
-  const h = new Harness();
+const HAS_SO = existsSync(SO);
+
+// The .so is built by `cargo build-sbf --arch v3` and is not in git: without it the suite is skipped.
+describe.skipIf(!HAS_SO)("client against the program (LiteSVM)", () => {
+  // vitest still runs a skipped describe body to collect it, so only load the program when it exists.
+  const h = HAS_SO ? new Harness() : (null as unknown as Harness);
   let admin: KeyPairSigner, settler: KeyPairSigner, mintKey: KeyPairSigner;
   let pool: Address, mint: Address;
   const freezeTs = T0 + 5_000n;
