@@ -71,11 +71,7 @@ export default async function Page({
             initialChange={topPool?.change24h ?? d.rwa?.change24h ?? null}
           />
         }
-        aside={
-          <span className="hidden md:block">
-            <TokenLogo src={logo} symbol={a.symbol} size={64} />
-          </span>
-        }
+        icon={<TokenLogo src={logo} symbol={a.symbol} size={44} />}
         howHref={null}
         actions={
           <>

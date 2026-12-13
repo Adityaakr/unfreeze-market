@@ -14,8 +14,9 @@ import type { DevnetBalances, DevnetBuild, DevnetStatus } from "@/lib/devnet/typ
 import { fmtNum, fmtUsd } from "@/lib/format";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-const input =
-  "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
+const field =
+  "w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
+const input = `t-num ${field}`;
 const SOL_FAUCET = "https://faucet.solana.com";
 
 /** The connected wallet (Phantom, Solflare, Backpack… set to devnet). */
@@ -123,7 +124,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <ScreenPanel title="1. Wallet" aside={<Step done={!!dw.address} />}>
           {dw.address ? (
             <div className="flex flex-col gap-4" data-testid="devnet-wallet">
@@ -256,7 +257,7 @@ function OpenLoan({
           <label className="flex flex-col gap-1 text-[12px] text-muted">
             Market
             <select
-              className={input}
+              className={field}
               value={marketKey}
               onChange={(e) => setMarketKey(e.target.value)}
               data-testid="devnet-market"
@@ -271,7 +272,7 @@ function OpenLoan({
           <label className="flex flex-col gap-1 text-[12px] text-muted">
             Collateral
             <select
-              className={input}
+              className={field}
               value={feed?.symbol ?? ""}
               onChange={(e) => setSymbol(e.target.value)}
               data-testid="devnet-symbol"
@@ -294,7 +295,10 @@ function OpenLoan({
             />
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-muted">
-            Target health at the oracle: <span className="t-num text-ink">{target.toFixed(2)}</span>
+            <span className="flex items-baseline justify-between">
+              Target health at the oracle
+              <span className="t-num text-[14px] text-ink">{target.toFixed(2)}</span>
+            </span>
             <input
               type="range"
               min={Math.ceil(minHealth * 100) / 100}

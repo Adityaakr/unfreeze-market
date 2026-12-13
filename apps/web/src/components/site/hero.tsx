@@ -58,7 +58,7 @@ export function Hero() {
               </Button>
             </Reveal>
             <Reveal delay={0.3}>
-              <Button href="/app/portfolio" variant="white" size="lg" className="w-full sm:w-auto">
+              <Button href="/app/position" variant="white" size="lg" className="w-full sm:w-auto">
                 Paste a wallet
               </Button>
             </Reveal>
