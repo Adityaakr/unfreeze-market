@@ -7,7 +7,11 @@ const JUP_OWNER = "2JzUVdwUFkrEAkK1XSALjHwuUtiaLpSMXp8XWtcBowQS";
 
 async function setMode(page: Page, mode: "demo" | "live") {
   await page.context().addCookies([
-    { name: "uf_mode", value: mode, url: test.info().project.use.baseURL ?? "http://localhost:3200" },
+    {
+      name: "uf_mode",
+      value: mode,
+      url: test.info().project.use.baseURL ?? "http://localhost:3200",
+    },
   ]);
 }
 
@@ -78,7 +82,9 @@ test.describe("Fix · live", () => {
   test.skip(!LIVE, "E2E_LIVE=0");
   test.beforeEach(async ({ page }) => setMode(page, "live"));
 
-  test("builds and simulates a repay on mainnet, sign waits for the owner's wallet", async ({ page }) => {
+  test("builds and simulates a repay on mainnet, sign waits for the owner's wallet", async ({
+    page,
+  }) => {
     test.setTimeout(180_000);
     await page.goto(`/app/fix?wallet=${JUP_OWNER}&loan=${encodeURIComponent("jup:80:959")}`);
     const repay = page.locator('[data-testid="fix-option"][data-kind="repay-from-wallet"]');
@@ -88,6 +94,8 @@ test.describe("Fix · live", () => {
     await expect(sim).toBeVisible({ timeout: 90_000 });
     await expect(sim).toContainText(/Simulation (passed|failed)|would|wallet/i);
     await expect(page.getByTestId("fix-preview")).toContainText("Jupiter Lend");
-    await expect(page.getByTestId("fix-sign")).toContainText(/Connect the wallet|older|simulation failed/i);
+    await expect(page.getByTestId("fix-sign")).toContainText(
+      /Connect the wallet|older|simulation failed/i,
+    );
   });
 });

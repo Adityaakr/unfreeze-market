@@ -9,7 +9,7 @@ export { expect, type Page } from "@playwright/test";
  * `page.locator` gets the same filter for selectors that name a data-testid.
  */
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, provide) => {
     const byTestId = page.getByTestId.bind(page);
     page.getByTestId = (id) => byTestId(id).filter({ visible: true });
     const locator = page.locator.bind(page);
@@ -19,6 +19,6 @@ export const test = base.extend({
         ? l.filter({ visible: true })
         : l;
     }) as typeof page.locator;
-    await use(page);
+    await provide(page);
   },
 });

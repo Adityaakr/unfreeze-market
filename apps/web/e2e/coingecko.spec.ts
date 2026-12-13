@@ -30,7 +30,10 @@ test.describe("CoinGecko", () => {
     await expect(page.getByTestId("treasury")).toContainText("BTC");
   });
 
-  test("markets lists all 13 collateral stocks with CoinGecko logos", async ({ page, isMobile }) => {
+  test("markets lists all 13 collateral stocks with CoinGecko logos", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/app/markets");
     await expect(page).toHaveURL(/\/app\/desk$/);
     const id = isMobile ? "desk-card" : "desk-row";
@@ -38,7 +41,9 @@ test.describe("CoinGecko", () => {
     await expect(rows.first()).toBeVisible();
     expect(await rows.count()).toBe(13);
     await expect(
-      page.locator(`[data-testid="${id}"][data-asset="NVDA"] img[src*="coin-images.coingecko.com"]`),
+      page.locator(
+        `[data-testid="${id}"][data-asset="NVDA"] img[src*="coin-images.coingecko.com"]`,
+      ),
     ).toBeVisible();
     // 7-day line and 24h volume come from CoinGecko /rwas/markets.
     if (!isMobile) await expect(rows.first()).toContainText("$");
