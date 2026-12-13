@@ -1,8 +1,10 @@
+import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 /**
  * Required on every panel that shows CoinGecko data (hackathon rule + CoinGecko attribution guide:
- * https://brand.coingecko.com/resources/attribution-guide).
+ * https://brand.coingecko.com/resources/attribution-guide). The mark is the official CoinGecko
+ * symbol from the brand kit, unmodified, linked to the API page as the guide asks.
  */
 export function CoinGeckoAttribution({ className }: { className?: string }) {
   return (
@@ -15,11 +17,14 @@ export function CoinGeckoAttribution({ className }: { className?: string }) {
         className,
       )}
     >
-      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden>
-        <circle cx="12" cy="12" r="11" fill="#8DC63F" />
-        <circle cx="12" cy="12" r="7.5" fill="#fff" />
-        <circle cx="13.5" cy="10" r="2.2" fill="#0c0c0c" />
-      </svg>
+      <Image
+        src="/logos/coingecko.svg"
+        alt=""
+        width={12}
+        height={12}
+        className="size-3"
+        aria-hidden
+      />
       Data by CoinGecko API
     </a>
   );
