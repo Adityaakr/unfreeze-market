@@ -70,7 +70,7 @@ export function WalletEntry({
           </label>
           <div
             className={cn(
-              "flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border px-3.5 transition-colors",
+              "flex h-12 min-w-0 shrink-0 items-center md:flex-1 gap-2.5 rounded-[14px] border px-3.5 transition-colors",
               hero
                 ? "border-line bg-white shadow-[0_1px_2px_rgb(12_12_12/0.04)] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-lilac-3"
                 : "border-line bg-surface-2 focus-within:border-primary/60 focus-within:bg-white",

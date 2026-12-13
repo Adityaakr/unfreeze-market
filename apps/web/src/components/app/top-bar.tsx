@@ -46,9 +46,13 @@ export function TopBar({ net = "mainnet" }: { net?: Net }) {
           </button>
         </div>
         <Suspense>
-          <NetworkSwitch net={net} className="hidden md:inline-flex" />
+          <span className="hidden md:contents">
+            <NetworkSwitch net={net} />
+          </span>
         </Suspense>
-        <FreezeStatus compact tone="app" className="hidden sm:inline-flex" />
+        <span className="hidden sm:contents">
+          <FreezeStatus compact tone="app" />
+        </span>
         <SolanaWalletProvider>
           <ConnectButton onAddress={toPosition} compact testId="topbar-connect" />
         </SolanaWalletProvider>

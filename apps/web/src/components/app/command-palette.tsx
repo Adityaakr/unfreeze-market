@@ -11,7 +11,7 @@ import { shortAddr } from "@/lib/desk/text";
 import { Icon } from "@/components/ui/icon";
 import { AssetLogo } from "@/components/tokens/token-logo";
 
-import { APP_SCREENS, SCREEN_ICON } from "./app-nav";
+import { APP_SCREENS, iconFor } from "./app-nav";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -32,7 +32,7 @@ const BASE_ITEMS: Item[] = [
     label: s.label,
     hint: s.blurb,
     href: s.href,
-    lead: <Icon name={SCREEN_ICON[s.href]} className="size-[18px] text-muted" />,
+    lead: <Icon name={iconFor(s.href)} className="size-[18px] text-muted" />,
     keywords: `${s.label} ${s.blurb}`.toLowerCase(),
   })),
   ...ASSET_LIST.map((a) => ({
@@ -156,16 +156,17 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.12, ease: "easeOut" }}
           onClick={close}
         >
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label="Search"
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 500, damping: 40 }}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-[600px] overflow-hidden rounded-[20px] border border-line bg-surface shadow-float"
           >
@@ -214,8 +215,8 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
                       onMouseEnter={() => setSel(index)}
                       onClick={() => go(item)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
-                        index === sel ? "bg-surface-2" : "hover:bg-surface-2",
+                        "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left",
+                        index === sel ? "bg-lilac-3" : "",
                       )}
                     >
                       {item.lead}

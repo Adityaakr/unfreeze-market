@@ -128,6 +128,7 @@
  * muted, faint, line, line-2, primary, ice.
  */
 .theme-app {
+  font-synthesis: none;
   --color-lilac-3: #f4f1ff; /* accent tint on white (homepage #f9f8ff is too faint on cards) */
   --color-lilac-2: #e6deff;
 
@@ -181,13 +182,14 @@
     @apply text-[22px] leading-7 font-medium tracking-[-0.03em] text-ink md:text-[26px] md:leading-8;
   }
 
-  /* Card used by every app block: white, warm hairline, 20px radius, soft lilac shadow. */
+  /* Card used by every app block: white, the template's warm hairline, 20px radius. One depth
+     cue (the border); shadows are for things that float or lift. */
   .app-card {
-    @apply rounded-[20px] border border-line bg-surface shadow-card;
+    @apply rounded-[20px] border border-line bg-surface;
   }
   /* Interactive card: lifts on hover. */
   .app-card-hover {
-    @apply transition-[box-shadow,border-color,transform] duration-300 ease-template hover:-translate-y-0.5 hover:border-lilac hover:shadow-card-hover;
+    @apply transition-[box-shadow,border-color] duration-200 ease-out hover:border-lilac-2 hover:shadow-card-hover;
   }
 
   /* Loading shimmer for skeletons. */

@@ -219,7 +219,7 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
             </div>
           }
         />
-        <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="mb-5 flex flex-col gap-3 min-[1640px]:flex-row min-[1640px]:items-center min-[1640px]:justify-between">
           <TabPills<Tab>
             label="Asset group"
             value={tab}
@@ -259,7 +259,7 @@ export function DeskView({ initial, market }: { initial: DeskData; market: DeskM
             ]}
           />
           <div className="flex gap-2">
-            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-muted focus-within:border-primary/60 xl:w-[220px] xl:flex-none">
+            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-muted focus-within:border-primary/60 md:max-w-[280px]">
               <Icon name="search" className="size-4" />
               <span className="sr-only">Filter assets</span>
               <input
@@ -419,7 +419,7 @@ function DeskTableRow({
         <NumberDrawer provenance={r.prov.oracle} className="t-num text-[13.5px] text-ink">
           {fmtUsd(r.oracle)}
         </NumberDrawer>
-        <div className="t-num text-[11px] text-muted">
+        <div className="t-num text-[11px] whitespace-nowrap text-muted">
           {r.oracleUpdatedAt
             ? `upd ${new Date(r.oracleUpdatedAt).toISOString().slice(5, 16).replace("T", " ")}`
             : "—"}

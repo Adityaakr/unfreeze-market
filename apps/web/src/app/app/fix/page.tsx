@@ -60,7 +60,7 @@ function WalletForm({ mode }: { mode: DataMode }) {
         <label className="sr-only" htmlFor="fix-wallet">
           Solana wallet address
         </label>
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-line bg-white px-3.5 shadow-[0_1px_2px_rgb(12_12_12/0.04)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-lilac-3">
+        <div className="flex h-12 min-w-0 shrink-0 items-center md:flex-1 gap-2.5 rounded-[14px] border border-line bg-white px-3.5 shadow-[0_1px_2px_rgb(12_12_12/0.04)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-lilac-3">
           <Icon name="wallet" className="size-[18px] text-muted" />
           <input
             id="fix-wallet"

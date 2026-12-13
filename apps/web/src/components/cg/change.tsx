@@ -20,13 +20,7 @@ export function Change({
   const up = pct > 0;
   const flat = Math.abs(pct) < 10 ** -digits / 2;
   return (
-    <span
-      className={cn(
-        "t-num",
-        flat ? "text-muted" : up ? "text-emerald-400" : "text-rose-400",
-        className,
-      )}
-    >
+    <span className={cn("t-num", flat ? "text-muted" : up ? "text-ice" : "text-muted", className)}>
       {flat ? "" : up ? "+" : "−"}
       {Math.abs(pct).toFixed(digits)}%
     </span>

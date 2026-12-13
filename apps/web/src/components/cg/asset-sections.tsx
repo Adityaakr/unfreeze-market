@@ -217,7 +217,7 @@ export function PerpsPanel({ perps }: { perps: CgPerpSummary | null }) {
                     className={cn(
                       "t-num text-right",
                       (r.fundingRate ?? 0) > 0
-                        ? "text-emerald-400"
+                        ? "text-ice"
                         : (r.fundingRate ?? 0) < 0
                           ? "text-orange-400"
                           : "",

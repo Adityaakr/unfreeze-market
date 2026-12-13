@@ -53,7 +53,7 @@ export function Hero({
   const name = art ?? artFor(title);
   return (
     <section
-      className="relative isolate mb-8 overflow-hidden rounded-[24px] border border-line bg-white px-5 pt-7 pb-7 shadow-card md:px-10 md:pt-10 md:pb-10"
+      className="relative isolate mb-8 overflow-hidden rounded-[24px] border border-line bg-white px-5 pt-7 pb-7 md:px-10 md:pt-10 md:pb-10"
       data-testid="screen-hero"
     >
       <div
@@ -73,17 +73,17 @@ export function Hero({
         <div className="max-w-[660px]">
           <div className="flex items-center gap-4">
             {icon}
-            <h1 className="text-[40px] leading-[44px] font-medium tracking-[-0.05em] text-ink md:text-[56px] md:leading-[60px] md:tracking-[-0.055em]">
+            <h1 className="text-[40px] leading-[44px] font-medium tracking-[-0.05em] text-balance text-ink md:text-[56px] md:leading-[60px] md:tracking-[-0.055em]">
               {title}
             </h1>
           </div>
           {headline && (
-            <p className="mt-3 text-[19px] leading-7 font-medium tracking-[-0.02em] text-ink md:mt-4 md:text-[22px] md:leading-8">
+            <p className="mt-3 text-[19px] leading-7 font-medium tracking-[-0.02em] text-balance text-ink md:mt-4 md:text-[22px] md:leading-8">
               {headline}
             </p>
           )}
           {sub && (
-            <p className="mt-2 max-w-[580px] text-[15px] leading-6 text-body md:text-[16px]">
+            <p className="mt-2 max-w-[580px] text-[15px] leading-6 text-pretty text-body md:text-[16px]">
               {sub}
             </p>
           )}

@@ -14,4 +14,4 @@ export const APP_BUTTON = {
 export type AppButtonVariant = keyof typeof APP_BUTTON;
 
 export const APP_BUTTON_BASE =
-  "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[background-color,color,border-color,box-shadow] duration-300 ease-template focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[background-color,color,border-color,box-shadow,scale] duration-200 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink/70 disabled:pointer-events-none disabled:opacity-45";

@@ -92,12 +92,7 @@ export function LiveTrades({
                       </a>
                     </td>
                     {multi && <td className="font-medium text-ink">{a?.symbol ?? DASH}</td>}
-                    <td
-                      className={cn(
-                        "font-medium",
-                        t.kind === "buy" ? "text-emerald-400" : "text-rose-400",
-                      )}
-                    >
+                    <td className={cn("font-medium", t.kind === "buy" ? "text-ice" : "text-body")}>
                       {t.kind === "buy" ? "Buy" : "Sell"}
                     </td>
                     <td className="t-num text-right text-ink">
@@ -164,9 +159,7 @@ export function LiveTape({ logos = {} }: { logos?: Record<string, string> }) {
                   size={16}
                 />
                 <span className="font-medium text-ink">{a.symbol}</span>
-                <span className={t.kind === "buy" ? "text-emerald-400" : "text-rose-400"}>
-                  {t.kind}
-                </span>
+                <span className={t.kind === "buy" ? "text-ice" : "text-body"}>{t.kind}</span>
                 <span className="t-num">{compactUsd(t.volumeUsd)}</span>
                 <span className="t-num text-muted">@ {fmtUsd(t.priceUsd)}</span>
                 {p && <Change pct={p.change24h} className="text-[11px]" />}

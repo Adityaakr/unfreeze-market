@@ -49,7 +49,7 @@ export function FreezeStatus({
         name={frozen ? "snow" : "clock"}
         className={cn("size-4", frozen ? "text-primary" : "text-sky")}
       />
-      <span className="t-num">{label}</span>
+      <span className="t-num whitespace-nowrap">{label}</span>
     </span>
   );
 }

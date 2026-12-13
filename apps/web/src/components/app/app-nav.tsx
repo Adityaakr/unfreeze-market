@@ -34,7 +34,8 @@ const MAIN: Item[] = [
 ];
 const UTIL: Item[] = APP_SCREENS.filter((s) => !MAIN.includes(s));
 
-export const SCREEN_ICON: Record<ScreenHref, IconName> = {
+/** Icon per screen. A new screen without an entry gets the grid icon, so the nav never breaks. */
+export const SCREEN_ICON: Partial<Record<ScreenHref, IconName>> = {
   "/app/desk": "desk",
   "/app/called-shot": "spark",
   "/app/position": "position",
@@ -47,6 +48,8 @@ export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/coingecko": "layers",
   "/app/devnet": "snow",
 };
+
+export const iconFor = (href: string): IconName => SCREEN_ICON[href as ScreenHref] ?? "grid";
 
 function useActive() {
   const path = usePathname();
@@ -71,7 +74,7 @@ export function Rail() {
   const extra = MAIN.filter((s) => !grouped.has(s.href));
   return (
     <aside className="sticky top-0 hidden h-dvh w-[244px] shrink-0 p-3 pr-0 lg:block">
-      <div className="flex h-full flex-col rounded-[20px] border border-line bg-white px-3 pt-4 pb-3 shadow-card">
+      <div className="flex h-full flex-col rounded-[20px] border border-line bg-white px-3 pt-4 pb-3">
         <Link
           href="/app/desk"
           aria-label="Unfreeze app home"
@@ -97,7 +100,7 @@ export function Rail() {
                     <SideLink
                       key={s.href}
                       href={s.href}
-                      icon={SCREEN_ICON[s.href as ScreenHref]}
+                      icon={iconFor(s.href)}
                       label={s.label}
                       title={s.blurb}
                       active={isActive(s.href)}
@@ -113,7 +116,7 @@ export function Rail() {
             <SideLink
               key={s.href}
               href={s.href}
-              icon={SCREEN_ICON[s.href as ScreenHref]}
+              icon={iconFor(s.href)}
               label={s.label}
               title={s.blurb}
               active={isActive(s.href)}
@@ -145,8 +148,8 @@ function SideLink({
       title={title}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-10 items-center gap-3 rounded-[12px] px-3 text-[15px] leading-5 transition-colors duration-200",
-        active ? "font-medium text-primary" : "text-body hover:bg-surface-2 hover:text-ink",
+        "group relative flex h-10 items-center gap-3 rounded-[12px] px-3 text-[15px] leading-5 font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink/70",
+        active ? "text-primary" : "text-body hover:bg-surface-2 hover:text-ink",
       )}
     >
       {active && (
@@ -196,7 +199,7 @@ export function TabBar() {
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}
-              <Icon name={SCREEN_ICON[s.href as ScreenHref]} className="relative size-5" />
+              <Icon name={iconFor(s.href)} className="relative size-5" />
               <span className="relative">{s.label}</span>
             </Link>
           );

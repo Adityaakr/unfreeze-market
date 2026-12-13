@@ -17,8 +17,8 @@ export function LiveBadge({ status, className }: { status: StreamStatus; classNa
       className={cn(
         "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11px] font-medium",
         status === "ws" || status === "rest"
-          ? "border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-300"
-          : "border-line-2 text-muted",
+          ? "border-lilac-2 bg-lilac-3 text-primary"
+          : "border-line bg-white text-muted",
         className,
       )}
     >
