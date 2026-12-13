@@ -33,7 +33,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_2fr]">
           <div className="flex flex-col items-start gap-6">
-            <span className="text-[30px] leading-9 font-bold tracking-[-0.03em] text-ink-4">
+            <span className="text-[30px] leading-9 font-bold tracking-title text-ink-4">
               Unfreeze
             </span>
             <p className="t-body max-w-[300px]">

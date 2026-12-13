@@ -74,7 +74,7 @@ export function Evidence() {
                 decimals={s.decimals}
                 prefix={s.prefix}
                 suffix={s.suffix}
-                className="t-num text-[44px] leading-[1] font-normal tracking-[-0.04em] text-ink md:text-[60px] lg:text-[72px]"
+                className="t-num text-[44px] leading-[1] font-normal tracking-num text-ink md:text-[60px] lg:text-[72px]"
               />
               <span className="t-body text-body">{s.label}</span>
               <span className="text-[12px] text-muted">Source: {s.source}</span>

@@ -10,7 +10,7 @@ editable source; each `.svg` next to it is the rendered copy that GitHub shows. 
 | System       | [`system.excalidraw`](system.excalidraw)             | [`system.svg`](system.svg)             | Data in, recorder, engine, web app, wallets and the devnet cover program                                                                       |
 | Shadow price | [`shadow-price.excalidraw`](shadow-price.excalidraw) | [`shadow-price.svg`](shadow-price.svg) | The six steps from quotes to a graded shadow price, with the recorded NVDA check                                                               |
 | Five jobs    | [`five-jobs.excalidraw`](five-jobs.excalidraw)       | [`five-jobs.svg`](five-jobs.svg)       | Desk, Position, Fix, Cover, Lender, Replay                                                                                                     |
-| Banner       | [`banner.mjs`](banner.mjs)                           | [`banner.svg`](banner.svg)             | README hero (Unfreeze mark, Satoshi wordmark, the same NVDA weekend)                                                                           |
+| Banner       | [`banner.mjs`](banner.mjs)                           | [`banner.svg`](banner.svg)             | README hero (Unfreeze mark, Instrument Sans wordmark, the same NVDA weekend)                                                                   |
 
 ## Edit and re-render
 
@@ -34,10 +34,11 @@ hachure and cross-hatch fills.
 
 ## Vendored files
 
-| File                            | What                                                                   | Licence                             |
-| ------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| `vendor/rough.mjs`              | roughjs 4.6.6 ESM bundle (`bundled/rough.esm.js`)                      | MIT, Copyright (c) 2019 Preet Shihn |
-| `vendor/Excalifont-Latin.woff2` | Excalifont Regular, Latin subset, from `@excalidraw/excalidraw` 0.18.1 | SIL Open Font License 1.1           |
+| File                                | What                                                                   | Licence                             |
+| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| `vendor/rough.mjs`                  | roughjs 4.6.6 ESM bundle (`bundled/rough.esm.js`)                      | MIT, Copyright (c) 2019 Preet Shihn |
+| `vendor/Excalifont-Latin.woff2`     | Excalifont Regular, Latin subset, from `@excalidraw/excalidraw` 0.18.1 | SIL Open Font License 1.1           |
+| `vendor/InstrumentSans-Latin.woff2` | Instrument Sans variable (wght 400-700), Latin subset, Google Fonts    | SIL Open Font License 1.1           |
 
-The banner embeds Satoshi from `apps/web/src/app/fonts` (Fontshare free licence, already used by
-the web app).
+The banner embeds Instrument Sans from `vendor/InstrumentSans-Latin.woff2` (the web app's text
+face, SIL Open Font License 1.1, Latin subset as served by next/font).

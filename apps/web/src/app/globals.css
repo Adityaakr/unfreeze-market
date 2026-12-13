@@ -10,9 +10,17 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 75rem;
 
-  /* Fonts (variables set by next/font in app/layout.tsx). */
-  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  /* Fonts (variables set by next/font in app/fonts.ts): Instrument Sans for text, Geist Mono for
+     every number. The only place a family is named. */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Tracking follows size (tracking-display, tracking-title, ...). Use these, not raw em values. */
+  --tracking-display: -0.035em; /* 48px and up */
+  --tracking-title: -0.025em; /* 28-44px */
+  --tracking-heading: -0.015em; /* 19-26px, wordmark */
+  --tracking-num: -0.01em; /* large mono figures */
+  --tracking-label: 0.06em; /* 11px uppercase eyebrows */
 
   /* Neutrals */
   --color-white: #ffffff;
@@ -108,6 +116,8 @@
 
 @layer base {
   html {
+    font-synthesis: none;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -122,13 +132,12 @@
 }
 
 /*
- * App theme. Same palette and type as the homepage (Satoshi + JetBrains Mono, #7350ff), on an
+ * App theme. Same palette and type as the homepage (Instrument Sans + Geist Mono, #7350ff), on an
  * off-white canvas. It only deepens the lilac tints so they read on white cards, and adds the
  * app's font features. Prefer the semantic names: canvas, panel, surface, surface-2/3, ink, body,
  * muted, faint, line, line-2, primary, ice.
  */
 .theme-app {
-  font-synthesis: none;
   --color-lilac-3: #f4f1ff; /* accent tint on white (homepage #f9f8ff is too faint on cards) */
   --color-lilac-2: #e6deff;
 
@@ -141,45 +150,45 @@
 @layer components {
   /* Type scale (template text presets, phone / tablet / desktop). */
   .t-h1 {
-    @apply text-[38px] leading-[40px] font-medium tracking-[-0.04em] text-ink md:text-[50px] md:leading-[60px] md:tracking-[-0.05em] lg:text-[64px] lg:leading-[72px] lg:tracking-[-0.055em];
+    @apply text-[38px] leading-[1.1] font-medium tracking-title text-balance text-ink md:text-[50px] md:tracking-display lg:text-[64px] lg:leading-[1.08];
   }
   .t-h2 {
-    @apply text-[33px] leading-[40px] font-medium tracking-[-0.04em] text-ink md:text-[44px] md:leading-[50px] md:tracking-[-0.05em] lg:text-[56px] lg:leading-[64px];
+    @apply text-[33px] leading-[1.15] font-medium tracking-title text-balance text-ink md:text-[44px] lg:text-[56px] lg:leading-[1.1] lg:tracking-display;
   }
   .t-h3 {
-    @apply text-[32px] leading-[38px] font-medium tracking-[-0.05em] text-ink md:text-[38px] md:leading-[46px] lg:text-[48px] lg:leading-[56px];
+    @apply text-[32px] leading-[1.18] font-medium tracking-title text-balance text-ink md:text-[38px] lg:text-[48px] lg:leading-[1.15] lg:tracking-display;
   }
   .t-h3b {
-    @apply text-[28px] leading-[1.2] font-medium tracking-[-1px] text-ink md:text-[32px] lg:text-[40px];
+    @apply text-[28px] leading-[1.2] font-medium tracking-title text-balance text-ink md:text-[32px] lg:text-[40px];
   }
   .t-h4 {
-    @apply text-[20px] leading-[26px] font-medium text-ink md:text-[22px] md:leading-[30px] lg:text-[24px] lg:leading-[32px];
+    @apply text-[20px] leading-[1.3] font-medium tracking-heading text-balance text-ink md:text-[22px] lg:text-[24px];
   }
   .t-h4b {
-    @apply text-[24px] leading-[1.3] font-medium tracking-[-0.01em] text-ink md:text-[28px] lg:text-[32px];
+    @apply text-[24px] leading-[1.25] font-medium tracking-heading text-balance text-ink md:text-[28px] lg:text-[32px] lg:tracking-title;
   }
   .t-body {
-    @apply text-[16px] leading-[24px] text-body;
+    @apply text-[16px] leading-[1.55] text-pretty text-body;
   }
   .t-body-lg {
-    @apply text-[18px] leading-[26px] text-body;
+    @apply text-[18px] leading-[1.5] text-pretty text-body;
   }
   .t-small {
-    @apply text-[14px] leading-[20px] text-body;
+    @apply text-[14px] leading-[1.45] text-body;
   }
   .t-num {
     @apply font-mono tabular-nums;
   }
   .theme-app .t-num {
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-num);
   }
 
   /* App type: eyebrow labels and section titles. */
   .t-eyebrow {
-    @apply text-[11px] leading-4 font-medium tracking-[0.08em] text-muted uppercase;
+    @apply text-[11px] leading-4 font-medium tracking-label text-muted uppercase;
   }
   .t-section {
-    @apply text-[22px] leading-7 font-medium tracking-[-0.03em] text-ink md:text-[26px] md:leading-8;
+    @apply text-[22px] leading-7 font-medium tracking-heading text-balance text-ink md:text-[26px] md:leading-8;
   }
 
   /* Card used by every app block: white, the template's warm hairline, 20px radius. One depth

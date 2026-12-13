@@ -126,7 +126,7 @@ export function FixOptions() {
               >
                 <h3 className="text-[24px] leading-8 font-medium text-ink">{o.name}</h3>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-[34px] leading-[44px] font-bold tracking-[-0.03em] text-ink md:text-[40px]">
+                  <span className="text-[34px] leading-[44px] font-bold tracking-title text-ink md:text-[40px]">
                     {o.cost}
                   </span>
                   <span className="text-[18px] text-ink">/{o.costNote}</span>

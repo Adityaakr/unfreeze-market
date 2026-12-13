@@ -40,7 +40,7 @@ function GroupHead({
           <Icon name={icon} className="size-[18px]" />
         </span>
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+          <div className="text-[15px] font-semibold text-ink">
             {title}
             {count !== undefined && (
               <span className="t-num ml-2 text-[12px] font-normal text-muted">{count}</span>
@@ -82,7 +82,7 @@ function Kpi({
       <NumberDrawer
         provenance={prov}
         className={cn(
-          "t-num w-fit text-left text-[26px] leading-8 font-medium tracking-[-0.02em]",
+          "t-num w-fit text-left text-[26px] leading-8 font-medium tracking-num",
           tone === "watch" ? "text-watch" : "text-ink",
         )}
       >
@@ -242,7 +242,7 @@ function Scenarios({ scenarios }: { scenarios: ScenarioView[] }) {
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="t-num text-[22px] font-medium tracking-[-0.02em] text-ink">
+              <span className="t-num text-[22px] font-medium tracking-num text-ink">
                 {fmtPct(x.gap, 0)}
               </span>
               <span className="text-[12px] text-muted">gap at T1 / T2</span>

@@ -171,7 +171,7 @@ export function DeskView({
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col items-center pt-4 text-center md:pt-10">
-        <h1 className="text-[40px] leading-[44px] font-medium tracking-[-0.05em] text-ink md:text-[60px] md:leading-[64px]">
+        <h1 className="text-[40px] leading-[44px] font-medium tracking-title text-ink md:text-[60px] md:tracking-display md:leading-[64px]">
           Markets
         </h1>
         <p className="mt-3 text-[15px] text-muted md:text-[16px]">
@@ -504,7 +504,7 @@ function HighlightFoot({
         className="flex min-w-0 items-center gap-2.5 hover:text-primary"
       >
         <AssetLogo asset={asset} size={28} />
-        <span className="truncate text-[17px] font-medium tracking-[-0.02em] text-ink" title={name}>
+        <span className="truncate text-[17px] font-medium text-ink" title={name}>
           {asset}
         </span>
       </Link>
@@ -601,7 +601,7 @@ function DeskTableRow({
           <AssetLogo asset={r.asset} size={32} />
           <span className="min-w-0">
             <span className="flex items-center gap-2">
-              <span className="text-[15px] font-medium tracking-[-0.01em] text-ink group-hover:text-primary">
+              <span className="text-[15px] font-medium text-ink group-hover:text-primary">
                 {r.asset}
               </span>
               <Markets row={r} compact />

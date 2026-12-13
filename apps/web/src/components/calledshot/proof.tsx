@@ -127,7 +127,7 @@ function PostDrawer({ text }: { text: string }) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4">
-                <h3 id={titleId} className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+                <h3 id={titleId} className="text-[20px] font-semibold tracking-heading text-ink">
                   The post
                 </h3>
                 <button

@@ -40,7 +40,7 @@ export default async function Page({
       <div className="flex flex-col gap-3 border-b border-line pb-5 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="t-eyebrow text-muted">Unfreeze · weekend report</div>
-          <h1 className="mt-1 text-[30px] leading-9 font-semibold tracking-[-0.03em] text-ink">
+          <h1 className="mt-1 text-[30px] leading-9 font-semibold tracking-title text-ink">
             {d.market.label}
           </h1>
           <p className="t-num mt-1 text-[12.5px] text-muted">

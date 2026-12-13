@@ -26,7 +26,7 @@ export function TopBar() {
           className="flex items-center gap-2 lg:hidden"
         >
           <LogoMark className="size-8" />
-          <span className="hidden text-[19px] font-medium tracking-[-0.035em] text-ink sm:inline">
+          <span className="hidden text-[19px] font-medium tracking-heading text-ink sm:inline">
             Unfreeze
           </span>
         </Link>

@@ -95,7 +95,7 @@ export default async function Page({
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <AssetLogo asset={r.asset} size={40} />
-            <h1 className="text-[26px] leading-8 font-medium tracking-[-0.03em] text-ink">
+            <h1 className="text-[26px] leading-8 font-medium tracking-title text-ink">
               {r.asset} <span className="text-muted">{r.name}</span>
             </h1>
           </div>
@@ -103,7 +103,7 @@ export default async function Page({
             <NumberDrawer
               provenance={r.prov.shadow}
               className={cn(
-                "t-num text-[44px] leading-[48px] tracking-[-0.03em] md:text-[56px] md:leading-[60px]",
+                "t-num text-[44px] leading-[48px] tracking-num md:text-[56px] md:leading-[60px]",
                 grey ? "text-grey-value" : "text-ink",
               )}
             >
@@ -199,9 +199,7 @@ export default async function Page({
               <CoinGeckoAttribution className="mt-4" />
             </section>
             <section className="app-card p-5" aria-label="Lending markets">
-              <h2 className="mb-3 text-[16px] font-medium tracking-[-0.01em] text-ink">
-                Lending markets
-              </h2>
+              <h2 className="mb-3 text-[16px] font-medium text-ink">Lending markets</h2>
               {r.markets.length === 0 ? (
                 <p className="text-[13px] text-muted">Not collateral on Kamino or Jupiter Lend.</p>
               ) : (
@@ -247,7 +245,7 @@ export default async function Page({
           <div className="flex flex-col gap-6">
             <section className="app-card p-5" aria-label="Sources by kind">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[16px] font-medium tracking-[-0.01em] text-ink">Sources</h2>
+                <h2 className="text-[16px] font-medium text-ink">Sources</h2>
                 <CoinGeckoAttribution />
               </div>
               {venueTabs.length ? (

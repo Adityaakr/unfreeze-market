@@ -25,7 +25,7 @@ export function PositionsTable({ loans }: { loans: LoanView[] }) {
           <Icon name="layers" className="size-[18px]" />
         </span>
         <div>
-          <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+          <div className="text-[15px] font-semibold text-ink">
             Stock-backed loans{" "}
             <span className="t-num ml-1 text-[12px] font-normal text-muted">{loans.length}</span>
           </div>

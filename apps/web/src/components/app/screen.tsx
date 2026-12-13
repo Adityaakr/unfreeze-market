@@ -39,7 +39,7 @@ export function Hero({
         <div className="min-w-0">
           <div className="flex items-center gap-4">
             {icon}
-            <h1 className="text-[34px] leading-[40px] font-medium tracking-[-0.045em] text-balance text-ink md:text-[44px] md:leading-[48px]">
+            <h1 className="text-[34px] leading-[40px] font-medium tracking-title text-balance text-ink md:text-[44px] md:leading-[48px]">
               {title}
             </h1>
           </div>
@@ -127,9 +127,7 @@ export function ScreenPanel({
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 className="text-[18px] leading-6 font-medium tracking-[-0.02em] text-ink">
-              {title}
-            </h2>
+            <h2 className="text-[18px] leading-6 font-medium tracking-heading text-ink">{title}</h2>
           )}
           {aside}
         </div>

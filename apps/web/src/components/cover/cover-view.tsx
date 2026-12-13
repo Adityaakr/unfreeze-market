@@ -273,7 +273,7 @@ function CoverInner({
                 <div className="text-[12px] text-muted">Premium, paid once in USDC</div>
                 <NumberDrawer
                   provenance={p.prov.premium}
-                  className="t-num text-[38px] leading-11 font-medium tracking-[-0.02em] text-ink"
+                  className="t-num text-[38px] leading-11 font-medium tracking-num text-ink"
                 >
                   <span data-testid="cover-premium">{fmtUsd(p.premiumUsd)}</span>
                 </NumberDrawer>

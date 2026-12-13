@@ -31,7 +31,7 @@ export function SourcesBand() {
           {SOURCES.map((s) => (
             <span
               key={s.name}
-              className="mx-6 inline-flex items-center gap-3 text-[24px] font-bold tracking-[-0.03em] whitespace-nowrap text-ink/85 md:mx-10 md:text-[26px]"
+              className="mx-6 inline-flex items-center gap-3 text-[24px] font-bold tracking-heading whitespace-nowrap text-ink/85 md:mx-10 md:text-[26px]"
             >
               <Image
                 src={s.logo}

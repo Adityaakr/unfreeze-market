@@ -36,7 +36,7 @@ export function TrackRecord({ data }: { data: CalledShot }) {
           <span className="text-[12px] text-muted">Closer than Friday&apos;s close</span>
           <NumberDrawer
             provenance={horizonProv("cutoff", "Shadow closer than the Friday close")}
-            className="t-num self-start text-[40px] leading-[44px] font-medium tracking-[-0.03em] text-ink"
+            className="t-num self-start text-[40px] leading-[44px] font-medium tracking-num text-ink"
           >
             {fmtPct(cut.beatsFridayClose, 0, false)}
           </NumberDrawer>

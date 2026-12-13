@@ -35,7 +35,7 @@ Screenshots sit outside the repository, under `firstmate/data/uf-qa-design/`:
 
 - No horizontal overflow on any route at any of the three widths.
 - The not-financial-advice line and the CoinGecko attribution are on every screen.
-- Prices use the monospace `t-num` face and text uses Satoshi. The oracle and shadow prices are
+- Prices use the monospace `t-num` face and text uses Instrument Sans. The oracle and shadow prices are
   shown as a pair, and risk colours appear only through `RiskBadge`.
 - The homepage keeps the template's section rhythm:
   - hero with tilted product frame;

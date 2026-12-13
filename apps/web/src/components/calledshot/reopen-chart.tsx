@@ -459,7 +459,7 @@ function Readout({ label, value, sub }: { label: string; value: string; sub: str
   return (
     <div className="min-w-0">
       <div className="text-[12px] text-muted">{label}</div>
-      <div className="t-num truncate text-[20px] leading-7 font-medium tracking-[-0.01em] text-ink tabular-nums">
+      <div className="t-num truncate text-[20px] leading-7 font-medium tracking-num text-ink tabular-nums">
         {value}
       </div>
       <div className="t-num truncate text-[12px] text-muted">{sub}</div>

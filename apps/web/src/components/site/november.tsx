@@ -47,10 +47,10 @@ export function November() {
               delay={(i % 2) * 0.1}
               className="flex flex-col gap-8 rounded-card border border-line bg-off-white p-6 md:p-10"
             >
-              <span className="t-num text-[34px] leading-none font-medium tracking-[-0.04em] text-primary md:text-[40px]">
+              <span className="t-num text-[34px] leading-none font-medium tracking-num text-primary md:text-[40px]">
                 {e.date}
               </span>
-              <p className="text-[20px] leading-[30px] font-medium tracking-[-0.01em] text-ink text-pretty md:text-[24px] md:leading-8">
+              <p className="text-[20px] leading-[30px] font-medium tracking-heading text-ink text-pretty md:text-[24px] md:leading-8">
                 {e.text}
               </p>
               <div className="mt-auto flex items-center gap-4">

@@ -2,8 +2,8 @@
 
 How to build an Unfreeze screen. The app and the homepage are one product with one look, taken
 from the Framer template (project `Pdhek9EbYi3HZ8xetxCi`, read-only): white surfaces with the warm
-hairline `#e7e4e3`, Color 01 `#7350ff`, lilac tints, the lavender stripe field, Satoshi for text and
-JetBrains Mono for every number.
+hairline `#e7e4e3`, Color 01 `#7350ff`, lilac tints, the lavender stripe field, Instrument Sans for text and
+Geist Mono for every number.
 
 - **Homepage (`/`):** the marketing page recreated from the template.
 - **App (`/app/*`):** the same tokens on an off-white canvas (`#f8f8fc`, the template's tinted
@@ -19,7 +19,7 @@ JetBrains Mono for every number.
 | Path                                             | What                                                                                                                                                                                                                                                               |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/app/globals.css`                            | Every token (`@theme`), `.theme-app` (lilac tints, font features), type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`, `app-card-hover`, `skeleton`, `screen-in`                                                                                         |
-| `src/app/fonts.ts`                               | Satoshi (400/500/700) + JetBrains Mono, for both the homepage and the app                                                                                                                                                                                          |
+| `src/app/fonts.ts`                               | Instrument Sans + Geist Mono (both variable, OFL, self-hosted by next/font), for the homepage and the app                                                                                                                                                          |
 | `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` sidebar (lg+), `<TopBar>`, main column, footer (disclaimer + attribution), `<TabBar>` (below lg); `template.tsx` fades each screen in; `loading.tsx` is the skeleton                                                        |
 | `src/components/app/app-nav.tsx`                 | The app's information architecture: `NAV_MAIN` (Markets, Portfolio, Cover, Called shot, Replay; Lender risk sits inside Markets) and `NAV_UTIL` (Alerts, Data sources), each with icon and the routes it owns (`also`); `Rail`, `TabBar`, `APP_SCREENS`, `iconFor` |
 | `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"` (sm+), the wallet: Connect, or once connected the wallet menu (Portfolio, Get test funds, explorer, Disconnect, a quiet "Solana devnet" label). No network switch                                                        |
@@ -40,7 +40,7 @@ The mark is a faceted crown (the frozen price, cut like ice) that closes into a 
 price moving again), crossed by the freeze line, with one hand dropping from it: the moment pricing
 resumes. White glyph on a violet → blue → ice tile (`#6a5cff → #4d7dff → #5fd0ff`). The tile is a CSS
 gradient (not an SVG gradient id) so several marks on one page never break each other. Wordmark:
-"Unfreeze" in Satoshi medium, tracking −0.035em. It reads at 16 px (favicon).
+"Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em). It reads at 16 px (favicon).
 
 ## Rules
 
@@ -58,7 +58,7 @@ gradient (not an SVG gradient id) so several marks on one page never break each 
    is `{ label, formula, inputs: [{name, value, note?}], sources: string[], asOf?, note? }`. `sources`
    names the endpoint, e.g. `CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv` or
    `Kamino klend reserve <pubkey>`.
-5. **Numbers in mono, right-aligned in tables.** Add `t-num` (JetBrains Mono, tabular) to every figure.
+5. **Numbers in mono, right-aligned in tables.** Add `t-num` (Geist Mono, tabular) to every figure.
    Missing values render `DASH` ("—"); never `NaN`, `0` or a guess. Compact dollars use
    `fmtCompactUsd` (hand-rolled so server and browser agree; `Intl` compact differs and breaks
    hydration).
@@ -115,6 +115,26 @@ Buttons (`APP_BUTTON`): `primary` is Color 01 with the template's 1.5 px dark ha
 hover; `light` is white and turns Color 01 on hover; `ghost` and `outline` for quiet actions. All press
 to `scale(0.97)` and focus with a neutral ink outline. Cards carry one depth cue, the border; a shadow
 appears only on things that float (palette, drawers, menus) or lift on hover (`app-card-hover`).
+
+## Type
+
+One sans and one mono, named only in `@theme` (`--font-sans`, `--font-mono`); `fonts.ts` loads them.
+
+- **Instrument Sans** (variable, wght 400–700) for headings, UI and body. Weights in use: 400 body,
+  500 headings and labels, 600 emphasis, 700 wordmark and bold figures. Every weight is real (the
+  variable font covers them) and `html` sets `font-synthesis: none`, so nothing is faked.
+- **Geist Mono** (variable) for every number through `t-num` (tabular figures).
+- Both load with `display: swap` and next/font's metric-matched fallback (`size-adjust` and
+  ascent/descent overrides on Arial), so the swap does not move the layout; the Latin subset is
+  preloaded.
+- **Scale:** `t-h1` … `t-h4b`, `t-body`, `t-body-lg`, `t-small`, `t-section`, `t-eyebrow` in
+  `globals.css`. Line height is unitless and tightens with size: 1.08–1.1 for display (48 px+),
+  1.15–1.2 for titles, 1.25–1.3 for 20–32 px headings, 1.5–1.55 for body. Headings balance
+  (`text-balance`), body copy uses `text-pretty`.
+- **Tracking tokens:** `tracking-display` −0.035em (48 px+), `tracking-title` −0.025em (28–44 px),
+  `tracking-heading` −0.015em (19–26 px, wordmark), `tracking-num` −0.01em (large mono figures),
+  `tracking-label` 0.06em (11 px uppercase eyebrows). Text at 18 px and below gets no tracking. Use
+  the tokens, not raw `tracking-[…]` values.
 
 ## Motion
 

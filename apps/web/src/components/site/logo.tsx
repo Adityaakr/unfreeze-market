@@ -43,7 +43,7 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
       href={href}
       aria-label="Unfreeze home"
       className={cn(
-        "inline-flex items-center gap-2.5 text-[21px] font-semibold tracking-[-0.035em] text-ink",
+        "inline-flex items-center gap-2.5 text-[21px] font-semibold tracking-heading text-ink",
         className,
       )}
     >

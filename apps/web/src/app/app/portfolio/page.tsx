@@ -117,7 +117,7 @@ async function Loans({ wallet }: { wallet: string }) {
       <Checkpoints clock={d.clock} mode="live" />
       {d.loans.length === 0 ? (
         <div className="app-card flex flex-col items-start gap-2 p-6" data-testid="position-empty">
-          <h3 className="text-[18px] font-medium tracking-[-0.02em] text-ink">No open loans yet</h3>
+          <h3 className="text-[18px] font-medium tracking-heading text-ink">No open loans yet</h3>
           <p className="max-w-[560px] text-[15px] text-body">
             Open one below: pick a market and a stock, choose how much to borrow, and sign. It shows
             up here with its health at the shadow price.

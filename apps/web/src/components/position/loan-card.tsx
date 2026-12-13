@@ -52,7 +52,7 @@ export function LoanCard({
           <LogoStack symbols={loan.collateral.map((c) => c.symbol)} size={38} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-ink">
+              <h2 className="text-[19px] font-semibold tracking-heading text-ink">
                 {loan.collateral
                   .filter((c) => c.isStock)
                   .map((c) => c.symbol)

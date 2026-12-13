@@ -54,7 +54,7 @@ function Card({
           <span className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line bg-surface-2 text-ink">
             <Icon name={icon} className="size-[18px]" />
           </span>
-          <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</div>
+          <div className="text-[15px] font-semibold text-ink">{title}</div>
         </div>
         {aside}
       </div>
@@ -320,7 +320,7 @@ function EventView({ ev }: { ev: ReplayEvent }) {
         <div className="flex items-center gap-3">
           <AssetLogo asset="NVDA" size={36} />
           <div>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{ev.title}</h2>
+            <h2 className="text-[20px] font-semibold tracking-heading text-ink">{ev.title}</h2>
             <p className="text-[14px] text-body">{ev.question}</p>
           </div>
         </div>
@@ -743,7 +743,7 @@ function LiveView({ run, onAsset }: { run: LiveRun; onAsset: (a: string) => void
         <div className="flex items-center gap-3">
           <AssetLogo asset={run.asset} size={36} />
           <div>
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
+            <h2 className="text-[20px] font-semibold tracking-heading text-ink">
               {run.asset} this weekend
             </h2>
             <p className="text-[13px] text-muted">

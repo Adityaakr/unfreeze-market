@@ -71,7 +71,7 @@ export function NumberDrawer({
                   <div className="t-eyebrow">How this number is made</div>
                   <h3
                     id={titleId}
-                    className="mt-1.5 text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink"
+                    className="mt-1.5 text-[22px] leading-7 font-semibold tracking-heading text-ink"
                   >
                     {provenance.label}
                   </h3>

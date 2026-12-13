@@ -1,21 +1,22 @@
-import localFont from "next/font/local";
-import { JetBrains_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Sans } from "next/font/google";
 
-/** Satoshi (Fontshare, free licence) for all text, on the homepage and in the app. */
-export const satoshi = localFont({
-  src: [
-    { path: "./fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-satoshi",
+/*
+ * Type system: one sans for every heading and paragraph, one mono for every number.
+ * Both are variable (OFL), self-hosted by next/font at build time (no request to Google at
+ * runtime), with `display: swap` and a metric-matched fallback (`adjustFontFallback`, on by
+ * default) so the swap does not move the layout. The tokens that use them live in globals.css.
+ */
+
+/** Instrument Sans (wght 400–700): headings, UI and body, homepage and app. */
+export const sans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
-/** Monospace face for every number. */
-export const jetbrains = JetBrains_Mono({
+/** Geist Mono (wght 100–900): every figure, tabular. */
+export const mono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
   display: "swap",
 });

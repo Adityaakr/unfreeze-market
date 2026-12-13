@@ -94,7 +94,7 @@ export function Rail() {
         <Link
           href="/app/desk"
           aria-label="Unfreeze app home"
-          className="flex items-center gap-2.5 rounded-[12px] px-2 py-1 text-[20px] font-medium tracking-[-0.035em] text-ink"
+          className="flex items-center gap-2.5 rounded-[12px] px-2 py-1 text-[20px] font-medium tracking-heading text-ink"
         >
           <LogoMark className="size-8" />
           Unfreeze

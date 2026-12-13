@@ -139,7 +139,7 @@ export function CalledShotStatus({
   return (
     <div className="mt-4 flex flex-col gap-5" data-testid="countdown">
       <div aria-live="polite">
-        <p className="text-[22px] leading-8 font-medium tracking-[-0.02em] text-ink md:text-[26px] md:leading-9">
+        <p className="text-[22px] leading-8 font-medium tracking-heading text-ink md:text-[26px] md:leading-9">
           {line}
         </p>
         {sub && <p className="mt-1 text-[14px] text-body">{sub}</p>}
