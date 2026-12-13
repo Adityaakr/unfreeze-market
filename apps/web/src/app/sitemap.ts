@@ -9,6 +9,8 @@ const PATHS = [
   "/app/fix",
   "/app/cover",
   "/app/alerts",
+  "/app/markets",
+  "/app/coingecko",
   "/app/lender",
   "/app/replay",
   "/llms.txt",

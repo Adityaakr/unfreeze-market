@@ -51,6 +51,8 @@ const ABOUT = {
     "system, data flow, weekend timeline, fix sequence and cover state machine (Mermaid); where each formula lives; trust model",
   "cover.md":
     "weekend gap cover: contract terms, the Anchor program on devnet, client, keeper, review",
+  "coingecko.md":
+    "how the web app calls CoinGecko: endpoint catalog, cache, budget, live stream, asset and markets screens",
   "data-checks.md":
     "field-level checks of every CoinGecko endpoint used, run during a weekend freeze",
   "decisions.md": "one dated line per design decision and why",
@@ -93,7 +95,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 
 ## Live
 
-- [App](${SITE}): Desk ${SITE}/app/desk, Position ${SITE}/app/position, Fix ${SITE}/app/fix, Cover ${SITE}/app/cover, Alerts ${SITE}/app/alerts; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
+- [App](${SITE}): Desk ${SITE}/app/desk, Position ${SITE}/app/position, Fix ${SITE}/app/fix, Cover ${SITE}/app/cover, Alerts ${SITE}/app/alerts, Markets ${SITE}/app/markets, Asset ${SITE}/app/asset/NVDAx, CoinGecko usage ${SITE}/app/coingecko; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
 - [API index](${SITE}/api): every JSON route, no key needed
 - [OpenAPI 3.1](${SITE}/openapi.json): schemas for DeskData, DeskRow, AssetDetail, PositionData, CoverView, Provenance
 - [Recorder](${RECORDER}): minute-by-minute raw inputs since Sat 12 Dec 2026 21:06 UTC; ${RECORDER}/health, ${RECORDER}/status, ${RECORDER}/api/latest, ${RECORDER}/api/quotes?asset=NVDA

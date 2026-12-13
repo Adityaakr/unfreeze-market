@@ -103,6 +103,10 @@ did** ([docs/research.md](docs/research.md)):
 - On Nov 7-9 the Kamino xStocks oracle held $187.22 and then stepped **-5.7%** at once. The NVDAx
   shadow price was 2.7% below it at T1 and 7.4% below just before the open, which came 0.2% from
   the shadow price.
+- One loan shows the whole problem. Just before the Nov 9 open, Kamino loan `H3PyTc8j...` ($2.85k
+  debt) was at health 0.98 at the shadow price while the frozen oracle showed 1.03. It was
+  liquidated at 09:30:02 ET, the moment Kamino priced again. All 5 liquidations of NVDAx loans in
+  that window came at or after the open, none during the freeze.
 - The Defiant's 80-88% figure reproduces on Solana: the NVDAx shadow price reached **87.3%** of the
   drop at its overnight low, but only 57% by Sunday 20:00 ET, which is exactly the window Kamino
   keeps frozen.
@@ -136,14 +140,17 @@ price is shown grey and never produces advice.
 
 <!-- Screenshots: the submission step adds 2-4 images here (docs/screenshots/). -->
 
-| Screen                                                                         | Try it                                                                                                       |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Desk: 13 stocks, oracle against shadow, grade, sources, countdown              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
-| Asset: every quote behind one shadow price, its weight and why any was dropped | https://unfreeze-market.vercel.app/app/desk/NVDA?mode=demo                                                   |
-| Position: a real 276,643 USDC NVDAx loan on Kamino projected to the unfreeze   | https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo |
-| Fix: three options, health after at every price, mainnet simulation            | https://unfreeze-market.vercel.app/app/fix                                                                   |
-| Cover: premium, payout curve, gap histogram, buy on devnet                     | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
-| Alerts: rules, test sends, inbox, live Blink preview                           | https://unfreeze-market.vercel.app/app/alerts                                                                |
+| Screen                                                                                                                                         | Try it                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Desk: 13 stocks, oracle against shadow, grade, sources, countdown                                                                              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
+| Asset: every quote behind one shadow price, its weight and why any was dropped                                                                 | https://unfreeze-market.vercel.app/app/desk/NVDA?mode=demo                                                   |
+| Markets: all 13 collateral stocks from CoinGecko RWA markets, with 7-day sparklines                                                            | https://unfreeze-market.vercel.app/app/markets                                                               |
+| Asset (CoinGecko): wrappers, perps with funding and basis, pools, weekend candles with the freeze shaded, live trades, holders, treasury, news | https://unfreeze-market.vercel.app/app/asset/NVDAx                                                           |
+| Position: a real 276,643 USDC NVDAx loan on Kamino projected to the unfreeze                                                                   | https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo |
+| Fix: three options, health after at every price, mainnet simulation                                                                            | https://unfreeze-market.vercel.app/app/fix                                                                   |
+| Cover: premium, payout curve, gap histogram, buy on devnet                                                                                     | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
+| Alerts: rules, test sends, inbox, live Blink preview                                                                                           | https://unfreeze-market.vercel.app/app/alerts                                                                |
+| CoinGecko: every endpoint used, a sanitised live sample of each, the call budget                                                               | https://unfreeze-market.vercel.app/app/coingecko                                                             |
 
 Demo mode replays a snapshot recorded mid-freeze on Sat 12 Dec 2026; live mode (the default)
 reads the recorder and Solana now.

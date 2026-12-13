@@ -20,7 +20,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 
 ## Live
 
-- [App](https://unfreeze-market.vercel.app): Desk https://unfreeze-market.vercel.app/app/desk, Position https://unfreeze-market.vercel.app/app/position, Fix https://unfreeze-market.vercel.app/app/fix, Cover https://unfreeze-market.vercel.app/app/cover, Alerts https://unfreeze-market.vercel.app/app/alerts; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
+- [App](https://unfreeze-market.vercel.app): Desk https://unfreeze-market.vercel.app/app/desk, Position https://unfreeze-market.vercel.app/app/position, Fix https://unfreeze-market.vercel.app/app/fix, Cover https://unfreeze-market.vercel.app/app/cover, Alerts https://unfreeze-market.vercel.app/app/alerts, Markets https://unfreeze-market.vercel.app/app/markets, Asset https://unfreeze-market.vercel.app/app/asset/NVDAx, CoinGecko usage https://unfreeze-market.vercel.app/app/coingecko; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
 - [API index](https://unfreeze-market.vercel.app/api): every JSON route, no key needed
 - [OpenAPI 3.1](https://unfreeze-market.vercel.app/openapi.json): schemas for DeskData, DeskRow, AssetDetail, PositionData, CoverView, Provenance
 - [Recorder](https://recorder-production-0e34e716.up.railway.app): minute-by-minute raw inputs since Sat 12 Dec 2026 21:06 UTC; https://recorder-production-0e34e716.up.railway.app/health, https://recorder-production-0e34e716.up.railway.app/status, https://recorder-production-0e34e716.up.railway.app/api/latest, https://recorder-production-0e34e716.up.railway.app/api/quotes?asset=NVDA
@@ -39,6 +39,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - [docs/alerts.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/alerts.md): alert rules, the evaluator, Telegram and webhooks, and the Solana Action (Blink) for fixes
 - [docs/api.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md): every public JSON route of the web app and the recorder, with a worked example
 - [docs/architecture.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/architecture.md): system, data flow, weekend timeline, fix sequence and cover state machine (Mermaid); where each formula lives; trust model
+- [docs/coingecko.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/coingecko.md): how the web app calls CoinGecko: endpoint catalog, cache, budget, live stream, asset and markets screens
 - [docs/cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/cover.md): weekend gap cover: contract terms, the Anchor program on devnet, client, keeper, review
 - [docs/data-checks.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/data-checks.md): field-level checks of every CoinGecko endpoint used, run during a weekend freeze
 - [docs/decisions.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/decisions.md): one dated line per design decision and why

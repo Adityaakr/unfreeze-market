@@ -110,6 +110,10 @@ did** ([docs/research.md](docs/research.md)):
 - On Nov 7-9 the Kamino xStocks oracle held $187.22 and then stepped **-5.7%** at once. The NVDAx
   shadow price was 2.7% below it at T1 and 7.4% below just before the open, which came 0.2% from
   the shadow price.
+- One loan shows the whole problem. Just before the Nov 9 open, Kamino loan `H3PyTc8j...` ($2.85k
+  debt) was at health 0.98 at the shadow price while the frozen oracle showed 1.03. It was
+  liquidated at 09:30:02 ET, the moment Kamino priced again. All 5 liquidations of NVDAx loans in
+  that window came at or after the open, none during the freeze.
 - The Defiant's 80-88% figure reproduces on Solana: the NVDAx shadow price reached **87.3%** of the
   drop at its overnight low, but only 57% by Sunday 20:00 ET, which is exactly the window Kamino
   keeps frozen.
@@ -143,14 +147,17 @@ price is shown grey and never produces advice.
 
 <!-- Screenshots: the submission step adds 2-4 images here (docs/screenshots/). -->
 
-| Screen                                                                         | Try it                                                                                                       |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Desk: 13 stocks, oracle against shadow, grade, sources, countdown              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
-| Asset: every quote behind one shadow price, its weight and why any was dropped | https://unfreeze-market.vercel.app/app/desk/NVDA?mode=demo                                                   |
-| Position: a real 276,643 USDC NVDAx loan on Kamino projected to the unfreeze   | https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo |
-| Fix: three options, health after at every price, mainnet simulation            | https://unfreeze-market.vercel.app/app/fix                                                                   |
-| Cover: premium, payout curve, gap histogram, buy on devnet                     | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
-| Alerts: rules, test sends, inbox, live Blink preview                           | https://unfreeze-market.vercel.app/app/alerts                                                                |
+| Screen                                                                                                                                         | Try it                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Desk: 13 stocks, oracle against shadow, grade, sources, countdown                                                                              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
+| Asset: every quote behind one shadow price, its weight and why any was dropped                                                                 | https://unfreeze-market.vercel.app/app/desk/NVDA?mode=demo                                                   |
+| Markets: all 13 collateral stocks from CoinGecko RWA markets, with 7-day sparklines                                                            | https://unfreeze-market.vercel.app/app/markets                                                               |
+| Asset (CoinGecko): wrappers, perps with funding and basis, pools, weekend candles with the freeze shaded, live trades, holders, treasury, news | https://unfreeze-market.vercel.app/app/asset/NVDAx                                                           |
+| Position: a real 276,643 USDC NVDAx loan on Kamino projected to the unfreeze                                                                   | https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo |
+| Fix: three options, health after at every price, mainnet simulation                                                                            | https://unfreeze-market.vercel.app/app/fix                                                                   |
+| Cover: premium, payout curve, gap histogram, buy on devnet                                                                                     | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
+| Alerts: rules, test sends, inbox, live Blink preview                                                                                           | https://unfreeze-market.vercel.app/app/alerts                                                                |
+| CoinGecko: every endpoint used, a sanitised live sample of each, the call budget                                                               | https://unfreeze-market.vercel.app/app/coingecko                                                             |
 
 Demo mode replays a snapshot recorded mid-freeze on Sat 12 Dec 2026; live mode (the default)
 reads the recorder and Solana now.
@@ -161,35 +168,68 @@ The shadow price cannot exist without CoinGecko: it is a liquidity-weighted medi
 price for the same share, and every one of those prices comes from the CoinGecko API (Analyst
 plan). The recorder calls it every minute of the freeze and stores every quote; the web app reads
 those through the recorder's API and also calls CoinGecko itself from `server-only` route
-handlers (`/api/cg/*`). The key never reaches a browser.
+handlers (`/api/cg/*`). The key never reaches a browser. The live app lists every endpoint with a
+sanitised live sample and the call budget at [/app/coingecko](https://unfreeze-market.vercel.app/app/coingecko).
 
 [Image: Collect perps, tickers and pools; drop stale, anomalous and thin quotes; convert to per share; weight; take the weighted median and band; grade]
 
-| Endpoint                                                                   | Feature it powers                                                                                                           | File                                                                                     |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/rwas/{id}?tokens=true&tokenized_market_data=true&perps_market_data=true` | Finds every wrapper token of each stock (xStocks, Ondo, Backpack, Securitize) and its Solana mint                           | `apps/recorder/src/sources/coingecko.ts`                                                 |
-| `/rwas/{id}/tickers?depth=true`                                            | Shadow price input: every CEX and DEX market for the wrappers, weighted by 2% depth (cap $2M), with stale and anomaly flags | `apps/recorder/src/recorder.ts`                                                          |
-| `/derivatives?rwa_ids={id}&contract_type=perpetual`                        | Shadow price input: equity perps, weighted by open interest (cap $20M)                                                      | `apps/recorder/src/recorder.ts`                                                          |
-| `/onchain/networks/solana/tokens/{mint}/pools`                             | Discovers the Solana pools of each wrapper mint                                                                             | `apps/recorder/src/sources/coingecko.ts`, `research/lib/pools.ts`                        |
-| `/onchain/networks/solana/pools/multi/{pools}`                             | Shadow price input: Solana pool prices and reserves every minute (weight = reserve, cap $2M; under $25k dropped)            | `apps/recorder/src/recorder.ts`                                                          |
-| `/onchain/simple/networks/solana/token_price/{mints}`                      | Token price with total reserve and last trade time                                                                          | `apps/recorder/src/recorder.ts`                                                          |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/{hour,minute}`                | Calibration over 75 weekends and the November replays                                                                       | `research/lib/pools.ts`, `research/scripts/calibration.ts`, `research/scripts/replay.ts` |
-| `/onchain/networks/solana/pools/{pool}/trades/range`                       | Trade counts and volume during the Nov 23 pre-open move                                                                     | `research/scripts/replay.ts`                                                             |
-| `/public_treasury/{entity}`                                                | Treasury-company model (coins per share) for collateral such as Forward Industries                                          | `apps/recorder/src/recorder.ts`                                                          |
-| `/simple/price`, `/coins/{id}/market_chart/range`                          | The coin leg (SOL, BTC, ETH) of a treasury shadow value, now and at the oracle's last update                                | `apps/recorder/src/recorder.ts`                                                          |
-| WebSocket `OnchainTrade`                                                   | Swaps on the deepest Solana pool of each stock, aggregated per minute (VWAP, last trade)                                    | `apps/recorder/src/wsagg.ts`                                                             |
-| `/key`                                                                     | Credit monitoring: the recorder slows to every 5 minutes below 60k remaining credits                                        | `apps/recorder/src/recorder.ts`                                                          |
-| `/rwas/list`, `/entities/list`                                             | Id mapping, checked once in the data checks                                                                                 | `packages/engine/scripts/data-checks.ts`                                                 |
+- **Asset pages** (`/app/asset/TSLAx`): RWA aggregate and every wrapper with issuer and mint, equity
+  perps with OI-weighted funding and basis, Solana pools, 15-minute pool candles across the weekend
+  with the oracle freeze shaded, recent and live swaps, holders and distribution, treasury holdings,
+  news.
+- **Markets** (`/app/markets`): all 13 collateral stocks from one `/rwas/markets` call, with logos,
+  changes and 7-day sparklines.
+- **Live**: CoinGecko's WebSocket (OnchainTrade, OnchainSimpleTokenPrice) is bridged by the server to
+  the browser as server-sent events (`/api/cg/stream`), with cached REST polling as fallback.
+- **Context strip**: `/simple/price`-style coin prices, `/global`, tokenized-stock categories and
+  trending categories on every market screen.
+- **Key and budget**: the key lives only in server env vars. Every web read goes through one cache
+  with request de-duplication and stale-while-revalidate; route responses carry CDN cache headers.
+  The recorder (300 req/min) and the web app (150 req/min) share the Analyst plan's 500 req/min
+  under separate limiters. Missing data renders a dash. Scores, grades, weighted funding and the
+  shadow price are ours, not CoinGecko fields, and every panel carries "Data by CoinGecko API".
 
-The web app's own calls (asset bundle, market context, logos, a live trade stream bridged from the
-WebSocket to server-sent events) live in `apps/web/src/lib/cg/` behind `/api/cg/asset/{symbol}`,
-`/api/cg/market`, `/api/cg/logos` and `/api/cg/stream`; the web app's share of the plan is 150
-calls a minute, the recorder's 300 (`BUDGET` in `packages/coingecko/src/catalog.ts`). A live
-catalog of every endpoint, what it powers and this server's call counts is at
-[`/api/cg/usage`](https://unfreeze-market.vercel.app/api/cg/usage).
+| Endpoint                                                                               | What it powers                                                                                                                                                                                                      | Screens                       | Called by     | Web cache |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------- | --------- |
+| `/rwas/{id}?tokens=true&tokenized_market_data=true&perps_market_data=true`             | Every wrapper of a stock (xStocks, Ondo, bStocks…) with issuer and mint per chain, the aggregate tokenized price, 24h range, perp volume and open interest. Gives the asset page its header, issuer table and logo. | Asset, Desk                   | recorder, web | 2 min     |
+| `/rwas/markets?ids={13 stocks}&sparkline=true&price_change_percentage=1h,24h,7d`       | All 13 collateral stocks in one call: logo, aggregate tokenized price, market cap, volume, 1h/24h/7d change and a 7-day sparkline. The Markets table and the Desk logos.                                            | Markets, Desk                 | web           | 2 min     |
+| `/rwas/{id}/tickers?depth=true`                                                        | Every CEX and DEX market for the wrappers: last price, volume, spread, 2% depth, stale and anomaly flags. Venue quotes in the shadow price.                                                                         | Desk, Asset                   | recorder      | —         |
+| `/rwas/{id}/market_chart?days=7`                                                       | Hourly aggregate tokenized price for the last week: the asset chart's background line across the weekend.                                                                                                           | Asset, Replay                 | web           | 10 min    |
+| `/rwas/list`                                                                           | Maps each stock ticker to its RWA id.                                                                                                                                                                               | Setup                         | recorder      | —         |
+| `/derivatives?rwa_ids={id}&contract_type=perpetual`                                    | Equity perps by venue: price, index, basis, funding rate, open interest and last trade. The heaviest input to the weekend shadow price, and the funding/basis table on the asset page.                              | Desk, Asset, Position         | recorder, web | 1 min     |
+| `/onchain/networks/solana/tokens/{mint}/pools`                                         | The Solana pools for each wrapper with reserves, 24h volume and buy/sell counts: the top-pools table and the pool picked for minute candles.                                                                        | Asset, Desk                   | recorder, web | 2 min     |
+| `/onchain/networks/solana/pools/multi/{pools}`                                         | Price and reserves of up to 30 pools per call: pool quotes in the shadow price.                                                                                                                                     | Desk                          | recorder      | —         |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15`                      | 15-minute candles of the deepest Solana pool across the weekend, drawn over the frozen oracle with the freeze window shaded.                                                                                        | Asset                         | web           | 2 min     |
+| `/onchain/networks/solana/tokens/{mint}/trades`                                        | The last 300 swaps across every pool of the wrapper: the recent-trades table and the opening frame of the live trade ticker.                                                                                        | Asset, Desk                   | web           | 30 s      |
+| `/onchain/networks/solana/pools/{pool}/trades/range`                                   | Every swap in a past weekend window, for replays and the gap calibration.                                                                                                                                           | Replay, Cover                 | recorder      | —         |
+| `/onchain/networks/solana/tokens/{mint}/info`                                          | Token logo, GT score, holder count and distribution, mint and freeze authority: the token facts card.                                                                                                               | Asset                         | web           | 30 min    |
+| `/onchain/networks/solana/tokens/multi/{mints}`                                        | Names, logos and prices for up to 30 mints at once: every token logo in the app.                                                                                                                                    | Desk, Position, Asset, Lender | web           | 60 min    |
+| `/onchain/networks/solana/tokens/{mint}/top_holders`                                   | The largest holders of the collateral mint, with their share and value: how concentrated the collateral is.                                                                                                         | Asset, Lender                 | web           | 30 min    |
+| `/onchain/simple/networks/solana/token_price/{mints}`                                  | Price, 24h change, reserve and last trade time for every wrapper mint in one call.                                                                                                                                  | Desk                          | recorder, web | 30 s      |
+| `/public_treasury/{entity_id}`                                                         | Holdings, amount per share, mNAV and asset value per share for Strategy, Forward Industries and Galaxy: the treasury model of the shadow price and the treasury card.                                               | Desk, Asset                   | recorder, web | 15 min    |
+| `/simple/price?ids=bitcoin,solana,ethereum,usd-coin`                                   | The coin leg of a treasury company's shadow value, and the market strip.                                                                                                                                            | Desk, Asset, Everywhere       | recorder, web | 30 s      |
+| `/coins/markets?ids=bitcoin,solana,ethereum,usd-coin,kamino,jupiter-exchange-solana`   | Prices, 24h change and logos of the coins in the market strip, plus the Kamino and Jupiter logos beside loans.                                                                                                      | Desk, Everywhere              | web           | 2 min     |
+| `/coins/{id}`                                                                          | Wrapper metadata, links and supply, shown as a live sample here (asset descriptions come from onchain token info).                                                                                                  | CoinGecko                     | web           | 60 min    |
+| `/coins/categories`                                                                    | Market cap and 24h change of Tokenized Stocks, xStocks, Ondo and RWA categories: the tokenization context strip.                                                                                                    | Desk, Everywhere              | web           | 10 min    |
+| `/global`                                                                              | Total crypto market cap and 24h change, beside the tokenized-stock share.                                                                                                                                           | Everywhere                    | web           | 5 min     |
+| `/search/trending`                                                                     | Trending categories, filtered to tokenized stocks and RWAs when they trend.                                                                                                                                         | Desk                          | web           | 10 min    |
+| `/news?coin_id={wrapper}`                                                              | Headlines and guides tagged with the wrapper: the asset page news list.                                                                                                                                             | Asset                         | web           | 15 min    |
+| `/coins/{id}/market_chart/range`                                                       | Coin prices over past weekends for the treasury model replay.                                                                                                                                                       | Replay                        | recorder      | —         |
+| `wss://stream.coingecko.com/v1 · OnchainTrade, OnchainSimpleTokenPrice, CGSimplePrice` | Live swaps and token prices for the shadow-price inputs, bridged to the browser as server-sent events (/api/cg/stream) so the key stays on the server.                                                              | Desk, Asset                   | recorder, web | —         |
+| `/key`                                                                                 | Monthly credits used and left: the budget meter on this page and the recorder's credit floor.                                                                                                                       | CoinGecko                     | recorder, web | 2 min     |
 
-All of them go through one rate-limited client, `packages/coingecko/src/endpoints.ts`. Every panel
-with CoinGecko data says "Data by CoinGecko API". The shadow price, band, grade, gap,
+Where the calls are made:
+
+| Caller                                                      | Endpoints                                                                                                                                                                                                   | Code                                                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Recorder, every minute of the freeze                        | RWA tickers, derivatives, pools multi, onchain token price, public treasury, simple price, coin market chart range, `/key`, WebSocket `OnchainTrade`                                                        | `apps/recorder/src/recorder.ts`, `apps/recorder/src/sources/coingecko.ts`, `apps/recorder/src/wsagg.ts` |
+| Web app, server-only route handlers (`/api/cg/*`) and pages | RWA and RWA markets, derivatives, onchain pools, OHLCV, trades, token info, tokens multi, top holders, treasury, coins, categories, global, trending, news, `/key`, WebSocket bridged to server-sent events | `apps/web/src/lib/cg/` (one cache, 150 req/min budget)                                                  |
+| Research scripts                                            | onchain pools, OHLCV, trades range                                                                                                                                                                          | `research/lib/pools.ts`, `research/scripts/calibration.ts`, `research/scripts/replay.ts`                |
+| Data checks                                                 | every endpoint above, once, with field-level notes                                                                                                                                                          | `packages/engine/scripts/data-checks.ts`, [docs/data-checks.md](docs/data-checks.md)                    |
+
+Details: [docs/coingecko.md](docs/coingecko.md) (web) and [docs/recorder.md](docs/recorder.md) (recorder).
+
+Every panel with CoinGecko data says "Data by CoinGecko API". The shadow price, band, grade, gap,
 probabilities and verdicts are Unfreeze's own computations, not CoinGecko fields, and the UI says
 so. Field-level checks of every endpoint: [docs/data-checks.md](docs/data-checks.md).
 
@@ -482,19 +522,19 @@ and replays past weekends.
 
 pnpm workspaces, TypeScript strict (`noUncheckedIndexedAccess`), Node 22, pnpm 10.
 
-| Path                    | Package                   | What it is                                                                                                                                                                                                      | Doc                                                                                                                                                                                |
-| ----------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`              | `@unfreeze/web`           | Next.js 16 App Router: marketing page, the app under `/app` (Desk, Position, Fix, Cover, Alerts; Lender and Replay are placeholders), JSON route handlers under `/api`, the Solana Action at `/api/actions/fix` | [docs/desk.md](docs/desk.md), [docs/fix-cover.md](docs/fix-cover.md), [docs/alerts.md](docs/alerts.md), [docs/design-system.md](docs/design-system.md), [docs/api.md](docs/api.md) |
-| `apps/recorder`         | `@unfreeze/recorder`      | Minute recorder into Postgres plus a read-only HTTP API, on Railway                                                                                                                                             | [docs/recorder.md](docs/recorder.md)                                                                                                                                               |
-| `apps/alerts`           | `@unfreeze/alerts`        | Alert rules, minute evaluator, Telegram bot, webhooks; own tables in the recorder's Postgres, on Railway                                                                                                        | [docs/alerts.md](docs/alerts.md)                                                                                                                                                   |
-| `packages/engine`       | `@unfreeze/engine`        | Pure functions, `decimal.js`: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing                                                                              | [docs/engine.md](docs/engine.md)                                                                                                                                                   |
-| `packages/coingecko`    | `@unfreeze/coingecko`     | Server-only CoinGecko Pro client: REST with one rate limiter, TTL cache, endpoint catalog and call budget, sanitised views, WebSocket                                                                           | [docs/recorder.md](docs/recorder.md), [docs/data-checks.md](docs/data-checks.md)                                                                                                   |
-| `packages/lending`      | `@unfreeze/lending`       | Kamino and Jupiter Lend loan and oracle readers, Token-2022 multipliers, fix transaction builders with simulation                                                                                               | [docs/lending.md](docs/lending.md)                                                                                                                                                 |
-| `programs/gap-cover`    | Rust crate                | Anchor program for weekend gap cover (devnet)                                                                                                                                                                   | [docs/cover.md](docs/cover.md)                                                                                                                                                     |
-| `packages/cover-client` | `@unfreeze/cover-client`  | Browser-safe client for the program, server quote signer, devnet scripts, settlement keeper                                                                                                                     | [docs/cover.md](docs/cover.md)                                                                                                                                                     |
-| `research`              | none (plain Node scripts) | Replays, calibration, ten years of weekend gaps; writes `research/out` and `research/charts`                                                                                                                    | [docs/research.md](docs/research.md)                                                                                                                                               |
-| `docs`                  | none                      | One file per area, [decisions.md](docs/decisions.md), [architecture.md](docs/architecture.md), [references.md](docs/references.md), [diagrams/](docs/diagrams/README.md)                                        |                                                                                                                                                                                    |
-| `scripts/smoke.mjs`     | none                      | Requests every page and GET route of a deployment                                                                                                                                                               | [docs/deploy.md](docs/deploy.md)                                                                                                                                                   |
+| Path                    | Package                   | What it is                                                                                                                                                                                                                                 | Doc                                                                                                                                                                                                                        |
+| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`              | `@unfreeze/web`           | Next.js 16 App Router: marketing page, the app under `/app` (Desk, Position, Fix, Cover, Alerts, Markets, Asset, CoinGecko; Lender and Replay are placeholders), JSON route handlers under `/api`, the Solana Action at `/api/actions/fix` | [docs/desk.md](docs/desk.md), [docs/fix-cover.md](docs/fix-cover.md), [docs/alerts.md](docs/alerts.md), [docs/coingecko.md](docs/coingecko.md), [docs/design-system.md](docs/design-system.md), [docs/api.md](docs/api.md) |
+| `apps/recorder`         | `@unfreeze/recorder`      | Minute recorder into Postgres plus a read-only HTTP API, on Railway                                                                                                                                                                        | [docs/recorder.md](docs/recorder.md)                                                                                                                                                                                       |
+| `apps/alerts`           | `@unfreeze/alerts`        | Alert rules, minute evaluator, Telegram bot, webhooks; own tables in the recorder's Postgres, on Railway                                                                                                                                   | [docs/alerts.md](docs/alerts.md)                                                                                                                                                                                           |
+| `packages/engine`       | `@unfreeze/engine`        | Pure functions, `decimal.js`: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing                                                                                                         | [docs/engine.md](docs/engine.md)                                                                                                                                                                                           |
+| `packages/coingecko`    | `@unfreeze/coingecko`     | Server-only CoinGecko Pro client: REST with one rate limiter, TTL cache, endpoint catalog and call budget, sanitised views, WebSocket                                                                                                      | [docs/recorder.md](docs/recorder.md), [docs/data-checks.md](docs/data-checks.md)                                                                                                                                           |
+| `packages/lending`      | `@unfreeze/lending`       | Kamino and Jupiter Lend loan and oracle readers, Token-2022 multipliers, fix transaction builders with simulation                                                                                                                          | [docs/lending.md](docs/lending.md)                                                                                                                                                                                         |
+| `programs/gap-cover`    | Rust crate                | Anchor program for weekend gap cover (devnet)                                                                                                                                                                                              | [docs/cover.md](docs/cover.md)                                                                                                                                                                                             |
+| `packages/cover-client` | `@unfreeze/cover-client`  | Browser-safe client for the program, server quote signer, devnet scripts, settlement keeper                                                                                                                                                | [docs/cover.md](docs/cover.md)                                                                                                                                                                                             |
+| `research`              | none (plain Node scripts) | Replays, calibration, ten years of weekend gaps; writes `research/out` and `research/charts`                                                                                                                                               | [docs/research.md](docs/research.md)                                                                                                                                                                                       |
+| `docs`                  | none                      | One file per area, [decisions.md](docs/decisions.md), [architecture.md](docs/architecture.md), [references.md](docs/references.md), [diagrams/](docs/diagrams/README.md)                                                                   |                                                                                                                                                                                                                            |
+| `scripts/smoke.mjs`     | none                      | Requests every page and GET route of a deployment                                                                                                                                                                                          | [docs/deploy.md](docs/deploy.md)                                                                                                                                                                                           |
 
 `apps/web/AGENTS.md` adds rules for the Next.js version in use (read
 `node_modules/next/dist/docs/` before writing Next.js code).
@@ -1095,6 +1135,61 @@ withdrawals wait while any series is active. Program rules and the 13 Rust tests
 
 ---
 
+<!-- file: docs/coingecko.md -->
+
+# CoinGecko in Unfreeze
+
+How the web app uses the CoinGecko API (the recorder side is in docs/recorder.md). The endpoint
+list lives in code, `packages/coingecko/src/catalog.ts`, and renders at `/app/coingecko` with live
+sanitised samples and at README "How CoinGecko API is used".
+
+## Pieces
+
+| Path                                  | What                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/coingecko/src/endpoints.ts` | Typed adapters: RWA (`/rwas/{id}`, `/rwas/markets`, tickers, market_chart), derivatives, onchain pools/OHLCV/trades/token info/tokens multi/top holders/token price, treasury, simple price, coins, markets, categories, global, trending, news, key |
+| `packages/coingecko/src/views.ts`     | Pure mappers to view models (`mapRwa`, `summarizePerps`, `mapPools`, `mapCandles`, `mapTrades`, `mapTokenInfo`, `mapHolders`, `mapTreasury`, `mapNews`); missing fields are null                                                                     |
+| `packages/coingecko/src/cache.ts`     | `TtlCache`: TTL, request de-duplication, stale-while-revalidate, stale cap, eviction, hit stats                                                                                                                                                      |
+| `packages/coingecko/src/protocol.ts`  | WebSocket channel shapes and commands, without a socket (used with Node 22's built-in WebSocket)                                                                                                                                                     |
+| `packages/coingecko/src/sanitize.ts`  | `sanitizeSample` (cuts arrays, strings, depth; strips key-like fields) and `assertNoKey`                                                                                                                                                             |
+| `apps/web/src/lib/cg/server.ts`       | One client per process at `CG_WEB_RATE_PER_MIN` (default 150), shared cache, call log                                                                                                                                                                |
+| `apps/web/src/lib/cg/asset-data.ts`   | Asset bundle, each section cached and failing on its own                                                                                                                                                                                             |
+| `apps/web/src/lib/cg/market.ts`       | Market rows (`/rwas/markets`), logos, context strip                                                                                                                                                                                                  |
+| `apps/web/src/lib/cg/stream.ts`       | WebSocket hub → listeners; REST snapshot and fallback                                                                                                                                                                                                |
+| `apps/web/src/lib/cg/assets.ts`       | The 13 collateral stocks: ticker, symbol, RWA id, Solana mint, wrapper coin id, treasury entity                                                                                                                                                      |
+
+## Routes
+
+| Route                                   | Returns                                                                                                                                                | CDN cache       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| `GET /api/cg/asset/{symbol}`            | RWA summary and wrappers, perps summary, pools, chart (15-min candles, hourly aggregate, freeze windows), trades, token facts, holders, treasury, news | 30 s, swr 120 s |
+| `GET /api/cg/market`                    | Coin strip, global, categories, trending RWA categories, 13 market rows, logos                                                                         | 60 s, swr 300 s |
+| `GET /api/cg/logos`                     | `{ TSLAx: url, TSLA: url, kamino, jupiter, usdc, sol, btc, eth }`                                                                                      | 1 h             |
+| `GET /api/cg/stream?assets=TSLAx,NVDAx` | Server-sent events `trade`, `price`, `status` (`ws` or `rest`); 50 s sessions, EventSource reconnects                                                  | none            |
+| `GET /api/cg/usage[?sample=id]`         | Catalog, budget, key credits, this instance's call stats and stream state; or one live sample                                                          | none / 2 min    |
+
+## Live stream
+
+One CoinGecko WebSocket per server process subscribes to `OnchainTrade` for the deepest pools where
+the stock is the base token (reserve ≥ $25k, three per asset) and `OnchainSimpleTokenPrice` for the
+mints. Listeners only get events for their own pools and mints. The socket closes 90 s after the last
+listener leaves and retries after 30 s on failure; while it is not live, each listener gets a cached
+REST snapshot every 15 s. Set `CG_WEB_WS=0` to force REST.
+
+## Budget
+
+Analyst plan: 500 requests a minute, 500k credits a month. Recorder 300/min, web 150/min, 50 kept
+free. Web TTLs: perps 60 s, trades 30 s, RWA/pools/candles/markets 2 min, categories/trending 10 min,
+treasury/news 15 min, token info/holders 30 min, logos 1 h. Cold asset page ≈ 10 calls; warm 0.
+
+## Tests
+
+`pnpm --filter @unfreeze/coingecko test`: an adapter test per endpoint (URL, query, header), mapper
+tests on real response shapes, cache and sanitiser tests, catalog checks.
+
+
+---
+
 <!-- file: docs/cover.md -->
 
 # Gap cover
@@ -1437,6 +1532,11 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 redesign: the app (/app/*) is dark through one `.theme-app` class that remaps the shared tokens (white, ink, line, primary...), so every screen turns dark without rewrites; the homepage stays light. App type is Geist + Geist Mono (next/font); the homepage keeps Satoshi.
 - 2026-12-13 redesign: status pills and badges carry no leading dot; status is text + tint. Risk colours stay limited to safe / watch / at-risk.
 - 2026-12-13 redesign: token, stock and protocol logos come from CoinGecko image fields (/rwas/{id}, /coins/markets, onchain tokens/multi) into src/data/token-logos.json via `pnpm logos`, served through next/image (server-cached) with a monogram fallback. Kamino and Jupiter Lend use their tokens' CoinGecko logos (KMNO, JUP).
+- 2026-12-13 redesign: Desk shows loans per stock from the recorder's /api/loans snapshot, restated at each gap (H_shadow = H_now × Σ w_i(1+gap_i)); demo mode uses a precomputed aggregate (scripts/demo-exposure.mjs), never per-wallet rows. 24h/7d and market cap come from CoinGecko /rwas/markets, sector size from /coins/categories.
+- 2026-12-13 coingecko: the web app calls CoinGecko itself (asset pages, markets, live stream) under its own limiter of 150 req/min beside the recorder's 300; every read is cached with de-duplication and stale-while-revalidate, and routes carry CDN cache headers.
+- 2026-12-13 coingecko: live data is CoinGecko's WebSocket bridged to the browser as server-sent events from one socket per server process (Node 22 built-in WebSocket); REST polling every 15 s when the socket is down. Only pools where the stock is the base token are subscribed, because stream prices are for the base side.
+- 2026-12-13 coingecko: weekend chart uses 15-minute candles of the deepest base-side pool (1000 candles, ~10 days) plus the hourly /rwas/{id}/market_chart aggregate, freeze windows from the engine calendar; the per-share oracle is not drawn for STRCx (mint multiplier).
+- 2026-12-13 coingecko: compact USD in CoinGecko panels uses our own formatter; Intl compact notation differs between Node and browsers and broke hydration.
 - 2026-12-13 docs: the README cites only sources opened and quoted word for word (docs/references.md); the Today in DeFi figures and a separate Nov 14-15 Defiant piece could not be found and are left out.
 - 2026-12-13 docs: reconciliation is stated as 47/47 LTV checks within 0.1 pp, as docs/lending.md records (6+6+2+6+2+4+3+4+14), not the 51/51 in the task brief.
 - 2026-12-13 docs: diagrams are Excalidraw JSON written by docs/diagrams/author.mjs and rendered to SVG by render.mjs with vendored roughjs and Excalifont (no Excalidraw app or network), so they rebuild in CI and render on GitHub; Mermaid sources in docs/architecture.md are the editable versions.
@@ -1502,104 +1602,121 @@ first wallet from `/api/position`'s `demoWallets`) on Position in both demo and 
 
 # Design system (apps/web)
 
-How to build an Unfreeze screen. The look is recreated from the Framer template (project
-`Pdhek9EbYi3HZ8xetxCi`, read-only) with Unfreeze content. Text is Satoshi, numbers are JetBrains Mono.
+How to build an Unfreeze screen. There are two looks:
+
+- **App (`/app/*`): dark, premium desk.** Near-black navy canvas, an icon rail, a top bar with
+  ⌘K search, a lighter content panel, a gradient hero banner per screen with its own white line-art,
+  tab pills with icons, grouped tables with CoinGecko token logos and right-aligned tabular numbers.
+  Type is **Geist** (UI) and **Geist Mono** (every number), both via `next/font/google`.
+- **Homepage (`/`): light marketing page** recreated from the Framer template (project
+  `Pdhek9EbYi3HZ8xetxCi`, read-only). Type is Satoshi + JetBrains Mono. Only the logo is shared.
 
 ## Where things live
 
-| Path                                            | What                                                                                                                      |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/globals.css`                           | Every token (`@theme`): colours, fonts, radii, shadows, breakpoints, type classes                                         |
-| `src/app/fonts.ts`                              | Satoshi (local woff2, Fontshare free licence) and JetBrains Mono (next/font)                                              |
-| `src/app/app/layout.tsx`                        | App shell: sidebar (lg+) / tab bar (below lg), freeze pill, footer line + attribution                                     |
-| `src/app/app/<screen>/page.tsx`                 | One route per screen: desk, position, fix, cover, lender, replay                                                          |
-| `src/components/app/screen.tsx`                 | `ScreenHeader`, `ScreenPanel`, `ScreenPlaceholder`                                                                        |
-| `src/components/risk/`                          | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                            |
-| `src/components/ui/`                            | `Button`, `Card`/`Panel`, `Reveal`, `Section`, `SectionTag`, `Ticker`, `FreezeStatus`, `CountUp`, `ScaledFrame`, `useNow` |
-| `src/lib/`                                      | `format.ts` (fmtUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`               |
-| `src/components/site/`, `src/components/mocks/` | Marketing homepage only. Do not import mocks into `/app` screens.                                                         |
+| Path                                             | What                                                                                                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/globals.css`                            | Every token (`@theme`), the `.theme-app` dark remap, type classes (`t-num`, `t-eyebrow`, `t-section`), `app-card`                                                             |
+| `src/app/fonts.ts`                               | Geist + Geist Mono (app), Satoshi + JetBrains Mono (homepage)                                                                                                                 |
+| `src/app/app/layout.tsx`                         | App shell: `.theme-app` root, `<Rail>` (lg+), `<TopBar>`, content panel, footer (disclaimer + attribution), `<TabBar>` (below lg)                                             |
+| `src/components/app/app-nav.tsx`                 | `Rail`, `TabBar`, `APP_SCREENS`, `SCREEN_ICON`. Screens come from `components/site/nav-links.ts` (`SCREENS` + `APP_EXTRA_SCREENS`)                                            |
+| `src/components/app/top-bar.tsx`                 | Search trigger, `FreezeStatus tone="app"`, Connect wallet (`ConnectButton variant="light"`)                                                                                   |
+| `src/components/app/command-palette.tsx`         | ⌘K / Ctrl+K / `/` palette: screens, the 13 assets (with logos), real wallets; a pasted address opens Position                                                                 |
+| `src/components/app/screen.tsx`                  | `Hero`, `ScreenHeader` (renders `Hero`), `SectionHead`, `ScreenPanel`, `ScreenPlaceholder`                                                                                    |
+| `src/components/app/hero-art.tsx`                | Line-art per screen: `desk` (crystal in orbits), `position` (gauge + ladder), `fix` (thawing cube), `cover` (shield arcs), `lender` (vault rings), `replay` (rewinding clock) |
+| `src/components/ui/`                             | `Icon` (app icon set), `AppButton`, `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`, `Section`…                      |
+| `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                  |
+| `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                   |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                |
+| `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `src/app/opengraph-image.tsx`                                                                                     |
+| `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                    |
+| `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                       |
+
+## Brand
+
+The mark is a faceted crown (the frozen price, cut like ice) that closes into a smooth arc (the
+price moving again), crossed by the freeze line, with one hand dropping from it: the moment pricing
+resumes. White glyph on a violet → blue → ice tile (`#6a5cff → #4d7dff → #5fd0ff`). The tile is a CSS
+gradient (not an SVG gradient id) so several marks on one page never break each other. Wordmark:
+"Unfreeze" in the current sans, semibold, tracking −0.035em. It reads at 16 px (favicon) and on both
+the light homepage and the dark app.
 
 ## Rules
 
-1. **Two prices, always together.** Use `<PricePair>`: oracle (frozen) left, shadow right, same unit
-   (USD per share). Pass `band` and `grade`; grade C renders grey automatically.
-2. **Risk colours only through `<RiskBadge>`.** `safe` / `watch` / `at-risk` (`text-safe`, `bg-risk-bg`,
-   etc.) appear nowhere else. Use `healthLevel(h)` to map a health factor (<1 at-risk, <1.15 watch).
-   Low-confidence inputs: `<RiskBadge muted>`. Charts and bars use `primary`, `lilac-*`, `sky`.
-3. **Every number opens a drawer.** Wrap figures in `<NumberDrawer provenance={...}>`. A `Provenance`
+1. **Two prices, always together.** Oracle (frozen) and shadow, same unit (USD per share). Use
+   `<PricePair>` in cards; in tables, oracle and shadow are adjacent columns with the band under the
+   shadow. Grade C renders grey.
+2. **Risk colours only for risk.** `safe` / `watch` / `at-risk` appear only through `<RiskBadge>` (and
+   the `watch` tone on a count of loans slipping). Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
+   Low confidence: `<RiskBadge muted>`. Price change is ice (up) or muted (down), never green/red.
+   Charts and bars use `primary`, `ice`, `sky`.
+3. **No dots.** Status pills and badges carry no leading dot: status is text + tint (`Pill`,
+   `RiskBadge`, `ModeChip`). Legends use short bar swatches. The freeze chip uses an icon.
+4. **Every number opens a drawer.** Wrap figures in `<NumberDrawer provenance={...}>`. A `Provenance`
    is `{ label, formula, inputs: [{name, value, note?}], sources: string[], asOf?, note? }`. `sources`
    names the endpoint, e.g. `CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv` or
-   `Kamino klend reserve <pubkey>`. The engine should return this alongside each figure.
-4. **Numbers in mono.** Add `t-num` (JetBrains Mono, tabular) to every figure. Missing values render
-   `DASH` ("—") via the `fmt*` helpers; never `NaN`, `0` or a guess.
-5. **Attribution and disclaimer.** The app layout already renders "Measures risk, not financial advice"
-   and "Data by CoinGecko API". If a screen or card is shown on its own (embed, OG image, Blink),
-   add `<CoinGeckoAttribution />` next to the CoinGecko-derived data. Scores, grades and labels are
-   ours, never presented as CoinGecko fields.
-6. **No fake data in `/app`.** Placeholders describe what will be there. Sample numbers live only
-   in marketing mocks, which carry a "Sample data" label.
-7. **Times** are shown in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for
-   timestamps (`fmtTimeUtc`). `lib/weekend.ts` is a UI-side clock that ignores holidays; the engine's
-   calendar is authoritative for anything that drives a decision.
+   `Kamino klend reserve <pubkey>`.
+5. **Numbers in mono, right-aligned in tables.** Add `t-num` (Geist Mono, tabular) to every figure.
+   Missing values render `DASH` ("—"); never `NaN`, `0` or a guess. Compact dollars use
+   `fmtCompactUsd` (hand-rolled so server and browser agree; `Intl` compact differs and breaks
+   hydration).
+6. **Logos from CoinGecko.** Assets and tokens render with `AssetLogo` / `TokenLogo` (CoinGecko image
+   fields via `token-logos.json`, served through `next/image`, monogram fallback). Protocols use the
+   official marks in `public/logos/` on a white tile (`ProtocolLogo`). Add a token: put its id in
+   `scripts/token-logos.mjs` and run `pnpm logos`.
+7. **Attribution and disclaimer.** The app layout renders "Measures risk, not financial advice" and
+   "Data by CoinGecko API". Add `<CoinGeckoAttribution />` next to any section built from CoinGecko
+   data. Scores, grades and labels are ours, never presented as CoinGecko fields.
+8. **No fake data in `/app`.** Placeholders describe what will be there.
+9. **Times** in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
 
-## Adding a screen
+## Page anatomy
 
 ```tsx
-// src/app/app/position/page.tsx
-import type { Metadata } from "next";
-import { ScreenHeader, ScreenPanel } from "@/components/app/screen";
-import { PricePair, RiskBadge, NumberDrawer, healthLevel } from "@/components/risk";
-import { fmtNum } from "@/lib/format";
-
-export const metadata: Metadata = { title: "Position" };
-
-export default async function Page() {
-  const p = await getPosition(); // from packages/engine + packages/lending
-  const level = healthLevel(p.healthAtShadow);
-  return (
-    <>
-      <ScreenHeader title="Position" lead="..." />
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <ScreenPanel title="NVDAx" aside={level && <RiskBadge level={level} />}>
-          <PricePair
-            oracle={p.oracle}
-            shadow={p.shadow}
-            band={p.band}
-            grade={p.grade}
-            oracleUpdatedAt={p.oracleUpdatedAt}
-            oracleProvenance={p.prov.oracle}
-            shadowProvenance={p.prov.shadow}
-          />
-        </ScreenPanel>
-        <ScreenPanel title="Health at shadow">
-          <NumberDrawer provenance={p.prov.health} className="t-num text-[28px] text-ink">
-            {fmtNum(p.healthAtShadow, 2)}
-          </NumberDrawer>
-        </ScreenPanel>
-      </div>
-    </>
-  );
-}
+// src/app/app/<screen>/page.tsx (server component)
+<Hero
+  title="Desk"                       // h1; tests find screens by this name
+  art="desk"                          // line-art + gradient; defaults from the title
+  headline="One line that says what the screen answers."
+  sub="One or two sentences of context."
+  aside={<ModeToggle mode={mode} />}  // top right
+  actions={<AppButton variant="light">Primary action</AppButton>}
+  howHref="/#how"                     // "See how it works" link; null hides it
+>
+  {/* optional: a form inside the banner (WalletEntry variant="hero") */}
+</Hero>
+<section>
+  <SectionHead title="Explore assets" description="Muted one-liner." aside={<CoinGeckoAttribution />} />
+  <TabPills items={[{ key: "overview", label: "Overview", icon: "grid", count: 13 }]} value={tab} onChange={setTab} />
+  <div className="app-card overflow-hidden">{/* group header (icon tile + title + count), then table */}</div>
+</section>
 ```
 
-Client interactivity (wallet, sliders) goes in a `"use client"` component next to the page. Keep
-CoinGecko calls on the server (the key never reaches the browser).
+Older screens that call `<ScreenHeader title lead actions />` get the hero automatically (lead becomes
+the subline, actions go top right).
 
-## Tokens
+Group header: a 36 px icon tile (`border-line bg-surface-2`), title 15 px semibold with a mono count,
+muted blurb. Table head 11.5 px muted; rows 14 px padding, `border-line`, hover `bg-surface-2/60`;
+asset cell = logo 34 px + ticker (semibold) over the full name (muted). Phone: tables become cards
+(`lg:hidden` list), with oracle and shadow side by side in a `bg-surface-2/60` tile.
 
-| Group       | Tokens                                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| Surface     | `white`, `off-white` #f8f8fc (app background), `soft`, `soft-2`, `lilac-3`                                  |
-| Text        | `ink` #0c0c0c, `body` #3d3d3d, `muted` #818898                                                              |
-| Lines       | `line` #e7e4e3, `line-2` #dfe1e7                                                                            |
-| Brand       | `primary` #7350ff (buttons, active nav, bars), `primary-2`, `lilac`, `lilac-2`, `sky`                       |
-| Risk        | `safe` #12b76a, `watch` #f79009, `risk` #f04438, each with `-bg` (RiskBadge only); `grey-value` for grade C |
-| Radius      | `rounded-tag` 12, `rounded-btn` 16, `rounded-card` 16, `rounded-panel` 24, `rounded-pill`                   |
-| Shadow      | `shadow-tag`, `shadow-float`, `shadow-panel`                                                                |
-| Type        | `t-h1` 38/50/64px, `t-h2`, `t-h3`, `t-h4`, `t-body`, `t-body-lg`, `t-small`, `t-num`                        |
-| Breakpoints | phone < 768 (`md`), tablet 768–1199, desktop ≥ 1200 (`lg`)                                                  |
+## Tokens (app, inside `.theme-app`)
 
-## Motion (from the template)
+| Group      | Tokens                                                                                                                                               |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface    | `canvas` #070b16 (behind rail), `panel` #0a1020 (content), `surface` #0e1527 (cards; `bg-white` maps here), `surface-2` #131c31, `surface-3` #1a2440 |
+| Text       | `ink` #eef2fa, `body` #aab4c8, `muted` #6f7b93, `faint` #4f5a72; `paper` #fff and `night` #0a1020 are never remapped (white buttons)                 |
+| Lines      | `line` #1c2740, `line-2` #172036                                                                                                                     |
+| Brand      | `primary` #8b93ff (periwinkle: focus, active, bars), `primary-2` #a3a9ff, `ice` #9ad8ff, `sky` #5cb8ff, `lilac-*` translucent periwinkle             |
+| Risk       | `safe` #3ccb7f, `watch` #f5a524, `risk` #f4685c, each with a 12 % `-bg`                                                                              |
+| Hero tones | desk steel blue, position slate teal, fix violet, cover indigo, lender slate, replay plum (`TONES` in `screen.tsx`)                                  |
+| Radius     | cards 20 px (`app-card`), hero 24 px, panel 28 px, buttons 13 px, tabs 12 px, pills full                                                             |
+
+`.theme-app` remaps the homepage tokens (`white`, `black`, `ink`, `body`, `line`, `primary`,
+`lilac-*`, risk colours) so any component written with them renders dark inside the app. Prefer the
+semantic names above in new app code. Homepage tokens (Framer template) are unchanged: `primary`
+#7350ff, `ink` #0c0c0c, `off-white` #f8f8fc and so on.
+
+## Motion
 
 - Appear on scroll: `<Reveal delay={0|0.1|0.2|0.3}>`, opacity 0 → 1, y 40 → 0, spring 320/55, once.
 - Mock scale-in: `<Reveal scale={0.9} y={0}>`. Hero mock: scroll tilt rotateX 20° → 0, spring 400/60.
@@ -2370,6 +2487,7 @@ statistics are committed; no raw prices are republished.
 |---|---|---|---|
 | `research/out/calibration.json` | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) | Standardized shadow-vs-reference error distribution by hours to each checkpoint (T1, T2), sample sizes, median absolute error of shadow vs frozen price, leave-one-weekend-out reliability, per-weekend rows | Simulator probability model (F per bucket), Replay screen, "proof it works" table |
 | `research/out/error-distribution.json` | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) | The same z distribution in `@unfreeze/engine`'s `ErrorDistribution` shape (`buckets: number[][]` over `HOUR_BUCKETS` [0,2) [2,6) [6,12) [12,24) [24,48) [48,inf)), per checkpoint, at most 500 quantile points per bucket, plus `sampleSize[]` and `weekends[]` | Simulator: `probabilityBelow(z*, h, checkpoints.T2)`; show `sampleSize[b]`, not the array length |
+| `research/out/kamino-nvdax-loans.json` | [`research/scripts/kamino-loans.ts`](../research/scripts/kamino-loans.ts) | Every Kamino obligation that held NVDAx in November 2026 (1,577; 415 with debt), daily history, hourly rows in each event window, freeze-time actions, all 78 November liquidations on NVDAx loans (decoded on chain), nearest misses, Jupiter Lend NVDAx vault snapshot | Replay screen (loans), Lender view examples |
 | `research/out/replays.json`, `research/out/replay-<id>.json` | [`research/scripts/replay.ts`](../research/scripts/replay.ts) | The three November Nvidia events: 5-minute timeline of shadow price, band, sources and the oracle price Kamino used; freeze start, end and step per Kamino market; lows by session; when the token market priced 25-100% of the Monday move; the five-minute pre-open move; NVDAx-backed loans | Replay screen |
 | `research/out/gaps.json` | [`research/scripts/gaps.ts`](../research/scripts/gaps.ts) | Ten years of closure gaps per covered stock (weekend, long weekend, midweek holiday), sigma, quantiles, Student-t fit, worst-5% mean, three largest drops and rises, and the pooled standardized distribution | Cover pricing (gap distribution, stress term, largest gaps), simulator (sigma), Cover screen histogram |
 
@@ -2492,6 +2610,14 @@ at the unfreeze?
   of the drop**; the deepest single pool reached 93.8%. Over the weekend proper (to Sunday 20:00
   ET) the token market had priced only 57% (68% in the deepest pool). The 80-88% figure holds
   once the overnight session is included, which is exactly the window Kamino keeps frozen.
+- **Loans.** 351 Kamino loans held NVDAx as collateral; the 47 with hourly rows (every loan with
+  at least $10k of debt, plus liquidated and near-miss loans) carried $1.70M of debt. At T1 none
+  was below health 1 at either price; $144k of debt sat on the watch list (health 1-1.15) at the
+  shadow price. Just before the open one loan, `H3PyTc8j...` ($2.85k debt), was at health 0.98
+  at the shadow price while the frozen oracle showed 1.03. **It was liquidated at 09:30:02 ET**, the
+  moment Kamino priced again ($571 repaid, NVDAx seized), and again on Nov 10. That is the loan the
+  shadow price flagged and the oracle hid. All 5 liquidations in the window came at or after the
+  open; none during the freeze. The next nearest, `64ZEDtut...` ($2.3k), bottomed at 1.014.
 
 ### Nov 14-15, rally then reversal (`replay-2026-11-14-rally.json`)
 
@@ -2502,9 +2628,18 @@ Question: did the frozen price hide borrowing room, and was any of it drawn?
   frozen price hid about 2.6% of collateral value (borrowing room). At T1 it was still 2.2% above.
   It then reversed to 155.76 (Monday 07:28 ET, 4.4% below the frozen price) and opened at 159.02.
 - Kamino's feed did **not** step up into the rally: it stayed frozen through T1 and stepped down
-  0.8% (xStocks) and 2.0% (Sentora) at the open. The hidden room was never available to draw on
-  Kamino, so no Kamino borrower was exposed to the step-up-then-reversal path the published
-  account describes for other markets.
+  0.8% (xStocks) and 2.0% (Sentora) at the open. The Sunday room (shadow above the frozen price)
+  could not be drawn on Kamino.
+- **But room was drawn the other way: borrowing at a frozen price above the market.** During the
+  freeze, NVDAx-collateral loans made 41 borrows ($172.8k) and 14 withdrawals ($19.5k). Most came
+  on Monday between 04:28 and 04:48 ET, when the shadow price sat 1.3-1.8% below the frozen
+  price: `D7BaC2Aw...` borrowed $85k (LTV 0.30 to 0.51 against a 0.55 limit) and `GrNfY8rR...`
+  $50k (0.23 to 0.44). The price kept falling to 155.76 (3.8% below the frozen price) before the
+  open. This is the stale-price borrowing the Lender view flags.
+- Nearest miss: `BBgb9qZ2...` ($24.3k debt) touched health 0.998 at the shadow price, and its own
+  Kamino LTV crossed the liquidation LTV on Saturday 20:00 ET (1.001), but it was not liquidated
+  until Nov 18. One liquidation landed during the freeze (Saturday 20:02 ET, `64ZEDtut...`, $341),
+  seizing AAPLx, not NVDAx: the other stock legs still move during the freeze.
 - NVDAx debt in the xStocks market rose from 46.6 to 127.0 tokens during the freeze and was back
   at 52.1 by the open.
 
@@ -2519,8 +2654,14 @@ Question: how did loans holding NVDAx fare during the five-minute move?
 - The xStocks market's oracle went from 126.09 to 158.17 in the same hour (it reads 158.17 at
   the 09:00 ET sample); Sentora stayed at 126.09 until the 10:00 ET sample (165.28).
 - NVDAx collateral gained 25% (xStocks) to 31% (Sentora) in value at the step, so every loan
-  holding NVDAx as collateral got safer. Only NVDAx debt was hurt: 4.06 tokens were borrowed
-  in the xStocks market (about $512 at the frozen price, $642 after the step).
+  holding NVDAx as collateral got safer: the nearest loan at the shadow price (`DehVvDzP...`, $3.9k)
+  went from health 1.08 before the open to 1.14 after it. No loan was below 1 at either price at
+  T1 or before the open. Only NVDAx debt was hurt: 4.06 tokens were borrowed in the xStocks market
+  (about $512 at the frozen price, $642 after the step).
+- The window's 39 liquidations ($1.9k repaid) came on Friday Nov 20 during market hours, when NVDA
+  fell to about 125, plus one on Friday 22:55 ET (after the close) seizing HOODx. During the freeze 21 withdrawals
+  ($37.5k) took NVDAx out at the frozen 126.09 while the shadow sat 1-8% higher, which cost those
+  borrowers nothing; the risk ran the other way.
 
 ## Live weekend run, 11-14 Dec 2026
 
@@ -2537,6 +2678,19 @@ the latest snapshot): debt at risk, watch list and the five nearest loans per ma
 before and 2 hours after each checkpoint, and loans that repaid debt and lost collateral within
 two hours of T1 or T2 (liquidation candidates, to confirm by transaction). The report states its
 own status (`before T1` ... `complete`); the committed version is the one run after T2.
+
+### How the loans were found (`kamino-loans.ts`)
+
+`getProgramAccounts` on the klend program (obligation size 3344, market at byte 32, NVDAx reserve
+in a deposit slot at byte 96 + 136 x slot) gives current NVDAx holders; every other obligation in
+both markets was checked through Kamino's per-obligation transaction list for NVDAx activity since
+Nov 1 (Kamino clears an emptied slot and has no close instruction). History comes from Kamino's
+obligation metrics history, which keeps hourly points for about 34 days: Nov 14-15 and Nov 23 are
+observed hourly; Nov 7-8 is rebuilt hourly from daily snapshots, the loan's own transactions and
+Kamino's hourly oracle (checked against observed hours on Nov 14-15: median LTV error 0.0001; ten
+loans off by more than 0.03). Liquidations come from the per-obligation transaction lists and are
+each confirmed by decoding the klend liquidate instruction on chain. Jupiter Lend exposes no
+per-vault position history, so only a current snapshot of vaults 80 and 84 is kept.
 
 ## Charts
 
