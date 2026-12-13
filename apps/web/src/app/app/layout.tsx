@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Rail, TabBar } from "@/components/app/app-nav";
 import { TopBar } from "@/components/app/top-bar";
 import { CoinGeckoAttribution, Disclaimer } from "@/components/risk";
+import { NET_COOKIE, resolveNet } from "@/lib/devnet/net";
 
 export const metadata: Metadata = { title: { default: "App", template: "%s · Unfreeze" } };
 
@@ -10,13 +12,14 @@ export const metadata: Metadata = { title: { default: "App", template: "%s · Un
  * countdown and Connect wallet, then the content panel. Screens own their hero (<Hero> or
  * <ScreenHeader>). Every screen inherits the disclaimer and the CoinGecko attribution.
  */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const net = resolveNet(null, (await cookies()).get(NET_COOKIE)?.value);
   return (
     <div className="theme-app min-h-dvh">
       <div className="flex">
         <Rail />
         <div className="flex min-w-0 flex-1 flex-col lg:pr-3">
-          <TopBar />
+          <TopBar net={net} />
           <div className="flex flex-1 flex-col rounded-t-[28px] border border-b-0 border-line/70 bg-panel lg:rounded-[28px] lg:border-b lg:mb-3">
             <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-5 pb-10 md:px-8 md:pt-8">
               {children}

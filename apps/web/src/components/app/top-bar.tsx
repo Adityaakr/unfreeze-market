@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { Suspense, useCallback } from "react";
+import { NetworkSwitch } from "@/components/devnet/network-switch";
+import type { Net } from "@/lib/devnet/net";
 import { Icon } from "@/components/ui/icon";
 import { FreezeStatus } from "@/components/ui/freeze-status";
 import { LogoMark } from "@/components/site/logo";
@@ -10,8 +12,8 @@ import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
 import { CommandPalette, useCommandPalette } from "./command-palette";
 import Link from "next/link";
 
-/** Top bar: centred search (⌘K palette), freeze countdown and Connect wallet. */
-export function TopBar() {
+/** Top bar: centred search (⌘K palette), network switch, freeze countdown and Connect wallet. */
+export function TopBar({ net = "mainnet" }: { net?: Net }) {
   const router = useRouter();
   const { open, setOpen } = useCommandPalette();
   const toPosition = useCallback((a: string) => router.push(`/app/position?wallet=${a}`), [router]);
@@ -43,6 +45,9 @@ export function TopBar() {
             </kbd>
           </button>
         </div>
+        <Suspense>
+          <NetworkSwitch net={net} className="hidden md:inline-flex" />
+        </Suspense>
         <FreezeStatus compact tone="app" className="hidden sm:inline-flex" />
         <SolanaWalletProvider>
           <ConnectButton onAddress={toPosition} variant="light" testId="topbar-connect" />

@@ -26,10 +26,13 @@ export function LoanCard({
   loan,
   wallet,
   index,
+  fixHref,
 }: {
   loan: LoanView;
   wallet: string;
   index: number;
+  /** Where "Fix it" goes (the devnet replica has its own fix route). */
+  fixHref?: string;
 }) {
   const reduce = useReducedMotion();
   const level = healthLevel(loan.health.shadow);
@@ -75,7 +78,7 @@ export function LoanCard({
           </div>
         </div>
         <Link
-          href={`/app/fix?wallet=${wallet}&loan=${encodeURIComponent(loan.id)}`}
+          href={fixHref ?? `/app/fix?wallet=${wallet}&loan=${encodeURIComponent(loan.id)}`}
           data-testid="fix-it"
           className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-[13px] bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] px-5 text-[14px] font-medium whitespace-nowrap text-paper shadow-[0_8px_24px_-8px_rgb(110_120_255/0.6)] transition-[filter] duration-200 hover:brightness-110 md:self-auto"
         >

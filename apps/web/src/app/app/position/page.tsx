@@ -11,6 +11,8 @@ import { Icon } from "@/components/ui/icon";
 import { DEMO_TAKEN_AT, DEMO_WALLETS } from "@/lib/desk/demo";
 import { loadPositions } from "@/lib/desk/load";
 import { MODE_COOKIE, resolveMode } from "@/lib/desk/mode";
+import { DevnetLoans } from "@/components/devnet/devnet-loans";
+import { NET_COOKIE, resolveNet } from "@/lib/devnet/net";
 import type { DataMode } from "@/lib/desk/types";
 import { DEMO_WALLETS as ALL_WALLETS } from "@/lib/desk/wallets";
 import { fmtCompactUsd, fmtTimeUtc } from "@/lib/format";
@@ -22,11 +24,13 @@ export const maxDuration = 60;
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ wallet?: string; mode?: string }>;
+  searchParams: Promise<{ wallet?: string; mode?: string; net?: string }>;
 }) {
   const sp = await searchParams;
-  const mode = resolveMode(sp.mode, (await cookies()).get(MODE_COOKIE)?.value);
+  const jar = await cookies();
+  const mode = resolveMode(sp.mode, jar.get(MODE_COOKIE)?.value);
   const wallet = (sp.wallet ?? "").trim();
+  if (resolveNet(sp.net, jar.get(NET_COOKIE)?.value) === "devnet") return <DevnetLoans wallet={wallet} />;
   const wallets = mode === "demo" ? DEMO_WALLETS : ALL_WALLETS;
   return (
     <>

@@ -43,6 +43,7 @@ export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/alerts": "bell",
   "/app/markets": "stock",
   "/app/coingecko": "layers",
+  "/app/devnet": "snow",
 };
 
 function useActive() {
