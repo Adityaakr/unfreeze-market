@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
     "@unfreeze/engine",
     "@unfreeze/lending",
     "@unfreeze/cover-client",
+    "@unfreeze/replica-client",
   ],
   // Built with webpack (`--webpack`): @unfreeze/lending imports its TS files with NodeNext-style
   // `.js` extensions, which Turbopack does not map back to `.ts`.

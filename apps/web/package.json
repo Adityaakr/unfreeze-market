@@ -26,6 +26,7 @@
     "@unfreeze/cover-client": "workspace:*",
     "@unfreeze/engine": "workspace:*",
     "@unfreeze/lending": "workspace:*",
+    "@unfreeze/replica-client": "workspace:*",
     "motion": "^12",
     "next": "16.5.1",
     "react": "19.3.1",
