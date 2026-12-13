@@ -40,7 +40,7 @@ test.describe("Fix · demo mode", () => {
     await page.keyboard.press("Escape");
     // Demo never builds a transaction.
     await expect(repay.getByTestId("fix-build-button")).toBeDisabled();
-    await expect(page.locator("main")).toContainText("Switch to Live");
+    await expect(page.locator("main")).toContainText("Go back to live data");
     await expect(page.locator("main")).not.toContainText("NaN");
   });
 

@@ -421,7 +421,7 @@ export async function loadCover(t: CoverTermsInput, mode: DataMode): Promise<Cov
     return await liveView(t);
   } catch (e) {
     const d = demoView(t);
-    return { ...d, notice: `Devnet read failed (${e instanceof Error ? e.message : String(e)}). Showing the demo snapshot.` };
+    return { ...d, notice: `Cover pool read failed (${e instanceof Error ? e.message : String(e)}). Showing the recorded snapshot.` };
   }
 }
 

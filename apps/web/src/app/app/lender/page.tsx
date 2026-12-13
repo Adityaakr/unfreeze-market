@@ -25,7 +25,7 @@ export default async function Page({
   return (
     <>
       <Hero
-        title="Lender"
+        title="Lender risk"
         art="lender"
         headline="Stress a whole market before the unfreeze."
         sub="Every stock-backed loan on Kamino and Jupiter Lend restated at the shadow price: debt at risk, shortfall if stocks gap 5, 10 or 20%, how much the pools can absorb, and borrowing that passes only at the frozen price."

@@ -205,6 +205,6 @@ export async function loadLive(mode: DataMode, asset: string): Promise<LiveRun |
   try {
     return await cached(`replay:live:${asset}`, 60_000, () => buildLive(asset));
   } catch (e) {
-    return demoLive(asset, `Live recorder read failed (${msg(e)}). Showing the demo snapshot.`);
+    return demoLive(asset, `Live recorder read failed (${msg(e)}). Showing the recorded snapshot.`);
   }
 }

@@ -241,8 +241,8 @@ function FixInner({ initial }: { initial: FixPlan }) {
 
       {demo && (
         <Note>
-          Demo mode sizes the fix on the recorded loan. Switch to <b>Live</b> to build the real
-          transaction, simulate it on mainnet and sign it with the owner&apos;s wallet.
+          This sizes the fix on a recorded loan. Go back to live data to build the real transaction,
+          simulate it and sign it with the owner&apos;s wallet.
         </Note>
       )}
     </div>
@@ -460,7 +460,7 @@ function OptionCard({
         data-testid="fix-build-button"
         disabled={disabled || !o.feasible || demo}
         onClick={onBuild}
-        title={demo ? "Switch to live mode to build the transaction" : undefined}
+        title={demo ? "Go back to live data to build the transaction" : undefined}
         variant="primary"
         className="mt-auto"
       >
@@ -566,7 +566,7 @@ function BuildPanel({
                   data-testid="fix-simulation"
                   data-ok={build.simulation?.ok ? "1" : "0"}
                 >
-                  <div className="text-[12px] text-muted">Simulation on mainnet</div>
+                  <div className="text-[12px] text-muted">Simulation</div>
                   <p className="mt-1 text-[15px] leading-6 font-medium text-ink">
                     {build.simulation?.message}
                   </p>

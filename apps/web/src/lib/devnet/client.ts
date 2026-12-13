@@ -37,7 +37,7 @@ export async function runAction(
   onBuilt?.(build);
   if (!build.txBase64) throw new Error(build.error ?? "Nothing to sign.");
   if (build.simulation && !build.simulation.ok)
-    throw new Error(`Devnet would reject this: ${build.simulation.message}`);
+    throw new Error(`The network would reject this: ${build.simulation.message}`);
   const { VersionedTransaction } = await import("@solana/web3.js");
   const signed = await signTransaction(
     VersionedTransaction.deserialize(b64ToBytes(build.txBase64)),

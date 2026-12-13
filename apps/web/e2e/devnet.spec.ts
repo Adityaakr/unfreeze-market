@@ -90,17 +90,13 @@ test.describe("Devnet · your own wallet", () => {
   test.skip(({ isMobile }) => isMobile, "one viewport is enough for the signed flow");
   test.setTimeout(300_000);
 
-  test("faucet, open a replica loan, see it on Position, sign every fix", async ({ page }) => {
+  test("test funds, open a loan in Portfolio, sign every fix", async ({ page }) => {
     const wallet = await installDevnetWallet(page, KP!);
-    await page.goto("/app/devnet");
-    await expect(page.getByRole("heading", { name: "Devnet live", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("devnet-feeds-kamino-xstocks")).toContainText("TSLAx");
-    await expect(page.getByTestId("network-switch").locator('[data-net="devnet"]')).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    // The app offers no wallet of its own: only wallets the browser has.
-    await expect(page.getByText("demo wallet", { exact: false })).toHaveCount(0);
+    await page.goto("/app/portfolio");
+    await expect(page.getByRole("heading", { name: "Portfolio", level: 1 })).toBeVisible();
+    // One product: no network switch, no replica or demo labels, no wallet of its own.
+    await expect(page.getByTestId("network-switch")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/replica|demo/i);
 
     await connectDevnetWallet(page.getByTestId("devnet-page"));
     await expect(page.getByTestId("devnet-address")).toHaveAttribute("href", new RegExp(wallet));
@@ -118,16 +114,15 @@ test.describe("Devnet · your own wallet", () => {
       timeout: 90_000,
     });
 
-    await page.getByTestId("devnet-open-position").click();
-    await expect(page).toHaveURL(new RegExp(`/app/position\\?net=devnet&wallet=${wallet}`));
+    await expect(page).toHaveURL(new RegExp(`/app/portfolio\\?wallet=${wallet}`));
     await expect(page.getByTestId("position-result")).toBeVisible({ timeout: 60_000 });
     const card = page.getByTestId("loan-card").first();
-    await expect(card).toContainText("replica");
-    await expect(page.locator("main")).not.toContainText("NaN");
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("main")).not.toContainText(/replica|NaN/);
 
+    // The wallet stays connected across the app.
     await card.getByTestId("fix-it").click();
-    await expect(page).toHaveURL(/\/app\/devnet\/fix/);
-    await connectDevnetWallet(page.getByTestId("devnet-fix"));
+    await expect(page).toHaveURL(/\/app\/portfolio\/fix/);
     for (const [kind, amount] of [
       ["repay-from-wallet", "25"],
       ["add-collateral", "0.5"],
@@ -158,7 +153,7 @@ test.describe("Devnet · your own wallet", () => {
       timeout: 60_000,
     });
     await buy.getByTestId("cover-buy-button").click();
-    await expect(buy.getByTestId("cover-bought")).toContainText("Policy created on devnet", {
+    await expect(buy.getByTestId("cover-bought")).toContainText("Policy created", {
       timeout: 90_000,
     });
   });

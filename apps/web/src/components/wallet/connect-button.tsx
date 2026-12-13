@@ -55,28 +55,7 @@ export function ConnectButton({
       w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
   );
 
-  if (publicKey) {
-    const a = publicKey.toBase58();
-    return (
-      <div className={cn("flex items-center gap-2", className)}>
-        <button
-          type="button"
-          onClick={() => onAddress(a)}
-          className="t-num inline-flex h-11 items-center gap-2 rounded-[14px] border border-line bg-white px-3.5 text-[13px] text-ink transition-colors hover:border-lilac hover:bg-lilac-3"
-        >
-          <Icon name="wallet" className="size-4 text-primary" />
-          {a.slice(0, 4)}…{a.slice(-4)}
-        </button>
-        <button
-          type="button"
-          onClick={() => disconnect()}
-          className="hidden text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline md:inline"
-        >
-          Disconnect
-        </button>
-      </div>
-    );
-  }
+  if (publicKey) return <WalletMenu address={publicKey.toBase58()} onDisconnect={disconnect} />;
 
   return (
     <div className={cn("relative", className)}>
@@ -139,8 +118,135 @@ export function ConnectButton({
             )}
             {error && <p className="px-3 py-2 text-[12px] text-muted">{error}</p>}
             <p className="border-t border-line-2 px-3 pt-2 pb-1 text-[11px] leading-4 text-muted">
-              Read-only: Unfreeze uses your address to read loans. Nothing is signed here.
+              Your wallet signs each action; Unfreeze never holds funds or keys.
             </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/**
+ * The connected wallet in the top bar: address chip, then a menu with the portfolio, test funds,
+ * the explorer and disconnect. The network shows as one quiet line, the way the wallet would.
+ */
+function WalletMenu({ address, onDisconnect }: { address: string; onDisconnect: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [funding, setFunding] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const fund = async () => {
+    setFunding(true);
+    setNote(null);
+    try {
+      const r = await fetch("/api/devnet/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: address }),
+      });
+      await fetch("/api/cover/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: address }),
+      }).catch(() => undefined);
+      const j = (await r.json().catch(() => ({}))) as { error?: string };
+      setNote(r.ok ? "Test USDC and stock sent to this wallet." : (j.error ?? "Could not send."));
+    } catch {
+      setNote("Could not reach the faucet.");
+    } finally {
+      setFunding(false);
+    }
+  };
+  const item =
+    "flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] text-ink hover:bg-surface-2";
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        data-testid="wallet-menu"
+        className="t-num inline-flex h-11 items-center gap-2 rounded-[14px] border border-line bg-white px-3.5 text-[13px] text-ink transition-[border-color,background-color] duration-200 ease-out hover:border-lilac hover:bg-lilac-3"
+      >
+        <Icon name="wallet" className="size-4 text-primary" />
+        {address.slice(0, 4)}…{address.slice(-4)}
+        <Icon name="chevDown" className="size-3.5 text-muted" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            className="absolute right-0 z-40 mt-2 w-[260px] origin-top-right rounded-[16px] border border-line bg-white p-2 shadow-float"
+            role="menu"
+          >
+            <div className="flex items-center justify-between px-3 pt-1.5 pb-2">
+              <span className="t-num text-[13px] text-ink" title={address}>
+                {address.slice(0, 6)}…{address.slice(-6)}
+              </span>
+              <span
+                className="rounded-pill bg-surface-2 px-2 py-0.5 text-[11px] text-muted"
+                data-testid="network-indicator"
+              >
+                Solana devnet
+              </span>
+            </div>
+            <a role="menuitem" href={`/app/portfolio?wallet=${address}`} className={item}>
+              <Icon name="position" className="size-4 text-muted" /> Portfolio
+            </a>
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              onClick={fund}
+              disabled={funding}
+              data-testid="get-test-funds"
+            >
+              <Icon name="drop" className="size-4 text-muted" />
+              {funding ? "Sending…" : "Get test funds"}
+            </button>
+            <a
+              role="menuitem"
+              href={`https://explorer.solana.com/address/${address}?cluster=devnet`}
+              target="_blank"
+              rel="noreferrer"
+              className={item}
+            >
+              <Icon name="search" className="size-4 text-muted" /> View on explorer
+            </a>
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              onClick={() => {
+                setOpen(false);
+                onDisconnect();
+              }}
+            >
+              <Icon name="x" className="size-4 text-muted" /> Disconnect
+            </button>
+            {note && (
+              <p className="border-t border-line-2 px-3 pt-2 pb-1 text-[12px] leading-4 text-muted">
+                {note}
+              </p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

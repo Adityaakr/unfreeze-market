@@ -241,7 +241,7 @@ function CoverInner({
                   rel="noreferrer"
                   className="t-num mt-2 inline-block text-[12px] text-primary underline-offset-4 hover:underline"
                 >
-                  Series {shortAddr(view.series.address)} on devnet ↗
+                  Series {shortAddr(view.series.address)} ↗
                 </a>
               )}
             </div>
@@ -420,8 +420,8 @@ function CoverInner({
           className="t-num text-primary underline-offset-4 hover:underline"
         >
           {shortAddr(view.programId)}
-        </a>{" "}
-        on devnet; demo USDC has no value.
+        </a>
+        . Premiums and payouts use test USDC with no value.
       </section>
     </div>
   );
@@ -494,7 +494,7 @@ function BuyPanel({ view }: { view: CoverView }) {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       setMsg(
-        `Sent ${j.usdc ? `${j.usdc} demo USDC` : ""}${j.usdc && j.sol ? " and " : ""}${j.sol ? `${j.sol} devnet SOL` : ""} to ${shortAddr(wallet)}.`,
+        `Sent ${j.usdc ? `${j.usdc} test USDC` : ""}${j.usdc && j.sol ? " and " : ""}${j.sol ? `${j.sol} SOL` : ""} to ${shortAddr(wallet)}.`,
       );
       await refresh();
     } catch (e) {
@@ -526,7 +526,7 @@ function BuyPanel({ view }: { view: CoverView }) {
       if (q.needsFunds) {
         setPhase("idle");
         setMsg(
-          `This wallet holds ${fmtNum(q.balances.usdc, 2)} demo USDC and ${fmtNum(q.balances.sol, 4)} devnet SOL; the premium is ${fmtUsd(q.premiumUsd)}. Get demo funds first.`,
+          `This wallet holds ${fmtNum(q.balances.usdc, 2)} test USDC and ${fmtNum(q.balances.sol, 4)} SOL; the premium is ${fmtUsd(q.premiumUsd)}. Get test funds first.`,
         );
         return;
       }
@@ -578,28 +578,22 @@ function BuyPanel({ view }: { view: CoverView }) {
     <section className="app-card p-5 md:p-6" data-testid="cover-buy">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-[18px] font-medium text-ink">Buy cover on devnet</h2>
+          <h2 className="text-[18px] font-medium text-ink">Buy cover</h2>
           <p className="mt-1 text-[13px] leading-5 text-body">
-            The server signs this exact quote; your wallet signs a devnet transaction that checks
-            the signature, takes the premium in demo USDC and creates the policy. Set your wallet to
-            devnet first.
+            Unfreeze signs this exact quote; your wallet signs one transaction that checks the
+            signature, takes the premium and creates the policy.
           </p>
         </div>
-        {phase !== "idle" && (
-          <Steps steps={["Quote", "Sign", "Settle on devnet", "Policy"]} current={step} />
-        )}
+        {phase !== "idle" && <Steps steps={["Quote", "Sign", "Settle", "Policy"]} current={step} />}
       </div>
 
       {demo ? (
         <p className="text-[14px] text-body" data-testid="cover-demo-note">
-          Demo mode prices from the recorded snapshot. Switch to{" "}
-          <b className="font-medium text-ink">Live</b> to buy a policy on devnet with demo USDC.
+          These prices come from a recorded snapshot. Live prices are needed to buy a policy.
         </p>
       ) : !wallet ? (
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <p className="text-[14px] text-body">
-            Connect a wallet to get demo USDC and buy this cover.
-          </p>
+          <p className="text-[14px] text-body">Connect your wallet to buy this cover.</p>
           <ConnectButton onAddress={() => undefined} />
         </div>
       ) : (
@@ -608,8 +602,8 @@ function BuyPanel({ view }: { view: CoverView }) {
             <div className="t-num text-[13px] text-body">
               {shortAddr(wallet)} ·{" "}
               {acct
-                ? `${fmtNum(acct.usdc, 2)} demo USDC · ${fmtNum(acct.sol, 4)} SOL (devnet)`
-                : "reading devnet balances…"}
+                ? `${fmtNum(acct.usdc, 2)} USDC · ${fmtNum(acct.sol, 4)} SOL`
+                : "reading balances…"}
             </div>
             <div className="flex flex-wrap gap-3">
               <AppButton
@@ -619,7 +613,7 @@ function BuyPanel({ view }: { view: CoverView }) {
                 data-testid="cover-faucet"
                 variant="ghost"
               >
-                {funding && <Spinner />} Get 1,000 demo USDC
+                {funding && <Spinner />} Get test USDC
               </AppButton>
               <AppButton
                 type="button"
@@ -640,7 +634,7 @@ function BuyPanel({ view }: { view: CoverView }) {
                   </>
                 ) : phase === "sending" ? (
                   <>
-                    <Spinner /> Confirming on devnet…
+                    <Spinner /> Confirming…
                   </>
                 ) : (
                   `Buy cover · ${fmtUsd(view.pricing?.premiumUsd ?? null)}`
@@ -667,7 +661,7 @@ function BuyPanel({ view }: { view: CoverView }) {
                 data-testid="cover-bought"
               >
                 <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-                  <h3 className="text-[16px] font-medium text-ink">Policy created on devnet</h3>
+                  <h3 className="text-[16px] font-medium text-ink">Policy created</h3>
                   <a
                     href={bought.explorer}
                     target="_blank"

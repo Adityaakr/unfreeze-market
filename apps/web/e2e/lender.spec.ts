@@ -28,8 +28,8 @@ test.describe("Lender · demo mode", () => {
     isMobile,
   }) => {
     await page.goto("/app/lender");
-    await expect(page.getByRole("heading", { name: "Lender", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("mode-demo")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("heading", { name: "Lender risk", level: 1 })).toBeVisible();
+    await expect(page.getByTestId("snapshot-note")).toContainText("Recorded snapshot");
     for (const id of ["kpi-debt", "kpi-at-risk", "kpi-watch", "kpi-concentration"])
       await expect(page.getByTestId(id)).toContainText(/\$|%/);
     await expect(page.getByTestId("tab-kamino-xstocks")).toHaveAttribute("aria-selected", "true");

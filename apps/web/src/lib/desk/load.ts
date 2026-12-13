@@ -18,7 +18,7 @@ export async function loadDesk(mode: DataMode): Promise<DeskData> {
     return {
       ...demoDesk(),
       exposure: demoExposure(),
-      notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.`,
+      notice: `Live data unavailable (${msg(e)}). Showing the recorded snapshot.`,
     };
   }
 }
@@ -32,7 +32,7 @@ export async function loadAsset(asset: string, mode: DataMode): Promise<AssetDet
   } catch (e) {
     const d = demoAsset(a);
     return d
-      ? { ...d, notice: `Live data unavailable (${msg(e)}). Showing the demo snapshot.` }
+      ? { ...d, notice: `Live data unavailable (${msg(e)}). Showing the recorded snapshot.` }
       : null;
   }
 }
@@ -60,7 +60,7 @@ export async function loadPositions(wallet: string, mode: DataMode): Promise<Pos
     if (d)
       return {
         ok: true,
-        data: { ...d, notice: `Live read failed (${msg(e)}). Showing the demo snapshot.` },
+        data: { ...d, notice: `Live read failed (${msg(e)}). Showing the recorded snapshot.` },
       };
     return { ok: false, status: 502, error: `Could not read loans: ${msg(e)}` };
   }

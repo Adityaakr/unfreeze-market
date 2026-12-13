@@ -11,8 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { DEMO_TAKEN_AT, DEMO_WALLETS } from "@/lib/desk/demo";
 import { loadPositions } from "@/lib/desk/load";
 import { MODE_COOKIE, resolveMode } from "@/lib/desk/mode";
-import { DevnetLoans } from "@/components/devnet/devnet-loans";
-import { NET_COOKIE, resolveNet } from "@/lib/devnet/net";
+import { redirect } from "next/navigation";
 import type { DataMode } from "@/lib/desk/types";
 import { DEMO_WALLETS as ALL_WALLETS } from "@/lib/desk/wallets";
 import { fmtCompactUsd, fmtTimeUtc } from "@/lib/format";
@@ -30,8 +29,8 @@ export default async function Page({
   const jar = await cookies();
   const mode = resolveMode(sp.mode, jar.get(MODE_COOKIE)?.value);
   const wallet = (sp.wallet ?? "").trim();
-  if (resolveNet(sp.net, jar.get(NET_COOKIE)?.value) === "devnet")
-    return <DevnetLoans wallet={wallet} />;
+  // Old links to a wallet's own loans now open Portfolio.
+  if (sp.net === "devnet") redirect(wallet ? `/app/portfolio?wallet=${wallet}` : "/app/portfolio");
   const wallets = mode === "demo" ? DEMO_WALLETS : ALL_WALLETS;
   return (
     <>

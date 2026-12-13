@@ -4,7 +4,6 @@ import { address, type Address, type Base64EncodedWireTransaction } from "@solan
 import {
   REPLICA_DEPLOYMENT,
   REPLICA_LENDING_PROGRAM_ADDRESS,
-  REPLICA_NOTE,
   ata,
   buildUnsignedTransaction,
   createAtaIx,
@@ -36,6 +35,13 @@ import type {
   DevnetStatus,
 } from "./types";
 import { explorerTx } from "./net";
+
+/** Shown under a wallet's loans: what is live and what the tokens are worth. */
+const PORTFOLIO_NOTE =
+  "Prices are live: the oracle posts CoinGecko's price of the real xStock every minute and freezes and reopens on the real market's schedule, with the real market's LTV, liquidation threshold and bonus. Loans use test tokens with no value.";
+
+/** The market as users see it: the product shows one market per protocol, without "(devnet replica)". */
+const marketLabel = (name: string) => name.replace(/\s*\(devnet replica\)\s*$/i, "");
 
 export class DevnetError extends Error {
   constructor(
@@ -82,7 +88,7 @@ function replicaOracles(states: ReplicaMarketState[]): OracleRead[] {
       out.push({
         protocol: s.deployment.protocol,
         market: s.deployment.address,
-        marketName: s.deployment.name,
+        marketName: marketLabel(s.deployment.name),
         reserve: r.feed,
         symbol: r.symbol,
         asset: rr.asset,
@@ -91,7 +97,7 @@ function replicaOracles(states: ReplicaMarketState[]): OracleRead[] {
         lastChange: new Date(Number(f.lastChangeTs) * 1000).toISOString(),
         lastRefresh: new Date(Number(f.publishTs) * 1000).toISOString(),
         mode: f.marketOpen ? "live" : "frozen",
-        source: `replica feed ${r.feed} (mirrors mainnet ${rr.mainnetReserve})`,
+        source: `oracle feed ${r.feed} on Solana devnet (CoinGecko price of mainnet reserve ${rr.mainnetReserve})`,
         readAt: new Date().toISOString(),
       });
     }
@@ -104,11 +110,13 @@ function relabel<T>(v: T): T {
     JSON.stringify(v)
       .replace(
         /Kamino reserve (\w+) \(klend-sdk\)|Jupiter Lend vault (\w+)/g,
-        (_m, a: string, b: string) => `Devnet replica feed ${a ?? b} (replica_lending)`,
+        (_m, a: string, b: string) =>
+          `Oracle feed ${a ?? b} (Unfreeze lending program, Solana devnet)`,
       )
       .replace(
         /Kamino obligation (\w+)|Jupiter Lend position (\w+)/g,
-        (_m, a: string, b: string) => `Devnet replica obligation ${a ?? b} (replica_lending)`,
+        (_m, a: string, b: string) =>
+          `Loan account ${a ?? b} (Unfreeze lending program, Solana devnet)`,
       ),
   ) as T;
 }
@@ -144,7 +152,7 @@ export async function buildDevnetPositions(
     loans: views.map(relabel),
     skipped: loans.length - withDebt.length,
     errors: [],
-    notice: REPLICA_NOTE,
+    notice: PORTFOLIO_NOTE,
     readAt: now.toISOString(),
   };
 }
@@ -165,7 +173,7 @@ export async function devnetStatus(now = new Date()): Promise<DevnetStatus> {
           .catch(() => null);
         return {
           key: s.deployment.key,
-          name: s.deployment.name,
+          name: marketLabel(s.deployment.name),
           address: s.deployment.address,
           protocol: s.deployment.protocol,
           mirrors: s.deployment.mirrors.marketName,
@@ -215,7 +223,7 @@ export async function devnetStatus(now = new Date()): Promise<DevnetStatus> {
           owner: p.owner,
           obligation: p.obligation,
           market: s.deployment.key,
-          marketName: s.deployment.name,
+          marketName: marketLabel(s.deployment.name),
           symbol: loan?.collateral[0]?.symbol ?? p.label.split(" ")[0]!,
           debtUsd: loan ? Number(loan.debtValueUsd) : 0,
           collateralUsd: loan ? Number(loan.depositValueUsd) : 0,
@@ -305,7 +313,7 @@ async function simulate(txBase64: string): Promise<NonNullable<DevnetBuild["simu
             JSON.stringify(err, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v)),
             logs,
           )
-        : "Simulation passed on devnet.",
+        : "Simulation passed.",
       unitsConsumed: r.value.unitsConsumed !== undefined ? Number(r.value.unitsConsumed) : null,
       logs: logs.slice(-12),
     };
@@ -323,9 +331,9 @@ function explain(err: string, logs: string[]): string {
   const all = `${err} ${logs.join(" ")}`;
   const msg = /Error Message: ([^.]+)\./.exec(all)?.[1];
   if (/AccountNotFound|no record of a prior credit|debit an account/i.test(all))
-    return "The wallet has no devnet SOL for fees. Get some at faucet.solana.com, then try again.";
+    return "The wallet has no SOL for network fees. Get some at faucet.solana.com, then try again.";
   if (/insufficient funds/i.test(all))
-    return "The wallet does not hold enough of that token. Use the devnet faucet first.";
+    return "The wallet does not hold enough of that token. Use Get test funds first.";
   if (msg) return msg;
   return err.slice(0, 200);
 }
@@ -398,10 +406,11 @@ export async function buildOpen(i: {
   const owner = parseWallet(i.wallet);
   const states = await markets();
   const s = states.find((x) => x.deployment.key === i.market);
-  if (!s) throw new DevnetError("Unknown replica market.");
+  if (!s) throw new DevnetError("Unknown market.");
   const r = s.market.reserves.find((x) => x.symbol === i.symbol);
   const rr = reserveOf(s.deployment.key, i.symbol);
-  if (!r || !rr) throw new DevnetError(`${i.symbol} is not listed in ${s.deployment.name}.`);
+  if (!r || !rr)
+    throw new DevnetError(`${i.symbol} is not listed in ${marketLabel(s.deployment.name)}.`);
   if (!(i.shares >= 0) || !(i.borrowUsd >= 0) || (i.shares === 0 && i.borrowUsd === 0))
     throw new DevnetError("Enter shares to deposit or an amount to borrow.");
   const c = await clients();
@@ -429,7 +438,7 @@ export async function buildOpen(i: {
   const txBase64 = await buildUnsignedTransaction(c.rpc, owner, instructions);
   return finish(
     txBase64,
-    `${existing ? "" : "Create the loan, "}deposit ${i.shares} ${i.symbol}${borrow > 0n ? ` and borrow ${i.borrowUsd.toLocaleString("en-US")} USDC` : ""} on ${s.deployment.name}`,
+    `${existing ? "" : "Create the loan, "}deposit ${i.shares} ${i.symbol}${borrow > 0n ? ` and borrow ${i.borrowUsd.toLocaleString("en-US")} USDC` : ""} on ${marketLabel(s.deployment.name)}`,
     {
       health: health(l),
       debtUsd: Number(debt) / USDC,
@@ -451,7 +460,7 @@ export async function buildFix(i: {
   const obligationAddr = parseWallet(i.obligation);
   const c = await clients();
   const o = await obligationAt(obligationAddr);
-  if (!o) throw new DevnetError("No replica loan at that address.", 404);
+  if (!o) throw new DevnetError("No loan at that address.", 404);
   if (o.owner !== owner && i.kind !== "repay-from-wallet")
     throw new DevnetError("Only the loan's owner can move its collateral.", 403);
   const states = await markets();
@@ -531,7 +540,7 @@ export async function buildLiquidate(i: {
   const obligationAddr = parseWallet(i.obligation);
   const c = await clients();
   const o = await obligationAt(obligationAddr);
-  if (!o) throw new DevnetError("No replica loan at that address.", 404);
+  if (!o) throw new DevnetError("No loan at that address.", 404);
   invalidate("devnet:markets");
   const states = await markets();
   const s = states.find((x) => x.market.address === o.market);
@@ -561,7 +570,7 @@ export async function buildLiquidate(i: {
   const bal = await balances(liquidator);
   if (bal.usdc * USDC < Number(repay))
     throw new DevnetError(
-      `Liquidating repays ${(Number(repay) / USDC).toFixed(2)} replica USDC; the wallet holds ${bal.usdc.toFixed(2)}. Use the devnet faucet first.`,
+      `Liquidating repays ${(Number(repay) / USDC).toFixed(2)} USDC; the wallet holds ${bal.usdc.toFixed(2)}. Use Get test funds first.`,
     );
   const ixs = [
     await createAtaIx(liquidator, liquidator, leg.mint, leg.tokenProgram),
@@ -662,7 +671,7 @@ export async function submit(
   } catch (e) {
     const ctx = (e as { context?: { logs?: string[] } })?.context;
     throw new DevnetError(
-      `Devnet refused the transaction: ${explain(String((e as Error)?.message ?? e), ctx?.logs ?? [])}`,
+      `The network refused the transaction: ${explain(String((e as Error)?.message ?? e), ctx?.logs ?? [])}`,
       422,
     );
   }
@@ -672,7 +681,7 @@ export async function submit(
     const st = value[0];
     if (st?.err)
       throw new DevnetError(
-        `The transaction failed on devnet: ${JSON.stringify(st.err, (_, x: unknown) => (typeof x === "bigint" ? x.toString() : x))}`,
+        `The transaction failed: ${JSON.stringify(st.err, (_, x: unknown) => (typeof x === "bigint" ? x.toString() : x))}`,
         422,
       );
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized"))
@@ -716,12 +725,12 @@ export async function faucet(wallet: Address, ip?: string | null) {
   try {
     keeper = await server.keeperFromEnv();
   } catch {
-    throw new DevnetError("The devnet faucet is not configured on this server.", 503);
+    throw new DevnetError("Test funds are not available on this server right now.", 503);
   }
   const b = await balances(wallet);
   if (b.usdc > 200_000)
     throw new DevnetError(
-      `This wallet already holds ${Math.round(b.usdc).toLocaleString("en-US")} replica USDC.`,
+      `This wallet already holds ${Math.round(b.usdc).toLocaleString("en-US")} test USDC.`,
       409,
     );
   faucetLog.set(wallet, now);

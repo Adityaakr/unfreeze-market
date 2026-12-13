@@ -1,22 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Suspense, useCallback } from "react";
-import { NetworkSwitch } from "@/components/devnet/network-switch";
-import type { Net } from "@/lib/devnet/net";
+import { useCallback } from "react";
 import { Icon } from "@/components/ui/icon";
 import { FreezeStatus } from "@/components/ui/freeze-status";
 import { LogoMark } from "@/components/site/logo";
 import { ConnectButton } from "@/components/wallet/connect-button";
-import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
 import { CommandPalette, useCommandPalette } from "./command-palette";
 import Link from "next/link";
 
-/** Top bar: search (⌘K palette), network switch, freeze countdown and Connect wallet. */
-export function TopBar({ net = "mainnet" }: { net?: Net }) {
+/** Top bar: search (⌘K palette), freeze countdown and the wallet (connect, or its menu). */
+export function TopBar() {
   const router = useRouter();
   const { open, setOpen } = useCommandPalette();
-  const toPosition = useCallback((a: string) => router.push(`/app/position?wallet=${a}`), [router]);
+  const toPortfolio = useCallback(
+    (a: string) => router.push(`/app/portfolio?wallet=${a}`),
+    [router],
+  );
   return (
     <header className="sticky top-0 z-30 bg-canvas/80 backdrop-blur-xl">
       <div className="mx-auto flex h-[72px] w-full max-w-[1320px] items-center gap-3 px-4 md:px-8">
@@ -45,17 +45,10 @@ export function TopBar({ net = "mainnet" }: { net?: Net }) {
             </kbd>
           </button>
         </div>
-        <Suspense>
-          <span className="hidden md:contents">
-            <NetworkSwitch net={net} />
-          </span>
-        </Suspense>
         <span className="hidden sm:contents">
           <FreezeStatus compact tone="app" />
         </span>
-        <SolanaWalletProvider>
-          <ConnectButton onAddress={toPosition} compact testId="topbar-connect" />
-        </SolanaWalletProvider>
+        <ConnectButton onAddress={toPortfolio} compact testId="topbar-connect" />
       </div>
       <CommandPalette open={open} onClose={() => setOpen(false)} />
     </header>

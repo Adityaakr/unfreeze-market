@@ -54,6 +54,7 @@ export function MarketsTable({ rows }: { rows: MarketsRow[] }) {
     <div className="flex flex-col gap-5" data-testid="markets">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <TabPills<Tab>
+          testIdPrefix="markets-tab"
           items={[
             { key: "all", label: "Overview", icon: "grid", count: rows.length },
             { key: "stock", label: "Stocks", icon: "stock", count: count("stock") },

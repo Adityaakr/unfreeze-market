@@ -59,7 +59,7 @@ export async function loadLenderFull(mode: DataMode, market: string): Promise<Le
   try {
     return await liveLender(market);
   } catch (e) {
-    return demoLender(market, `Live data unavailable (${msg(e)}). Showing the demo snapshot.`);
+    return demoLender(market, `Live data unavailable (${msg(e)}). Showing the recorded snapshot.`);
   }
 }
 

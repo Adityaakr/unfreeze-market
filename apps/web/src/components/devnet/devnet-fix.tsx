@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BTN_PRIMARY } from "@/components/act/ui";
@@ -15,11 +14,10 @@ const input =
   "t-num w-full rounded-btn border border-line bg-surface-2 px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary";
 
 const REPLICA_HOW: Record<FixQuote["kind"], string> = {
-  "repay-from-wallet":
-    "Repay part of the debt with replica USDC in the wallet: the replica program's repay instruction.",
+  "repay-from-wallet": "Repay part of the debt with USDC from your wallet.",
   "repay-with-collateral":
-    "Sell stock from the loan to the replica market at its oracle price less 0.5% and repay with the proceeds, in one instruction (the replica of a flash repay-with-collateral and a Jupiter swap).",
-  "add-collateral": "Deposit more of the same replica stock into the loan.",
+    "Sell stock from the loan at the oracle price less 0.5% and repay with the proceeds, in one transaction: a flash repay with collateral.",
+  "add-collateral": "Deposit more of the same stock into the loan.",
 };
 
 /** The three fixes for a devnet replica loan, each one transaction signed by the connected wallet. */
@@ -130,19 +128,8 @@ function FixOption({
             {act.busy ? act.busyText : FIX_TEXT[f.kind].label}
           </button>
         </div>
-        <ActionOutcome act={act} done="Confirmed on devnet." />
+        <ActionOutcome act={act} done="Confirmed. The loan is read back from chain above." />
       </div>
     </ScreenPanel>
-  );
-}
-
-export function BackToPosition({ wallet }: { wallet: string }) {
-  return (
-    <Link
-      href={`/app/position?net=devnet&wallet=${wallet}`}
-      className="text-[13px] text-primary underline-offset-4 hover:underline"
-    >
-      ← Position (devnet)
-    </Link>
   );
 }

@@ -30,8 +30,9 @@ test.describe("CoinGecko", () => {
     await expect(page.getByTestId("treasury")).toContainText("BTC");
   });
 
-  test("markets page groups all 13 collateral stocks with CoinGecko logos", async ({ page }) => {
+  test("markets lists all 13 collateral stocks with CoinGecko logos", async ({ page }) => {
     await page.goto("/app/markets");
+    await expect(page).toHaveURL(/\/app\/desk$/);
     const rows = page.getByTestId("markets").locator("tr[data-asset]");
     await expect(rows.first()).toBeVisible();
     expect(await rows.count()).toBe(13);

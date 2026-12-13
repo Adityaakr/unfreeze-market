@@ -20,12 +20,15 @@ export function TabPills<K extends string>({
   onChange,
   className,
   label = "Filter",
+  testIdPrefix = "tab",
 }: {
   items: TabItem<K>[];
   value: K;
   onChange: (k: K) => void;
   className?: string;
   label?: string;
+  /** Prefix of each pill's data-testid, so two pill rows on one screen stay distinct. */
+  testIdPrefix?: string;
 }) {
   const id = useId();
   return (
@@ -42,7 +45,7 @@ export function TabPills<K extends string>({
             type="button"
             role="tab"
             aria-selected={active}
-            data-testid={`tab-${t.key}`}
+            data-testid={`${testIdPrefix}-${t.key}`}
             onClick={() => onChange(t.key)}
             className={cn(
               "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-[13.5px] font-medium transition-colors",

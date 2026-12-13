@@ -2,6 +2,7 @@
 
 import { useWallet } from "@solana/wallet-adapter-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { BTN_GHOST, BTN_PRIMARY } from "@/components/act/ui";
 import { ScreenPanel } from "@/components/app/screen";
@@ -33,7 +34,7 @@ const STAGE_TEXT: Record<Stage, string> = {
   idle: "",
   building: "Preparing…",
   signing: "Approve in your wallet…",
-  sending: "Sending to devnet…",
+  sending: "Confirming…",
 };
 
 /** One signed devnet action: build for the connected wallet, stop if devnet would reject it, sign, relay, confirm. */
@@ -111,7 +112,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
       const r = await postJson<{ explorer: string }>("/api/devnet/faucet", { wallet: dw.address });
       // Gap cover premiums are paid in the cover pool's own demo USDC.
       await postJson("/api/cover/faucet", { wallet: dw.address }).catch(() => undefined);
-      setMsg({ text: "Sent replica USDC, replica stock and cover USDC.", link: r.explorer });
+      setMsg({ text: "Sent test USDC and stock to your wallet.", link: r.explorer });
       refresh();
     } catch (e) {
       setMsg({ text: e instanceof Error ? e.message : String(e), tone: "error" });
@@ -123,12 +124,12 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <ScreenPanel title="1. Your devnet wallet" aside={<Step done={!!dw.address} />}>
+        <ScreenPanel title="1. Wallet" aside={<Step done={!!dw.address} />}>
           {dw.address ? (
             <div className="flex flex-col gap-4" data-testid="devnet-wallet">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-[12px] text-muted">{dw.walletName} · devnet</div>
+                  <div className="text-[12px] text-muted">{dw.walletName}</div>
                   <a
                     className="t-num text-[15px] text-ink underline-offset-4 hover:underline"
                     href={explorerAddr(dw.address)}
@@ -145,7 +146,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] md:grid-cols-3">
                 <Bal label="SOL" v={shown?.sol} d={3} />
-                <Bal label="Replica USDC" v={shown?.usdc} d={2} />
+                <Bal label="USDC" v={shown?.usdc} d={2} />
                 {Object.entries(shown?.shares ?? {}).map(([s, v]) => (
                   <Bal key={s} label={s} v={v} d={3} />
                 ))}
@@ -155,7 +156,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
                   className="rounded-card border border-line bg-surface-2 p-3 text-[13px] leading-5 text-body"
                   data-testid="devnet-no-sol"
                 >
-                  This wallet has no devnet SOL for transaction fees. Get some at{" "}
+                  This wallet needs a little SOL for network fees. Get some free at{" "}
                   <a
                     className="text-primary underline-offset-4 hover:underline"
                     href={SOL_FAUCET}
@@ -164,7 +165,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
                   >
                     faucet.solana.com
                   </a>{" "}
-                  (choose Devnet), then refresh.
+                  (network: Devnet), then refresh.
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3">
@@ -175,23 +176,21 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
                   disabled={funding}
                   data-testid="devnet-fund"
                 >
-                  {funding ? "Sending…" : "Get replica tokens"}
+                  {funding ? "Sending…" : "Get test funds"}
                 </button>
                 <button type="button" className={BTN_GHOST} onClick={refresh}>
                   Refresh
                 </button>
                 <span className="text-[12px] leading-4 text-muted">
-                  25,000 replica USDC, six replica xStocks and 1,000 cover USDC. Devnet only, no
-                  value.
+                  25,000 test USDC, six xStocks and 1,000 USDC for cover. Test tokens with no value.
                 </span>
               </div>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
               <p className="text-[14px] leading-5 text-body">
-                Connect Phantom, Solflare or Backpack with its network set to{" "}
-                <b className="font-medium text-ink">Devnet</b>. Every action here is a transaction
-                your wallet signs, on the devnet replica market.
+                Connect Phantom, Solflare or Backpack. Every action is a transaction your wallet
+                signs; Unfreeze never holds funds or keys.
               </p>
               <ConnectButton
                 onAddress={() => undefined}
@@ -233,6 +232,7 @@ function OpenLoan({
   const minHealth = feed ? feed.liquidationThreshold / feed.ltv : 1;
   const act = useDevnetAction();
   const [opened, setOpened] = useState(false);
+  const router = useRouter();
 
   const open = async () => {
     if (!wallet || !market || !feed) return;
@@ -246,11 +246,12 @@ function OpenLoan({
     if (r) {
       setOpened(true);
       onDone();
+      router.refresh();
     }
   };
 
   return (
-    <ScreenPanel title="2. Open a replica loan" aside={<Step done={opened} />}>
+    <ScreenPanel title="2. Open a loan" aside={<Step done={opened} />}>
       <div className="flex flex-col gap-4" data-testid="devnet-open">
         <div className="grid gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-[12px] text-muted">
@@ -309,7 +310,7 @@ function OpenLoan({
         {feed && (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-card bg-surface-2 p-4 text-[13px] md:grid-cols-4">
             <Kv
-              k="Replica oracle"
+              k="Oracle price"
               v={fmtUsd(feed.pricePerShare, 2)}
               sub={feed.open ? "publishing" : "frozen"}
             />
@@ -336,18 +337,17 @@ function OpenLoan({
           >
             {act.busy ? act.busyText : "Deposit and borrow"}
           </button>
-          {!wallet && (
-            <span className="text-[12px] text-muted">Connect a devnet wallet first.</span>
-          )}
+          {!wallet && <span className="text-[12px] text-muted">Connect your wallet first.</span>}
         </div>
-        <ActionOutcome act={act} done="Loan opened on devnet." />
+        <ActionOutcome act={act} done="Loan opened. It is listed under Your loans." />
         {opened && wallet && (
           <Link
-            href={`/app/position?net=devnet&wallet=${wallet}`}
+            href={`/app/portfolio?wallet=${wallet}#loans`}
+            onClick={() => router.refresh()}
             className={cn(BTN_PRIMARY, "self-start")}
             data-testid="devnet-open-position"
           >
-            3. See it on Position →
+            3. See it in your loans →
           </Link>
         )}
       </div>
@@ -468,7 +468,7 @@ export function LiquidateButton({ obligation }: { obligation: string }) {
         type="button"
         className={BTN_PRIMARY}
         disabled={!dw.address || act.busy}
-        title={dw.address ? undefined : "Connect a devnet wallet first"}
+        title={dw.address ? undefined : "Connect your wallet first"}
         onClick={() =>
           dw.address && act.run("/api/devnet/liquidate", { wallet: dw.address, obligation })
         }

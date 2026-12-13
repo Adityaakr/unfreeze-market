@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         title="Cover"
         art="cover"
         headline="Protection that pays if a stock reopens below your level."
-        sub="Priced from ten years of Friday-close to Monday-open moves, or from the live shadow price during the freeze, and settled by a program on Solana devnet."
+        sub="Priced from ten years of Friday-close to Monday-open moves, or from the live shadow price during the freeze, and settled by a Solana program."
         aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       />
@@ -99,7 +99,7 @@ function Loading() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" data-testid="cover-loading">
       <p className="text-[14px] text-body">
-        Reading the gap-cover pool and series on devnet and pricing the cover…
+        Reading the cover pool and series and pricing the cover…
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
         {[0, 1].map((i) => (

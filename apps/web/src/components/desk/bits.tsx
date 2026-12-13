@@ -15,12 +15,17 @@ function writeModeCookie(m: DataMode) {
   document.cookie = `${MODE_COOKIE}=${m}; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax`;
 }
 
-/** Live / Demo switch. Stores the choice in a cookie that every screen and API route reads. */
+/**
+ * Data source note. Screens read live data; a recorded snapshot only loads when asked for
+ * (`?mode=demo` or the uf_mode cookie, used by tests and screenshots). In that case this says so
+ * and offers the way back to live; in live mode it renders nothing.
+ */
 export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string | null }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const set = (m: DataMode) => {
-    writeModeCookie(m);
+  if (mode !== "demo") return null;
+  const toLive = () => {
+    writeModeCookie("live");
     const url = new URL(window.location.href);
     url.searchParams.delete("mode");
     start(() => {
@@ -29,37 +34,22 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
     });
   };
   return (
-    <div className="flex flex-col items-start gap-1 md:items-end">
-      <div
-        role="radiogroup"
-        aria-label="Data mode"
-        className={cn(
-          "inline-flex rounded-[14px] border border-line bg-white/80 p-1 shadow-tag backdrop-blur-md",
-          pending && "opacity-60",
-        )}
-      >
-        {(["live", "demo"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
-            data-testid={`mode-${m}`}
-            onClick={() => mode !== m && set(m)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ease-template",
-              mode === m ? "bg-primary text-white shadow-btn" : "text-body hover:text-ink",
-            )}
-          >
-            {m === "live" ? "Live" : "Demo"}
-          </button>
-        ))}
-      </div>
-      {mode === "demo" && takenAt && (
-        <span className="t-num text-[11px] text-muted">
-          Recorded snapshot · {fmtTimeUtc(takenAt)}
-        </span>
+    <div
+      className={cn(
+        "inline-flex items-center gap-2 rounded-[12px] border border-line bg-white/85 py-1.5 pr-1.5 pl-3 text-[12px] text-body backdrop-blur-md",
+        pending && "opacity-60",
       )}
+      data-testid="snapshot-note"
+    >
+      <span className="t-num">Recorded snapshot{takenAt ? ` · ${fmtTimeUtc(takenAt)}` : ""}</span>
+      <button
+        type="button"
+        onClick={toLive}
+        data-testid="mode-live"
+        className="rounded-[8px] bg-surface-2 px-2.5 py-1 font-medium text-ink transition-colors duration-200 hover:bg-surface-3"
+      >
+        Back to live
+      </button>
     </div>
   );
 }

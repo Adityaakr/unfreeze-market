@@ -26,8 +26,8 @@ test.describe("Desk · demo mode", () => {
     isMobile,
   }) => {
     await page.goto("/app/desk");
-    await expect(page.getByRole("heading", { name: "Desk", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("mode-demo")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("heading", { name: "Markets", level: 1 })).toBeVisible();
+    await expect(page.getByTestId("snapshot-note")).toContainText("Recorded snapshot");
     const r = rows(page, isMobile);
     await expect(r.first()).toBeVisible();
     expect(await r.count()).toBeGreaterThanOrEqual(10);
@@ -173,9 +173,9 @@ test.describe("Live mode", () => {
 
   test("desk reads live data", async ({ page, isMobile }) => {
     await page.goto("/app/desk");
-    await expect(page.getByTestId("mode-live")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("snapshot-note")).toHaveCount(0);
     await expect(rows(page, isMobile).first()).toBeVisible();
-    await expect(page.locator("main")).not.toContainText("Showing the demo snapshot");
+    await expect(page.locator("main")).not.toContainText("Showing the recorded snapshot");
     await expect(page.getByText(/auto-refresh 60s/)).toBeVisible();
   });
 
@@ -198,11 +198,10 @@ test.describe("Live mode", () => {
     }
   });
 
-  test("toggle switches to demo and back", async ({ page }) => {
-    await page.goto("/app/desk");
-    await page.getByTestId("mode-demo").click();
-    await expect(page.getByText("Recorded snapshot")).toBeVisible();
+  test("a recorded snapshot says so and links back to live", async ({ page }) => {
+    await page.goto("/app/desk?mode=demo");
+    await expect(page.getByTestId("snapshot-note")).toContainText("Recorded snapshot");
     await page.getByTestId("mode-live").click();
-    await expect(page.getByTestId("mode-live")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("snapshot-note")).toHaveCount(0);
   });
 });

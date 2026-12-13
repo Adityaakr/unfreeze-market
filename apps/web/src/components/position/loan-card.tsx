@@ -32,7 +32,7 @@ export function LoanCard({
   loan: LoanView;
   wallet: string;
   index: number;
-  /** Where "Fix it" goes (the devnet replica has its own fix route). */
+  /** Where "Fix it" goes (Portfolio loans have their own fix route). */
   fixHref?: string;
 }) {
   const reduce = useReducedMotion();
