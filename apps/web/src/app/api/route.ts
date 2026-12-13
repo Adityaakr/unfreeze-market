@@ -54,6 +54,50 @@ export function GET() {
         returns: "relays a signed gap-cover transaction to devnet",
       },
       { method: "POST", path: "/api/cover/faucet", returns: "demo USDC and devnet SOL (no value)" },
+      { method: "GET", path: "/api/alerts?wallet=", returns: "alert rules and inbox of a wallet" },
+      {
+        method: "POST",
+        path: "/api/alerts",
+        returns: "creates an alert rule; answers its manage token",
+      },
+      { method: "DELETE", path: "/api/alerts/{id}", returns: "removes a rule (x-manage-token)" },
+      {
+        method: "POST",
+        path: "/api/alerts/{id}/test",
+        returns: "sends a test alert (x-manage-token)",
+      },
+      {
+        method: "GET",
+        path: "/api/actions/fix?wallet=&loan=&target=",
+        returns: "Solana Action (Blink) card for a loan's fix",
+      },
+      {
+        method: "POST",
+        path: "/api/actions/fix?kind=",
+        returns: "the fix as an unsigned, simulated transaction for the loan owner",
+      },
+      { method: "GET", path: "/actions.json", returns: "Solana Actions rules for /app/fix links" },
+      {
+        method: "GET",
+        path: "/api/cg/asset/{symbol}",
+        returns: "CoinGecko bundle for one wrapper token",
+      },
+      {
+        method: "GET",
+        path: "/api/cg/market",
+        returns: "CoinGecko market context and collateral rows",
+      },
+      { method: "GET", path: "/api/cg/logos", returns: "token and protocol logo URLs" },
+      {
+        method: "GET",
+        path: "/api/cg/stream?assets=",
+        returns: "server-sent live trades and prices",
+      },
+      {
+        method: "GET",
+        path: "/api/cg/usage",
+        returns: "every CoinGecko endpoint used, its purpose and call counts",
+      },
     ],
     recorder: "https://recorder-production-0e34e716.up.railway.app",
     attribution:

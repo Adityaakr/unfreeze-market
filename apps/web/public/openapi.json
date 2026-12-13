@@ -5,22 +5,53 @@
     "version": "1.0.0",
     "summary": "Weekend risk desk for stock-backed loans on Solana.",
     "description": "Public JSON API behind https://unfreeze-market.vercel.app. No API key is needed and none is ever returned: the CoinGecko key stays on the server. Read routes (GET) are side-effect free. Write routes build unsigned transactions for the caller's own wallet (mainnet fixes) or act on Solana devnet only (gap cover, demo USDC faucet). Every figure is computed by @unfreeze/engine; a missing value is null, never 0. Shadow prices, bands, grades, probabilities and advice are Unfreeze computations, not CoinGecko fields. Market data: Data by CoinGecko API. Measures risk, not financial advice. Prose reference: https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md",
-    "license": { "name": "MIT", "identifier": "MIT" }
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
   },
   "externalDocs": {
     "description": "docs/api.md",
     "url": "https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md"
   },
-  "servers": [{ "url": "https://unfreeze-market.vercel.app" }],
+  "servers": [
+    {
+      "url": "https://unfreeze-market.vercel.app"
+    }
+  ],
   "tags": [
-    { "name": "desk", "description": "Shadow price against the frozen oracle, per asset" },
+    {
+      "name": "desk",
+      "description": "Shadow price against the frozen oracle, per asset"
+    },
     {
       "name": "position",
       "description": "A wallet's stock-backed loans projected to the unfreeze"
     },
-    { "name": "fix", "description": "Fix sizing, unsigned mainnet transactions, confirmation" },
-    { "name": "cover", "description": "Weekend gap cover on Solana devnet" },
-    { "name": "meta", "description": "Discovery" }
+    {
+      "name": "fix",
+      "description": "Fix sizing, unsigned mainnet transactions, confirmation"
+    },
+    {
+      "name": "cover",
+      "description": "Weekend gap cover on Solana devnet"
+    },
+    {
+      "name": "meta",
+      "description": "Discovery"
+    },
+    {
+      "name": "alerts",
+      "description": "Alert rules (proxy to apps/alerts)"
+    },
+    {
+      "name": "actions",
+      "description": "Solana Action (Blink) for fixes"
+    },
+    {
+      "name": "coingecko",
+      "description": "Direct CoinGecko reads from server-only routes"
+    }
   ],
   "paths": {
     "/api": {
@@ -31,7 +62,13 @@
         "responses": {
           "200": {
             "description": "Route index",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -41,12 +78,20 @@
         "tags": ["desk"],
         "operationId": "getDesk",
         "summary": "One row per collateral asset: shadow price, band, grade, oracle per market, gap, freeze mode",
-        "parameters": [{ "$ref": "#/components/parameters/mode" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/mode"
+          }
+        ],
         "responses": {
           "200": {
             "description": "DeskData",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/DeskData" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskData"
+                }
+              }
             }
           }
         }
@@ -82,16 +127,24 @@
               ]
             }
           },
-          { "$ref": "#/components/parameters/mode" }
+          {
+            "$ref": "#/components/parameters/mode"
+          }
         ],
         "responses": {
           "200": {
             "description": "AssetDetail",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/AssetDetail" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
             }
           },
-          "404": { "$ref": "#/components/responses/Error" }
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -107,19 +160,31 @@
             "in": "query",
             "required": false,
             "description": "Solana address (base58) of the loan owner",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
-          { "$ref": "#/components/parameters/mode" }
+          {
+            "$ref": "#/components/parameters/mode"
+          }
         ],
         "responses": {
           "200": {
             "description": "PositionData, or usage and demo wallets when wallet is omitted",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/PositionData" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionData"
+                }
+              }
             }
           },
-          "400": { "$ref": "#/components/responses/Error" },
-          "502": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -134,38 +199,60 @@
             "in": "query",
             "required": false,
             "description": "Loan owner. Omit to get usage text.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "loan",
             "in": "query",
             "required": false,
             "description": "Loan id from /api/position (Kamino obligation address, or jup:<vault>:<nft>)",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "target",
             "in": "query",
             "required": false,
             "description": "Target health factor, 1.05 to 2.00",
-            "schema": { "type": "number", "default": 1.25 }
+            "schema": {
+              "type": "number",
+              "default": 1.25
+            }
           },
           {
             "name": "fresh",
             "in": "query",
             "required": false,
             "description": "1 drops the cached loan read",
-            "schema": { "type": "string", "enum": ["1"] }
+            "schema": {
+              "type": "string",
+              "enum": ["1"]
+            }
           },
-          { "$ref": "#/components/parameters/mode" }
+          {
+            "$ref": "#/components/parameters/mode"
+          }
         ],
         "responses": {
           "200": {
             "description": "FixPlan",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -183,13 +270,20 @@
                 "type": "object",
                 "required": ["wallet", "loan", "kind"],
                 "properties": {
-                  "wallet": { "type": "string" },
-                  "loan": { "type": "string" },
+                  "wallet": {
+                    "type": "string"
+                  },
+                  "loan": {
+                    "type": "string"
+                  },
                   "kind": {
                     "type": "string",
                     "enum": ["repay-from-wallet", "repay-with-collateral", "add-collateral"]
                   },
-                  "target": { "type": "number", "default": 1.25 }
+                  "target": {
+                    "type": "number",
+                    "default": 1.25
+                  }
                 }
               }
             }
@@ -198,10 +292,20 @@
         "responses": {
           "200": {
             "description": "FixBuildResult: simulation message, guards, route, transaction preview and base64",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Error" },
-          "422": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -215,7 +319,10 @@
             "name": "sig",
             "in": "query",
             "required": true,
-            "schema": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,90}$" }
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{64,90}$"
+            }
           }
         ],
         "responses": {
@@ -226,13 +333,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": { "type": "string", "enum": ["confirmed", "failed", "pending"] }
+                    "status": {
+                      "type": "string",
+                      "enum": ["confirmed", "failed", "pending"]
+                    }
                   }
                 }
               }
             }
           },
-          "400": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -255,30 +367,47 @@
             "name": "strike",
             "in": "query",
             "description": "Drop the buyer absorbs, basis points (0 to 5000)",
-            "schema": { "type": "integer", "default": 500 }
+            "schema": {
+              "type": "integer",
+              "default": 500
+            }
           },
           {
             "name": "width",
             "in": "query",
             "description": "Range covered beyond the strike, basis points (50 to 5000)",
-            "schema": { "type": "integer", "default": 1000 }
+            "schema": {
+              "type": "integer",
+              "default": 1000
+            }
           },
           {
             "name": "notional",
             "in": "query",
             "description": "Whole USDC (10 to 5,000,000)",
-            "schema": { "type": "integer", "default": 10000 }
+            "schema": {
+              "type": "integer",
+              "default": 10000
+            }
           },
-          { "$ref": "#/components/parameters/mode" }
+          {
+            "$ref": "#/components/parameters/mode"
+          }
         ],
         "responses": {
           "200": {
             "description": "CoverView",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/CoverView" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverView"
+                }
+              }
             }
           },
-          "400": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -293,15 +422,25 @@
             "in": "query",
             "required": false,
             "description": "Devnet wallet. Omit to get usage text.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Policies",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -318,11 +457,25 @@
                 "type": "object",
                 "required": ["stock", "strike", "width", "notional", "buyer"],
                 "properties": {
-                  "stock": { "type": "string" },
-                  "strike": { "type": "integer", "description": "basis points" },
-                  "width": { "type": "integer", "description": "basis points" },
-                  "notional": { "type": "integer", "description": "whole USDC" },
-                  "buyer": { "type": "string", "description": "devnet wallet that will sign" }
+                  "stock": {
+                    "type": "string"
+                  },
+                  "strike": {
+                    "type": "integer",
+                    "description": "basis points"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "description": "basis points"
+                  },
+                  "notional": {
+                    "type": "integer",
+                    "description": "whole USDC"
+                  },
+                  "buyer": {
+                    "type": "string",
+                    "description": "devnet wallet that will sign"
+                  }
                 }
               }
             }
@@ -331,9 +484,17 @@
         "responses": {
           "200": {
             "description": "Signed quote and base64 transaction",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -350,7 +511,10 @@
                 "type": "object",
                 "required": ["tx"],
                 "properties": {
-                  "tx": { "type": "string", "description": "base64, at most 4000 chars" }
+                  "tx": {
+                    "type": "string",
+                    "description": "base64, at most 4000 chars"
+                  }
                 }
               }
             }
@@ -359,9 +523,17 @@
         "responses": {
           "200": {
             "description": "Signature and confirmation",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -377,7 +549,11 @@
               "schema": {
                 "type": "object",
                 "required": ["wallet"],
-                "properties": { "wallet": { "type": "string" } }
+                "properties": {
+                  "wallet": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -385,10 +561,444 @@
         "responses": {
           "200": {
             "description": "Funding result",
-            "content": { "application/json": { "schema": { "type": "object" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
-          "429": { "$ref": "#/components/responses/Error" }
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
         }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "summary": "Alert rules and inbox",
+        "description": "Alerts service info and, with wallet, its rules and fired alerts. Proxy to apps/alerts.",
+        "tags": ["alerts"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Solana address"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create an alert rule",
+        "description": "Answers the rule with its manage token and a Telegram link.",
+        "tags": ["alerts"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["wallet", "metric", "threshold"],
+                "properties": {
+                  "wallet": {
+                    "type": "string"
+                  },
+                  "loan": {
+                    "type": "string"
+                  },
+                  "metric": {
+                    "type": "string",
+                    "enum": ["health_shadow", "health_conservative", "p_liq"]
+                  },
+                  "threshold": {
+                    "type": "number"
+                  },
+                  "target": {
+                    "type": "number"
+                  },
+                  "webhookUrl": {
+                    "type": "string"
+                  },
+                  "telegram": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}": {
+      "delete": {
+        "summary": "Remove a rule",
+        "description": "Needs the rule's manage token.",
+        "tags": ["alerts"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "rule id"
+          },
+          {
+            "name": "x-manage-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "manage token"
+          }
+        ]
+      }
+    },
+    "/api/alerts/{id}/test": {
+      "post": {
+        "summary": "Send a test alert",
+        "description": "Reads the loan now and sends on every channel.",
+        "tags": ["alerts"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "rule id"
+          },
+          {
+            "name": "x-manage-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "manage token"
+          }
+        ]
+      }
+    },
+    "/api/actions/fix": {
+      "get": {
+        "summary": "Solana Action card",
+        "description": "Blink metadata for a loan's fix: health at shadow, band low and oracle, odds, one button per feasible fix.",
+        "tags": ["actions"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "loan owner"
+          },
+          {
+            "name": "loan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "loan id"
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "target health, default 1.25"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Solana Action transaction",
+        "description": "The same simulated fix as POST /api/fix/build for the signer. 403 if not the loan owner, 422 on failed simulation or guard, 503 if RPC is busy.",
+        "tags": ["actions"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "loan owner"
+          },
+          {
+            "name": "loan",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "loan id"
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "target health"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "repay-from-wallet, repay-with-collateral or add-collateral"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["account"],
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/actions.json": {
+      "get": {
+        "summary": "Solana Actions rules",
+        "description": "Maps /app/fix links to /api/actions/fix.",
+        "tags": ["actions"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cg/asset/{symbol}": {
+      "get": {
+        "summary": "CoinGecko asset bundle",
+        "description": "RWA, perps, pools, candles, trades, holders, treasury and news for one wrapper token. 404 for an unknown symbol.",
+        "tags": ["coingecko"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "wrapper symbol such as NVDAx"
+          }
+        ]
+      }
+    },
+    "/api/cg/market": {
+      "get": {
+        "summary": "CoinGecko market context",
+        "description": "Coins strip, global market, tokenized-stock categories, the 13 collateral rows, logos.",
+        "tags": ["coingecko"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cg/logos": {
+      "get": {
+        "summary": "Logo URLs",
+        "description": "Token and protocol logos from CoinGecko image fields.",
+        "tags": ["coingecko"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cg/stream": {
+      "get": {
+        "summary": "Live trade stream",
+        "description": "Server-sent events (trade, price, status) bridged from the CoinGecko WebSocket.",
+        "tags": ["coingecko"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "assets",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "comma list of wrapper symbols"
+          }
+        ]
+      }
+    },
+    "/api/cg/usage": {
+      "get": {
+        "summary": "CoinGecko usage",
+        "description": "Endpoint catalog (path, what it powers, screens), call budget, this server's call counts and the key's monthly credits; ?sample=<id> returns a sanitised live response.",
+        "tags": ["coingecko"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sample",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "catalog id"
+          }
+        ]
       }
     }
   },
@@ -399,7 +1009,10 @@
         "in": "query",
         "required": false,
         "description": "live (default) reads the recorder and Solana now; demo reads the recorded snapshot of Sat 12 Dec 2026 mid-freeze. Also settable with the uf_mode cookie.",
-        "schema": { "type": "string", "enum": ["live", "demo"] }
+        "schema": {
+          "type": "string",
+          "enum": ["live", "demo"]
+        }
       }
     },
     "responses": {
@@ -410,7 +1023,11 @@
             "schema": {
               "type": "object",
               "required": ["error"],
-              "properties": { "error": { "type": "string" } }
+              "properties": {
+                "error": {
+                  "type": "string"
+                }
+              }
             }
           }
         }
@@ -421,30 +1038,58 @@
         "type": "object",
         "description": "Where a number came from: formula, inputs, source endpoints, time",
         "properties": {
-          "label": { "type": "string" },
-          "formula": { "type": "string" },
+          "label": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string"
+          },
           "inputs": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "name": { "type": "string" },
-                "value": { "type": "string" },
-                "note": { "type": "string" }
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
               }
             }
           },
-          "sources": { "type": "array", "items": { "type": "string" } },
-          "asOf": { "type": ["string", "null"] },
-          "note": { "type": "string" }
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asOf": {
+            "type": ["string", "null"]
+          },
+          "note": {
+            "type": "string"
+          }
         }
       },
       "Clock": {
         "type": "object",
         "properties": {
-          "now": { "type": "string", "format": "date-time" },
-          "phase": { "type": "string", "enum": ["open", "frozen", "between-t1-t2"] },
-          "freezeStart": { "type": "string", "format": "date-time" },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["open", "frozen", "between-t1-t2"]
+          },
+          "freezeStart": {
+            "type": "string",
+            "format": "date-time"
+          },
           "t1": {
             "type": "string",
             "format": "date-time",
@@ -460,16 +1105,30 @@
       "DeskRow": {
         "type": "object",
         "properties": {
-          "asset": { "type": "string" },
-          "name": { "type": "string" },
-          "shadow": { "type": ["number", "null"], "description": "Shadow price, USD per share" },
+          "asset": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shadow": {
+            "type": ["number", "null"],
+            "description": "Shadow price, USD per share"
+          },
           "band": {
             "type": ["array", "null"],
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "description": "Weighted 10th and 90th percentile"
           },
-          "grade": { "type": ["string", "null"], "enum": ["A", "B", "C", null] },
-          "sources": { "type": ["integer", "null"] },
+          "grade": {
+            "type": ["string", "null"],
+            "enum": ["A", "B", "C", null]
+          },
+          "sources": {
+            "type": ["integer", "null"]
+          },
           "mix": {
             "type": ["object", "null"],
             "description": "Weight share by source kind: perp, ticker, pool, treasury"
@@ -478,34 +1137,67 @@
             "type": ["number", "null"],
             "description": "Headline market's oracle price, USD per share"
           },
-          "oracleUpdatedAt": { "type": ["string", "null"] },
-          "gap": { "type": ["number", "null"], "description": "shadow / oracle - 1" },
-          "mode": { "type": "string", "enum": ["frozen", "live", "fresh", "stale", "unknown"] },
+          "oracleUpdatedAt": {
+            "type": ["string", "null"]
+          },
+          "gap": {
+            "type": ["number", "null"],
+            "description": "shadow / oracle - 1"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["frozen", "live", "fresh", "stale", "unknown"]
+          },
           "markets": {
             "type": "array",
-            "items": { "type": "object" },
+            "items": {
+              "type": "object"
+            },
             "description": "Oracle, last change, mode and gap per Kamino market and Jupiter vault"
           },
-          "method": { "type": ["string", "null"], "enum": ["engine", "recorder-v1", null] },
-          "asOf": { "type": ["string", "null"] },
+          "method": {
+            "type": ["string", "null"],
+            "enum": ["engine", "recorder-v1", null]
+          },
+          "asOf": {
+            "type": ["string", "null"]
+          },
           "prov": {
             "type": "object",
-            "additionalProperties": { "$ref": "#/components/schemas/Provenance" }
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Provenance"
+            }
           }
         }
       },
       "DeskData": {
         "type": "object",
         "properties": {
-          "mode": { "type": "string", "enum": ["live", "demo"] },
-          "clock": { "$ref": "#/components/schemas/Clock" },
-          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/DeskRow" } },
-          "notice": { "type": ["string", "null"] },
+          "mode": {
+            "type": "string",
+            "enum": ["live", "demo"]
+          },
+          "clock": {
+            "$ref": "#/components/schemas/Clock"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskRow"
+            }
+          },
+          "notice": {
+            "type": ["string", "null"]
+          },
           "recorder": {
             "type": ["object", "null"],
             "properties": {
-              "lastMinute": { "type": ["string", "null"] },
-              "ageSec": { "type": ["number", "null"] }
+              "lastMinute": {
+                "type": ["string", "null"]
+              },
+              "ageSec": {
+                "type": ["number", "null"]
+              }
             }
           }
         }
@@ -513,9 +1205,15 @@
       "AssetDetail": {
         "type": "object",
         "properties": {
-          "mode": { "type": "string" },
-          "clock": { "$ref": "#/components/schemas/Clock" },
-          "row": { "$ref": "#/components/schemas/DeskRow" },
+          "mode": {
+            "type": "string"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/Clock"
+          },
+          "row": {
+            "$ref": "#/components/schemas/DeskRow"
+          },
           "sources": {
             "type": "array",
             "items": {
@@ -527,7 +1225,14 @@
             "type": "array",
             "items": {
               "type": "object",
-              "properties": { "reason": { "type": "string" }, "count": { "type": "integer" } }
+              "properties": {
+                "reason": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "series": {
@@ -535,23 +1240,41 @@
             "items": {
               "type": "object",
               "properties": {
-                "t": { "type": "string" },
-                "shadow": { "type": "number" },
-                "low": { "type": "number" },
-                "high": { "type": "number" },
-                "oracle": { "type": ["number", "null"] }
+                "t": {
+                  "type": "string"
+                },
+                "shadow": {
+                  "type": "number"
+                },
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "oracle": {
+                  "type": ["number", "null"]
+                }
               }
             }
           },
-          "notice": { "type": ["string", "null"] }
+          "notice": {
+            "type": ["string", "null"]
+          }
         }
       },
       "PositionData": {
         "type": "object",
         "properties": {
-          "mode": { "type": "string" },
-          "clock": { "$ref": "#/components/schemas/Clock" },
-          "wallet": { "type": "string" },
+          "mode": {
+            "type": "string"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/Clock"
+          },
+          "wallet": {
+            "type": "string"
+          },
           "loans": {
             "type": "array",
             "items": {
@@ -559,23 +1282,44 @@
               "description": "LoanView: id, protocol, market, owner, collateral legs (amount, oracle, shadow, band, liquidationPrice, distance), debt, health {now, shadow, conservative}, probability {t1, t2} with sampleSize and Student-t, cost if liquidated, expectedLoss, fixes, cheapestFix, act {verdict: act | wait | no-advice}, bindingCheckpoint, prov"
             }
           },
-          "skipped": { "type": "integer" },
-          "errors": { "type": "array", "items": { "type": "string" } },
-          "notice": { "type": ["string", "null"] },
-          "readAt": { "type": "string" }
+          "skipped": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notice": {
+            "type": ["string", "null"]
+          },
+          "readAt": {
+            "type": "string"
+          }
         }
       },
       "CoverView": {
         "type": "object",
         "properties": {
-          "mode": { "type": "string" },
+          "mode": {
+            "type": "string"
+          },
           "terms": {
             "type": "object",
             "properties": {
-              "stock": { "type": "string" },
-              "strikeBps": { "type": "integer" },
-              "widthBps": { "type": "integer" },
-              "notional": { "type": "integer" }
+              "stock": {
+                "type": "string"
+              },
+              "strikeBps": {
+                "type": "integer"
+              },
+              "widthBps": {
+                "type": "integer"
+              },
+              "notional": {
+                "type": "integer"
+              }
             }
           },
           "series": {
@@ -590,13 +1334,24 @@
             "type": ["object", "null"],
             "description": "method (conditional or unconditional), premiumUsd, fairUsd, stressUsd, lambda, probAnyPayout, expectedPayoutUsd, maxPayoutUsd, scenarios, prov"
           },
-          "refusal": { "type": ["string", "null"] },
-          "shadow": { "type": ["object", "null"] },
+          "refusal": {
+            "type": ["string", "null"]
+          },
+          "shadow": {
+            "type": ["object", "null"]
+          },
           "curve": {
             "type": "array",
             "items": {
               "type": "object",
-              "properties": { "drop": { "type": "number" }, "payout": { "type": "number" } }
+              "properties": {
+                "drop": {
+                  "type": "number"
+                },
+                "payout": {
+                  "type": "number"
+                }
+              }
             }
           },
           "histogram": {
