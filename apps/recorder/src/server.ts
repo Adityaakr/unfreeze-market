@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { canonicalJson, currentOrNextFreeze, publicForecast } from "@unfreeze/engine";
 import type { Db } from "./db";
-import { forecastView, loadForecastFile, sha256Hex, type StoredForecast } from "./forecast";
+import { forecastView, loadForecastFile, reconcileStored, sha256Hex, type StoredForecast } from "./forecast";
 import type { Recorder } from "./recorder";
 
 const ASSET_RE = /^[A-Z]{1,8}$/;
@@ -111,6 +111,15 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const f = r.rows[0];
       if (!f) throw new HttpError(404, "no forecast stored yet");
       return forecastView(f, new Date());
+    },
+    "/api/forecast/reconcile": async (u) => {
+      const c = u.searchParams.get("cutoff");
+      const r = c
+        ? await db.query<StoredForecast>("select * from forecasts where cutoff = $1", [parseTime(c, new Date(0))])
+        : await db.query<StoredForecast>("select * from forecasts order by cutoff desc limit 1");
+      const f = r.rows[0];
+      if (!f) throw new HttpError(404, "no forecast stored yet");
+      return reconcileStored(db, f, new Date());
     },
     "/api/forecasts": async () => {
       const r = await db.query("select cutoff, t1, t2, reveal_at, sha256, created_at from forecasts order by cutoff desc limit 100");

@@ -338,6 +338,9 @@ export interface ForecastLoan {
   /** Health with collateral at the band low and stock debt at the band high. */
   healthBandLow: string;
   verdict: "liquidatable" | "watch";
+  /** Legs at the protocol's own value (USD); asset is null for non-stock legs. */
+  collateral: Array<{ asset: string | null; valueUsd: string }>;
+  debt: Array<{ asset: string | null; valueUsd: string }>;
   printsAt: "T1" | "T2";
   stocks: string[];
 }
@@ -388,6 +391,16 @@ const num = (v: string | null | undefined): Dec | null => {
     return null;
   }
 };
+
+function legsOf(
+  legs: LoanLegInput[],
+  known: ReadonlySet<string>,
+): Array<{ asset: string | null; valueUsd: string }> {
+  return legs
+    .map((leg) => ({ asset: legAssetOf(leg, known), v: num(leg.market_value_usd ?? leg.valueUsd) }))
+    .filter((x): x is { asset: string | null; v: Dec } => x.v !== null && x.v.gt(0))
+    .map((x) => ({ asset: x.asset, valueUsd: p(x.v, 2) }));
+}
 
 /** Kamino's oracle reopens at T2 (docs/research.md); Jupiter Lend's at T1. */
 export const printsAtOf = (protocol: "kamino" | "jupiter"): "T1" | "T2" =>
@@ -527,6 +540,8 @@ export function buildForecast(input: ForecastInput): ForecastFile {
       verdict: hF.lt(1) ? "liquidatable" : "watch",
       printsAt: printsAtOf(l.protocol),
       stocks: stocksHeld,
+      collateral: legsOf(l.collateral, known),
+      debt: legsOf(l.debt, known),
     });
   }
   loans.sort(
@@ -673,6 +688,67 @@ export function reconcileForecast(f: ForecastFile, prints: readonly OraclePrint[
     forecastCloser: scored.filter((r) => dec(r.forecastError!).abs().lt(dec(r.frozenError!).abs()))
       .length,
   };
+}
+
+export interface LoanOutcome {
+  account: string;
+  protocol: "kamino" | "jupiter";
+  marketName: string;
+  debtUsd: string;
+  healthNow: string;
+  healthForecast: string;
+  /** Health with each stock leg at the actual first print; null until the loan's market prints. */
+  healthAtPrint: string | null;
+  verdict: "liquidatable" | "watch";
+  /** Below 1 at the print. */
+  belowOneAtPrint: boolean | null;
+}
+
+/** Each listed loan restated at the actual first print of its own market. */
+export function reconcileLoans(f: ForecastFile, prints: readonly OraclePrint[]): LoanOutcome[] {
+  const ratio = new Map<string, Dec>();
+  for (const s of f.stocks)
+    for (const o of s.oracles) {
+      const pr = prints.find(
+        (x) => x.asset === s.asset && x.protocol === o.protocol && x.market === o.market,
+      );
+      if (pr) ratio.set(`${o.protocol}:${o.market}:${s.asset}`, dec(pr.price).div(dec(o.frozen)));
+    }
+  return f.loans.map((l) => {
+    const key = (a: string) =>
+      `${l.protocol}:${l.protocol === "jupiter" ? "jupiter-lend" : l.market}:${a}`;
+    let missing = false;
+    const factor = (legs: Array<{ asset: string | null; valueUsd: string }>) => {
+      let base = ZERO;
+      let moved = ZERO;
+      for (const leg of legs) {
+        const v = dec(leg.valueUsd);
+        base = base.plus(v);
+        if (!leg.asset) {
+          moved = moved.plus(v);
+          continue;
+        }
+        const r = ratio.get(key(leg.asset));
+        if (!r) missing = true;
+        moved = moved.plus(r ? v.mul(r) : v);
+      }
+      return base.gt(0) ? moved.div(base) : dec(1);
+    };
+    const c = factor(l.collateral);
+    const d = factor(l.debt);
+    const h = missing ? null : dec(l.healthNow).mul(c).div(d);
+    return {
+      account: l.account,
+      protocol: l.protocol,
+      marketName: l.marketName,
+      debtUsd: l.debtUsd,
+      healthNow: l.healthNow,
+      healthForecast: l.healthForecast,
+      healthAtPrint: h ? p(h, 4) : null,
+      verdict: l.verdict,
+      belowOneAtPrint: h ? h.lt(1) : null,
+    };
+  });
 }
 
 /**

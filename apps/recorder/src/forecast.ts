@@ -7,9 +7,13 @@ import {
   forecastRevealAt,
   forecastWindow,
   publicForecast,
+  firstPrint,
+  reconcileForecast,
+  reconcileLoans,
   type ForecastFile,
   type FreezeWindow,
   type LoanInput,
+  type OraclePrint,
   type OracleInput,
   type RecorderQuote,
   type RecorderShadow,
@@ -203,6 +207,53 @@ export function forecastView(f: StoredForecast, now: Date) {
     raw: revealed
       ? `${RECORDER_PUBLIC_URL}/api/forecast/raw?cutoff=${f.cutoff.toISOString()}`
       : null,
+    attribution: "Data by CoinGecko API",
+  };
+}
+
+/**
+ * Forecast against the first print of each oracle after the cut-off (recorder minutes, per share at
+ * the multiplier stored in the forecast). The per-loan outcome is served only once revealed.
+ */
+export async function reconcileStored(db: Db, f: StoredForecast, now: Date) {
+  const file = JSON.parse(f.body) as ForecastFile;
+  const cutoffSec = Math.floor(f.cutoff.getTime() / 1000);
+  const until = new Date(Math.min(now.getTime(), f.t2.getTime() + 3 * 3600_000));
+  const prints: OraclePrint[] = [];
+  for (const s of file.stocks) {
+    for (const o of s.oracles) {
+      const r = await db.query<{ minute: Date; price: string }>(
+        `select minute, price::text from oracle_prices
+         where asset = $1 and protocol = $2 and market = $3 and account = $4 and minute between $5 and $6 and price is not null
+         order by minute`,
+        [s.asset, o.protocol, o.market, o.account, f.cutoff, until],
+      );
+      const series = r.rows.map((x) => ({
+        at: new Date(x.minute).toISOString(),
+        price: (Number(x.price) / Number(o.multiplier)).toString(),
+      }));
+      const fp = firstPrint(series, o.frozen, cutoffSec);
+      if (fp)
+        prints.push({
+          asset: s.asset,
+          protocol: o.protocol,
+          market: o.market,
+          price: fp.price,
+          at: fp.at,
+        });
+    }
+  }
+  const revealed = now >= f.reveal_at;
+  return {
+    cutoff: f.cutoff,
+    t1: f.t1,
+    t2: f.t2,
+    sha256: f.sha256,
+    revealed,
+    asOf: until,
+    prints,
+    summary: reconcileForecast(file, prints),
+    loans: revealed ? reconcileLoans(file, prints) : null,
     attribution: "Data by CoinGecko API",
   };
 }

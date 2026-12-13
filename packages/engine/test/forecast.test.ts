@@ -7,6 +7,7 @@ import {
   forecastShadow,
   publicForecast,
   reconcileForecast,
+  reconcileLoans,
   type ForecastInput,
   type RecorderQuote,
 } from "../src";
@@ -267,5 +268,20 @@ describe("reconciliation", () => {
     expect(Number(row.frozenError)).toBeCloseTo(128 / 120.3 - 1, 5);
     expect(Math.abs(Number(row.forecastError))).toBeLessThan(0.003);
     expect(r.rows.find((x) => x.protocol === "kamino")!.print).toBeNull();
+
+    const out = reconcileLoans(file, [
+      {
+        asset: "NVDA",
+        protocol: "jupiter",
+        market: "jupiter-lend",
+        price: "120.30",
+        at: series[2]!.at,
+      },
+    ]);
+    const jup = out.find((x) => x.account === "jup:1")!;
+    expect(Number(jup.healthAtPrint)).toBeCloseTo(1.1 * (120.3 / 128), 4);
+    expect(jup.belowOneAtPrint).toBe(false);
+    // Kamino has not printed yet.
+    expect(out.find((x) => x.account === "kam:1")!.healthAtPrint).toBeNull();
   });
 });
