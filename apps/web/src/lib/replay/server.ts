@@ -1,5 +1,5 @@
 import "server-only";
-import { checkpoints as engineCheckpoints } from "@unfreeze/engine";
+import { checkpoints as engineCheckpoints, isIdleOracle } from "@unfreeze/engine";
 import drop from "@/data/replay/2026-11-07-drop.json";
 import rally from "@/data/replay/2026-11-14-rally.json";
 import preopen from "@/data/replay/2026-11-23-preopen.json";
@@ -62,6 +62,20 @@ interface RecShadowRow {
   sources: number;
   oracle_price: string | null;
   oracle_protocol: string | null;
+  /** When the recorded oracle last updated (recorder detail); absent on older recorder builds. */
+  oracle_updated_at?: string | null;
+}
+
+/**
+ * Rows recorded before the recorder read Kamino's Scope feed (13 Dec 2026) can carry an idle
+ * reserve's months-old cached price (Opening Bell GLXY: $21.05 from 8 Oct). Such an oracle is not
+ * a freeze: drop it, the same rule the Desk uses (isIdleOracle).
+ */
+function withoutIdleOracle(r: RecShadowRow): RecShadowRow {
+  if (!r.oracle_price || !r.oracle_updated_at) return r;
+  const at = Math.floor(new Date(r.oracle_updated_at).getTime() / 1000);
+  const minute = Math.floor(new Date(r.minute).getTime() / 1000);
+  return Number.isFinite(at) && isIdleOracle(at, minute) ? { ...r, oracle_price: null } : r;
 }
 
 const num = (s: string | null | undefined): number | null => {
@@ -77,7 +91,7 @@ async function shadowSeries(asset: string, from: string): Promise<RecShadowRow[]
       { cache: "no-store", signal: AbortSignal.timeout(15_000) },
     );
     if (!res.ok) throw new Error(`recorder /api/shadow: ${res.status}`);
-    return ((await res.json()) as { rows: RecShadowRow[] }).rows;
+    return ((await res.json()) as { rows: RecShadowRow[] }).rows.map(withoutIdleOracle);
   });
 }
 

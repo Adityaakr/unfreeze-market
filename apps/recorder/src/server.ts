@@ -48,7 +48,7 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const to = parseTime(u.searchParams.get("to"), new Date());
       const from = parseTime(u.searchParams.get("from"), new Date(to.getTime() - 24 * 3600_000));
       const r = await db.query(
-        "select minute, method, price, band_low, band_high, grade, sources, oracle_price, oracle_protocol, gap_pct from shadow_prices where asset = $1 and minute between $2 and $3 order by minute limit 20000",
+        "select minute, method, price, band_low, band_high, grade, sources, oracle_price, oracle_protocol, gap_pct, detail->>'oracle_updated_at' as oracle_updated_at from shadow_prices where asset = $1 and minute between $2 and $3 order by minute limit 20000",
         [asset, from, to],
       );
       return { asset, from, to, rows: r.rows, attribution: "Data by CoinGecko API" };

@@ -1,4 +1,5 @@
 import "server-only";
+import { isIdleOracle } from "@unfreeze/engine";
 import { cached } from "./cache";
 import type { LoanRow } from "./exposure-core";
 
@@ -72,6 +73,16 @@ export interface RecOraclePoint {
   oracle_updated_at: string | null;
 }
 
+/**
+ * Recorder rows written before it read Kamino's Scope feed (13 Dec 2026) can hold an idle
+ * reserve's months-old cached price (Opening Bell GLXY: $21.05 from 8 Oct). Not a freeze: skip it.
+ */
+export function idleAt(updatedAt: string | null | undefined, minute: string): boolean {
+  if (!updatedAt) return false;
+  const at = Math.floor(new Date(updatedAt).getTime() / 1000);
+  return Number.isFinite(at) && isIdleOracle(at, Math.floor(new Date(minute).getTime() / 1000));
+}
+
 export interface RecAsset {
   asset: string;
   rwa_id: string;
@@ -115,7 +126,7 @@ export const recorder = {
       const r = await get<{ rows: RecOraclePoint[] }>(
         `/api/oracle?asset=${encodeURIComponent(asset)}`,
       );
-      return r.rows;
+      return r.rows.filter((x) => !idleAt(x.oracle_updated_at, x.minute));
     }),
   assets: () => cached("rec:assets", 30 * 60_000, () => get<RecAsset[]>("/api/assets")),
   /** Latest open-loan snapshot of each protocol (~3k loans, ~4 MB): cached 5 min. */

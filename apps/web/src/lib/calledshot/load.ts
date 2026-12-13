@@ -9,7 +9,7 @@ import {
   type OraclePrint,
   type ReconSummary,
 } from "@unfreeze/engine";
-import { RECORDER_URL } from "@/lib/desk/recorder";
+import { idleAt, RECORDER_URL } from "@/lib/desk/recorder";
 import stamps from "@/data/called-shot.json";
 
 /**
@@ -115,6 +115,7 @@ interface OracleRow {
   account: string;
   price: string | null;
   multiplier: string | null;
+  oracle_updated_at?: string | null;
 }
 
 /** Minute shadow (recorder-v1) and per-share oracle of each market for one asset over [from, to]. */
@@ -146,6 +147,7 @@ export async function loadTimeline(asset: string, from: number, to: number): Pro
   const accountOf = new Map<string, string>();
   for (const r of or.rows) {
     if (r.price === null || (r.protocol !== "kamino" && r.protocol !== "jupiter")) continue;
+    if (idleAt(r.oracle_updated_at, r.minute)) continue;
     const key = `${r.protocol}:${r.market}`;
     const acc = accountOf.get(key) ?? r.account;
     accountOf.set(key, acc);
