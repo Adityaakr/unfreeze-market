@@ -39,7 +39,7 @@ export function NumberDrawer({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "cursor-help rounded-[4px] decoration-lilac decoration-dotted underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary",
+          "cursor-help rounded-[4px] decoration-primary/60 decoration-dotted underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-primary",
           className,
         )}
         aria-haspopup="dialog"
@@ -49,7 +49,7 @@ export function NumberDrawer({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex justify-end bg-ink/20 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 flex justify-end bg-[#02050c]/55 backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -59,7 +59,7 @@ export function NumberDrawer({
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="flex h-full w-full max-w-[420px] flex-col gap-6 overflow-y-auto border-l border-line bg-white p-6 text-left shadow-panel"
+              className="flex h-full w-full max-w-[440px] flex-col gap-6 overflow-y-auto border-l border-line bg-surface p-6 text-left shadow-float"
               initial={{ x: 40, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 40, opacity: 0 }}
@@ -68,17 +68,15 @@ export function NumberDrawer({
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[12px] leading-4 tracking-wide text-muted uppercase">
-                    How this number is made
-                  </div>
-                  <h3 id={titleId} className="t-h4 mt-1">
+                  <div className="t-eyebrow">How this number is made</div>
+                  <h3 id={titleId} className="mt-1.5 text-[22px] leading-7 font-semibold tracking-[-0.02em] text-ink">
                     {provenance.label}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="grid size-9 place-items-center rounded-full border border-line text-ink hover:bg-soft"
+                  className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink hover:bg-surface-2"
                   aria-label="Close"
                 >
                   ×

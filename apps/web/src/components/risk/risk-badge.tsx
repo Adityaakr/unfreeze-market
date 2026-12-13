@@ -3,15 +3,16 @@ import { cn } from "@/lib/cn";
 export type RiskLevel = "safe" | "watch" | "at-risk";
 
 const styles: Record<RiskLevel, string> = {
-  safe: "bg-safe-bg text-safe ring-safe/30",
-  watch: "bg-watch-bg text-watch ring-watch/30",
-  "at-risk": "bg-risk-bg text-risk ring-risk/30",
+  safe: "bg-safe-bg text-safe ring-safe/25",
+  watch: "bg-watch-bg text-watch ring-watch/25",
+  "at-risk": "bg-risk-bg text-risk ring-risk/25",
 };
 
 const labels: Record<RiskLevel, string> = { safe: "Safe", watch: "Watch", "at-risk": "At risk" };
 
 /**
- * The only component allowed to use the three risk colours. Each colour has one meaning.
+ * The only component allowed to use the three risk colours. Each colour has one meaning. Status
+ * is text + tint only: no leading dot.
  * `muted` renders grey for low-confidence (grade C) inputs, which never drive advice.
  */
 export function RiskBadge({
@@ -28,15 +29,11 @@ export function RiskBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-[12px] leading-[18px] font-medium ring-1 ring-inset",
-        muted ? "bg-soft text-grey-value ring-line" : styles[level],
+        "inline-flex items-center rounded-pill px-2.5 py-[3px] text-[12px] leading-4 font-medium whitespace-nowrap ring-1 ring-inset",
+        muted ? "bg-soft-2 text-grey-value ring-line" : styles[level],
         className,
       )}
     >
-      <span
-        className={cn("size-1.5 rounded-full", muted ? "bg-grey-value" : "bg-current")}
-        aria-hidden
-      />
       {children ?? labels[level]}
     </span>
   );

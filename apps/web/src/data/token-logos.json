@@ -1,0 +1,453 @@
+{
+  "generatedAt": "2026-12-13T06:13:51.174Z",
+  "assets": {
+    "NVDA": {
+      "name": "Nvidia",
+      "rwaId": "nvidia",
+      "image": "https://coin-images.coingecko.com/coins/images/102173743/large/nvidia-tokenized-bStocks-nvdab.png?1781196662",
+      "source": "CoinGecko /rwas/nvidia"
+    },
+    "TSLA": {
+      "name": "Tesla",
+      "rwaId": "tesla",
+      "image": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+      "source": "CoinGecko /rwas/tesla"
+    },
+    "SPY": {
+      "name": "SPDR S&P 500 ETF Trust",
+      "rwaId": "spdr-s-p-500-etf-trust",
+      "image": "https://coin-images.coingecko.com/coins/images/66695/large/Ticker_SPX__Company_Name_SP500__size_200x200_2x.png?1750266819",
+      "source": "CoinGecko /rwas/spdr-s-p-500-etf-trust"
+    },
+    "QQQ": {
+      "name": "Invesco QQQ ETF",
+      "rwaId": "invesco-qqq-etf",
+      "image": "https://coin-images.coingecko.com/coins/images/66696/large/QQQx.png?1750266952",
+      "source": "CoinGecko /rwas/invesco-qqq-etf"
+    },
+    "AAPL": {
+      "name": "Apple",
+      "rwaId": "apple",
+      "image": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+      "source": "CoinGecko /rwas/apple"
+    },
+    "GOOGL": {
+      "name": "Alphabet Class A",
+      "rwaId": "alphabet-class-a",
+      "image": "https://coin-images.coingecko.com/coins/images/102174363/large/googlb-bstocks.png?1783451303",
+      "source": "CoinGecko /rwas/alphabet-class-a"
+    },
+    "META": {
+      "name": "Meta Platforms",
+      "rwaId": "meta-platforms",
+      "image": "https://coin-images.coingecko.com/coins/images/55628/large/Ticker_META__Company_Name_Meta_Platforms_Inc.__size_200x200_2x.png?1746862467",
+      "source": "CoinGecko /rwas/meta-platforms"
+    },
+    "HOOD": {
+      "name": "Robinhood Markets",
+      "rwaId": "robinhood-markets",
+      "image": "https://coin-images.coingecko.com/coins/images/55613/large/Ticker_HOOD__Company_Name_Robinhood__size_200x200_2x.png?1746858880",
+      "source": "CoinGecko /rwas/robinhood-markets"
+    },
+    "CRCL": {
+      "name": "Circle Internet Group",
+      "rwaId": "circle-internet-group",
+      "image": "https://coin-images.coingecko.com/coins/images/102173742/large/circle-internet-group-tokenized-bStocks-crclb.png?1781196448",
+      "source": "CoinGecko /rwas/circle-internet-group"
+    },
+    "MSTR": {
+      "name": "Strategy",
+      "rwaId": "microstrategy",
+      "image": "https://coin-images.coingecko.com/coins/images/55631/large/Ticker_MSTR__Company_Name_MicroStrategy__size_200x200_2x.png?1746862528",
+      "source": "CoinGecko /rwas/microstrategy"
+    },
+    "FWDI": {
+      "name": "Forward Industries",
+      "rwaId": "forward-industries",
+      "image": "https://coin-images.coingecko.com/coins/images/102178979/large/42386.jpg?1790820308",
+      "source": "CoinGecko /rwas/forward-industries"
+    },
+    "GLXY": {
+      "name": "Galaxy Digital",
+      "rwaId": "galaxy-digital",
+      "image": "https://coin-images.coingecko.com/coins/images/102172495/large/glxyon_160x160.png?1773507327",
+      "source": "CoinGecko /rwas/galaxy-digital"
+    },
+    "STRC": {
+      "name": "Strategy PP Variable",
+      "rwaId": "strategy-pp-variable",
+      "image": "https://coin-images.coingecko.com/coins/images/71033/large/Ticker_STRCx__Company_Name_Strategy_PP_Variable__size_200x200.png?1765380234",
+      "source": "CoinGecko /rwas/strategy-pp-variable"
+    }
+  },
+  "tokens": {
+    "NVDAX": {
+      "name": "NVIDIA xStock",
+      "coinId": "nvidia-xstock",
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "asset": "NVDA",
+      "image": "https://coin-images.coingecko.com/coins/images/55633/large/Ticker_NVDA__Company_Name_NVIDIA_Corp__size_200x200_2x.png?1746862704",
+      "source": "CoinGecko /coins/markets?ids=nvidia-xstock"
+    },
+    "NVDAON": {
+      "name": "NVIDIA (Ondo Tokenized Stock)",
+      "coinId": "nvidia-ondo-tokenized-stock",
+      "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+      "asset": "NVDA",
+      "image": "https://coin-images.coingecko.com/coins/images/68623/large/nvdaon_160x160.png?1756130268",
+      "source": "CoinGecko /coins/markets?ids=nvidia-ondo-tokenized-stock"
+    },
+    "NVDA": {
+      "name": "Nvidia (Backpack Securities)",
+      "coinId": "nvidia-backpack-securities",
+      "mint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "asset": "NVDA",
+      "image": "https://coin-images.coingecko.com/coins/images/102174828/large/NVDA.png?1785008323",
+      "source": "CoinGecko /coins/markets?ids=nvidia-backpack-securities"
+    },
+    "TSLAX": {
+      "name": "Tesla xStock",
+      "coinId": "tesla-xstock",
+      "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "asset": "TSLA",
+      "image": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+      "source": "CoinGecko /coins/markets?ids=tesla-xstock"
+    },
+    "TSLAON": {
+      "name": "Tesla (Ondo Tokenized Stock)",
+      "coinId": "tesla-ondo-tokenized-stock",
+      "mint": "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo",
+      "asset": "TSLA",
+      "image": "https://coin-images.coingecko.com/coins/images/68628/large/tslaon_160x160.png?1756130306",
+      "source": "CoinGecko /coins/markets?ids=tesla-ondo-tokenized-stock"
+    },
+    "TSLA": {
+      "name": "Tesla (Backpack Securities)",
+      "coinId": "tesla-backpack-securities",
+      "mint": "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S",
+      "asset": "TSLA",
+      "image": "https://coin-images.coingecko.com/coins/images/102174829/large/TSLA.png?1785008430",
+      "source": "CoinGecko /coins/markets?ids=tesla-backpack-securities"
+    },
+    "SPYX": {
+      "name": "SP500 xStock",
+      "coinId": "sp500-xstock",
+      "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+      "asset": "SPY",
+      "image": "https://coin-images.coingecko.com/coins/images/66695/large/Ticker_SPX__Company_Name_SP500__size_200x200_2x.png?1750266819",
+      "source": "CoinGecko /coins/markets?ids=sp500-xstock"
+    },
+    "SPYON": {
+      "name": "SPDR S&P 500 ETF (Ondo Tokenized ETF)",
+      "coinId": "spdr-s-p-500-etf-ondo-tokenized-etf",
+      "mint": "k18WJUULWheRkSpSquYGdNNmtuE2Vbw1hpuUi92ondo",
+      "asset": "SPY",
+      "image": "https://coin-images.coingecko.com/coins/images/68655/large/spyon_160x160.png?1756156354",
+      "source": "CoinGecko /coins/markets?ids=spdr-s-p-500-etf-ondo-tokenized-etf"
+    },
+    "SPY": {
+      "name": "State Street SPDR S&P 500 ETF Trust (Backpack Securities)",
+      "coinId": "state-street-spdr-s-p-500-etf-trust-backpack-securities",
+      "mint": "SPYBo66VJPFjh1pXMb9Le53kDYWTK1zzYVDeVRWtsbi",
+      "asset": "SPY",
+      "image": "https://coin-images.coingecko.com/coins/images/102174865/large/SPY.png?1785235313",
+      "source": "CoinGecko /coins/markets?ids=state-street-spdr-s-p-500-etf-trust-backpack-securities"
+    },
+    "QQQX": {
+      "name": "Nasdaq xStock",
+      "coinId": "nasdaq-xstock",
+      "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+      "asset": "QQQ",
+      "image": "https://coin-images.coingecko.com/coins/images/66696/large/QQQx.png?1750266952",
+      "source": "CoinGecko /coins/markets?ids=nasdaq-xstock"
+    },
+    "QQQON": {
+      "name": "Invesco QQQ ETF (Ondo Tokenized ETF)",
+      "coinId": "invesco-qqq-etf-ondo-tokenized-etf",
+      "mint": "HrYNm6jTQ71LoFphjVKBTdAE4uja7WsmLG8VxB8ondo",
+      "asset": "QQQ",
+      "image": "https://coin-images.coingecko.com/coins/images/68654/large/qqqon_160x160.png?1756156339",
+      "source": "CoinGecko /coins/markets?ids=invesco-qqq-etf-ondo-tokenized-etf"
+    },
+    "QQQ": {
+      "name": "Invesco QQQ Trust (Backpack Securities)",
+      "coinId": "invesco-qqq-trust-backpack-securities",
+      "mint": "QQQvDYxG7g11Rr4rnaJqDddmP9ocH74YhE3mDaG37R9",
+      "asset": "QQQ",
+      "image": "https://coin-images.coingecko.com/coins/images/102174866/large/QQQ.png?1785235379",
+      "source": "CoinGecko /coins/markets?ids=invesco-qqq-trust-backpack-securities"
+    },
+    "AAPLX": {
+      "name": "Apple xStock",
+      "coinId": "apple-xstock",
+      "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+      "asset": "AAPL",
+      "image": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+      "source": "CoinGecko /coins/markets?ids=apple-xstock"
+    },
+    "AAPLON": {
+      "name": "Apple (Ondo Tokenized Stock)",
+      "coinId": "apple-ondo-tokenized-stock",
+      "mint": "123mYEnRLM2LLYsJW3K6oyYh8uP1fngj732iG638ondo",
+      "asset": "AAPL",
+      "image": "https://coin-images.coingecko.com/coins/images/68616/large/aaplon_160x160.png?1756130122",
+      "source": "CoinGecko /coins/markets?ids=apple-ondo-tokenized-stock"
+    },
+    "AAPL": {
+      "name": "Apple (Backpack Securities)",
+      "coinId": "apple-backpack-securities",
+      "mint": "AAPLEDt8RpzPgXyhvFzkMBofvFSQw9gpeMCoUdPdLnB8",
+      "asset": "AAPL",
+      "image": "https://coin-images.coingecko.com/coins/images/102174768/large/apple-logo-black-background-jw0e3716wxz5qb3s.jpg?1784798206",
+      "source": "CoinGecko /coins/markets?ids=apple-backpack-securities"
+    },
+    "GOOGLX": {
+      "name": "Alphabet xStock",
+      "coinId": "alphabet-xstock",
+      "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+      "asset": "GOOGL",
+      "image": "https://coin-images.coingecko.com/coins/images/55610/large/Ticker_GOOG__Company_Name_Alphabet_Inc.__size_200x200_2x.png?1746858803",
+      "source": "CoinGecko /coins/markets?ids=alphabet-xstock"
+    },
+    "GOOGLON": {
+      "name": "Alphabet Class A (Ondo Tokenized Stock)",
+      "coinId": "alphabet-class-a-ondo-tokenized-stock",
+      "mint": "bbahNA5vT9WJeYft8tALrH1LXWffjwqVoUbqYa1ondo",
+      "asset": "GOOGL",
+      "image": "https://coin-images.coingecko.com/coins/images/68606/large/googlon_160x160.png?1756130033",
+      "source": "CoinGecko /coins/markets?ids=alphabet-class-a-ondo-tokenized-stock"
+    },
+    "GOOGL": {
+      "name": "Alphabet (Backpack Securities)",
+      "coinId": "alphabet-backpack-securities",
+      "mint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+      "asset": "GOOGL",
+      "image": "https://coin-images.coingecko.com/coins/images/102174832/large/GOOGL.png?1785008918",
+      "source": "CoinGecko /coins/markets?ids=alphabet-backpack-securities"
+    },
+    "METAX": {
+      "name": "Meta xStock",
+      "coinId": "meta-xstock",
+      "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+      "asset": "META",
+      "image": "https://coin-images.coingecko.com/coins/images/55628/large/Ticker_META__Company_Name_Meta_Platforms_Inc.__size_200x200_2x.png?1746862467",
+      "source": "CoinGecko /coins/markets?ids=meta-xstock"
+    },
+    "METAON": {
+      "name": "Meta Platforms (Ondo Tokenized Stock)",
+      "coinId": "meta-platforms-ondo-tokenized-stock",
+      "mint": "fDxs5y12E7x7jBwCKBXGqt71uJmCWsAQ3Srkte6ondo",
+      "asset": "META",
+      "image": "https://coin-images.coingecko.com/coins/images/68645/large/metaon_160x160.png?1756156152",
+      "source": "CoinGecko /coins/markets?ids=meta-platforms-ondo-tokenized-stock"
+    },
+    "META": {
+      "name": "Meta Platforms (Backpack Securities)",
+      "coinId": "meta-platforms-backpack-securities",
+      "mint": "METAaH6MMZZgy2CTEJq3QdNi7AFVTV3NxHFBfFgLEDd",
+      "asset": "META",
+      "image": "https://coin-images.coingecko.com/coins/images/102174778/large/META.png?1784799722",
+      "source": "CoinGecko /coins/markets?ids=meta-platforms-backpack-securities"
+    },
+    "HOODX": {
+      "name": "Robinhood xStock",
+      "coinId": "robinhood-xstock",
+      "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+      "asset": "HOOD",
+      "image": "https://coin-images.coingecko.com/coins/images/55613/large/Ticker_HOOD__Company_Name_Robinhood__size_200x200_2x.png?1746858880",
+      "source": "CoinGecko /coins/markets?ids=robinhood-xstock"
+    },
+    "HOODON": {
+      "name": "Robinhood Markets (Ondo Tokenized Stock)",
+      "coinId": "robinhood-markets-ondo-tokenized-stock",
+      "mint": "BVdXGvmgi6A9oAiwWvBvP76fyTqcCNRJMM7zMN6ondo",
+      "asset": "HOOD",
+      "image": "https://coin-images.coingecko.com/coins/images/68581/large/hoodon_160x160.png?1756129765",
+      "source": "CoinGecko /coins/markets?ids=robinhood-markets-ondo-tokenized-stock"
+    },
+    "HOOD": {
+      "name": "Robinhood Markets (Backpack Securities)",
+      "coinId": "robinhood-markets-backpack-securities",
+      "mint": "HooDYv5RewLRiMLnEVq3VJqdqxhuE6c5eYvqejMC3e9A",
+      "asset": "HOOD",
+      "image": "https://coin-images.coingecko.com/coins/images/102174599/large/HOOD.png?1784184786",
+      "source": "CoinGecko /coins/markets?ids=robinhood-markets-backpack-securities"
+    },
+    "CRCLX": {
+      "name": "Circle xStock",
+      "coinId": "circle-xstock",
+      "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+      "asset": "CRCL",
+      "image": "https://coin-images.coingecko.com/coins/images/66918/large/CRCLx.png?1751052233",
+      "source": "CoinGecko /coins/markets?ids=circle-xstock"
+    },
+    "CRCLON": {
+      "name": "Circle Internet Group (Ondo Tokenized Stock)",
+      "coinId": "circle-internet-group-ondo-tokenized-stock",
+      "mint": "6xHEyem9hmkGtVq6XGCiQUGpPsHBaoYuYdFNZa5ondo",
+      "asset": "CRCL",
+      "image": "https://coin-images.coingecko.com/coins/images/68595/large/crclon_160x160.png?1756129889",
+      "source": "CoinGecko /coins/markets?ids=circle-internet-group-ondo-tokenized-stock"
+    },
+    "CRCL": {
+      "name": "Circle Internet Group (Securitize Tokenized Stock)",
+      "coinId": "circle-internet-group-securitize-tokenized-stock",
+      "mint": "8NxJNxfZKW2ST1ZmNbthRoHbXB9yB4Gi7V7vVV3KH38h",
+      "asset": "CRCL",
+      "image": "https://coin-images.coingecko.com/coins/images/102180496/large/crcl-sec.png?1796190765",
+      "source": "CoinGecko /coins/markets?ids=circle-internet-group-securitize-tokenized-stock"
+    },
+    "MSTRX": {
+      "name": "MicroStrategy xStock",
+      "coinId": "microstrategy-xstock",
+      "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+      "asset": "MSTR",
+      "image": "https://coin-images.coingecko.com/coins/images/55631/large/Ticker_MSTR__Company_Name_MicroStrategy__size_200x200_2x.png?1746862528",
+      "source": "CoinGecko /coins/markets?ids=microstrategy-xstock"
+    },
+    "MSTRON": {
+      "name": "MicroStrategy (Ondo Tokenized Stock)",
+      "coinId": "microstrategy-ondo-tokenized-stock",
+      "mint": "FSz4ouiqXpHuGPcpacZfTzbMjScoj5FfzHkiyu2ondo",
+      "asset": "MSTR",
+      "image": "https://coin-images.coingecko.com/coins/images/68530/large/mstron_160x160.png?1756100941",
+      "source": "CoinGecko /coins/markets?ids=microstrategy-ondo-tokenized-stock"
+    },
+    "MSTR": {
+      "name": "Strategy (Backpack Securities)",
+      "coinId": "strategy-backpack-securities",
+      "mint": "MSTRdWXMeZxdE8osAQy3fA4rvTY5rgummDSMEx6U7Nz",
+      "asset": "MSTR",
+      "image": "https://coin-images.coingecko.com/coins/images/102174826/large/MSTR.png?1785231700",
+      "source": "CoinGecko /coins/markets?ids=strategy-backpack-securities"
+    },
+    "FWDI": {
+      "name": "Forward Industries, Inc. (Backpack Securities)",
+      "coinId": "forward-industries-inc-backpack-securities",
+      "mint": "FWDtiB5fXHdVAewPqvHPL2dh4aBC1C6GacQbePoQXKjz",
+      "asset": "FWDI",
+      "image": "https://coin-images.coingecko.com/coins/images/102178922/large/FWDI.png?1790689178",
+      "source": "CoinGecko /coins/markets?ids=forward-industries-inc-backpack-securities"
+    },
+    "GLXYON": {
+      "name": "Galaxy Digital (Ondo Tokenized)",
+      "coinId": "galaxy-digital-ondo-tokenized",
+      "mint": "CkWmEM2J79k6AjAwyQVHXteFucAL1zQrKLxLqJHondo",
+      "asset": "GLXY",
+      "image": "https://coin-images.coingecko.com/coins/images/102172495/large/glxyon_160x160.png?1773507327",
+      "source": "CoinGecko /coins/markets?ids=galaxy-digital-ondo-tokenized"
+    },
+    "GLXYX": {
+      "name": "Galaxy Digital xStock",
+      "coinId": "galaxy-digital-xstock",
+      "mint": "Xs3c2aZenyRQwXjki5MDxJEJ2km27ef2rWQMFWx7QKJ",
+      "asset": "GLXY",
+      "image": "https://coin-images.coingecko.com/coins/images/69621/large/Ticker_GLXYx__Company_Name_Galaxy_Digital__size_200x200.png?1759233208",
+      "source": "CoinGecko /coins/markets?ids=galaxy-digital-xstock"
+    },
+    "STRCX": {
+      "name": "Strategy PP Variable xStock",
+      "coinId": "strategy-pp-variable-xstock",
+      "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+      "asset": "STRC",
+      "image": "https://coin-images.coingecko.com/coins/images/71033/large/Ticker_STRCx__Company_Name_Strategy_PP_Variable__size_200x200.png?1765380234",
+      "source": "CoinGecko /coins/markets?ids=strategy-pp-variable-xstock"
+    },
+    "STRCON": {
+      "name": "Strategy Stretch Preferred (Ondo Tokenized)",
+      "coinId": "strategy-stretch-preferred-ondo-tokenized",
+      "mint": "y6kSRF4i9tfMMjZziPHtQE1PeUS6bWEHTzZMFgXondo",
+      "asset": "STRC",
+      "image": "https://coin-images.coingecko.com/coins/images/102173053/large/stretch.png?1777525062",
+      "source": "CoinGecko /coins/markets?ids=strategy-stretch-preferred-ondo-tokenized"
+    },
+    "STRC": {
+      "name": "Strategy Stretch Preferred Stock (Backpack Securities)",
+      "coinId": "strategy-stretch-preferred-stock-backpack-securities",
+      "mint": "STRCfnmWSabEJzhJdT1zNYv1Aub82Zf1JqeyzCHCsPT",
+      "asset": "STRC",
+      "image": "https://coin-images.coingecko.com/coins/images/102174834/large/STRC.png?1785009197",
+      "source": "CoinGecko /coins/markets?ids=strategy-stretch-preferred-stock-backpack-securities"
+    },
+    "USDC": {
+      "name": "USDC",
+      "coinId": "usd-coin",
+      "image": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+      "source": "CoinGecko /coins/markets?ids=usd-coin"
+    },
+    "USDT": {
+      "name": "Tether",
+      "coinId": "tether",
+      "image": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+      "source": "CoinGecko /coins/markets?ids=tether"
+    },
+    "SOL": {
+      "name": "Solana",
+      "coinId": "solana",
+      "image": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756",
+      "source": "CoinGecko /coins/markets?ids=solana"
+    },
+    "CBBTC": {
+      "name": "Coinbase Wrapped BTC",
+      "coinId": "coinbase-wrapped-btc",
+      "image": "https://coin-images.coingecko.com/coins/images/40143/large/cbbtc.webp?1726136727",
+      "source": "CoinGecko /coins/markets?ids=coinbase-wrapped-btc"
+    },
+    "WBTC": {
+      "name": "Wrapped Bitcoin",
+      "coinId": "wrapped-bitcoin",
+      "image": "https://coin-images.coingecko.com/coins/images/7598/large/WBTCLOGO.png?1764496367",
+      "source": "CoinGecko /coins/markets?ids=wrapped-bitcoin"
+    },
+    "JITOSOL": {
+      "name": "Jito Staked SOL",
+      "coinId": "jito-staked-sol",
+      "image": "https://coin-images.coingecko.com/coins/images/28046/large/JitoSOL_Token_Logo_Green.png?1779807693",
+      "source": "CoinGecko /coins/markets?ids=jito-staked-sol"
+    },
+    "PYUSD": {
+      "name": "PayPal USD",
+      "coinId": "paypal-usd",
+      "image": "https://coin-images.coingecko.com/coins/images/31212/large/PYUSD_Token_Logo_2x.png?1765987788",
+      "source": "CoinGecko /coins/markets?ids=paypal-usd"
+    },
+    "BTC": {
+      "name": "Bitcoin",
+      "coinId": "bitcoin",
+      "image": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400",
+      "source": "CoinGecko /coins/markets?ids=bitcoin"
+    },
+    "ETH": {
+      "name": "Ethereum",
+      "coinId": "ethereum",
+      "image": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628",
+      "source": "CoinGecko /coins/markets?ids=ethereum"
+    },
+    "GLXY": {
+      "name": "Galaxy Digital Inc.",
+      "mint": "2HehXG149TXuVptQhbiWAWDjbbuCsXSAtLTB5wc2aajK",
+      "image": "https://coin-images.coingecko.com/coins/images/68109/large/Galaxy_Logo_Black.png?1754804324",
+      "source": "CoinGecko /onchain/networks/solana/tokens/multi/2HehXG149TXuVptQhbiWAWDjbbuCsXSAtLTB5wc2aajK"
+    },
+    "JUPUSD": {
+      "name": "Jupiter USD",
+      "mint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+      "image": "https://coin-images.coingecko.com/coins/images/70636/large/icon.png?1767003505",
+      "source": "CoinGecko /onchain/networks/solana/tokens/multi/JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD"
+    }
+  },
+  "protocols": {
+    "kamino": {
+      "name": "Kamino",
+      "coinId": "kamino",
+      "image": "https://coin-images.coingecko.com/coins/images/35801/large/Kamino_200x200.png?1767944671",
+      "source": "CoinGecko /coins/markets?ids=kamino"
+    },
+    "jupiter": {
+      "name": "Jupiter Lend",
+      "coinId": "jupiter-exchange-solana",
+      "image": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+      "source": "CoinGecko /coins/markets?ids=jupiter-exchange-solana"
+    }
+  }
+}

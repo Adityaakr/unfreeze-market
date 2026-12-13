@@ -53,3 +53,6 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 alerts: fire once, remind every 6 h while past the line, re-arm 0.02 past it; no login, a per-rule manage token in localStorage guards test/delete.
 - 2026-12-13 alerts: Telegram is optional (TELEGRAM_BOT_TOKEN, long polling); inbox and https webhooks (Slack/Discord shaped, private hosts refused) work with no token.
 - 2026-12-13 blink: Solana Action types and headers hand-written (no @solana/actions dependency); POST reuses buildFixTx and refuses non-owner signers, failed simulations and failed guards.
+- 2026-12-13 redesign: the app (/app/*) is dark through one `.theme-app` class that remaps the shared tokens (white, ink, line, primary...), so every screen turns dark without rewrites; the homepage stays light. App type is Geist + Geist Mono (next/font); the homepage keeps Satoshi.
+- 2026-12-13 redesign: status pills and badges carry no leading dot; status is text + tint. Risk colours stay limited to safe / watch / at-risk.
+- 2026-12-13 redesign: token, stock and protocol logos come from CoinGecko image fields (/rwas/{id}, /coins/markets, onchain tokens/multi) into src/data/token-logos.json via `pnpm logos`, served through next/image (server-cached) with a monogram fallback. Kamino and Jupiter Lend use their tokens' CoinGecko logos (KMNO, JUP).

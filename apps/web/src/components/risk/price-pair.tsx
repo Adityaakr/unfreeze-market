@@ -60,8 +60,8 @@ export function PricePair({
       <div className="flex flex-col items-center pb-1">
         <span
           className={cn(
-            "t-num rounded-pill bg-lilac-3 px-2 py-0.5 text-[12px] leading-4 font-medium ring-1 ring-lilac-2 ring-inset",
-            greyShadow ? "text-grey-value" : "text-primary",
+            "t-num rounded-pill bg-lilac-3 px-2 py-[3px] text-[12px] leading-4 font-medium ring-1 ring-lilac-2 ring-inset",
+            greyShadow ? "text-grey-value" : "text-primary-2",
           )}
           title="Gap = shadow / oracle − 1"
         >

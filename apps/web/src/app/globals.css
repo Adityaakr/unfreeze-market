@@ -62,6 +62,21 @@
     0px 12px 32px -8px rgb(12 12 12 / 0.12);
   --shadow-panel: 0px 1px 2px 0px rgb(12 12 12 / 0.04), 0px 8px 24px -6px rgb(12 12 12 / 0.08);
 
+  /*
+   * App surfaces (dark). Used by /app only; see .theme-app below, which also remaps the
+   * light tokens (white, ink, line...) so every app component turns dark through one class.
+   */
+  --color-canvas: #070b16; /* page behind the rail and the content panel */
+  --color-panel: #0a1020; /* content panel */
+  --color-surface: #0e1527; /* cards, tables */
+  --color-surface-2: #131c31; /* raised: hover rows, inputs */
+  --color-surface-3: #1a2440; /* pressed, active tiles */
+  --color-faint: #4f5a72; /* disabled text, axis ticks */
+  --color-ice: #9ad8ff; /* brand accent 2: ice blue */
+  --color-frost: #c9d5ff; /* hero headings tint */
+  --color-paper: #ffffff; /* literal white, never remapped (light buttons on dark) */
+  --color-night: #0a1020; /* literal dark text on paper */
+
   /* Motion (template uses spring stiffness 320, damping 55) */
   --ease-template: cubic-bezier(0.44, 0, 0.56, 1);
 
@@ -101,6 +116,63 @@
   }
 }
 
+/*
+ * Dark app theme. Remaps the shared tokens inside /app so existing utilities (bg-white, text-ink,
+ * border-line, bg-primary...) render the dark system, and switches type to Geist / Geist Mono.
+ * New app code should prefer the semantic names: canvas, panel, surface, surface-2/3, ink, body,
+ * muted, faint, line, line-2, primary, ice.
+ */
+.theme-app {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --color-white: #0e1527; /* = surface */
+  --color-black: #e8edf7; /* hover:bg-black flips to a light fill */
+  --color-off-white: #0b1222;
+  --color-soft: #121a2d;
+  --color-soft-2: #18223a;
+  --color-ink: #eef2fa;
+  --color-body: #aab4c8;
+  --color-ink-4: #8c97ad;
+  --color-muted: #6f7b93;
+  --color-line: #1c2740;
+  --color-line-2: #172036;
+  --color-btn-line: rgb(255 255 255 / 0.08);
+  --color-glass: rgb(255 255 255 / 0.04);
+
+  --color-primary: #8b93ff; /* periwinkle: active nav, focus, bars */
+  --color-primary-2: #a3a9ff;
+  --color-primary-3: #7c6cff;
+  --color-lilac: rgb(139 147 255 / 0.55);
+  --color-lilac-2: rgb(139 147 255 / 0.24);
+  --color-lilac-3: rgb(139 147 255 / 0.1);
+  --color-sky: #5cb8ff;
+  --color-ocean: #3aa0e0;
+
+  --color-safe: #3ccb7f;
+  --color-safe-bg: rgb(60 203 127 / 0.12);
+  --color-watch: #f5a524;
+  --color-watch-bg: rgb(245 165 36 / 0.12);
+  --color-risk: #f4685c;
+  --color-risk-bg: rgb(244 104 92 / 0.12);
+  --color-grey-value: #6b7690;
+
+  --shadow-tag: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-float: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.5);
+
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  color: var(--color-body);
+  background: var(--color-canvas);
+  font-feature-settings: "ss01", "cv11";
+}
+
+.theme-app ::selection {
+  background: rgb(139 147 255 / 0.35);
+  color: #fff;
+}
+
 @layer components {
   /* Type scale (template text presets, phone / tablet / desktop). */
   .t-h1 {
@@ -133,6 +205,22 @@
   .t-num {
     @apply font-mono tabular-nums;
   }
+  .theme-app .t-num {
+    letter-spacing: -0.01em;
+  }
+
+  /* App type: eyebrow labels and section titles. */
+  .t-eyebrow {
+    @apply text-[11px] leading-4 font-medium tracking-[0.08em] text-muted uppercase;
+  }
+  .t-section {
+    @apply text-[20px] leading-7 font-semibold tracking-[-0.02em] text-ink md:text-[22px];
+  }
+
+  /* Card used by every app block: surface fill, hairline border, 20px radius. */
+  .app-card {
+    @apply rounded-[20px] border border-line bg-surface;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -143,4 +231,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The app is dark edge to edge (overscroll, safe areas). */
+html:has(.theme-app),
+body:has(.theme-app) {
+  background: var(--color-canvas);
 }

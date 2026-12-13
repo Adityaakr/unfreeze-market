@@ -26,6 +26,12 @@ const lendingExternals: ExternalFn = ({ request }, cb) => {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Token, stock and protocol logos come from CoinGecko's image CDN (src/data/token-logos.json);
+  // next/image resizes and caches them on the server.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com", pathname: "/**" }],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@unfreeze/coingecko", "@unfreeze/engine", "@unfreeze/lending", "@unfreeze/cover-client"],
   // Built with webpack (`--webpack`): @unfreeze/lending imports its TS files with NodeNext-style

@@ -34,7 +34,7 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
         role="radiogroup"
         aria-label="Data mode"
         className={cn(
-          "inline-flex rounded-[12px] border border-line bg-white p-1 shadow-tag",
+          "inline-flex rounded-[13px] border border-white/10 bg-[#050913]/45 p-1 backdrop-blur-md",
           pending && "opacity-60",
         )}
       >
@@ -47,19 +47,16 @@ export function ModeToggle({ mode, takenAt }: { mode: DataMode; takenAt?: string
             data-testid={`mode-${m}`}
             onClick={() => mode !== m && set(m)}
             className={cn(
-              "flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-300 ease-template",
-              mode === m ? "bg-primary text-white" : "text-body hover:text-ink",
+              "flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 ease-template",
+              mode === m ? "bg-paper text-night" : "text-paper/70 hover:text-paper",
             )}
           >
-            {m === "live" && (
-              <span className={cn("size-1.5 rounded-full", mode === "live" ? "bg-white" : "bg-primary")} />
-            )}
             {m === "live" ? "Live" : "Demo"}
           </button>
         ))}
       </div>
       {mode === "demo" && takenAt && (
-        <span className="t-num text-[11px] text-muted">Recorded snapshot · {fmtTimeUtc(takenAt)}</span>
+        <span className="t-num text-[11px] text-paper/60">Recorded snapshot · {fmtTimeUtc(takenAt)}</span>
       )}
     </div>
   );
@@ -157,20 +154,18 @@ export function ModeChip({ mode, className }: { mode: MarketMode; className?: st
             : undefined
       }
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] leading-4 font-medium ring-1 ring-inset",
+        "inline-flex items-center gap-1 rounded-pill px-2 py-[3px] text-[11px] leading-4 font-medium whitespace-nowrap ring-1 ring-inset",
         className,
-        mode === "frozen" && "bg-lilac-3 text-primary ring-lilac-2",
-        mode === "live" && "bg-soft-2 text-sky ring-line-2",
-        (mode === "fresh" || mode === "stale" || mode === "unknown") && "bg-soft text-muted ring-line",
+        mode === "frozen" && "bg-ice/10 text-ice ring-ice/25",
+        mode === "live" && "bg-sky/10 text-sky ring-sky/25",
+        (mode === "fresh" || mode === "stale" || mode === "unknown") && "bg-surface-2 text-muted ring-line",
       )}
     >
       {mode === "frozen" ? (
         <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
           <path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
-      ) : (
-        <span className="size-1.5 rounded-full bg-current" />
-      )}
+      ) : null}
       {MODE_TEXT[mode]}
     </span>
   );
@@ -183,7 +178,7 @@ export function GradeChip({ grade }: { grade: Grade | null }) {
       title="Grade A: 3+ sources incl. a perp and band < 1%. B: 2+ sources, band ≤ 3%. C: otherwise (grey, never drives advice)."
       className={cn(
         "t-num inline-grid size-6 place-items-center rounded-[7px] text-[12px] font-medium ring-1 ring-inset",
-        grade === "C" ? "bg-soft text-grey-value ring-line" : "bg-lilac-3 text-primary ring-lilac-2",
+        grade === "C" ? "bg-surface-2 text-grey-value ring-line" : "bg-lilac-3 text-primary-2 ring-lilac-2",
       )}
     >
       {grade}
@@ -191,7 +186,7 @@ export function GradeChip({ grade }: { grade: Grade | null }) {
   );
 }
 
-const MIX_COLORS = { perp: "bg-primary", ticker: "bg-sky", pool: "bg-lilac", treasury: "bg-ink-4" } as const;
+const MIX_COLORS = { perp: "bg-primary", ticker: "bg-sky", pool: "bg-ice", treasury: "bg-ink-4" } as const;
 const MIX_LABEL = { perp: "Perps", ticker: "Venues", pool: "Solana pools", treasury: "Treasury model" } as const;
 
 /** Stacked bar of weight by source type. */
@@ -208,7 +203,7 @@ export function MixBar({ mix, className, legend }: { mix: SourceMix | null; clas
       <div className={cn("mt-1 flex flex-wrap gap-x-2 text-[11px] leading-4 text-muted", !legend && "sr-only md:not-sr-only")}>
         {keys.map((k) => (
           <span key={k} className="inline-flex items-center gap-1">
-            <span className={cn("size-1.5 rounded-full", MIX_COLORS[k])} />
+            <span className={cn("h-[3px] w-2.5 rounded-pill", MIX_COLORS[k])} aria-hidden />
             {MIX_LABEL[k]} <span className="t-num">{fmtPct(mix[k], 0, false)}</span>
           </span>
         ))}
@@ -221,7 +216,7 @@ export { shortAddr } from "@/lib/desk/text";
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-5 rounded-card border border-lilac-2 bg-lilac-3 px-4 py-3 text-[13px] leading-5 text-body" role="status">
+    <div className="rounded-[14px] border border-lilac-2 bg-lilac-3 px-4 py-3 text-[13px] leading-5 text-body" role="status">
       {children}
     </div>
   );

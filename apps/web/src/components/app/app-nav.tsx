@@ -4,10 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
-import { MockIcon } from "@/components/mocks/mock-chrome";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { LogoMark } from "@/components/site/logo";
 import { APP_EXTRA_SCREENS, SCREENS } from "@/components/site/nav-links";
 
-const ICON = {
+type ScreenHref = (typeof SCREENS)[number]["href"] | (typeof APP_EXTRA_SCREENS)[number]["href"];
+
+/** Every app screen: the six product screens, then app-only ones (Alerts). */
+export const APP_SCREENS = [...SCREENS, ...APP_EXTRA_SCREENS];
+
+export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/desk": "desk",
   "/app/position": "position",
   "/app/fix": "fix",
@@ -15,44 +21,117 @@ const ICON = {
   "/app/lender": "lender",
   "/app/replay": "replay",
   "/app/alerts": "bell",
-} as const;
+};
 
-/** Sidebar on lg+, horizontal scrolling tab bar below it. Same items, same order. */
-export function AppNav({ orientation }: { orientation: "vertical" | "horizontal" }) {
+function useActive() {
   const path = usePathname();
-  const vertical = orientation === "vertical";
+  return (href: string) => path === href || path.startsWith(`${href}/`);
+}
+
+/** Desktop icon rail (lg+): mark, icon-over-label items, docs and home at the bottom. */
+export function Rail() {
+  const isActive = useActive();
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-[84px] shrink-0 flex-col items-center gap-6 py-5 lg:flex">
+      <Link href="/app/desk" aria-label="Unfreeze app home" className="rounded-[10px] transition-transform hover:scale-105">
+        <LogoMark className="size-9" />
+      </Link>
+      <nav aria-label="App screens" className="flex flex-col items-center gap-1.5">
+        {SCREENS.map((s) => {
+          const active = isActive(s.href);
+          return (
+            <Link
+              key={s.href}
+              href={s.href}
+              title={s.blurb}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group relative flex w-[66px] flex-col items-center gap-1 rounded-[14px] py-2.5 text-[11px] leading-3 font-medium transition-colors",
+                active ? "text-ink" : "text-muted hover:text-ink",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="rail-active"
+                  className="absolute inset-0 rounded-[14px] border border-white/12 bg-white/[0.04] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]"
+                  transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                />
+              )}
+              <Icon name={SCREEN_ICON[s.href]} className="relative size-5" />
+              <span className="relative">{s.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto flex flex-col items-center gap-1">
+        {APP_EXTRA_SCREENS.map((s) => (
+          <RailLink key={s.href} href={s.href} icon={SCREEN_ICON[s.href]} label={s.label} active={isActive(s.href)} />
+        ))}
+        <RailLink href="/#how" icon="docs" label="Guide" />
+        <RailLink href="/" icon="home" label="Site" />
+      </div>
+    </aside>
+  );
+}
+
+function RailLink({ href, icon, label, active }: { href: string; icon: IconName; label: string; active?: boolean }) {
+  const ext = href.startsWith("http");
+  return (
+    <Link
+      href={href}
+      target={ext ? "_blank" : undefined}
+      rel={ext ? "noreferrer" : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex w-[66px] flex-col items-center gap-1 rounded-[14px] border py-2 text-[11px] leading-3 transition-colors",
+        active ? "border-white/12 bg-white/[0.04] text-ink" : "border-transparent text-muted hover:text-ink",
+      )}
+    >
+      <Icon name={icon} className="size-5" />
+      {label}
+    </Link>
+  );
+}
+
+/** Phone and tablet: fixed bottom tab bar with the same six screens. */
+export function TabBar() {
+  const isActive = useActive();
   return (
     <nav
       aria-label="App screens"
-      className={cn(vertical ? "flex flex-col gap-1" : "flex gap-1 overflow-x-auto")}
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
-      {[...SCREENS, ...APP_EXTRA_SCREENS].map((s) => {
-        const active = path === s.href || path.startsWith(`${s.href}/`);
-        return (
-          <Link
-            key={s.href}
-            href={s.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "relative flex shrink-0 items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] transition-colors",
-              active ? "text-primary" : "text-body hover:text-ink",
-            )}
-          >
-            {active && (
-              <motion.span
-                layoutId={`app-nav-${orientation}`}
-                className="absolute inset-0 rounded-[12px] bg-lilac-3 ring-1 ring-lilac-2"
-                transition={{ type: "spring", stiffness: 400, damping: 40 }}
-              />
-            )}
-            <MockIcon name={ICON[s.href]} className="relative" />
-            <span className="relative flex flex-col">
-              <span className="font-medium">{s.label}</span>
-              {vertical && <span className="text-[12px] leading-4 text-muted">{s.blurb}</span>}
-            </span>
-          </Link>
-        );
-      })}
+      <div className="mx-auto grid max-w-[680px] grid-cols-7">
+        {APP_SCREENS.map((s) => {
+          const active = isActive(s.href);
+          return (
+            <Link
+              key={s.href}
+              href={s.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex flex-col items-center gap-1 py-2.5 text-[10.5px] leading-3 font-medium",
+                active ? "text-ink" : "text-muted",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="tab-active"
+                  className="absolute inset-x-2 inset-y-1 rounded-[12px] border border-white/10 bg-white/[0.04]"
+                  transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                />
+              )}
+              <Icon name={SCREEN_ICON[s.href]} className="relative size-5" />
+              <span className="relative">{s.label}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
+}
+
+/** Kept for callers of the old API. */
+export function AppNav({ orientation }: { orientation: "vertical" | "horizontal" }) {
+  return orientation === "vertical" ? <Rail /> : <TabBar />;
 }

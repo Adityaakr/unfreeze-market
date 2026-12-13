@@ -2,10 +2,20 @@
 
 import { cn } from "@/lib/cn";
 import { fmtCountdown, weekendClock } from "@/lib/weekend";
+import { Icon } from "./icon";
 import { useNow } from "./use-now";
 
 /** Live pill: "Oracle frozen · unfreezes in 17h 42m" or "Markets open · next freeze in 2d 3h". */
-export function FreezeStatus({ className, compact }: { className?: string; compact?: boolean }) {
+export function FreezeStatus({
+  className,
+  compact,
+  tone = "site",
+}: {
+  className?: string;
+  compact?: boolean;
+  /** site: glass pill on the light homepage. app: dark top-bar chip. */
+  tone?: "site" | "app";
+}) {
   const now = useNow(30_000);
   let label = "Weekend clock";
   let frozen = false;
@@ -23,26 +33,16 @@ export function FreezeStatus({ className, compact }: { className?: string; compa
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-tag bg-glass px-[14px] py-[7px] text-[14px] leading-5 text-ink shadow-tag backdrop-blur-sm",
+        tone === "app"
+          ? "inline-flex h-11 items-center gap-2 rounded-[13px] border border-line bg-surface px-3.5 text-[13px] leading-5 text-ink"
+          : "inline-flex items-center gap-2 rounded-tag bg-glass px-[14px] py-[7px] text-[14px] leading-5 text-ink shadow-tag backdrop-blur-sm",
         className,
       )}
       suppressHydrationWarning
+      title={frozen ? "Lending oracles hold Friday's price until T1 (Sun 20:00 ET)" : "Oracles are pricing"}
     >
-      <span className="relative flex size-2">
-        <span
-          className={cn(
-            "absolute inline-flex size-full animate-ping rounded-full opacity-60",
-            frozen ? "bg-primary" : "bg-sky",
-          )}
-        />
-        <span
-          className={cn(
-            "relative inline-flex size-2 rounded-full",
-            frozen ? "bg-primary" : "bg-sky",
-          )}
-        />
-      </span>
-      <span className="t-num text-[13px]">{label}</span>
+      <Icon name={frozen ? "snow" : "clock"} className={cn("size-4", frozen ? (tone === "app" ? "text-ice" : "text-primary") : "text-sky")} />
+      <span className="t-num">{label}</span>
     </span>
   );
 }

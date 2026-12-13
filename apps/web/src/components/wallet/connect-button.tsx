@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { appearSpring } from "@/lib/motion";
+import { Icon } from "@/components/ui/icon";
 
 /**
  * Connect a Wallet Standard wallet and hand its address to `onAddress`. Lists installed wallets;
@@ -14,9 +15,14 @@ import { appearSpring } from "@/lib/motion";
 export function ConnectButton({
   onAddress,
   className,
+  variant = "primary",
+  testId = "connect-wallet",
 }: {
   onAddress: (address: string) => void;
   className?: string;
+  /** light: white pill (top bar). primary: periwinkle gradient (inline forms). */
+  variant?: "light" | "primary";
+  testId?: string;
 }) {
   const { wallets, select, connect, publicKey, wallet, disconnect, connecting } = useWallet();
   const [open, setOpen] = useState(false);
@@ -51,14 +57,15 @@ export function ConnectButton({
         <button
           type="button"
           onClick={() => onAddress(a)}
-          className="t-num rounded-btn border border-line bg-white px-4 py-3 text-[14px] text-ink transition-colors duration-300 ease-template hover:bg-black hover:text-white"
+          className="t-num inline-flex h-11 items-center gap-2 rounded-[13px] border border-line bg-surface-2 px-3.5 text-[13px] text-ink transition-colors hover:bg-surface-3"
         >
+          <Icon name="wallet" className="size-4 text-primary" />
           {a.slice(0, 4)}…{a.slice(-4)}
         </button>
         <button
           type="button"
           onClick={() => disconnect()}
-          className="text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline"
+          className="hidden text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline md:inline"
         >
           Disconnect
         </button>
@@ -70,14 +77,22 @@ export function ConnectButton({
     <div className={cn("relative", className)}>
       <button
         type="button"
-        data-testid="connect-wallet"
+        data-testid={testId}
         onClick={() => {
           setError(null);
           setOpen((o) => !o);
         }}
-        className="inline-flex items-center justify-center gap-2 rounded-btn border-[1.5px] border-btn-line bg-primary px-5 py-3 text-[14px] font-bold whitespace-nowrap text-white transition-colors duration-300 ease-template hover:bg-black"
+        className={cn(
+          "inline-flex h-11 items-center justify-center gap-2 rounded-[13px] px-4 text-[14px] font-medium whitespace-nowrap transition-[background-color,filter] duration-200 ease-template",
+          variant === "light"
+            ? "bg-paper text-night hover:bg-frost"
+            : "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper hover:brightness-110",
+        )}
       >
-        {connecting ? "Connecting…" : "Connect wallet"}
+        <Icon name="wallet" className="size-4" />
+        <span className={variant === "light" ? "max-sm:hidden" : undefined}>
+          {connecting ? "Connecting…" : "Connect wallet"}
+        </span>
       </button>
       <AnimatePresence>
         {open && (
@@ -86,7 +101,7 @@ export function ConnectButton({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={appearSpring}
-            className="absolute right-0 z-40 mt-2 w-[260px] rounded-card border border-line bg-white p-2 shadow-float"
+            className="absolute right-0 z-40 mt-2 w-[280px] rounded-[16px] border border-line bg-surface p-2 shadow-float"
             role="menu"
           >
             {installed.length === 0 ? (
@@ -110,7 +125,7 @@ export function ConnectButton({
                       });
                     } else select(w.adapter.name);
                   }}
-                  className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] text-ink hover:bg-off-white"
+                  className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] text-ink hover:bg-surface-2"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={w.adapter.icon} alt="" className="size-6 rounded-[6px]" />

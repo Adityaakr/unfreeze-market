@@ -1,0 +1,65 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useId } from "react";
+import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "./icon";
+
+export interface TabItem<K extends string> {
+  key: K;
+  label: string;
+  icon?: IconName;
+  lead?: React.ReactNode;
+  count?: number;
+}
+
+/** Row of tab pills with icons; the active pill slides. Scrolls sideways on small screens. */
+export function TabPills<K extends string>({
+  items,
+  value,
+  onChange,
+  className,
+  label = "Filter",
+}: {
+  items: TabItem<K>[];
+  value: K;
+  onChange: (k: K) => void;
+  className?: string;
+  label?: string;
+}) {
+  const id = useId();
+  return (
+    <div role="tablist" aria-label={label} className={cn("-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1", className)}>
+      {items.map((t) => {
+        const active = t.key === value;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            data-testid={`tab-${t.key}`}
+            onClick={() => onChange(t.key)}
+            className={cn(
+              "relative inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3.5 text-[13.5px] font-medium transition-colors",
+              active ? "text-ink" : "text-muted hover:bg-surface hover:text-ink",
+            )}
+          >
+            {active && (
+              <motion.span
+                layoutId={`tab-pill-${id}`}
+                className="absolute inset-0 rounded-[12px] border border-white/10 bg-surface-2"
+                transition={{ type: "spring", stiffness: 480, damping: 40 }}
+              />
+            )}
+            {t.lead ? <span className="relative">{t.lead}</span> : t.icon && <Icon name={t.icon} className="relative size-4" />}
+            <span className="relative">{t.label}</span>
+            {t.count !== undefined && (
+              <span className={cn("t-num relative text-[11.5px]", active ? "text-body" : "text-faint")}>{t.count}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
