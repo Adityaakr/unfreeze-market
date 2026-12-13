@@ -45,6 +45,13 @@ Env (Vercel production, never in the repo): `QUOTE_SIGNER_SECRET`, `COVER_FAUCET
 Checked on 13 Dec 2026: a fresh devnet wallet was funded, quoted (NVDA, N 2,000, K 5%, W 10%, premium 9.33 USDC,
 conditional), signed and settled through these routes; the policy read back from chain.
 
+## Styling
+
+Both screens use only the shared design system (docs/design-system.md): `<Hero>` headers, `app-card`
+panels, `AppButton`, theme tokens for every colour (charts read `var(--color-*)`), and `RiskBadge`
+for health. No colour, font or button style is defined locally, so the screens follow any token
+or shell change. Shared form bits live in `apps/web/src/components/act/ui.tsx`.
+
 ## Tests
 
 `pnpm --filter @unfreeze/web test:e2e e2e/fix.spec.ts e2e/cover.spec.ts` (desktop and phone): picker, three options with

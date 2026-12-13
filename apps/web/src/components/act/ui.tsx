@@ -4,13 +4,6 @@ import { cn } from "@/lib/cn";
 import { fmtNum } from "@/lib/format";
 import { RiskBadge, healthLevel } from "@/components/risk";
 
-/** App button classes (docs/design-system.md): primary gradient, ghost, light (white on dark). */
-export const BTN_BASE =
-  "inline-flex shrink-0 items-center justify-center gap-2 font-medium whitespace-nowrap transition-[background-color,color,border-color,filter] duration-200 ease-template focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45";
-export const BTN_PRIMARY = `${BTN_BASE} h-11 rounded-[13px] px-5 text-[14px] bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper shadow-[0_8px_24px_-8px_rgb(110_120_255/0.6)] hover:brightness-110`;
-export const BTN_GHOST = `${BTN_BASE} h-11 rounded-[13px] px-5 text-[14px] border border-line bg-surface-2 text-ink hover:bg-surface-3`;
-export const BTN_LIGHT = `${BTN_BASE} h-11 rounded-[13px] px-5 text-[14px] bg-paper text-night hover:bg-frost`;
-
 /** Label over a value, the stat block used across the Fix and Cover screens. */
 export function Stat({
   label,
@@ -156,7 +149,7 @@ export function Range({
         value={value}
         data-testid={testId}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-pill [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-panel [&::-moz-range-thumb]:bg-paper [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-panel [&::-webkit-slider-thumb]:bg-paper [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_rgb(139_147_255/0.35)]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-pill [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-panel [&::-moz-range-thumb]:bg-paper [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-panel [&::-webkit-slider-thumb]:bg-paper [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-lilac-2)]"
         style={{
           background: `linear-gradient(to right, var(--color-primary) ${pct}%, var(--color-surface-3) ${pct}%)`,
         }}

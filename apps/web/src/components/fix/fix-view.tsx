@@ -5,6 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { AppButton } from "@/components/ui/app-button";
 import { fmtNum, fmtPct, fmtUsd } from "@/lib/format";
 import { appearSpring } from "@/lib/motion";
 import { shortAddr } from "@/lib/desk/text";
@@ -19,17 +20,7 @@ import { CoinGeckoAttribution, NumberDrawer, PricePair } from "@/components/risk
 import { GradeChip } from "@/components/desk/bits";
 import { ConnectButton } from "@/components/wallet/connect-button";
 import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
-import {
-  BTN_GHOST,
-  BTN_PRIMARY,
-  Choice,
-  Health,
-  Range,
-  Spinner,
-  Stat,
-  Steps,
-  shortSig,
-} from "@/components/act/ui";
+import { Choice, Health, Range, Spinner, Stat, Steps, shortSig } from "@/components/act/ui";
 
 const QUOTE_MAX_AGE_MS = 20_000;
 const TX_MAX_AGE_MS = 60_000;
@@ -464,16 +455,17 @@ function OptionCard({
       {!o.feasible && o.reason && (
         <p className="text-[13px] text-body">Not possible: {o.reason}.</p>
       )}
-      <button
+      <AppButton
         type="button"
         data-testid="fix-build-button"
         disabled={disabled || !o.feasible || demo}
         onClick={onBuild}
         title={demo ? "Switch to live mode to build the transaction" : undefined}
-        className={cn(BTN_PRIMARY, "mt-auto")}
+        variant="primary"
+        className="mt-auto"
       >
         {demo ? "Live mode builds the transaction" : "Build and simulate"}
-      </button>
+      </AppButton>
     </motion.article>
   );
 }
@@ -863,18 +855,18 @@ function SignBar({
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {simOk && stale && (
-          <button type="button" onClick={onRebuild} data-testid="fix-requote" className={BTN_GHOST}>
+          <AppButton type="button" onClick={onRebuild} data-testid="fix-requote" variant="ghost">
             Build again
-          </button>
+          </AppButton>
         )}
         {simOk && !stale && !connected && <ConnectButton onAddress={() => undefined} />}
         {simOk && !stale && connected && (
-          <button
+          <AppButton
             type="button"
             data-testid="fix-sign-button"
             disabled={!isOwner || phase === "signing" || phase === "confirming"}
             onClick={sign}
-            className={BTN_PRIMARY}
+            variant="primary"
           >
             {phase === "signing" ? (
               <>
@@ -883,7 +875,7 @@ function SignBar({
             ) : (
               "Sign with wallet"
             )}
-          </button>
+          </AppButton>
         )}
       </div>
     </div>
@@ -958,13 +950,14 @@ function CoverLink({ plan, className }: { plan: FixPlan; className?: string }) {
         {d !== null && d !== undefined ? fmtPct(Math.max(0, d), 1, false) : "the strike"} below
         Friday&apos;s close.
       </p>
-      <Link
-        href={`/app/cover?wallet=${plan.wallet}&loan=${encodeURIComponent(plan.loan.id)}`}
-        data-testid="fix-cover-link"
-        className={BTN_GHOST}
-      >
-        Price gap cover
-      </Link>
+      <div data-testid="fix-cover-link" className="w-fit shrink-0">
+        <AppButton
+          variant="ghost"
+          href={`/app/cover?wallet=${plan.wallet}&loan=${encodeURIComponent(plan.loan.id)}`}
+        >
+          Price gap cover
+        </AppButton>
+      </div>
     </div>
   );
 }

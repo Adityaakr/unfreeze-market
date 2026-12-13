@@ -3,7 +3,6 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Hero, ScreenPanel } from "@/components/app/screen";
-import { BTN_LIGHT } from "@/components/act/ui";
 import { Icon } from "@/components/ui/icon";
 import { Checkpoints, ModeToggle } from "@/components/desk/bits";
 import { FixView } from "@/components/fix/fix-view";
@@ -15,6 +14,7 @@ import type { DataMode } from "@/lib/desk/types";
 import { DEMO_WALLETS as ALL_WALLETS } from "@/lib/desk/wallets";
 import { parseTarget, planFromView } from "@/lib/fix/server";
 import { cn } from "@/lib/cn";
+import { AppButton } from "@/components/ui/app-button";
 import { fmtNum, fmtUsd } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Fix" };
@@ -60,7 +60,7 @@ function WalletForm({ mode }: { mode: DataMode }) {
         <label className="sr-only" htmlFor="fix-wallet">
           Solana wallet address
         </label>
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-white/12 bg-[#050913]/55 px-3.5 backdrop-blur-md transition-colors focus-within:border-white/30">
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-paper/15 bg-night/55 px-3.5 backdrop-blur-md transition-colors focus-within:border-paper/30">
           <Icon name="wallet" className="size-[18px] text-paper/55" />
           <input
             id="fix-wallet"
@@ -72,9 +72,9 @@ function WalletForm({ mode }: { mode: DataMode }) {
             className="t-num min-w-0 flex-1 bg-transparent text-[14px] text-paper outline-none placeholder:font-sans placeholder:text-paper/45"
           />
         </div>
-        <button type="submit" className={cn(BTN_LIGHT, "h-12 rounded-[14px]")}>
+        <AppButton type="submit" variant="light" className="h-12 rounded-[14px]">
           Open <Icon name="chev" className="size-4" />
-        </button>
+        </AppButton>
       </form>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="mr-1 text-[12px] text-paper/60">Real wallets with stock-backed loans</span>
@@ -83,7 +83,7 @@ function WalletForm({ mode }: { mode: DataMode }) {
             key={w.owner}
             href={`/app/fix?wallet=${w.owner}`}
             data-testid="fix-demo-wallet"
-            className="inline-flex h-8 items-center gap-2 rounded-pill border border-white/12 bg-white/[0.06] px-3 text-[12px] text-paper/85 transition-colors hover:border-white/30 hover:bg-white/10"
+            className="inline-flex h-8 items-center gap-2 rounded-pill border border-paper/15 bg-paper/5 px-3 text-[12px] text-paper/85 transition-colors hover:border-paper/30 hover:bg-paper/10"
           >
             <span className="t-num">{shortAddr(w.owner)}</span>
             <span className="text-paper/55">{w.label}</span>

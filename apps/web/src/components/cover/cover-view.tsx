@@ -4,6 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { AppButton } from "@/components/ui/app-button";
 import { fmtNum, fmtPct, fmtTimeUtc, fmtUsd } from "@/lib/format";
 import { appearSpring } from "@/lib/motion";
 import { shortAddr } from "@/lib/desk/text";
@@ -17,16 +18,7 @@ import { CoinGeckoAttribution, NumberDrawer, PricePair } from "@/components/risk
 import { GradeChip } from "@/components/desk/bits";
 import { ConnectButton } from "@/components/wallet/connect-button";
 import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
-import {
-  BTN_GHOST,
-  BTN_PRIMARY,
-  Choice,
-  Range,
-  Spinner,
-  Stat,
-  Steps,
-  shortSig,
-} from "@/components/act/ui";
+import { Choice, Range, Spinner, Stat, Steps, shortSig } from "@/components/act/ui";
 import { GapHistogram, PayoutCurve } from "./charts";
 
 export interface CoverLoanContext {
@@ -620,23 +612,23 @@ function BuyPanel({ view }: { view: CoverView }) {
                 : "reading devnet balances…"}
             </div>
             <div className="flex flex-wrap gap-3">
-              <button
+              <AppButton
                 type="button"
                 onClick={fund}
                 disabled={funding}
                 data-testid="cover-faucet"
-                className={BTN_GHOST}
+                variant="ghost"
               >
                 {funding && <Spinner />} Get 1,000 demo USDC
-              </button>
-              <button
+              </AppButton>
+              <AppButton
                 type="button"
                 onClick={buy}
                 disabled={
                   !canBuy || phase === "quoting" || phase === "signing" || phase === "sending"
                 }
                 data-testid="cover-buy-button"
-                className={BTN_PRIMARY}
+                variant="primary"
               >
                 {phase === "quoting" ? (
                   <>
@@ -653,7 +645,7 @@ function BuyPanel({ view }: { view: CoverView }) {
                 ) : (
                   `Buy cover · ${fmtUsd(view.pricing?.premiumUsd ?? null)}`
                 )}
-              </button>
+              </AppButton>
             </div>
           </div>
           {msg && (
