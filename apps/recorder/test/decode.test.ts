@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { base58, sfToString } from "../src/rpc";
 import { inFreezeWindow } from "../src/schedule";
-import { decodeObligation, decodeReserve } from "../src/sources/kamino";
+import { decodeObligation, decodeReserve, SCOPE_PRICES_LEN, scopeChainPrice } from "../src/sources/kamino";
 import { jupOraclePrice, type JupVault } from "../src/sources/jupiter";
 import { effectiveMultiplier } from "../src/sources/multipliers";
 
@@ -75,5 +75,44 @@ describe("jupiter + multipliers + schedule", () => {
     expect(inFreezeWindow(new Date("2026-12-14T16:00:00Z"))).toBe(false); // Mon 11:00 ET
     expect(inFreezeWindow(new Date("2026-12-16T15:00:00Z"))).toBe(false); // Wed
     expect(inFreezeWindow(new Date("2026-12-19T00:30:00Z"))).toBe(true); // Fri 19:30 ET
+  });
+});
+
+describe("kamino scope price", () => {
+  // Opening Bell GLXY reserve 4v8hN3Dg..., read 2026-12-13: Scope feed 3t4JZcue..., chain [497];
+  // the reserve's cached price was $21.05 from 8 Oct 2026, Scope said $9.32499 at Friday's close.
+  const FEED = Buffer.alloc(32, 5);
+  function reserve(): Buffer {
+    const b = Buffer.alloc(8624);
+    putU128(b, 248, ONE * 21n);
+    b.writeBigUInt64LE(1791459098n, 264);
+    FEED.copy(b, 5112);
+    [497, 65535, 65535, 65535].forEach((v, i) => b.writeUInt16LE(v, 5144 + 2 * i));
+    return b;
+  }
+  function prices(entries: Record<number, [bigint, bigint, bigint]>): Buffer {
+    const b = Buffer.alloc(SCOPE_PRICES_LEN);
+    for (const [i, [value, exp, ts]] of Object.entries(entries)) {
+      const o = 40 + Number(i) * 56;
+      b.writeBigUInt64LE(value, o);
+      b.writeBigUInt64LE(exp, o + 8);
+      b.writeBigUInt64LE(ts, o + 24);
+    }
+    return b;
+  }
+  it("reads the scope feed and chain from a reserve", () => {
+    const r = decodeReserve(reserve());
+    expect(r.scopeChain).toEqual([497]);
+    expect(r.scopeFeed).toBe(base58(FEED));
+    expect(Number(r.marketPrice)).toBe(21);
+  });
+  it("prices a chain from the OraclePrices account", () => {
+    const p = prices({ 497: [932499n, 5n, 1797037199n] });
+    expect(scopeChainPrice(p, [497])).toEqual({ price: "9.32499", updatedTs: 1797037199 });
+    const two = prices({ 1: [2000n, 3n, 100n], 2: [15n, 1n, 90n] });
+    expect(scopeChainPrice(two, [1, 2])).toEqual({ price: "3", updatedTs: 90 });
+    expect(scopeChainPrice(p, [])).toBeNull();
+    expect(scopeChainPrice(p, [3])).toBeNull(); // empty slot
+    expect(scopeChainPrice(Buffer.alloc(10), [497])).toBeNull();
   });
 });

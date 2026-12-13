@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import { KAMINO_PROGRAM, KAMINO_MARKETS } from "../config";
 import { readPubkey, readU128, sfToString, type SolanaRpc } from "../rpc";
 
@@ -36,6 +37,10 @@ export interface DecodedReserve {
   marketPrice: string;
   marketPriceUpdatedTs: number;
   mintDecimals: number;
+  /** Scope OraclePrices account the reserve prices from (config.tokenInfo.scopeConfiguration). */
+  scopeFeed: string;
+  /** Scope price chain: indices multiplied together; 65535 ends the chain. */
+  scopeChain: number[];
 }
 
 // Offsets in the klend Reserve account (verified against the Kamino API price on 2026-12-12).
@@ -51,7 +56,44 @@ export function decodeReserve(buf: Buffer): DecodedReserve {
     marketPrice: sfToString(readU128(buf, 248)),
     marketPriceUpdatedTs: Number(buf.readBigUInt64LE(264)),
     mintDecimals: Number(buf.readBigUInt64LE(272)),
+    scopeFeed: readPubkey(buf, SCOPE_CONFIG_AT),
+    scopeChain: [0, 1, 2, 3].map((i) => buf.readUInt16LE(SCOPE_CONFIG_AT + 32 + 2 * i)).filter((i) => i !== SCOPE_CHAIN_END),
   };
+}
+
+// ---- Scope ----
+// The reserve's cached market price (offset 248) only moves when a transaction refreshes the
+// reserve, so an idle reserve keeps an old price for months (Opening Bell GLXY: $21.05 from 8 Oct
+// 2026 while the Scope feed said $9.325). Liquidations refresh from Scope first, so Scope is the
+// price that counts. Offsets checked against klend-sdk getOracleMarketPrice on 2026-12-13.
+const SCOPE_CONFIG_AT = 5112;
+const SCOPE_CHAIN_END = 65535;
+const SCOPE_PRICES_AT = 40; // 8-byte discriminator + oracle_mappings pubkey
+const SCOPE_DATED_PRICE_LEN = 56; // value u64, exp u64, last_updated_slot u64, unix_timestamp u64, generic [u8; 24]
+export const SCOPE_PRICES_LEN = SCOPE_PRICES_AT + 512 * SCOPE_DATED_PRICE_LEN;
+
+export interface ScopePrice {
+  price: string;
+  /** Oldest unix_timestamp along the chain (crank time, not the time the price last changed). */
+  updatedTs: number;
+}
+
+/** Price of one Scope chain from an OraclePrices account, or null if the chain is empty or unset. */
+export function scopeChainPrice(prices: Buffer, chain: number[]): ScopePrice | null {
+  if (chain.length === 0 || prices.length < SCOPE_PRICES_LEN) return null;
+  let price = new Decimal(1);
+  let ts = Number.MAX_SAFE_INTEGER;
+  for (const i of chain) {
+    if (i >= 512) return null;
+    const o = SCOPE_PRICES_AT + i * SCOPE_DATED_PRICE_LEN;
+    const value = prices.readBigUInt64LE(o);
+    const exp = Number(prices.readBigUInt64LE(o + 8));
+    const t = Number(prices.readBigUInt64LE(o + 24));
+    if (value === 0n || t === 0) return null;
+    price = price.mul(new Decimal(value.toString()).div(new Decimal(10).pow(exp)));
+    ts = Math.min(ts, t);
+  }
+  return { price: price.toString(), updatedTs: ts };
 }
 
 // ---- Obligations ----

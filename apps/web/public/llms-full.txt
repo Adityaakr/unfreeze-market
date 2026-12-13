@@ -1706,6 +1706,8 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 called-shot: page rebuilt around one status line, a per-stock table and a proof row (hash, stamp, post drawer); no proof row before the lock, since a preview hash proves nothing; owner feedback said the first page read as a demo.
 - 2026-12-13 web: owner feedback: five-item sidebar without group headings (Lender risk moves inside Markets behind an Assets / Lender risk switch), screen headers are a title and one line with no banner, and Markets follows a token-explorer layout (search, three highlights with lines, tabs, one sortable table); the duplicate collateral table, KPI row, sector panel and wallet chips are cut.
 - 2026-12-13 called-shot: before the reopen the chart spans the freeze so far from the recorder's own minutes (it has recorded since Sat 12 Dec 21:06 UTC, so the first ~20 h of this freeze are missing); no CoinGecko backfill, because a different method would sit on the same line; Stamp forecast connects the installed wallet on the same click instead of a second Connect button.
+- 2026-12-13 recorder: Kamino oracle price read from the reserve's Scope chain instead of the reserve's cached price; the cache is only as fresh as the last transaction (Opening Bell GLXY sat at $21.05 from 8 Oct vs $9.325 on Scope, a fake -55% gap at grade A).
+- 2026-12-13 engine: oracles with no update for 7 days are idle (no gap), and a gap over 25% with under 5 sources forces grade C; a bad feed must not render as a confident grade A.
 
 
 ---
@@ -2245,6 +2247,8 @@ and `p_{i+1}`. This is the standard weighted median at `P = 0.5`, so one thin so
   A treasury-model price is capped at B. (The spec's "B for two sources or a band of 1-3%" is read as
   "two or more sources and a band of at most 3%"; one source is always C.)
 - Gap vs oracle `g = S / O − 1`, both per share (`gapVsOracle`).
+- Sanity guard `guardGrade(grade, g, n)`: |g| > 25% with fewer than 5 sources is more likely a bad
+  feed than a real move, so the grade drops to C (no advice on its own).
 
 Treasury company (`treasuryShadowValue`): with `a_i` coins per share (`amount_per_share`), `C_i` the
 coin price, `O` the frozen share price,
@@ -2279,7 +2283,9 @@ freeze. Phases: `open` (before the freeze), `frozen` (to T1), `between-t1-t2`. T
 freeze 2026-12-12 01:00 UTC, T1 2026-12-14 01:00 UTC (06:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
 
 `oracleMode(lastUpdate, now)`: inside the frozen phase an oracle older than 30 min is `frozen`, a
-younger one `live` (lag mode); outside it `fresh` or `stale`.
+younger one `live` (lag mode); outside it `fresh` or `stale`. `isIdleOracle(lastUpdate, now)`: no
+update for 7 days (`ORACLE_IDLE_SEC`, longer than any market closure) marks an idle reserve; no gap is
+computed against it.
 
 ## Loan health (`health.ts`)
 
@@ -2721,23 +2727,23 @@ server-only CoinGecko Pro client it uses.
 
 ## What it records
 
-| Every | What | Source |
-|---|---|---|
-| tick | RWA tickers for each asset: price per share, 2% depth both sides, spread, volume, last trade, stale and anomaly flags | `/rwas/{id}/tickers?depth=true` |
-| tick | Equity perps for each asset: price, index, basis, funding, open interest, volume, last trade | `/derivatives?rwa_ids={id}&contract_type=perpetual` |
-| tick | Solana pools of every wrapper mint (reserve at or above $25k): price of the wrapper side, reserve, 5m/30m trade counts, volume | `/onchain/networks/solana/pools/multi/{pools}` |
-| tick | Onchain token price of every wrapper mint with total reserve and last trade time | `/onchain/simple/networks/solana/token_price/{mints}` |
-| tick | Coin legs for treasury companies (BTC, SOL, ETH) | `/simple/price` |
-| tick | Kamino reserve price in use, its last update time and slot, for every stock reserve in xStocks, Sentora xStocks, Opening Bell and STRCx | klend Reserve accounts via `getMultipleAccounts` |
-| tick | Jupiter Lend stock vault oracle price (raw, operate, liquidate), oracle timestamp, oracle sources, risk parameters | `GET lite-api.jup.ag/lend/v1/borrow/vaults` |
-| tick | Shadow price per asset (method `recorder-v1`), band, grade, source count, oracle price and gap | computed, see below |
-| live | Swaps on the deepest Solana pool of each asset (reserve at or above $250k), aggregated per pool per minute: count, volume, VWAP, last price, last trade time; pauses for the rest of the UTC day after `WS_DAILY_MSG_CAP` (100k) messages | WebSocket `OnchainTrade` |
-| 5 min | Treasury companies: amount per share, m_nav, asset value per share | `/public_treasury/{entity}` |
-| 10 min | Kamino open loans (obligations with a borrow) in the four markets: deposits, borrows, values, borrow limit and liquidation limit as of their last refresh | klend Obligation accounts via `getProgramAccounts` |
-| 10 min | Token-2022 Scaled UI multiplier of every wrapper mint, with the pending multiplier and its effective time | mint accounts, jsonParsed |
-| 30 min | Jupiter Lend open loans in the 8 stock vaults (NVDAx, TSLAx, SPYx, QQQx against USDC and JupUSD) | `@unfreeze/lending` `getJupiterVaultLoans` (lend-read) |
-| 30 min | Asset discovery: Solana wrapper mints per stock, their pools, CoinGecko's aggregate tokenized price | `/rwas/{id}`, `/onchain/networks/solana/tokens/{mint}/pools` |
-| hour | CoinGecko credit usage | `/key` |
+| Every  | What                                                                                                                                                                                                                                                                                                     | Source                                                       |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| tick   | RWA tickers for each asset: price per share, 2% depth both sides, spread, volume, last trade, stale and anomaly flags                                                                                                                                                                                    | `/rwas/{id}/tickers?depth=true`                              |
+| tick   | Equity perps for each asset: price, index, basis, funding, open interest, volume, last trade                                                                                                                                                                                                             | `/derivatives?rwa_ids={id}&contract_type=perpetual`          |
+| tick   | Solana pools of every wrapper mint (reserve at or above $25k): price of the wrapper side, reserve, 5m/30m trade counts, volume                                                                                                                                                                           | `/onchain/networks/solana/pools/multi/{pools}`               |
+| tick   | Onchain token price of every wrapper mint with total reserve and last trade time                                                                                                                                                                                                                         | `/onchain/simple/networks/solana/token_price/{mints}`        |
+| tick   | Coin legs for treasury companies (BTC, SOL, ETH)                                                                                                                                                                                                                                                         | `/simple/price`                                              |
+| tick   | Kamino oracle price for every stock reserve in xStocks, Sentora xStocks, Opening Bell and STRCx: the reserve's Scope price chain (feed and chain read from the reserve at offset 5112, prices from the Scope `OraclePrices` account), its crank time, and the reserve's cached price and slot in `extra` | klend Reserve and Scope accounts via `getMultipleAccounts`   |
+| tick   | Jupiter Lend stock vault oracle price (raw, operate, liquidate), oracle timestamp, oracle sources, risk parameters                                                                                                                                                                                       | `GET lite-api.jup.ag/lend/v1/borrow/vaults`                  |
+| tick   | Shadow price per asset (method `recorder-v1`), band, grade, source count, oracle price and gap                                                                                                                                                                                                           | computed, see below                                          |
+| live   | Swaps on the deepest Solana pool of each asset (reserve at or above $250k), aggregated per pool per minute: count, volume, VWAP, last price, last trade time; pauses for the rest of the UTC day after `WS_DAILY_MSG_CAP` (100k) messages                                                                | WebSocket `OnchainTrade`                                     |
+| 5 min  | Treasury companies: amount per share, m_nav, asset value per share                                                                                                                                                                                                                                       | `/public_treasury/{entity}`                                  |
+| 10 min | Kamino open loans (obligations with a borrow) in the four markets: deposits, borrows, values, borrow limit and liquidation limit as of their last refresh                                                                                                                                                | klend Obligation accounts via `getProgramAccounts`           |
+| 10 min | Token-2022 Scaled UI multiplier of every wrapper mint, with the pending multiplier and its effective time                                                                                                                                                                                                | mint accounts, jsonParsed                                    |
+| 30 min | Jupiter Lend open loans in the 8 stock vaults (NVDAx, TSLAx, SPYx, QQQx against USDC and JupUSD)                                                                                                                                                                                                         | `@unfreeze/lending` `getJupiterVaultLoans` (lend-read)       |
+| 30 min | Asset discovery: Solana wrapper mints per stock, their pools, CoinGecko's aggregate tokenized price                                                                                                                                                                                                      | `/rwas/{id}`, `/onchain/networks/solana/tokens/{mint}/pools` |
+| hour   | CoinGecko credit usage                                                                                                                                                                                                                                                                                   | `/key`                                                       |
 
 Assets (13): NVDA, TSLA, SPY, QQQ, AAPL, GOOGL, META, HOOD, CRCL, MSTR, FWDI, GLXY, STRC. They are
 the stock collateral on Kamino and Jupiter Lend; the list is `ASSETS` in `apps/recorder/src/config.ts`.
@@ -2750,6 +2756,13 @@ monthly credits fall below `CREDIT_FLOOR` (60k) it drops to the 5-minute cadence
 
 - `quotes.price_usd` is the price as the source quotes it. `quotes.multiplier` is the mint's Scaled
   UI multiplier where one applies (pools, token prices); tickers and perps leave it null.
+- Kamino price is the Scope feed, not the reserve's cached `market_price_sf`: the cache only
+  moves when a transaction refreshes the reserve, so an idle reserve keeps an old price for months
+  (Opening Bell GLXY showed $21.05 from 8 Oct 2026 while Scope and the market said $9.3). A
+  liquidation refreshes from Scope first. `extra.price_source` is `scope` or `reserve_cache`
+  (fallback when the Scope read fails).
+- An oracle not updated for 7 days (`isIdleOracle`) is never the reference oracle for the gap, and
+  `guardGrade` sets grade C when |gap| > 25% with fewer than 5 sources.
 - CEX/DEX tickers and perps quote per share. Lending oracles (Kamino reserve price, Jupiter vault
   oracle) price the raw token: divide by the mint multiplier for per share. Evidence: STRCx
   Kamino 102.48 against perps at 92.9 with multiplier 1.114.
@@ -2772,17 +2785,17 @@ at $20M. Weighted median, weighted 10th to 90th percentile band, grade A/B/C. Tr
 
 Migrations are in `apps/recorder/migrations` and apply at start.
 
-| Table | Grain | Key columns |
-|---|---|---|
-| `ticks` | one row per tick | `minute`, `mode`, `cg_calls`, `rpc_calls`, row counts, `errors` |
-| `assets` | one row per asset | `rwa_id`, `kind`, `treasury_entity`, `solana_tokens`, `pools` |
-| `quotes` | one row per input quote per tick | `asset`, `source` (ticker, perp, pool, token_price, coin, treasury, rwa_aggregate), `venue`, `instrument`, `price_usd`, `multiplier`, `weight_basis`, `weight_usd`, `observed_at`, `stale`, `anomaly`, `extra` |
-| `oracle_prices` | one row per reserve/vault per tick | `protocol`, `market`, `account`, `asset`, `mint`, `price` (raw token), `oracle_updated_at`, `slot`, `extra` |
-| `shadow_prices` | asset × minute × method | `price`, `band_low`, `band_high`, `grade`, `sources`, `oracle_price` (per share), `gap_pct`, `detail` |
-| `loans` | one row per open loan per snapshot | `protocol`, `market`, `account`, `owner`, `collateral`, `debt`, `deposited_value_usd`, `debt_value_usd`, `liquidation_borrow_usd`, `extra` |
-| `mint_multipliers` | mint × refresh | `multiplier`, `new_multiplier`, `new_multiplier_effective_at` |
-| `ws_trades_minute` | pool × minute | `trades`, `volume_usd`, `vwap_usd`, `last_price_usd`, `last_trade_at` |
-| `api_usage` | hourly | `used`, `remaining` |
+| Table              | Grain                              | Key columns                                                                                                                                                                                                    |
+| ------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ticks`            | one row per tick                   | `minute`, `mode`, `cg_calls`, `rpc_calls`, row counts, `errors`                                                                                                                                                |
+| `assets`           | one row per asset                  | `rwa_id`, `kind`, `treasury_entity`, `solana_tokens`, `pools`                                                                                                                                                  |
+| `quotes`           | one row per input quote per tick   | `asset`, `source` (ticker, perp, pool, token_price, coin, treasury, rwa_aggregate), `venue`, `instrument`, `price_usd`, `multiplier`, `weight_basis`, `weight_usd`, `observed_at`, `stale`, `anomaly`, `extra` |
+| `oracle_prices`    | one row per reserve/vault per tick | `protocol`, `market`, `account`, `asset`, `mint`, `price` (raw token), `oracle_updated_at`, `slot`, `extra`                                                                                                    |
+| `shadow_prices`    | asset × minute × method            | `price`, `band_low`, `band_high`, `grade`, `sources`, `oracle_price` (per share), `gap_pct`, `detail`                                                                                                          |
+| `loans`            | one row per open loan per snapshot | `protocol`, `market`, `account`, `owner`, `collateral`, `debt`, `deposited_value_usd`, `debt_value_usd`, `liquidation_borrow_usd`, `extra`                                                                     |
+| `mint_multipliers` | mint × refresh                     | `multiplier`, `new_multiplier`, `new_multiplier_effective_at`                                                                                                                                                  |
+| `ws_trades_minute` | pool × minute                      | `trades`, `volume_usd`, `vwap_usd`, `last_price_usd`, `last_trade_at`                                                                                                                                          |
+| `api_usage`        | hourly                             | `used`, `remaining`                                                                                                                                                                                            |
 
 Kamino loan values are the obligation's stored values from its last refresh (Kamino's own
 numbers); reprice them with `oracle_prices` or the shadow price. Jupiter loan values use the
@@ -2792,17 +2805,17 @@ vault's oracle price in the debt token.
 
 Base `https://recorder-production-0e34e716.up.railway.app`. Times accept ISO strings or unix seconds.
 
-| Route | Returns |
-|---|---|
-| `/health` | `{ok, lastMinute, ageSec}`; 503 when no tick finished in 15 minutes |
-| `/status` | recorder state, recent ticks, 24h totals, credit usage, latest shadow per asset |
-| `/api/latest` | latest shadow price, band, grade, oracle and gap per asset |
-| `/api/shadow?asset=NVDA&from=&to=` | shadow series (default last 24h) |
-| `/api/oracle?asset=NVDA&from=&to=` | oracle price series per market |
-| `/api/quotes?asset=NVDA&minute=` | every input quote at a minute (default latest) |
-| `/api/loans?market=&protocol=` | latest loan snapshot of each protocol, largest debt first |
-| `/api/ticks?limit=60` | tick log |
-| `/api/assets` | asset universe with mints and pools |
+| Route                              | Returns                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `/health`                          | `{ok, lastMinute, ageSec}`; 503 when no tick finished in 15 minutes             |
+| `/status`                          | recorder state, recent ticks, 24h totals, credit usage, latest shadow per asset |
+| `/api/latest`                      | latest shadow price, band, grade, oracle and gap per asset                      |
+| `/api/shadow?asset=NVDA&from=&to=` | shadow series (default last 24h)                                                |
+| `/api/oracle?asset=NVDA&from=&to=` | oracle price series per market                                                  |
+| `/api/quotes?asset=NVDA&minute=`   | every input quote at a minute (default latest)                                  |
+| `/api/loans?market=&protocol=`     | latest loan snapshot of each protocol, largest debt first                       |
+| `/api/ticks?limit=60`              | tick log                                                                        |
+| `/api/assets`                      | asset universe with mints and pools                                             |
 
 Panels that show these numbers must carry "Data by CoinGecko API". The shadow price, band, grade
 and gap are Unfreeze's computations, not CoinGecko fields.
@@ -2829,12 +2842,12 @@ are set on the service. The database has no public proxy; other services read it
 
 ## Call budget
 
-| Cadence | CoinGecko calls a minute | A day |
-|---|---|---|
-| Freeze window (every minute) | 13 tickers + 13 perps + ~4 pool batches + 1 token price + 1 coin price, about 32 | about 46k |
-| Off hours (every 5 minutes) | same per tick | about 9k |
-| Background | discovery about 60 every 30 min, treasury 3 every 5 min, `/key` hourly | about 4k |
-| WebSocket | `OnchainTrade` on the deepest pool per asset, 0.1 credit a message; capped at 100k messages a day | at most 10k |
+| Cadence                      | CoinGecko calls a minute                                                                          | A day       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
+| Freeze window (every minute) | 13 tickers + 13 perps + ~4 pool batches + 1 token price + 1 coin price, about 32                  | about 46k   |
+| Off hours (every 5 minutes)  | same per tick                                                                                     | about 9k    |
+| Background                   | discovery about 60 every 30 min, treasury 3 every 5 min, `/key` hourly                            | about 4k    |
+| WebSocket                    | `OnchainTrade` on the deepest pool per asset, 0.1 credit a message; capped at 100k messages a day | at most 10k |
 
 One weekend window (about 63 hours) costs about 125k credits; a weekday about 13k. The key has
 500k a month. The spec's "12 assets about 35k calls a day" covers tickers and perps only; pools

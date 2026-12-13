@@ -1,4 +1,5 @@
 import "server-only";
+import { guardGrade, isIdleOracle } from "@unfreeze/engine";
 import { clockAt, marketMode } from "./clock";
 import { ASSET_NAMES, oracleReadings, type OracleRead } from "./oracles";
 import { recorder, type RecLatest } from "./recorder";
@@ -74,7 +75,7 @@ export function oracleProvenance(o: OracleRead, mode: MarketMode): Provenance {
       {
         name: "Mode",
         value: mode,
-        note: "frozen: unchanged for 30 min inside the freeze · live: still updating (lag mode)",
+        note: "frozen: unchanged for 30 min inside the freeze · live: still updating (lag mode) · stale: no refresh for over a week (idle reserve), so no gap is computed",
       },
     ],
     sources: [
@@ -124,12 +125,22 @@ export function buildRow(
   oracles: OracleRead[],
   now: Date,
 ): DeskRow {
+  const nowSec = Math.floor(now.getTime() / 1000);
+  const idle = (o: OracleRead) => {
+    const t = o.lastRefresh ?? o.lastChange;
+    return isIdleOracle(t ? Math.floor(new Date(t).getTime() / 1000) : null, nowSec);
+  };
+  // Idle oracles (no refresh for a week) sort last and carry no gap: they are a dead reserve's
+  // snapshot, not a weekend freeze.
   const mine = oracles
     .filter((o) => o.asset === asset)
-    .sort((a, b) => marketRank(a) - marketRank(b));
+    .sort((a, b) => Number(idle(a)) - Number(idle(b)) || marketRank(a) - marketRank(b));
   const markets: MarketOracle[] = mine.map((o) => {
-    const mode = marketMode(o.lastChange, o.mode === "unknown" ? "unknown" : o.mode, now);
-    const gap = s && o.pricePerShare > 0 ? s.price / o.pricePerShare - 1 : null;
+    const stale = idle(o);
+    const mode = stale
+      ? "stale"
+      : marketMode(o.lastChange, o.mode === "unknown" ? "unknown" : o.mode, now);
+    const gap = s && o.pricePerShare > 0 && !stale ? s.price / o.pricePerShare - 1 : null;
     return {
       protocol: o.protocol,
       market: o.market,
@@ -150,7 +161,7 @@ export function buildRow(
     name: ASSET_NAMES[asset] ?? asset,
     shadow: s?.price ?? null,
     band: s ? [s.bandLow, s.bandHigh] : null,
-    grade: s?.grade ?? null,
+    grade: s ? guardGrade(s.grade, head?.gap ?? null, s.sourceCount) : null,
     sources: s?.sourceCount ?? null,
     mix: s?.mix ?? null,
     oracle: head?.oracle ?? null,

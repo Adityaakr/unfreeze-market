@@ -2,13 +2,14 @@ import Decimal from "decimal.js";
 import { CoinGecko, type PublicTreasuryEntity } from "@unfreeze/coingecko";
 import { CoinGeckoStream, subs, type WsTrade } from "@unfreeze/coingecko/ws";
 import { ASSETS, KAMINO_MARKETS, TREASURY_COINS, type RecorderEnv } from "./config";
+import { guardGrade, isIdleOracle } from "@unfreeze/engine";
 import { insertMany, type Db } from "./db";
 import { SolanaRpc } from "./rpc";
 import { SHADOW_METHOD, computeShadow, gapPct, type TreasuryInput } from "./shadow";
 import { floorMinute, inFreezeWindow } from "./schedule";
 import { discoverAsset, perpRows, poolRows, tickerRows } from "./sources/coingecko";
 import { fetchJupVaults, jupOraclePrice } from "./sources/jupiter";
-import { decodeReserve, fetchKaminoReserves, fetchObligations, type KaminoReserveMeta } from "./sources/kamino";
+import { decodeReserve, scopeChainPrice, fetchKaminoReserves, fetchObligations, type KaminoReserveMeta } from "./sources/kamino";
 import { readJupiterLoans } from "./sources/jupiterLoans";
 import { effectiveMultiplier, fetchMultipliers, type MintMultiplier } from "./sources/multipliers";
 import type { AssetState, LoanRow, OracleRow, QuoteRow } from "./types";
@@ -308,15 +309,35 @@ export class Recorder {
       if (stock.length === 0) return;
       try {
         const { slot, accounts } = await this.rpc.getMultipleAccounts(stock.map((r) => r.reserve));
+        const decoded = accounts.map((buf) => (buf ? decodeReserve(buf) : null));
+        // Price from the reserve's Scope feed, as a liquidation would refresh it; the reserve's cached
+        // price is kept as the fallback and in extra.
+        const feeds = [...new Set(decoded.flatMap((d) => (d && d.scopeChain.length ? [d.scopeFeed] : [])))];
+        const scope = new Map<string, Buffer>();
+        if (feeds.length) {
+          try {
+            const r = await this.rpc.getMultipleAccounts(feeds);
+            feeds.forEach((f, i) => { const b = r.accounts[i]; if (b) scope.set(f, b); });
+          } catch (e) {
+            errors.push(`kamino scope: ${msg(e)}`);
+          }
+        }
         stock.forEach((r, i) => {
-          const buf = accounts[i];
-          if (!buf) return;
-          const d = decodeReserve(buf);
+          const d = decoded[i];
+          if (!d) return;
+          const sbuf = scope.get(d.scopeFeed);
+          const sp = sbuf ? scopeChainPrice(sbuf, d.scopeChain) : null;
+          const ts = sp ? sp.updatedTs : d.marketPriceUpdatedTs;
           oracles.push({
             protocol: "kamino", market: r.market, account: r.reserve, asset: owner.get(r.mint) ?? null, mint: r.mint, symbol: r.symbol,
-            price: d.marketPrice, oracleUpdatedAt: d.marketPriceUpdatedTs ? new Date(d.marketPriceUpdatedTs * 1000) : null,
+            price: sp?.price ?? d.marketPrice, oracleUpdatedAt: ts ? new Date(ts * 1000) : null,
             slot: Number(d.lastUpdateSlot),
-            extra: { market_name: r.marketName, read_slot: slot, stale: d.stale, price_status: d.priceStatus, borrowed_amount: d.borrowedAmount, available_amount: d.availableAmount.toString(), decimals: d.mintDecimals, max_ltv: r.maxLtv },
+            extra: {
+              market_name: r.marketName, read_slot: slot, stale: d.stale, price_status: d.priceStatus, borrowed_amount: d.borrowedAmount,
+              available_amount: d.availableAmount.toString(), decimals: d.mintDecimals, max_ltv: r.maxLtv,
+              price_source: sp ? "scope" : "reserve_cache", scope_feed: d.scopeFeed, scope_chain: d.scopeChain,
+              reserve_cached_price: d.marketPrice, reserve_cached_at: d.marketPriceUpdatedTs ? new Date(d.marketPriceUpdatedTs * 1000) : null,
+            },
           });
         });
       } catch (e) {
@@ -412,7 +433,12 @@ export class Recorder {
     for (const cfg of ASSETS) {
       const aq = quotes.filter((q) => q.asset === cfg.asset);
       // Reference oracle: the Kamino reserve with the most borrowed against it, else Jupiter.
-      const ao = oracles.filter((o) => o.asset === cfg.asset && o.price !== null);
+      // An oracle untouched for a week is an idle reserve's snapshot, not a freeze: never a reference.
+      const nowSec = Math.floor(now.getTime() / 1000);
+      const ao = oracles.filter(
+        (o) => o.asset === cfg.asset && o.price !== null &&
+          !isIdleOracle(o.oracleUpdatedAt ? Math.floor(o.oracleUpdatedAt.getTime() / 1000) : null, nowSec),
+      );
       const oracle = ao.find((o) => o.protocol === "kamino" && o.market === KAMINO_MARKETS[0]!.market) ?? ao.find((o) => o.protocol === "kamino") ?? ao[0] ?? null;
       // Lending oracles price the raw token (STRCx Kamino 102.48 vs perps 92.9 x 1.114), so divide by
       // the mint's Scaled UI multiplier to compare per share.
@@ -435,8 +461,9 @@ export class Recorder {
       }
       const s = computeShadow(aq, now, treasury);
       const gap = gapPct(s.price, oraclePrice);
+      const grade = s.grade ? guardGrade(s.grade, gap ? gap.div(100).toNumber() : null, s.sources) : null;
       rows.push([
-        minute, cfg.asset, SHADOW_METHOD, s.price?.toString() ?? null, s.bandLow?.toString() ?? null, s.bandHigh?.toString() ?? null, s.grade, s.sources,
+        minute, cfg.asset, SHADOW_METHOD, s.price?.toString() ?? null, s.bandLow?.toString() ?? null, s.bandHigh?.toString() ?? null, grade, s.sources,
         oraclePrice?.toString() ?? null, oracle ? `${oracle.protocol}:${oracle.market}` : null, gap?.toFixed(6) ?? null,
         JSON.stringify({
           unit: "per_share", oracle_raw: oracleRaw?.toString() ?? null, oracle_multiplier: oracleMult, total_weight_usd: s.totalWeightUsd.toString(), treasury_model: s.usedTreasuryModel,

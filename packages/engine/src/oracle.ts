@@ -23,3 +23,20 @@ export function oracleMoved(
 ): boolean {
   return a.price !== b.price || a.lastUpdateSec !== b.lastUpdateSec;
 }
+
+/**
+ * A reserve price not refreshed for a week is an idle reserve's last snapshot, not a weekend
+ * freeze: the longest US market closure (a holiday weekend) is about four days. Example: Kamino's
+ * Opening Bell GLXY reserve ($15 supplied, no loans) last refreshed on 8 Oct 2026 and still showed
+ * $21.05 in December while GLXY traded near $9.4.
+ */
+export const ORACLE_IDLE_SEC = 7 * 24 * 3600;
+
+/** True when an oracle's last update is older than `maxAgeSec`: compute no gap against it. */
+export function isIdleOracle(
+  lastUpdateSec: number | null,
+  nowSec: number,
+  maxAgeSec = ORACLE_IDLE_SEC,
+): boolean {
+  return lastUpdateSec !== null && nowSec - lastUpdateSec > maxAgeSec;
+}

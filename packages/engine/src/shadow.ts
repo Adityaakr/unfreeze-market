@@ -166,6 +166,22 @@ export function gradeShadow(
   return g;
 }
 
+/** A gap past this between shadow and oracle is implausible unless many sources agree. */
+export const IMPLAUSIBLE_GAP = 0.25;
+/** Fewer live sources than this cannot carry an implausible gap at grade A or B. */
+export const IMPLAUSIBLE_GAP_MIN_SOURCES = 5;
+
+/**
+ * Sanity guard on the grade once the oracle is known: a gap above 25% with fewer than five live
+ * sources is more likely a bad feed (stale reserve, wrong mapping, units) than a real move, so the
+ * shadow drops to grade C and gives no advice on its own.
+ */
+export function guardGrade(grade: Grade, gap: number | null, sourceCount: number): Grade {
+  if (gap === null || !Number.isFinite(gap)) return grade;
+  if (Math.abs(gap) > IMPLAUSIBLE_GAP && sourceCount < IMPLAUSIBLE_GAP_MIN_SOURCES) return "C";
+  return grade;
+}
+
 export interface ShadowPrice {
   /** Weighted median, per share. */
   price: Dec;

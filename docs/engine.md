@@ -46,6 +46,8 @@ and `p_{i+1}`. This is the standard weighted median at `P = 0.5`, so one thin so
   A treasury-model price is capped at B. (The spec's "B for two sources or a band of 1-3%" is read as
   "two or more sources and a band of at most 3%"; one source is always C.)
 - Gap vs oracle `g = S / O − 1`, both per share (`gapVsOracle`).
+- Sanity guard `guardGrade(grade, g, n)`: |g| > 25% with fewer than 5 sources is more likely a bad
+  feed than a real move, so the grade drops to C (no advice on its own).
 
 Treasury company (`treasuryShadowValue`): with `a_i` coins per share (`amount_per_share`), `C_i` the
 coin price, `O` the frozen share price,
@@ -80,7 +82,9 @@ freeze. Phases: `open` (before the freeze), `frozen` (to T1), `between-t1-t2`. T
 freeze 2026-12-12 01:00 UTC, T1 2026-12-14 01:00 UTC (06:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
 
 `oracleMode(lastUpdate, now)`: inside the frozen phase an oracle older than 30 min is `frozen`, a
-younger one `live` (lag mode); outside it `fresh` or `stale`.
+younger one `live` (lag mode); outside it `fresh` or `stale`. `isIdleOracle(lastUpdate, now)`: no
+update for 7 days (`ORACLE_IDLE_SEC`, longer than any market closure) marks an idle reserve; no gap is
+computed against it.
 
 ## Loan health (`health.ts`)
 
