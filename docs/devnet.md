@@ -7,25 +7,50 @@ mainnet oracle. Open it at `/app/devnet`, or flip the header switch from **Mainn
 
 ## The flow
 
-1. **Wallet.** "Use a demo wallet" makes a keypair in the browser (localStorage, devnet only), or
-   connect Phantom, Solflare or Backpack switched to devnet. "Get demo funds" mints 25,000 replica
-   USDC, a few shares of each replica stock and 0.05 SOL from the keeper, plus 1,000 cover USDC.
-2. **Open a replica loan.** Pick a market, a stock, shares and a target health. The server builds
-   `init_obligation` + `deposit` + `borrow`, simulates it on devnet, the wallet signs and the server
-   relays it.
+Every action is a real devnet transaction signed by the user's own wallet (Phantom, Solflare or
+Backpack with its network set to Devnet). The app has no wallet of its own and no "simulate only"
+path: each button builds the transaction on the server for the connected wallet, stops with the
+reason if devnet would reject it, then asks the wallet to sign and relays it.
+
+1. **Wallet.** Connect your wallet on devnet. Bring a little devnet SOL for fees
+   (faucet.solana.com); the app tells you when the wallet has none. "Get replica tokens" mints
+   25,000 replica USDC and a few shares of each replica xStock (plus 1,000 cover USDC) to it.
+2. **Open a replica loan.** Pick a market, a stock, shares and a target health, then "Deposit and
+   borrow": `init_obligation` + `deposit` + `borrow` in one transaction.
 3. **Position.** `/app/position?net=devnet&wallet=…` reads the wallet's replica obligations, turns
    them into `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as mainnet:
    health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,
    cost if liquidated, act-when.
-4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low)
-   and signs each as a real transaction: `repay`, `repay_with_collateral` (the market buys stock at
-   the oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
-5. **Cover.** `/app/cover` signs `buy_cover` on the existing gap-cover program with the same wallet
-   (the demo wallet is registered in the app's wallet list).
-6. **T1.** The keeper copies the mainnet oracle every minute. While Jupiter's oracle is frozen the
-   replica feeds show the Friday close; when it resumes at T1 (Sun 20:00 ET) the replica moves to
-   the real price, replica healths move with it, and loans below 1 are liquidated by the keeper.
-   Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low);
+   each is one signed transaction: `repay`, `repay_with_collateral` (the market buys stock at the
+   oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
+5. **Liquidate.** A replica loan below health 1 shows a Liquidate button: the connected wallet
+   repays up to the close factor in replica USDC and receives that value of the loan's largest
+   collateral leg plus the bonus, as a liquidator bot would on mainnet. The keeper liquidates only
+   loans that stay below 1 for 15 minutes, so users get the first chance.
+6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet; the
+   console's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
+7. **T1.** When the real Jupiter oracle resumes at T1 (Sun 20:00 ET) the Jupiter replica starts
+   posting CoinGecko's live price again, replica healths move with it, and loans that fall below 1
+   can be liquidated. Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+
+## Pricing: real prices, the real freeze schedule
+
+Every minute the keeper posts each replica feed:
+
+- **When the real market's oracle publishes**, the feed gets CoinGecko's live on-chain price of the
+  real xStock (`/onchain/simple/networks/solana/token_price/<mainnet mints>`, one call for all
+  six). CoinGecko prices one token, i.e. one share; the feed is per protocol unit, so the keeper
+  multiplies by the Scaled UI multiplier. The program stamps `last_change_ts` when the price moves.
+- **When the real oracle is frozen** (weekends, holidays), the feed posts the real oracle's held
+  price with `market_open = false` and the real oracle's last change time, so the replica freezes
+  at the same value and unfreezes at the same moment.
+- If CoinGecko has no price, the feed falls back to the real oracle's own price.
+
+The schedule comes from the real oracle (Kamino's Scope feed holds the Friday close to about T2,
+Jupiter's holds the 20:00 ET close and resumes at T1), not from a clock in our code, so a holiday
+or an early close behaves as it does on mainnet. The decision is in `feedPrice`
+(`packages/replica-client/src/server.ts`) and unit tested.
 
 ## Why a replica and not klend on devnet
 
@@ -75,10 +100,34 @@ health under 1.06.
 ## Keeper
 
 `packages/replica-client/scripts/keeper.ts`, on Railway as `replica-keeper`
-(https://replica-keeper-production.up.railway.app shows the last pass). Every minute it reads the
-mainnet Kamino and Jupiter oracles with `@unfreeze/lending` (`readOracleSnapshot`), posts each price
-to its replica feed with `market_open` and the source's last change time, then liquidates any
-replica loan below health 1.
+(https://replica-keeper-production.up.railway.app). Every minute it reads the mainnet Kamino and
+Jupiter oracles with `@unfreeze/lending` (`readOracleSnapshot`) and CoinGecko's prices, posts every
+replica feed (one transaction per market), then liquidates replica loans that have been below
+health 1 for `LIQUIDATION_GRACE_SEC` (900). Its status page reports the last pass, the price source
+of each feed and the keeper's SOL, and answers HTTP 503 when the keeper is below `KEEPER_LOW_SOL`
+(0.2) or the last pass failed, so an uptime check catches it. Env: `REPLICA_KEEPER_SECRET`,
+`COINGECKO_API_KEY`, `KEEPER_INTERVAL_SEC`, `LIQUIDATION_GRACE_SEC`, `PORT`.
+
+## Relay and faucet
+
+- The server builds every transaction for the connected wallet and returns it with a ticket (an
+  HMAC over the transaction message and a 10-minute expiry). `/api/devnet/submit` relays only a
+  signed transaction whose message matches a ticket, and only one that calls `replica_lending` and
+  nothing outside the token, ATA, system and compute-budget programs. Stateless, so it holds
+  across serverless instances.
+- `/api/devnet/faucet` mints replica USDC and replica xStocks from the keeper (their mint
+  authority), which pays the fees. It sends no SOL: the wallet brings its own, as on mainnet.
+  Limits: one per wallet per 5 minutes, five per IP per hour, refused above 200,000 replica USDC.
+
+## What we took from roster
+
+roster (an options venue in this workspace) was read for its devnet design. It has no on-chain
+oracle and no CoinGecko pricing, so the oracle above is ours. Adopted: replica mints tied to the
+real mainnet mint and priced from it; the always-on keeper with a health endpoint that turns 503
+when its wallet runs low; a relay that sends only transactions the server built; per-IP faucet
+limits next to per-wallet ones; and browser tests that sign through an injected wallet instead of
+mocking the chain. Not adopted: its SOL top-up from the faucet (here the user brings SOL) and its
+in-app burner wallet (here the app ships no wallet; the e2e wallet exists only in the tests).
 
 ## Running it
 
@@ -89,21 +138,21 @@ REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:bootstrap  # 
 REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:seed
 REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:keeper     # --once for one pass
 pnpm --filter @unfreeze/replica-client devnet:status
-cd apps/web && npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flow in a browser
-E2E_DEVNET_COVER=1 E2E_BASE_URL=https://unfreeze-market.vercel.app npx playwright test e2e/devnet.spec.ts --project=desktop  # + cover (needs the cover secrets)
+E2E_DEVNET_WALLET=<keypair.json with devnet SOL> npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flows, in apps/web
+E2E_DEVNET_COVER=1 E2E_BASE_URL=https://unfreeze-market.vercel.app …   # + buy cover (needs the cover secrets)
 ```
 
 `REPLICA_ENV_FILE` points at a file outside the repo with `REPLICA_ADMIN_KEYPAIR` and
 `REPLICA_KEEPER_KEYPAIR` (paths to keypair files). The web app needs `REPLICA_KEEPER_SECRET` (the
-keeper key, for the faucet) in `apps/web/.env.local` or the host's env; `REPLICA_RPC_URL` is
-optional.
+keeper key: faucet and relay tickets) in `apps/web/.env.local` or the host's env;
+`REPLICA_RPC_URL` is optional. The e2e wallet registers itself as a Wallet Standard wallet from the
+test (`apps/web/e2e/devnet-wallet.ts`) and signs in Node; its key stays outside the repo.
 
 ## Trust
 
 - Devnet only. Replica tokens have no value. The keeper key mints them and posts prices; it is the
   replica's single trusted party, as Scope's and Jupiter's oracle keepers are on mainnet.
-- The server never signs for a user. It builds and simulates; the wallet signs; the relay sends
-  only transactions that call `replica_lending` and nothing outside the token, ATA, system and
-  compute-budget programs.
+- The server never signs for a user. It builds and simulates; the user's wallet signs; the relay
+  sends only what the server built (ticket) and only the allowed programs.
 - Mainnet stays read-only: on mainnet the app only reads and simulates, and Fix signs with the
   user's own wallet.
