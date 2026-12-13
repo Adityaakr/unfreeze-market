@@ -1,38 +1,58 @@
-# Devnet live
+# Devnet: where Portfolio and Cover transactions settle
 
-The read-only app reads real mainnet loans. Devnet live runs the same product end to end with real
-signed transactions, on a devnet replica of Kamino xStocks and Jupiter Lend whose oracle copies the
-mainnet oracle. Open it at `/app/devnet`, or flip the header switch from **Mainnet read-only** to
-**Devnet live**.
+Unfreeze is one app. Every number it shows is live market data: CoinGecko prices and the real
+Kamino and Jupiter Lend loans and oracles read from Solana mainnet. Every action a user takes
+(open a loan, borrow, repay, add collateral, repay with collateral, buy cover, claim, get test
+funds) is a transaction the user's own wallet signs, and it settles on **Solana devnet**: in
+Unfreeze's own lending program (`replica_lending`, a copy of each real market's risk parameters)
+and the gap-cover program. Test tokens have no value.
+
+The interface does not split into a "mainnet" area and a "devnet" area, and it has no network
+switch. It shows the network in one place, a small "Solana devnet" label in the connected wallet's
+menu. The wallet's own network setting does not matter, because the server builds each transaction
+and relays the signed bytes to devnet (see [Relay and faucet](#relay-and-faucet)). This is the
+pattern roster uses (see [What we took from roster](#what-we-took-from-roster)).
+
+| Destination                                                                | What it shows                                                                                                                                   | Network                                                      |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Markets (`/app/desk`, `/app/asset/*`, `/app/position?wallet=`, `/app/fix`) | every stock-backed loan on Kamino and Jupiter Lend, oracle against shadow price, any wallet's real loans and the fix built and simulated for it | mainnet reads and simulation; the owner's wallet signs a Fix |
+| Lender risk (`/app/lender`)                                                | every loan in a market at the shadow price                                                                                                      | mainnet reads                                                |
+| Portfolio (`/app/portfolio`, `/app/portfolio/fix`)                         | the connected wallet's loans, opening a loan, the three fixes, the wallet's cover policies                                                      | devnet transactions                                          |
+| Cover (`/app/cover`)                                                       | the quote from live data; buying and claiming                                                                                                   | devnet transactions                                          |
+
+Old routes redirect: `/app/devnet` to `/app/portfolio`, `/app/devnet/fix` to
+`/app/portfolio/fix`, `/app/position?net=devnet&wallet=` to `/app/portfolio?wallet=`, and
+`/app/markets` to `/app/desk`. The `uf_net` cookie is no longer read.
 
 ## The flow
 
-Every action is a real devnet transaction signed by the user's own wallet (Phantom, Solflare or
-Backpack with its network set to Devnet). The app has no wallet of its own and no "simulate only"
-path: each button builds the transaction on the server for the connected wallet, stops with the
-reason if devnet would reject it, then asks the wallet to sign and relays it.
+The app has no wallet of its own and no "simulate only" path: each button builds the transaction
+on the server for the connected wallet, stops with the reason if devnet would reject it, then asks
+the wallet to sign and relays it.
 
-1. **Wallet.** Connect your wallet on devnet. Bring a little devnet SOL for fees
-   (faucet.solana.com); the app tells you when the wallet has none. "Get replica tokens" mints
-   25,000 replica USDC and a few shares of each replica xStock (plus 1,000 cover USDC) to it.
-2. **Open a replica loan.** Pick a market, a stock, shares and a target health, then "Deposit and
+1. **Wallet.** Connect Phantom, Solflare or Backpack from the top bar. The app opens Portfolio for
+   that wallet and keeps it connected on every screen. Bring a little devnet SOL for fees
+   (faucet.solana.com); the app tells you when the wallet has none. "Get test funds" (in Portfolio
+   and in the wallet menu) sends 25,000 test USDC, a few shares of each xStock and 1,000 USDC for
+   cover.
+2. **Open a loan.** Pick a market, a stock, shares and a target health, then "Deposit and
    borrow": `init_obligation` + `deposit` + `borrow` in one transaction.
-3. **Position.** `/app/position?net=devnet&wallet=…` reads the wallet's replica obligations, turns
-   them into `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as mainnet:
+3. **Your loans.** `/app/portfolio?wallet=…` reads the wallet's obligations, turns them into
+   `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as a mainnet loan:
    health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,
    cost if liquidated, act-when.
-4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low);
-   each is one signed transaction: `repay`, `repay_with_collateral` (the market buys stock at the
-   oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
-5. **Liquidate.** A replica loan below health 1 shows a Liquidate button: the connected wallet
-   repays up to the close factor in replica USDC and receives that value of the loan's largest
-   collateral leg plus the bonus, as a liquidator bot would on mainnet. The keeper liquidates only
-   loans that stay below 1 for 15 minutes, so users get the first chance.
-6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet; the
-   console's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
-7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter replica starts
-   posting CoinGecko's live price again, replica healths move with it, and loans that fall below 1
-   can be liquidated. Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+4. **Fix.** `/app/portfolio/fix` sizes the three fixes with the engine (health 1.25 at the band
+   low); each is one signed transaction: `repay`, `repay_with_collateral` (the market buys stock at
+   the oracle less 0.5%, standing in for a flash repay plus a Jupiter swap) and `deposit`.
+5. **Liquidation.** The keeper liquidates loans that stay below health 1 for 15 minutes, so users
+   get the first chance to fix. `/api/devnet/liquidate` lets any wallet liquidate sooner: it repays
+   up to the close factor and receives that value of the loan's largest collateral leg plus the
+   bonus, as a liquidator bot would on mainnet.
+6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet;
+   Portfolio's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
+7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter market starts
+   posting CoinGecko's live price again, healths move with it, and loans that fall below 1 can be
+   liquidated. Kamino's oracle stays frozen to about T2, so the Kamino market does too.
 
 ## Pricing: real prices, the real freeze schedule
 
@@ -154,5 +174,5 @@ test (`apps/web/e2e/devnet-wallet.ts`) and signs in Node; its key stays outside 
   replica's single trusted party, as Scope's and Jupiter's oracle keepers are on mainnet.
 - The server never signs for a user. It builds and simulates; the user's wallet signs; the relay
   sends only what the server built (ticket) and only the allowed programs.
-- Mainnet stays read-only: on mainnet the app only reads and simulates, and Fix signs with the
-  user's own wallet.
+- Nothing signs a mainnet transaction for a user: on mainnet the app reads and simulates, and a
+  Fix on a real loan is signed by the owner's own wallet.

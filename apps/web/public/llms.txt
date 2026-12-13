@@ -5,7 +5,9 @@
 > a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 21:00
 > ET, T2 Monday 09:30 ET; Kamino stays frozen to T2), builds a one-signature fix as an unsigned,
 > simulated mainnet transaction, sends alerts with a Solana Action (Blink) link, and prices weekend
-> gap cover settled by an Anchor program on devnet. It measures risk; it is not financial advice.
+> gap cover. Market data is live mainnet; actions in Portfolio and Cover (open a loan, fix it, buy
+> and claim cover) settle on Solana devnet with test tokens. It measures risk; it is not financial
+> advice.
 
 Every number Unfreeze shows carries its provenance (formula, inputs, sources, time) in the UI drawer
 and in the API's `prov` fields. Missing values are `null`, never 0. Money is decimal.js. The
@@ -20,7 +22,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 
 ## Live
 
-- [App](https://unfreeze-market.vercel.app): Desk https://unfreeze-market.vercel.app/app/desk, Position https://unfreeze-market.vercel.app/app/position, Fix https://unfreeze-market.vercel.app/app/fix, Cover https://unfreeze-market.vercel.app/app/cover, Alerts https://unfreeze-market.vercel.app/app/alerts, Markets https://unfreeze-market.vercel.app/app/markets, Asset https://unfreeze-market.vercel.app/app/asset/NVDAx, CoinGecko usage https://unfreeze-market.vercel.app/app/coingecko; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
+- [App](https://unfreeze-market.vercel.app): Markets https://unfreeze-market.vercel.app/app/desk, Lender risk https://unfreeze-market.vercel.app/app/lender, Portfolio https://unfreeze-market.vercel.app/app/portfolio, Cover https://unfreeze-market.vercel.app/app/cover, Called shot https://unfreeze-market.vercel.app/app/called-shot, Replay https://unfreeze-market.vercel.app/app/replay, Alerts https://unfreeze-market.vercel.app/app/alerts, Data sources https://unfreeze-market.vercel.app/app/coingecko; any wallet's real loans at https://unfreeze-market.vercel.app/app/position?wallet= and their fix at https://unfreeze-market.vercel.app/app/fix?wallet=, an asset at https://unfreeze-market.vercel.app/app/asset/NVDAx; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
 - [API index](https://unfreeze-market.vercel.app/api): every JSON route, no key needed
 - [OpenAPI 3.1](https://unfreeze-market.vercel.app/openapi.json): schemas for DeskData, DeskRow, AssetDetail, PositionData, CoverView, Provenance
 - [Recorder](https://recorder-production-0e34e716.up.railway.app): minute-by-minute raw inputs since Sat 12 Dec 2026 21:06 UTC; https://recorder-production-0e34e716.up.railway.app/health, https://recorder-production-0e34e716.up.railway.app/status, https://recorder-production-0e34e716.up.railway.app/api/latest, https://recorder-production-0e34e716.up.railway.app/api/quotes?asset=NVDA
@@ -47,7 +49,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - [docs/deploy.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/deploy.md): Vercel and Railway deployments, environment, smoke test
 - [docs/design-system.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/design-system.md): how to build a screen: tokens, components, provenance drawer, attribution
 - [docs/desk.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/desk.md): Desk, asset and Position screens and their route handlers
-- [docs/devnet.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/devnet.md): The read-only app reads real mainnet loans.
+- [docs/devnet.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/devnet.md): where Portfolio and Cover transactions settle (Solana devnet): lending program, live-priced oracle, keeper, relay, test funds
 - [docs/engine.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/engine.md): formulas: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing
 - [docs/fix-cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/fix-cover.md): Fix and Cover screens: sizing, build, simulation, signing, quotes
 - [docs/lender.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lender.md): /app/lender restates a whole lending market at the shadow price and ranks what could go wrong at the unfreeze.

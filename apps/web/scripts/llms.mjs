@@ -47,6 +47,8 @@ const ABOUT = {
   "alerts.md":
     "alert rules, the evaluator, Telegram and webhooks, and the Solana Action (Blink) for fixes",
   "api.md": "every public JSON route of the web app and the recorder, with a worked example",
+  "devnet.md":
+    "where Portfolio and Cover transactions settle (Solana devnet): lending program, live-priced oracle, keeper, relay, test funds",
   "architecture.md":
     "system, data flow, weekend timeline, fix sequence and cover state machine (Mermaid); where each formula lives; trust model",
   "cover.md":
@@ -80,7 +82,9 @@ const llms = `# Unfreeze
 > a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 21:00
 > ET, T2 Monday 09:30 ET; Kamino stays frozen to T2), builds a one-signature fix as an unsigned,
 > simulated mainnet transaction, sends alerts with a Solana Action (Blink) link, and prices weekend
-> gap cover settled by an Anchor program on devnet. It measures risk; it is not financial advice.
+> gap cover. Market data is live mainnet; actions in Portfolio and Cover (open a loan, fix it, buy
+> and claim cover) settle on Solana devnet with test tokens. It measures risk; it is not financial
+> advice.
 
 Every number Unfreeze shows carries its provenance (formula, inputs, sources, time) in the UI drawer
 and in the API's \`prov\` fields. Missing values are \`null\`, never 0. Money is decimal.js. The
@@ -95,7 +99,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 
 ## Live
 
-- [App](${SITE}): Desk ${SITE}/app/desk, Position ${SITE}/app/position, Fix ${SITE}/app/fix, Cover ${SITE}/app/cover, Alerts ${SITE}/app/alerts, Markets ${SITE}/app/markets, Asset ${SITE}/app/asset/NVDAx, CoinGecko usage ${SITE}/app/coingecko; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
+- [App](${SITE}): Markets ${SITE}/app/desk, Lender risk ${SITE}/app/lender, Portfolio ${SITE}/app/portfolio, Cover ${SITE}/app/cover, Called shot ${SITE}/app/called-shot, Replay ${SITE}/app/replay, Alerts ${SITE}/app/alerts, Data sources ${SITE}/app/coingecko; any wallet's real loans at ${SITE}/app/position?wallet= and their fix at ${SITE}/app/fix?wallet=, an asset at ${SITE}/app/asset/NVDAx; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
 - [API index](${SITE}/api): every JSON route, no key needed
 - [OpenAPI 3.1](${SITE}/openapi.json): schemas for DeskData, DeskRow, AssetDetail, PositionData, CoverView, Provenance
 - [Recorder](${RECORDER}): minute-by-minute raw inputs since Sat 12 Dec 2026 21:06 UTC; ${RECORDER}/health, ${RECORDER}/status, ${RECORDER}/api/latest, ${RECORDER}/api/quotes?asset=NVDA

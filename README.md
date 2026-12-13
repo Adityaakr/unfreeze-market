@@ -142,18 +142,19 @@ price is shown grey and never produces advice.
 
 | Screen                                                                                                                                         | Try it                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Desk: 13 stocks, oracle against shadow, grade, sources, countdown                                                                              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
+| Markets: 13 stocks, oracle against shadow, grade, sources, countdown, CoinGecko market data with 7-day sparklines                              | https://unfreeze-market.vercel.app/app/desk?mode=demo                                                        |
 | Asset: every quote behind one shadow price, its weight and why any was dropped                                                                 | https://unfreeze-market.vercel.app/app/desk/NVDA?mode=demo                                                   |
-| Markets: all 13 collateral stocks from CoinGecko RWA markets, with 7-day sparklines                                                            | https://unfreeze-market.vercel.app/app/markets                                                               |
 | Asset (CoinGecko): wrappers, perps with funding and basis, pools, weekend candles with the freeze shaded, live trades, holders, treasury, news | https://unfreeze-market.vercel.app/app/asset/NVDAx                                                           |
 | Position: a real 276,643 USDC NVDAx loan on Kamino projected to the unfreeze                                                                   | https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo |
 | Fix: three options, health after at every price, mainnet simulation                                                                            | https://unfreeze-market.vercel.app/app/fix                                                                   |
-| Cover: premium, payout curve, gap histogram, buy on devnet                                                                                     | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
+| Portfolio: your wallet's loans at the unfreeze, open a loan, sign each fix (settles on devnet)                                                 | https://unfreeze-market.vercel.app/app/portfolio                                                             |
+| Cover: premium, payout curve, gap histogram, buy and claim (settles on devnet)                                                                 | https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo                                            |
 | Alerts: rules, test sends, inbox, live Blink preview                                                                                           | https://unfreeze-market.vercel.app/app/alerts                                                                |
 | CoinGecko: every endpoint used, a sanitised live sample of each, the call budget                                                               | https://unfreeze-market.vercel.app/app/coingecko                                                             |
 
-Demo mode replays a snapshot recorded mid-freeze on Sat 12 Dec 2026; live mode (the default)
-reads the recorder and Solana now.
+Every screen reads live data. `?mode=demo` loads a snapshot recorded mid-freeze on Sat 12 Dec 2026
+instead, for screenshots and tests; the screen then says "Recorded snapshot" with a link back to
+live.
 
 ## How CoinGecko API is used
 
@@ -170,8 +171,8 @@ sanitised live sample and the call budget at [/app/coingecko](https://unfreeze-m
   perps with OI-weighted funding and basis, Solana pools, 15-minute pool candles across the weekend
   with the oracle freeze shaded, recent and live swaps, holders and distribution, treasury holdings,
   news.
-- **Markets** (`/app/markets`): all 13 collateral stocks from one `/rwas/markets` call, with logos,
-  changes and 7-day sparklines.
+- **Markets** (`/app/desk`, "Explore collateral"): all 13 collateral stocks from one
+  `/rwas/markets` call, with logos, changes and 7-day sparklines.
 - **Live**: CoinGecko's WebSocket (OnchainTrade, OnchainSimpleTokenPrice) is bridged by the server to
   the browser as server-sent events (`/api/cg/stream`), with cached REST polling as fallback.
 - **Context strip**: `/simple/price`-style coin prices, `/global`, tokenized-stock categories and
@@ -240,8 +241,12 @@ so. Field-level checks of every endpoint: [docs/data-checks.md](docs/data-checks
 | Share a fix as a Blink              | Solana Action at `/api/actions/fix` (with `/actions.json`): a card per loan whose buttons return the same simulated fix transaction; non-owner signers and failed simulations are refused                                                                     | `apps/web/src/app/api/actions/fix/route.ts`, `apps/web/src/lib/actions/blink.ts`                                               |
 | Run settlement                      | A keeper marks the freeze and settles each series from Kamino's mainnet oracle, then pays winners and expires policies                                                                                                                                        | `packages/cover-client/src/keeper.ts`                                                                                          |
 
-Mainnet is read-only for Unfreeze: it reads and simulates, and only the user's wallet signs.
-Devnet hosts the cover program and a demo USDC mint with no value.
+Unfreeze is one app on two networks, and the interface does not split them. Market data is live
+mainnet: loans, oracles and fix simulations are read from Solana mainnet, and a Fix on a real loan
+is signed only by the owner's wallet. Actions in Portfolio and Cover (open a loan, repay, add
+collateral, buy and claim cover, get test funds) settle on Solana devnet, in Unfreeze's lending
+program and the gap-cover program, with test tokens of no value
+([docs/devnet.md](docs/devnet.md)).
 
 ## Architecture
 
