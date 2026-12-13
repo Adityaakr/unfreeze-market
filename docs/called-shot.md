@@ -105,7 +105,8 @@ page link. The per-loan table is never in the post.
 - **The call:** the proof row (once locked) and one row per stock: frozen oracle (the market that
   prints first), our call, the change. After the first prints the row shows the print and the
   miss, ours and the frozen price's.
-- **The chart:** frozen oracle against our price; after the reopen, Play runs from the cut-off,
+- **The chart:** frozen oracle against our price over the freeze so far (the recorder's minutes);
+  after the reopen it narrows to cut-off − 3 h to T1 + 2 h, and Play runs from the cut-off,
   slows for the last minutes before the first print, and holds 900 ms when the oracle snaps.
 - **Loans it flags:** counts and "sealed in the hash" until the reveal, then the table.
 - Last weekend's call stays the page through the week; at the next freeze it turns to the coming

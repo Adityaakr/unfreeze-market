@@ -13,9 +13,11 @@ test.describe("Called shot", () => {
       /Forecast locks in|Locking|Reopen in|Reopened|Result/,
     );
     await expect(page.getByTestId("beats").locator("li")).toHaveCount(4);
-    // The proof row (hash, stamp, post) exists once the recorder has locked the forecast.
+    // The proof row: before the lock a disabled Stamp; after it the hash, Stamp and the post.
+    await expect(page.getByTestId("proof")).toBeVisible();
     const hash = page.getByTestId("forecast-hash");
-    if (await page.getByTestId("proof").count()) {
+    if (!(await hash.count())) await expect(page.getByTestId("stamp-disabled")).toBeVisible();
+    else {
       await expect(hash).toHaveAttribute("data-sha", /^[0-9a-f]{64}$/);
       await page.getByTestId("post-open").click();
       await expect(page.getByTestId("post-text")).toContainText("sha256");

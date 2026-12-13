@@ -1,7 +1,8 @@
 "use client";
 
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { useState, useSyncExternalStore } from "react";
+import { WalletReadyState } from "@solana/wallet-adapter-base";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ConnectButton } from "@/components/wallet/connect-button";
 import { APP_BUTTON, APP_BUTTON_BASE } from "@/components/ui/button-styles";
 import { cn } from "@/lib/cn";
@@ -33,7 +34,10 @@ export function StampForecast({
   /** One small button for the proof row; the explanation moves to its tooltip. */
   compact?: boolean;
 }) {
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, sendTransaction, wallets, select, wallet, connecting } = useWallet();
+  // One click: with no wallet connected, Stamp picks the installed wallet (the provider
+  // auto-connects it) and stamps as soon as it is connected.
+  const pending = useRef(false);
   const { connection } = useConnection();
   const [sent, setSent] = useState<string | null>(null);
   // A signature sent earlier from this browser (read after hydration; null on the server).
@@ -76,6 +80,30 @@ export function StampForecast({
     }
   };
 
+  const start = () => {
+    if (publicKey) return void stamp();
+    const installed = wallets.filter(
+      (w) =>
+        w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable,
+    );
+    const pick = wallet ?? installed[0] ?? null;
+    if (!pick) {
+      setError("Install a Solana wallet (Phantom, Solflare or Backpack) to stamp.");
+      setState("error");
+      return;
+    }
+    pending.current = true;
+    select(pick.adapter.name);
+  };
+  useEffect(() => {
+    if (pending.current && publicKey) {
+      pending.current = false;
+      void stamp();
+    }
+    // stamp is recreated each render; run only when the wallet connects.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [publicKey]);
+
   const shown = stamped ?? sig;
   const help =
     "One Memo instruction with the hash, signed and sent by your own wallet (fee about 0.000005 SOL). The server never signs.";
@@ -95,27 +123,22 @@ export function StampForecast({
           Memo on Solana ↗
         </a>
       );
-    return publicKey ? (
+    return (
       <span className="inline-flex items-center gap-2" data-testid="stamp">
         <button
           type="button"
-          onClick={stamp}
-          disabled={state === "signing"}
+          onClick={start}
+          disabled={state === "signing" || connecting}
           title={help}
           className={cn(cls, "bg-primary text-white hover:bg-ink disabled:opacity-70")}
         >
-          {state === "signing" ? "Waiting for the wallet…" : "Stamp on Solana"}
+          {state === "signing"
+            ? "Waiting for the wallet…"
+            : connecting
+              ? "Connecting…"
+              : "Stamp forecast"}
         </button>
         {error && <span className="text-[12px] text-body">{error}</span>}
-      </span>
-    ) : (
-      <span title={help} data-testid="stamp">
-        <ConnectButton
-          onAddress={() => undefined}
-          variant="primary"
-          testId="stamp-connect"
-          className="[&>button]:h-9! [&>button]:rounded-[11px]! [&>button]:px-3! [&>button]:text-[13px]! [&>div]:right-auto! [&>div]:left-0!"
-        />
       </span>
     );
   }

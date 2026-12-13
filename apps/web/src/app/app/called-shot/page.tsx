@@ -6,9 +6,8 @@ import { ProofRow } from "@/components/calledshot/proof";
 import { CalledShotStatus } from "@/components/calledshot/status";
 import { CoinGeckoAttribution, NumberDrawer, RiskBadge, healthLevel } from "@/components/risk";
 import { AssetLogo } from "@/components/tokens/token-logo";
-import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
 import { loadCalledShot, type CalledShot, type PublicFile } from "@/lib/calledshot/load";
-import { istLabel, postText, shortKey } from "@/lib/calledshot/text";
+import { istLabel, istTime, postText, shortKey } from "@/lib/calledshot/text";
 import { cn } from "@/lib/cn";
 import { DASH, fmtPct, fmtUsd } from "@/lib/format";
 import type { Provenance } from "@/lib/provenance";
@@ -110,7 +109,7 @@ export default async function Page({
       <Hero
         title="Called shot"
         art="replay"
-        sub="Before Solana's lending oracles reopen, Unfreeze locks the price they will print and hashes it. Then the oracles print."
+        sub="We lock the price Solana's lending oracles will print, before they print it."
         howHref={null}
       >
         <CalledShotStatus
@@ -145,25 +144,26 @@ export default async function Page({
           }
           aside={<CoinGeckoAttribution />}
         />
-        {sha && (
+        {file && (
           <div className="mb-4">
-            <SolanaWalletProvider>
-              <ProofRow
-                sha={sha}
-                cutoff={f?.cutoff ?? null}
-                lockLabel={istLabel(times.cutoff)}
-                memo={data.memo}
-                xPost={data.xPost}
-                post={
-                  file && sha ? postText(postStocks(file), sha, times.t1, times.revealAt) : null
-                }
-                raw={f?.raw ?? null}
-              />
-            </SolanaWalletProvider>
+            <ProofRow
+              sha={sha}
+              cutoff={f?.cutoff ?? null}
+              lockLabel={istLabel(times.cutoff)}
+              memo={data.memo}
+              xPost={data.xPost}
+              post={file && sha ? postText(postStocks(file), sha, times.t1, times.revealAt) : null}
+              raw={f?.raw ?? null}
+            />
           </div>
         )}
         {file && file.stocks.length > 0 ? (
-          <CallTable data={data} file={file} reopened={reopened} />
+          <CallTable
+            data={data}
+            file={file}
+            reopened={reopened}
+            liveUntil={f ? null : istTime(times.cutoff)}
+          />
         ) : (
           <p className="app-card p-5 text-[13px] text-muted">No forecast could be read.</p>
         )}
@@ -286,10 +286,13 @@ function CallTable({
   data,
   file,
   reopened,
+  liveUntil,
 }: {
   data: CalledShot;
   file: PublicFile;
   reopened: boolean;
+  /** IST time the live call locks at, until it has. */
+  liveUntil: string | null;
 }) {
   const rows = data.recon?.summary.rows ?? [];
   const printed = reopened && rows.some((r) => r.print !== null);
@@ -300,7 +303,14 @@ function CallTable({
           <tr className="[&>th]:px-2 [&>th]:py-3 [&>th]:font-medium sm:[&>th]:px-3 md:[&>th]:px-4">
             <th className="w-[34%] pl-4! text-left md:pl-5!">Stock</th>
             <th className={cn("text-right", printed && "max-sm:hidden")}>Frozen oracle</th>
-            <th className="text-right">Our call</th>
+            <th className="text-right">
+              Our call
+              {liveUntil && (
+                <span className="block text-[10.5px] font-normal text-primary-2">
+                  live · locks {liveUntil}
+                </span>
+              )}
+            </th>
             {printed ? (
               <>
                 <th className="text-right">First print</th>

@@ -248,7 +248,9 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
     const f = out.forecast;
     const cut = Date.parse(f.cutoff) / 1000;
     const t1 = Date.parse(f.t1) / 1000;
-    from = cut - 3 * 3600;
+    // Before the reopen: the whole freeze so far. After it: the reopen itself, cut-off - 3 h to
+    // T1 + 2 h, so the snap is wide enough to see.
+    from = nowSec < t1 ? Math.max(nextW.freezeStart, nowSec - 48 * 3600) : cut - 3 * 3600;
     to = Math.min(nowSec, t1 + 2 * 3600);
     const stamp = STAMPS[new Date(f.cutoff).toISOString()] ?? STAMPS[f.cutoff] ?? null;
     const [recon, memoOk] = await Promise.all([
@@ -268,7 +270,11 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
     } catch (e) {
       out.error = String(e);
     }
-    from = nowSec - 6 * 3600;
+    // The freeze so far, from the recorder's minutes (it returns what it holds in the range).
+    from =
+      nowSec >= nextW.freezeStart
+        ? Math.max(nextW.freezeStart, nowSec - 48 * 3600)
+        : nowSec - 6 * 3600;
     to = nowSec;
   }
   try {

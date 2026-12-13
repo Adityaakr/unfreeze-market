@@ -1249,7 +1249,8 @@ page link. The per-loan table is never in the post.
 - **The call:** the proof row (once locked) and one row per stock: frozen oracle (the market that
   prints first), our call, the change. After the first prints the row shows the print and the
   miss, ours and the frozen price's.
-- **The chart:** frozen oracle against our price; after the reopen, Play runs from the cut-off,
+- **The chart:** frozen oracle against our price over the freeze so far (the recorder's minutes);
+  after the reopen it narrows to cut-off − 3 h to T1 + 2 h, and Play runs from the cut-off,
   slows for the last minutes before the first print, and holds 900 ms when the oracle snaps.
 - **Loans it flags:** counts and "sealed in the hash" until the reveal, then the table.
 - Last weekend's call stays the page through the week; at the next freeze it turns to the coming
@@ -1704,6 +1705,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: one product, no network switch: Markets (`/app/desk`, merged with `/app/markets`) is the one live mainnet picture, Portfolio (`/app/portfolio`) holds the connected wallet's loans and every signed action (devnet), the old `/app/devnet` routes and `?net=devnet` redirect there, one wallet provider spans the shell, the network shows only in the wallet menu; the Live/Demo toggle became a "Recorded snapshot" note shown only when `?mode=demo` asks for it; owner direction, modelled on roster.
 - 2026-12-13 called-shot: page rebuilt around one status line, a per-stock table and a proof row (hash, stamp, post drawer); no proof row before the lock, since a preview hash proves nothing; owner feedback said the first page read as a demo.
 - 2026-12-13 web: owner feedback: five-item sidebar without group headings (Lender risk moves inside Markets behind an Assets / Lender risk switch), screen headers are a title and one line with no banner, and Markets follows a token-explorer layout (search, three highlights with lines, tabs, one sortable table); the duplicate collateral table, KPI row, sector panel and wallet chips are cut.
+- 2026-12-13 called-shot: before the reopen the chart spans the freeze so far from the recorder's own minutes (it has recorded since Sat 12 Dec 21:06 UTC, so the first ~20 h of this freeze are missing); no CoinGecko backfill, because a different method would sit on the same line; Stamp forecast connects the installed wallet on the same click instead of a second Connect button.
 
 
 ---

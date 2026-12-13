@@ -38,6 +38,14 @@ export function ProofRow({
     return (
       <div className="flex flex-wrap items-center gap-2" data-testid="proof">
         <span className={cn(chip, "text-muted")}>sha256 · locks {lockLabel}</span>
+        <span
+          tabIndex={0}
+          title={`Opens when the forecast locks (${lockLabel}). One Memo with the hash, signed by your own wallet; the server never signs.`}
+          className="inline-flex h-9 cursor-not-allowed items-center rounded-[11px] bg-primary/40 px-3 text-[13px] text-white"
+          data-testid="stamp-disabled"
+        >
+          Stamp forecast
+        </span>
       </div>
     );
   return (
