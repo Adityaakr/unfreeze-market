@@ -330,6 +330,12 @@ function explain(err: string, logs: string[]): string {
   return err.slice(0, 200);
 }
 
+/** The replica obligation at an address, or null when there is none (or it is another account). */
+async function obligationAt(addr: Address) {
+  const c = await clients();
+  return fetchObligation(c.rpc, addr).catch(() => null);
+}
+
 // -- relay tickets ------------------------------------------------------------------------------
 // The relay sends only transactions this server built in the last 10 minutes: each build returns a
 // ticket, an HMAC over the transaction message and an expiry. Stateless, so it works across
@@ -444,7 +450,7 @@ export async function buildFix(i: {
   const owner = parseWallet(i.wallet);
   const obligationAddr = parseWallet(i.obligation);
   const c = await clients();
-  const o = await fetchObligation(c.rpc, obligationAddr);
+  const o = await obligationAt(obligationAddr);
   if (!o) throw new DevnetError("No replica loan at that address.", 404);
   if (o.owner !== owner && i.kind !== "repay-from-wallet")
     throw new DevnetError("Only the loan's owner can move its collateral.", 403);
@@ -524,7 +530,7 @@ export async function buildLiquidate(i: {
   const liquidator = parseWallet(i.wallet);
   const obligationAddr = parseWallet(i.obligation);
   const c = await clients();
-  const o = await fetchObligation(c.rpc, obligationAddr);
+  const o = await obligationAt(obligationAddr);
   if (!o) throw new DevnetError("No replica loan at that address.", 404);
   invalidate("devnet:markets");
   const states = await markets();
