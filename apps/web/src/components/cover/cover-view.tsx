@@ -351,7 +351,7 @@ function CoverInner({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="min-w-0 app-card p-5 md:p-6">
-          <div className="mb-3 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
+          <div className="mb-3 flex flex-col gap-1">
             <h2 className="text-[18px] font-medium text-ink">
               {view.terms.stock} weekend gaps on record
             </h2>
@@ -362,8 +362,7 @@ function CoverInner({
           </div>
           <GapHistogram bins={view.histogram.bins} strike={K} n={view.histogram.n} />
           <p className="mt-2 text-[11px] text-muted">
-            Friday close to Monday open, dividend-adjusted (Yahoo Finance daily bars,
-            research/out/gaps.json).
+            Friday close to Monday open, dividend-adjusted. Yahoo Finance daily bars.
           </p>
         </section>
         <section className="min-w-0 app-card p-5 md:p-6" data-testid="cover-largest">
@@ -407,12 +406,10 @@ function CoverInner({
         className="rounded-[16px] border border-line bg-surface p-5 text-[13px] leading-5 text-body"
         data-testid="cover-trust"
       >
-        <div className="mb-1 text-[12px] font-medium tracking-wide text-muted uppercase">
-          Stated trust
-        </div>
-        {view.trustNote} The program enforces full collateral (every policy&apos;s maximum payout is
-        reserved), signed quotes bound to your wallet with a 90-second expiry, and per-stock caps.
-        Program{" "}
+        <div className="mb-1 text-[13px] font-medium text-ink">How settlement works</div>
+        Unfreeze&apos;s settler key posts the reference close and the settlement price, read from
+        the lending market&apos;s mainnet oracle. The program reserves every policy&apos;s maximum
+        payout, binds each signed quote to your wallet for 90 seconds, and caps each stock. Program{" "}
         <a
           href={`https://explorer.solana.com/address/${view.programId}?cluster=devnet`}
           target="_blank"
@@ -420,8 +417,8 @@ function CoverInner({
           className="t-num text-primary underline-offset-4 hover:underline"
         >
           {shortAddr(view.programId)}
-        </a>
-        . Premiums and payouts use test USDC with no value.
+        </a>{" "}
+        runs on Solana&apos;s test network: premiums and payouts use test USDC with no value.
       </section>
     </div>
   );
