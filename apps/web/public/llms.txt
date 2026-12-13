@@ -1,0 +1,58 @@
+# Unfreeze
+
+> Weekend risk desk for stock-backed loans on Solana. Kamino and Jupiter Lend hold Friday's stock
+> price all weekend while tokenized stocks (xStocks) and equity perps keep trading. Unfreeze builds
+> a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 20:00
+> ET, T2 Monday 09:30 ET; Kamino stays frozen to T2), builds a one-signature fix as an unsigned,
+> simulated mainnet transaction, sends alerts with a Solana Action (Blink) link, and prices weekend
+> gap cover settled by an Anchor program on devnet. It measures risk; it is not financial advice.
+
+Every number Unfreeze shows carries its provenance (formula, inputs, sources, time) in the UI drawer
+and in the API's `prov` fields. Missing values are `null`, never 0. Money is decimal.js. The
+CoinGecko key is server-only; no route returns it. Nothing in the project signs a mainnet
+transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial Markets track).
+
+## Start here
+
+- [README](https://github.com/Adityaakr/unfreeze-market/blob/main/README.md): the problem with cited sources, what Unfreeze does, how CoinGecko API and Solana are used, evidence, quick start
+- [AGENTS.md](https://github.com/Adityaakr/unfreeze-market/blob/main/AGENTS.md): layout, commands, invariants, how to verify any number end to end
+- [llms-full.txt](https://unfreeze-market.vercel.app/llms-full.txt): README, AGENTS.md and every doc in one file
+
+## Live
+
+- [App](https://unfreeze-market.vercel.app): Desk https://unfreeze-market.vercel.app/app/desk, Position https://unfreeze-market.vercel.app/app/position, Fix https://unfreeze-market.vercel.app/app/fix, Cover https://unfreeze-market.vercel.app/app/cover, Alerts https://unfreeze-market.vercel.app/app/alerts; add ?mode=demo for the recorded mid-freeze snapshot of Sat 12 Dec 2026
+- [API index](https://unfreeze-market.vercel.app/api): every JSON route, no key needed
+- [OpenAPI 3.1](https://unfreeze-market.vercel.app/openapi.json): schemas for DeskData, DeskRow, AssetDetail, PositionData, CoverView, Provenance
+- [Recorder](https://recorder-production-0e34e716.up.railway.app): minute-by-minute raw inputs since Sat 12 Dec 2026 21:06 UTC; https://recorder-production-0e34e716.up.railway.app/health, https://recorder-production-0e34e716.up.railway.app/status, https://recorder-production-0e34e716.up.railway.app/api/latest, https://recorder-production-0e34e716.up.railway.app/api/quotes?asset=NVDA
+- [Gap-cover program on devnet](https://explorer.solana.com/address/8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc?cluster=devnet): 8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc
+- [Solana Action](https://unfreeze-market.vercel.app/actions.json): /api/actions/fix?wallet=&loan= returns a Blink card for a loan's fix
+- [CoinGecko usage](https://unfreeze-market.vercel.app/api/cg/usage): every CoinGecko endpoint used, what it powers, live call counts
+
+## Try it
+
+- Shadow price and its sources: https://unfreeze-market.vercel.app/api/desk/NVDA?mode=demo (read .row.prov.shadow and .sources)
+- A real Kamino loan projected to the unfreeze: https://unfreeze-market.vercel.app/api/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo
+- Weekend gap cover price: https://unfreeze-market.vercel.app/api/cover?stock=NVDA
+
+## Docs
+
+- [docs/alerts.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/alerts.md): alert rules, the evaluator, Telegram and webhooks, and the Solana Action (Blink) for fixes
+- [docs/api.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/api.md): every public JSON route of the web app and the recorder, with a worked example
+- [docs/architecture.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/architecture.md): system, data flow, weekend timeline, fix sequence and cover state machine (Mermaid); where each formula lives; trust model
+- [docs/cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/cover.md): weekend gap cover: contract terms, the Anchor program on devnet, client, keeper, review
+- [docs/data-checks.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/data-checks.md): field-level checks of every CoinGecko endpoint used, run during a weekend freeze
+- [docs/decisions.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/decisions.md): one dated line per design decision and why
+- [docs/deploy.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/deploy.md): Vercel and Railway deployments, environment, smoke test
+- [docs/design-system.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/design-system.md): how to build a screen: tokens, components, provenance drawer, attribution
+- [docs/desk.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/desk.md): Desk, asset and Position screens and their route handlers
+- [docs/engine.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/engine.md): formulas: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing
+- [docs/fix-cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/fix-cover.md): Fix and Cover screens: sizing, build, simulation, signing, quotes
+- [docs/lending.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lending.md): Kamino and Jupiter Lend readers, oracle states, fix builders, reconciliation against each protocol
+- [docs/recorder.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/recorder.md): the minute recorder: what it stores, units, schema, read API, call budget
+- [docs/references.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/references.md): every outside source on the weekend-gap problem, with URLs and verbatim quotes
+- [docs/research.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/research.md): replays of November 2026, calibration over 75 weekends, ten years of weekend gaps
+
+## Optional
+
+- [Diagrams](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/diagrams/README.md): Excalidraw sources and SVG renderer
+- [Research](https://github.com/Adityaakr/unfreeze-market/blob/main/research/README.md): replays, calibration and ten years of weekend gaps; derived datasets in research/out
