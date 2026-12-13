@@ -71,7 +71,8 @@ export function pathLabel(path: string): string {
     .map((seg, i, all) => {
       const prev = all[i - 1];
       if (!seg) return seg;
-      if (prev === "rwas" && seg !== "list" && seg !== "issuers") return ":id";
+      if (prev === "rwas" && seg !== "list" && seg !== "issuers" && seg !== "markets") return ":id";
+      if (prev === "coins" && seg !== "markets" && seg !== "categories" && seg !== "list") return ":id";
       if (prev === "public_treasury" || prev === "tokens" || prev === "pools" || prev === "multi") {
         return seg === "multi" ? seg : ":id";
       }

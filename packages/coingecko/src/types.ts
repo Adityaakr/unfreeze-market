@@ -22,6 +22,7 @@ export interface RwaDetail {
   symbol: string;
   name: string;
   asset_type: string;
+  image?: { thumb?: string; small?: string; large?: string } | null;
   web_slug?: string;
   tokens?: RwaToken[];
   tokenized_market_data?: {
@@ -30,6 +31,10 @@ export interface RwaDetail {
     total_volume: number | null;
     high_24h?: number | null;
     low_24h?: number | null;
+    price_change_24h?: number | null;
+    price_change_percentage_24h?: number | null;
+    price_change_percentage_7d_in_currency?: number | null;
+    price_change_percentage_30d_in_currency?: number | null;
     last_updated?: string | null;
     [k: string]: unknown;
   } | null;
@@ -138,6 +143,9 @@ export interface OnchainTrade {
   id: string;
   type: "trade";
   attributes: {
+    pool_address?: string;
+    pool_dex?: string;
+    is_anomalous?: boolean;
     block_number: number;
     tx_hash: string;
     tx_from_address: string;
@@ -176,6 +184,9 @@ export interface OnchainTokenPriceResponse {
 export interface TreasuryHolding {
   coin_id: string;
   amount: number;
+  total_entry_value_usd?: number | null;
+  average_entry_value_usd?: number | null;
+  unrealized_pnl?: number | null;
   percentage_of_total_supply?: number | null;
   amount_per_share: number | null;
   entity_value_usd_percentage?: number | null;
@@ -192,6 +203,8 @@ export interface PublicTreasuryEntity {
   total_treasury_value_usd: number | null;
   m_nav: number | null;
   total_asset_value_per_share_usd: number | null;
+  unrealized_pnl?: number | null;
+  website_url?: string | null;
   holdings: TreasuryHolding[];
   [k: string]: unknown;
 }
@@ -218,4 +231,221 @@ export interface KeyUsage {
   monthly_call_credit: number;
   current_total_monthly_calls: number;
   current_remaining_monthly_calls: number;
+}
+
+/** /rwas/{id}/market_chart: tokenized aggregate series, [unix ms, value]. */
+export interface RwaMarketChartResponse {
+  tokenized_prices: [number, number][];
+  tokenized_market_caps?: [number, number][];
+  tokenized_total_volumes?: [number, number][];
+}
+
+export interface ImageSet {
+  thumb?: string;
+  small?: string;
+  large?: string;
+}
+
+/** /coins/{id} with localization/tickers/community/developer off. Only the fields Unfreeze reads. */
+export interface CoinDetail {
+  id: string;
+  symbol: string;
+  name: string;
+  image?: ImageSet;
+  categories?: string[];
+  description?: { en?: string };
+  links?: { homepage?: string[]; twitter_screen_name?: string | null; [k: string]: unknown };
+  platforms?: Record<string, string>;
+  market_data?: {
+    current_price?: Record<string, number | null>;
+    market_cap?: Record<string, number | null>;
+    total_volume?: Record<string, number | null>;
+    price_change_percentage_24h?: number | null;
+    price_change_percentage_7d?: number | null;
+    circulating_supply?: number | null;
+    total_supply?: number | null;
+    last_updated?: string | null;
+    [k: string]: unknown;
+  };
+  last_updated?: string;
+  [k: string]: unknown;
+}
+
+/** /coins/markets row. */
+export interface CoinMarket {
+  id: string;
+  symbol: string;
+  name: string;
+  image: string | null;
+  current_price: number | null;
+  market_cap: number | null;
+  market_cap_rank: number | null;
+  total_volume: number | null;
+  high_24h?: number | null;
+  low_24h?: number | null;
+  price_change_percentage_24h: number | null;
+  price_change_percentage_1h_in_currency?: number | null;
+  price_change_percentage_24h_in_currency?: number | null;
+  price_change_percentage_7d_in_currency?: number | null;
+  sparkline_in_7d?: { price: number[] } | null;
+  last_updated: string | null;
+  [k: string]: unknown;
+}
+
+/** /coins/categories row. */
+export interface CoinCategory {
+  id: string;
+  name: string;
+  market_cap: number | null;
+  market_cap_change_24h: number | null;
+  volume_24h: number | null;
+  top_3_coins_id?: string[];
+  top_3_coins?: string[];
+  updated_at?: string | null;
+  [k: string]: unknown;
+}
+
+/** /global (data field). */
+export interface GlobalData {
+  active_cryptocurrencies: number;
+  markets: number;
+  total_market_cap: Record<string, number>;
+  total_volume: Record<string, number>;
+  market_cap_percentage: Record<string, number>;
+  market_cap_change_percentage_24h_usd: number | null;
+  updated_at: number;
+  [k: string]: unknown;
+}
+
+export interface GlobalResponse {
+  data: GlobalData;
+}
+
+/** /search/trending. */
+export interface TrendingResponse {
+  coins: {
+    item: {
+      id: string;
+      name: string;
+      symbol: string;
+      thumb?: string;
+      small?: string;
+      large?: string;
+      market_cap_rank?: number | null;
+      data?: { price?: number | null; price_change_percentage_24h?: Record<string, number> | null; [k: string]: unknown };
+      [k: string]: unknown;
+    };
+  }[];
+  categories?: {
+    id: number;
+    name: string;
+    slug?: string;
+    market_cap_1h_change?: number | null;
+    data?: { market_cap?: number | null; market_cap_change_percentage_24h?: Record<string, number> | null; [k: string]: unknown };
+    [k: string]: unknown;
+  }[];
+  [k: string]: unknown;
+}
+
+/** /news item. */
+export interface NewsItem {
+  title: string;
+  url: string;
+  image?: string | null;
+  author?: string | null;
+  posted_at: string;
+  type: string;
+  source_name?: string | null;
+  related_coin_ids?: string[];
+}
+
+export interface OnchainTokenAttributes {
+  address: string;
+  name: string;
+  symbol: string;
+  decimals?: number;
+  image_url?: string | null;
+  coingecko_coin_id?: string | null;
+  price_usd?: string | null;
+  fdv_usd?: string | null;
+  total_reserve_in_usd?: string | null;
+  volume_usd?: Record<string, string | null>;
+  market_cap_usd?: string | null;
+  [k: string]: unknown;
+}
+
+/** /onchain/networks/{n}/tokens/{a} (optionally include=top_pools) and /tokens/multi/{a,b}. */
+export interface OnchainTokenResponse {
+  data: { id: string; type: "token"; attributes: OnchainTokenAttributes; relationships?: Record<string, unknown> };
+  included?: OnchainPool[];
+}
+
+export interface OnchainTokensMultiResponse {
+  data: { id: string; type: "token"; attributes: OnchainTokenAttributes }[];
+}
+
+/** /onchain/networks/{n}/tokens/{a}/info. */
+export interface OnchainTokenInfo {
+  data: {
+    id: string;
+    type: "token";
+    attributes: {
+      address: string;
+      name: string;
+      symbol: string;
+      decimals?: number;
+      image_url?: string | null;
+      image?: ImageSet;
+      coingecko_coin_id?: string | null;
+      websites?: string[];
+      description?: string | null;
+      gt_score?: number | null;
+      gt_verified?: boolean;
+      categories?: string[];
+      holders?: {
+        count: number | null;
+        distribution_percentage?: Record<string, string | null>;
+        last_updated?: string | null;
+      } | null;
+      mint_authority?: string | null;
+      freeze_authority?: string | null;
+      [k: string]: unknown;
+    };
+  };
+}
+
+/** /onchain/networks/{n}/tokens/{a}/top_holders. */
+export interface OnchainTopHolders {
+  data: {
+    id: string;
+    type: string;
+    attributes: {
+      last_updated_at?: string;
+      holders: { rank: number; address: string; label: string | null; amount: string; percentage: string; value: string | null }[];
+    };
+  };
+}
+
+/** /rwas/markets row (sparkline under tokenized_market_data when sparkline=true). */
+export interface RwaMarket {
+  id: string;
+  symbol: string;
+  name: string;
+  asset_type: string;
+  image: string | null;
+  tokenized_market_data: {
+    current_price: number | null;
+    market_cap: number | null;
+    total_volume: number | null;
+    high_24h?: number | null;
+    low_24h?: number | null;
+    price_change_24h?: number | null;
+    price_change_percentage_24h?: number | null;
+    price_change_percentage_1h_in_currency?: number | null;
+    price_change_percentage_24h_in_currency?: number | null;
+    price_change_percentage_7d_in_currency?: number | null;
+    sparkline_in_7d?: { price: number[] } | null;
+    last_updated?: string | null;
+    [k: string]: unknown;
+  } | null;
 }

@@ -1,6 +1,18 @@
 import { CoinGeckoHttp, type CoinGeckoClientOptions } from "./client";
 import type {
+  CoinCategory,
+  CoinDetail,
+  CoinMarket,
   DerivativeTicker,
+  GlobalResponse,
+  NewsItem,
+  OnchainTokenInfo,
+  OnchainTokenResponse,
+  OnchainTokensMultiResponse,
+  OnchainTopHolders,
+  RwaMarket,
+  RwaMarketChartResponse,
+  TrendingResponse,
   KeyUsage,
   EntityListItem,
   MarketChartResponse,
@@ -48,11 +60,23 @@ export class CoinGecko {
     });
   }
 
+  /** Market data for many RWAs at once (up to 250 ids), optionally with a 7-day sparkline. */
+  rwasMarkets(opts: { ids?: string[]; assetType?: "stock" | "etf" | "commodity"; sparkline?: boolean; priceChangePercentage?: string[]; perPage?: number } = {}): Promise<RwaMarket[]> {
+    return this.http.get("/rwas/markets", {
+      ids: opts.ids,
+      asset_type: opts.assetType,
+      sparkline: opts.sparkline,
+      price_change_percentage: opts.priceChangePercentage,
+      per_page: opts.perPage,
+    });
+  }
+
   rwaTickers(id: string, opts: { depth?: boolean; page?: number } = {}): Promise<RwaTickersResponse> {
     return this.http.get(`/rwas/${enc(id)}/tickers`, { depth: opts.depth ?? true, page: opts.page });
   }
 
-  rwaMarketChart(id: string, opts: { vsCurrency?: string; days: number | "max"; interval?: string }): Promise<MarketChartResponse> {
+  /** Aggregate tokenized price, market cap and volume across every wrapper of the stock. */
+  rwaMarketChart(id: string, opts: { vsCurrency?: string; days: number | "max"; interval?: string }): Promise<RwaMarketChartResponse> {
     return this.http.get(`/rwas/${enc(id)}/market_chart`, {
       vs_currency: opts.vsCurrency ?? "usd",
       days: opts.days,
@@ -116,6 +140,38 @@ export class CoinGecko {
     });
   }
 
+  /** Recent trades across a token's pools (last 24h, up to 300). */
+  tokenTrades(network: string, address: string, opts: { minVolumeUsd?: number } = {}): Promise<OnchainTradesResponse> {
+    return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}/trades`, {
+      trade_volume_in_usd_greater_than: opts.minVolumeUsd,
+    });
+  }
+
+  /** Token market data; with includeTopPools the top pools come back in `included`. */
+  onchainToken(network: string, address: string, opts: { includeTopPools?: boolean } = {}): Promise<OnchainTokenResponse> {
+    return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}`, {
+      include: opts.includeTopPools ? "top_pools" : undefined,
+    });
+  }
+
+  /** Name, logo, GT score, holders count and distribution, mint and freeze authority. */
+  onchainTokenInfo(network: string, address: string): Promise<OnchainTokenInfo> {
+    return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}/info`);
+  }
+
+  /** Up to 30 token addresses per call: names, logos and prices in one request. */
+  onchainTokensMulti(network: string, addresses: string[]): Promise<OnchainTokensMultiResponse> {
+    if (addresses.length === 0) return Promise.resolve({ data: [] });
+    return this.http.get(`/onchain/networks/${enc(network)}/tokens/multi/${addresses.map(enc).join(",")}`);
+  }
+
+  /** Largest holders of a token (Analyst plan). */
+  tokenTopHolders(network: string, address: string, opts: { holders?: number } = {}): Promise<OnchainTopHolders> {
+    return this.http.get(`/onchain/networks/${enc(network)}/tokens/${enc(address)}/top_holders`, {
+      holders: opts.holders,
+    });
+  }
+
   /** Up to 100 token addresses per call. */
   onchainTokenPrice(network: string, addresses: string[]): Promise<OnchainTokenPriceResponse> {
     return this.http.get(`/onchain/simple/networks/${enc(network)}/token_price/${addresses.map(enc).join(",")}`, {
@@ -144,6 +200,70 @@ export class CoinGecko {
       from: opts.from,
       to: opts.to,
     });
+  }
+
+  /** Price, market cap and volume history; days >= 2 gives hourly points, <= 1 gives 5-minute points. */
+  coinMarketChart(id: string, opts: { days: number | "max"; vsCurrency?: string; interval?: "daily" }): Promise<MarketChartResponse> {
+    return this.http.get(`/coins/${enc(id)}/market_chart`, {
+      vs_currency: opts.vsCurrency ?? "usd",
+      days: opts.days,
+      interval: opts.interval,
+    });
+  }
+
+  /** Coin metadata, logo and market data (no tickers, no social data). */
+  coin(id: string): Promise<CoinDetail> {
+    return this.http.get(`/coins/${enc(id)}`, {
+      localization: false,
+      tickers: false,
+      market_data: true,
+      community_data: false,
+      developer_data: false,
+      sparkline: false,
+    });
+  }
+
+  /** Market rows by ids or by category (e.g. `tokenized-stock`, `xstocks-ecosystem`). */
+  coinsMarkets(opts: {
+    ids?: string[];
+    category?: string;
+    vsCurrency?: string;
+    perPage?: number;
+    page?: number;
+    order?: string;
+    sparkline?: boolean;
+    priceChangePercentage?: string[];
+  }): Promise<CoinMarket[]> {
+    return this.http.get("/coins/markets", {
+      vs_currency: opts.vsCurrency ?? "usd",
+      ids: opts.ids,
+      category: opts.category,
+      order: opts.order ?? "market_cap_desc",
+      per_page: opts.perPage ?? 100,
+      page: opts.page,
+      sparkline: opts.sparkline,
+      price_change_percentage: opts.priceChangePercentage,
+    });
+  }
+
+  /** Every category with market cap, 24h change and volume. */
+  categories(opts: { order?: string } = {}): Promise<CoinCategory[]> {
+    return this.http.get("/coins/categories", { order: opts.order });
+  }
+
+  /** Total market cap, volume and dominance. */
+  global(): Promise<GlobalResponse> {
+    return this.http.get("/global");
+  }
+
+  /** Trending coins and categories in the last 24h. */
+  trending(): Promise<TrendingResponse> {
+    return this.http.get("/search/trending");
+  }
+
+  /** News and guides, optionally for one coin (Analyst plan). */
+  news(opts: { coinId?: string; perPage?: number; page?: number } = {}): Promise<NewsItem[]> {
+    return this.http.get("/news", { coin_id: opts.coinId, per_page: opts.perPage, page: opts.page });
   }
 
   /** Plan, rate limit and monthly credit usage of the key. */
