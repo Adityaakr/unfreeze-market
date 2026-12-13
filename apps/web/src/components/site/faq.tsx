@@ -25,7 +25,7 @@ const QA = [
   },
   {
     q: "Is the gap cover real?",
-    a: "The pricing uses real Friday-close to Monday-open history and the program runs on Solana devnet. On devnet a settler key posts prices read from the lending market's mainnet oracle, and the cover screen says so. Production would read the feed account on chain.",
+    a: "The pricing uses real Friday-close to Monday-open history and the program runs on Solana's test network with test USDC. A settler key posts prices read from the lending market's mainnet oracle, and the cover screen says so. Production would read the feed account on chain.",
   },
   {
     q: "Which markets are covered?",

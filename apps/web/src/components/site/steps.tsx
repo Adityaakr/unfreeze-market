@@ -20,7 +20,7 @@ const STEPS = [
     checks: [
       "No signature needed to look",
       "Kamino xStocks, Opening Bell, Jupiter Lend vaults",
-      "Demo mode works without a wallet",
+      "Works with any pasted address, no wallet needed",
     ],
     cta: { href: "/app/position", label: "Paste an address" },
     mock: <WalletMock />,
@@ -55,7 +55,7 @@ const STEPS = [
     icon: "cover" as const,
     tab: "Cover the rest or set an alert",
     title: "Insure or get pinged",
-    text: "Buy gap cover for the remaining risk on devnet, or set a rule like “projected health under 1.10” that sends a Telegram message with a Blink to the prebuilt fix.",
+    text: "Buy gap cover for the remaining risk, or set a rule like “projected health under 1.10” that sends a Telegram message with a Blink to the prebuilt fix.",
     checks: [
       "Premium priced from real weekend gaps",
       "Signed quotes verified by the program",

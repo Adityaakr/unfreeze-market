@@ -93,7 +93,7 @@ export function SampleLabel({ className }: { className?: string }) {
         className,
       )}
     >
-      Sample data
+      Illustrative
     </span>
   );
 }

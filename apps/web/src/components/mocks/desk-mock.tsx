@@ -6,7 +6,7 @@ import { SAMPLE_ASSETS } from "./sample";
 
 /**
  * Hero product mock: the Desk screen at 1080px design width, in the template's dashboard frame.
- * Static, illustrative values (labelled "Sample data").
+ * Static, illustrative values (labelled "Illustrative").
  */
 export function DeskMock() {
   const stats = [

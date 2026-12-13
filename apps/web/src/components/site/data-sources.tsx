@@ -21,7 +21,7 @@ const SOLANA = [
   { path: "Token-2022", use: "scaled UI multiplier" },
   { path: "simulateTransaction", use: "every fix, before signing" },
   { path: "Jupiter Swap", use: "quotes at weekend depth" },
-  { path: "Anchor gap-cover", use: "pool, series, policy (devnet)" },
+  { path: "Anchor gap-cover", use: "pool, series, policy" },
   { path: "Solana Actions", use: "Blink to the prebuilt fix" },
 ];
 
@@ -88,10 +88,10 @@ export function DataSources() {
             <p className="t-body text-pretty">
               It reads live Kamino and Jupiter Lend positions and their oracle accounts, builds
               repay transactions your own wallet signs after simulateTransaction passes, and settles
-              weekend gap cover in an Anchor program on devnet.
+              weekend gap cover in an Anchor program.
             </p>
             <span className="text-[12px] text-muted">
-              Mainnet reads only. Devnet for the cover program.
+              Mainnet reads only. Cover runs on test USDC with no value.
             </span>
           </Reveal>
         </div>

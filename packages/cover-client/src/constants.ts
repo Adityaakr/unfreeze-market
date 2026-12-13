@@ -28,4 +28,4 @@ export const DEVNET_RPC_URL = "https://api.devnet.solana.com";
  * settler key posts prices read from the lending market's mainnet oracle.
  */
 export const SETTLEMENT_TRUST_NOTE =
-  "Devnet program. Reference close and settlement prices are posted by Unfreeze's settler key, read from the lending market's mainnet oracle; a production version would read the oracle account on chain.";
+  "Reference close and settlement prices are posted by Unfreeze's settler key, read from the lending market's mainnet oracle; a production version would read the oracle account on chain.";

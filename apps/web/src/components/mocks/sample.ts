@@ -1,6 +1,6 @@
 /**
  * Illustrative values for marketing mocks ONLY. Every mock that renders these shows a
- * "Sample data" label. Live screens read from the API, never from this file.
+ * "Illustrative" label. Live screens read from the API, never from this file.
  */
 export const SAMPLE_ASSETS = [
   {

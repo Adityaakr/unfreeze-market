@@ -47,7 +47,7 @@ const JOBS: Job[] = [
   {
     icon: "cover",
     title: "Insure what is left",
-    text: "A quote for weekend gap cover priced from real Friday-close to Monday-open moves, settled by a program on Solana devnet.",
+    text: "A quote for weekend gap cover priced from real Friday-close to Monday-open moves, settled by an Anchor program on Solana.",
     mock: <CoverMock />,
     bg: "tint",
     topClass: "px-6 pt-10 pb-10 md:px-14",

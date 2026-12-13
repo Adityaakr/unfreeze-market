@@ -62,7 +62,7 @@ export function Screens() {
         <SectionHeader
           tag="The app"
           title="Six screens, one weekend"
-          lead="See it, fix it, insure it. The first three carry the demo; the last three prove the numbers."
+          lead="See it, fix it, insure it. The first three act on a loan; the last three prove the numbers."
         />
         <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {SCREENS.map((s, i) => (

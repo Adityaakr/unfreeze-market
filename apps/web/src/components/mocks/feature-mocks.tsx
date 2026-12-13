@@ -159,7 +159,7 @@ export function CoverMock() {
       <div className="flex items-center justify-between">
         <span className="text-[14px] font-medium text-ink">Gap cover · NVDAx weekend</span>
         <span className="rounded-pill bg-lilac-3 px-2 py-0.5 text-[11px] text-primary ring-1 ring-lilac-2">
-          devnet
+          Signed quote
         </span>
       </div>
       <svg viewBox="0 0 340 130" className="mt-3 w-full" aria-hidden>
