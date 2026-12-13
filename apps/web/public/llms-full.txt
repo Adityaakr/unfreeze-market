@@ -3631,7 +3631,16 @@ safe LTV over the scored weekends, and how often the print fell under the band l
 safe LTV would have crossed liquidation): NVDA 2 of 59, TSLA 1 of 59, SPY 2 of 59, QQQ 2 of 59, AAPL
 0 of 58, GOOGL 5 of 59, MSTR 5 of 59, HOOD 3 of 59, META 4 of 42, CRCL 1 of 43. The app shows it live
 on the asset page and the Lender view: `liquidation LTV x min(1, shadow x exp(sigma x z_2.5%) / oracle)`,
-grey at grade C.
+grey at grade C. Each market's own limits: Kamino's from its reserve history, Jupiter Lend's from
+`api.jup.ag/lend/v1/borrow/vaults` (`collateralFactor`, `liquidationThreshold`), in `ltvByMarket`.
+On 13 Dec every market's max LTV sat under its weekend-safe LTV (NVDA on Kamino xStocks: max 55%,
+safe 62.5%), so a loan opened at the limit would have cleared this band; the margin is thinnest on
+SPY and QQQ in Kamino xStocks (max 73% and 70%, safe 74% and 71%).
+
+Where it shows: the Called-shot page's Track record section
+(`apps/web/src/components/calledshot/track-record.tsx`, this weekend scored live from
+`/api/forecast/reconcile` against the history's bands), the asset page's Weekend-safe LTV panel
+and the Lender view's Safe LTV column (`apps/web/src/lib/track.ts`).
 
 ## Bad debt avoided (recorded loans)
 
