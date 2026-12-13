@@ -1,0 +1,4 @@
+# Host tests run LiteSVM, whose runtime needs Rust 1.98.1. cargo build-sbf uses its own platform-tools rustc.
+[toolchain]
+channel = "1.98.1"
+components = ["rustfmt", "clippy"]

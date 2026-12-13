@@ -1,0 +1,24 @@
+# Self-contained Anchor workspace for the replica lending program (the repo root is a pnpm workspace).
+[toolchain]
+anchor_version = "1.2.0"
+
+[features]
+resolution = true
+skip-lint = false
+
+[workspace]
+members = ["."]
+
+[programs.devnet]
+replica_lending = "CSdZJzEJibe3vGANmYAtY8YPECTbAk6o7CgfcHCxVb7h"
+
+[programs.localnet]
+replica_lending = "CSdZJzEJibe3vGANmYAtY8YPECTbAk6o7CgfcHCxVb7h"
+
+[provider]
+cluster = "devnet"
+# Deployer keypair lives outside the repo; override with --provider.wallet.
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
