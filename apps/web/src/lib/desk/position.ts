@@ -492,7 +492,12 @@ export async function buildLoanView(
       feasible: o.feasible,
       amountUsd: o.amountUsd.toNumber(),
       amountToken: num(o.amountToken),
-      asset: o.asset,
+      // Stock options name the token the wallet holds (TSLAx), not the underlying (TSLA).
+      asset:
+        o.kind === "repay-from-wallet"
+          ? o.asset
+          : (loan.collateral.find((c) => c.isStock && symbolToAsset(c.symbol) === o.asset)
+              ?.symbol ?? o.asset),
       costUsd: o.costUsd.toNumber(),
       healthAfter: num(o.healthAfter),
       reason: o.reason,

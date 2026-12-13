@@ -69,3 +69,4 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 docs: no licence badge or LICENSE file; choosing a licence is the owner's call (code gap noted).
 - 2026-12-13 web: Lender and Replay screens are still placeholders (code gap); their engine measures (packages/engine/src/lender.ts) and datasets (research/out) exist, and the README says so.
 - 2026-12-13 cover-client: the LiteSVM program suite builds its harness only when gap_cover.so exists, so a fresh clone's pnpm test skips those 3 tests instead of failing (vitest runs skipped describe bodies).
+- 2026-12-13 web: fix options name the xStock token held (TSLAx), not the underlying; the loan card relabels older snapshot rows at render so the demo snapshot need not be retaken.

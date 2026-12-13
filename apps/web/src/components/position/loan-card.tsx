@@ -243,7 +243,7 @@ export function LoanCard({
                       {f.feasible ? (
                         <>
                           {f.amountToken !== null
-                            ? `${fmtNum(f.amountToken, f.amountToken < 10 ? 4 : 2)} ${f.asset}`
+                            ? `${fmtNum(f.amountToken, f.amountToken < 10 ? 4 : 2)} ${fixUnit(loan, f)}`
                             : fmtUsd(f.amountUsd)}
                           <span className="ml-2 text-[11px] text-muted">
                             cost {fmtUsd(f.costUsd)}
@@ -500,5 +500,14 @@ function Row({
       <dt className={cn("text-body", strong && "font-medium text-ink")}>{label}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+/** Stock fixes name the token held (TSLAx), not the underlying (TSLA); older snapshots store the latter. */
+function fixUnit(loan: LoanView, f: LoanView["fixes"][number]) {
+  if (f.kind === "repay-from-wallet") return f.asset;
+  return (
+    loan.collateral.find((c) => c.isStock && (c.asset === f.asset || c.symbol === f.asset))
+      ?.symbol ?? f.asset
   );
 }
