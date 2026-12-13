@@ -1,7 +1,7 @@
 {
  "meta": {
   "script": "research/scripts/replay.ts",
-  "generatedAt": "2026-12-12T21:21:33.573Z",
+  "generatedAt": "2026-12-13T06:40:44.374Z",
   "method": [
    "Shadow: per-minute reserve-weighted (capped $2M) median of NVDAx Solana pool minute closes (CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv/minute, token=NVDAx mint, USD), pools quoted in USDC/USDT/SOL with at least $25k reserve and created before the window; a pool quote is carried for 30 minutes after its last trade, then stale. Band: weighted 10th-90th percentile across live pools. Token markets only (perps have no history).",
    "CoinGecko USD prices for NVDAx track the per-share price (docs/data-checks.md), so no multiplier is applied.",

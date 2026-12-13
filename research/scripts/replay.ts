@@ -27,6 +27,8 @@ interface EventDef {
   close: string; // Friday
   open: string; // reopening day
   source: string;
+  /** Event key in research/out/kamino-nvdax-loans.json. */
+  loansKey: string;
   /** Optional zoom window (ET) for a short move. */
   zoom?: { date: string; from: [number, number]; to: [number, number] };
 }
@@ -38,6 +40,7 @@ const EVENTS: EventDef[] = [
     question: "How far below the frozen price did NVDAx-backed loans sit on Sunday, and what happened at the unfreeze?",
     close: "2026-11-06",
     open: "2026-11-09",
+    loansKey: "E1",
     source: "The Defiant: Nvidia fell 7.3%; feeds held Friday's price for about 50 hours; tokens had priced 80-88% of the drop at their lows.",
   },
   {
@@ -46,6 +49,7 @@ const EVENTS: EventDef[] = [
     question: "Did the frozen price hide borrowing room, and was any of it drawn?",
     close: "2026-11-13",
     open: "2026-11-16",
+    loansKey: "E2",
     source: "The Defiant: lending feeds missed a weekend rally, then stepped up just before it reversed.",
   },
   {
@@ -54,6 +58,7 @@ const EVENTS: EventDef[] = [
     question: "How did loans holding NVDAx fare during the five-minute move?",
     close: "2026-11-20",
     open: "2026-11-23",
+    loansKey: "E3",
     source: "Solana Compass: NVDAx moved from about $136 to about $158 in five minutes before the Nasdaq open.",
     zoom: { date: "2026-11-23", from: [7, 0], to: [10, 30] },
   },
@@ -299,78 +304,129 @@ async function replay(ev: EventDef, loansFile: LoansFile | null) {
 
 // ---------------- loans ----------------
 
-interface LoanPoint {
-  t: string;
-  ltv?: number | null;
-  liqLtv?: number | null;
-  depositsUsd?: number | null;
-  borrowsUsd?: number | null;
-  nvdaxAmount?: number | null;
-  nvdaxUsd?: number | null;
+type LoanRow = [string, number | null, number | null, number | null, number | null, number | null, number | null, number | null, number | null];
+interface LoanWindowStat {
+  obligation: string;
+  market: string;
+  event: string;
+  maxLtvOverLiq?: number;
+  maxAt?: string;
+  borrowsUsdAtMax?: number;
+  ltvBeforeFreeze?: number | null;
+  ltvFirstPostOpen?: number | null;
 }
 interface LoansFile {
-  obligations: Array<{ obligation: string; owner?: string; market?: string; history: LoanPoint[]; freezeActions?: unknown[] }>;
-  liquidations?: Array<{ signature: string; time?: string; obligation?: string; market?: string }>;
-  meta?: { method?: unknown };
+  seriesColumns: string[];
+  windows: Array<{
+    event: string;
+    healthSource: string;
+    loansWithDebt: number;
+    liquidations: number;
+    nearestMiss: LoanWindowStat[];
+    nearestMissDebtOver1k: LoanWindowStat[];
+    loansAboveLiqLtv: number;
+    freezeActionSummary: Record<string, number>;
+  }>;
+  obligations: Array<{ obligation: string; owner?: string; market: string; marketName?: string; hourly?: Record<string, LoanRow[]>; freezeActions?: Array<{ t: string; action: string; token: string; usd: number; event?: string }> }>;
+  liquidations: Array<{ signature: string; time: string; obligation: string; market: string; windows: string[]; repaidUsd: number; seizedUsd: number; seized: Array<{ token: string; usd: number }>; repaid: Array<{ token: string; usd: number }> }>;
 }
 
+/**
+ * Loans holding NVDAx, hour by hour, at the price Kamino used and at the shadow price.
+ * Kamino's hourly point is the last snapshot inside the hour, so it is paired with the shadow at the
+ * end of that hour. Health = liquidation LTV / LTV. Health at shadow reprices only the NVDAx collateral:
+ * deposits' = deposits - n x p_used + n x S, LTV' = borrow-factor-adjusted debt / deposits'.
+ */
 function loansReplay(
   file: LoansFile,
   ev: EventDef,
   ctx: { C: number; R: number; O: number | null; minutes: Minute[]; tClose: number; T1: number; T2: number; oracle: ReservePoint[] },
 ) {
-  const from = ctx.tClose - 6 * HOUR;
-  const to = ctx.T2 + 6 * HOUR;
+  const key = ev.loansKey;
+  const win = file.windows.find((w) => w.event === key);
+  if (!win) return null;
   const shadowAt = (ms: number) => ctx.minutes.filter((m) => m.t <= ms && m.shadow != null).at(-1)?.shadow ?? null;
-  const rows = [];
-  for (const ob of file.obligations) {
-    const pts = ob.history.filter((p) => Date.parse(p.t) >= from && Date.parse(p.t) <= to);
-    if (!pts.length) continue;
-    const hourly = pts.map((p) => {
-      const ms = Date.parse(p.t);
-      const oraclePx = priceAt(ctx.oracle, ms);
-      const sh = shadowAt(ms);
-      const ltv = p.ltv ?? null;
-      const liq = p.liqLtv ?? null;
-      const healthOracle = ltv && liq ? liq / ltv : null;
-      // Reprice only the NVDAx part of the collateral at the shadow price.
-      const nvUsd = p.nvdaxUsd ?? (p.nvdaxAmount != null && oraclePx != null ? p.nvdaxAmount * oraclePx : null);
-      let healthShadow: number | null = null;
-      if (healthOracle != null && nvUsd != null && p.depositsUsd && oraclePx && sh) {
-        // Threshold-weighted collateral scales with the NVDAx share of deposits (single-threshold approximation).
-        const dep2 = p.depositsUsd - nvUsd + nvUsd * (sh / oraclePx);
-        healthShadow = healthOracle * (dep2 / p.depositsUsd);
-      }
-      return [p.t, healthOracle, healthShadow, p.borrowsUsd ?? null, nvUsd];
+  const tFreeze = nyToUtc(ev.close, 20);
+  const health = (r: LoanRow, S: number | null) => {
+    const [, ltv, liq, dep, , bf, , n, pUsed] = r;
+    if (!ltv || !liq || !dep || !bf || !(bf > 0)) return { oracle: null, shadow: null, debt: bf ?? null };
+    const hOracle = liq / ltv;
+    let hShadow: number | null = null;
+    if (S != null && n != null && pUsed != null) {
+      const dep2 = dep - n * pUsed + n * S;
+      hShadow = dep2 > 0 ? liq / (bf / dep2) : 0;
+    }
+    return { oracle: hOracle, shadow: hShadow, debt: bf };
+  };
+  const loans = file.obligations
+    .filter((o) => o.hourly?.[key]?.length)
+    .map((o) => {
+      const rows = o.hourly![key]!;
+      const hourly = rows.map((r) => {
+        const S = shadowAt(Date.parse(r[0]) + HOUR - MINUTE);
+        const h = health(r, S);
+        return [r[0], h.oracle, h.shadow, h.debt, r[7], r[8]] as [string, number | null, number | null, number | null, number | null, number | null];
+      });
+      const at = (ms: number) => hourly.filter((h) => Date.parse(h[0]) + HOUR <= ms + 1).at(-1) ?? null;
+      const inFreeze = hourly.filter((h) => Date.parse(h[0]) >= tFreeze - HOUR && Date.parse(h[0]) < ctx.T2 - HOUR);
+      const shadowVals = inFreeze.map((h) => h[2]).filter((x): x is number => x != null);
+      return {
+        obligation: o.obligation,
+        owner: o.owner ?? null,
+        market: o.marketName ?? o.market,
+        debtUsd: Math.max(...hourly.map((h) => h[3] ?? 0)),
+        healthAtT1: at(ctx.T1) && { atOracle: at(ctx.T1)![1], atShadow: at(ctx.T1)![2] },
+        healthBeforeOpen: at(ctx.T2 - HOUR) && { atOracle: at(ctx.T2 - HOUR)![1], atShadow: at(ctx.T2 - HOUR)![2] },
+        healthAfterOpen: at(ctx.T2 + HOUR) && { atOracle: at(ctx.T2 + HOUR)![1] },
+        minHealthAtShadowDuringFreeze: shadowVals.length ? Math.min(...shadowVals) : null,
+        hourlyColumns: ["t", "healthAtOracle", "healthAtShadow", "debtUsd", "nvdaxAmount", "nvdaxPriceUsed"],
+        hourly,
+      };
     });
-    const valid = hourly.filter((h) => h[1] != null) as Array<[string, number, number | null, number | null, number | null]>;
-    if (!valid.length) continue;
-    const minOracle = Math.min(...valid.map((h) => h[1]));
-    const shadowVals = valid.map((h) => h[2]).filter((x): x is number => x != null);
-    rows.push({
-      obligation: ob.obligation,
-      owner: ob.owner ?? null,
-      market: ob.market ?? null,
-      peakBorrowsUsd: Math.max(...valid.map((h) => h[3] ?? 0)),
-      peakNvdaxUsd: Math.max(...valid.map((h) => h[4] ?? 0)),
-      minHealthAtOracle: minOracle,
-      minHealthAtShadow: shadowVals.length ? Math.min(...shadowVals) : null,
-      liquidatableAtShadow: shadowVals.some((x) => x < 1),
-      hourlyColumns: ["t", "healthAtOracle", "healthAtShadow", "borrowsUsd", "nvdaxUsd"],
-      hourly,
-    });
-  }
-  rows.sort((a, b) => (a.minHealthAtShadow ?? a.minHealthAtOracle) - (b.minHealthAtShadow ?? b.minHealthAtOracle));
-  const liqs = (file.liquidations ?? []).filter((l) => l.time && Date.parse(l.time) >= from && Date.parse(l.time) <= to);
-  const withBorrow = rows.filter((r) => r.peakBorrowsUsd > 1);
+  const withDebt = loans.filter((l) => l.debtUsd >= 1);
+  const sumDebt = (xs: typeof loans) => xs.reduce((t, l) => t + l.debtUsd, 0);
+  const snapshot = (pick: (l: (typeof loans)[number]) => { atOracle: number | null; atShadow?: number | null } | null) => {
+    const xs = withDebt.map((l) => ({ l, h: pick(l) })).filter((x) => x.h != null);
+    return {
+      loans: xs.length,
+      debtUsd: sumDebt(xs.map((x) => x.l)),
+      belowOneAtOracle: xs.filter((x) => (x.h!.atOracle ?? 9) < 1).length,
+      belowOneAtShadow: xs.filter((x) => x.h!.atShadow != null && x.h!.atShadow < 1).length,
+      debtBelowOneAtShadowUsd: sumDebt(xs.filter((x) => x.h!.atShadow != null && x.h!.atShadow < 1).map((x) => x.l)),
+      watchAtShadowUsd: sumDebt(xs.filter((x) => x.h!.atShadow != null && x.h!.atShadow >= 1 && x.h!.atShadow < 1.15).map((x) => x.l)),
+    };
+  };
+  const ranked = [...withDebt].filter((l) => l.minHealthAtShadowDuringFreeze != null).sort((a, b) => a.minHealthAtShadowDuringFreeze! - b.minHealthAtShadowDuringFreeze!);
+  const big = ranked.filter((l) => l.debtUsd >= 1000);
+  const liqs = file.liquidations
+    .filter((l) => l.windows.includes(key))
+    .map((l) => ({
+      signature: l.signature,
+      time: l.time,
+      obligation: l.obligation,
+      market: l.market,
+      repaidUsd: l.repaidUsd,
+      seizedUsd: l.seizedUsd,
+      seized: l.seized.map((x) => x.token).join("+"),
+      duringFreeze: Date.parse(l.time) > ctx.tClose && Date.parse(l.time) < ctx.T2,
+      nvdaxSeized: l.seized.some((x) => x.token === "NVDAx"),
+    }));
+  const draws = file.obligations.flatMap((o) => (o.freezeActions ?? []).filter((a) => (a.event ?? key) === key && (a.action === "borrow" || a.action === "withdraw")).map((a) => ({ obligation: o.obligation, ...a })));
   return {
-    count: rows.length,
-    withDebt: withBorrow.length,
-    liquidationsInWindow: liqs,
-    anyLiquidatableAtShadow: rows.some((r) => r.liquidatableAtShadow),
-    nearestMiss: withBorrow[0] ? { obligation: withBorrow[0].obligation, minHealthAtOracle: withBorrow[0].minHealthAtOracle, minHealthAtShadow: withBorrow[0].minHealthAtShadow, peakBorrowsUsd: withBorrow[0].peakBorrowsUsd } : null,
-    obligations: rows,
-    note: `Health = liquidation LTV / LTV from Kamino's obligation history; health at shadow reprices the NVDAx collateral at the token-market shadow price (${ev.id}).`,
+    source: win.healthSource,
+    loansWithDebt: win.loansWithDebt,
+    loansWithHourlyRows: loans.length,
+    atT1: snapshot((l) => l.healthAtT1),
+    beforeOpen: snapshot((l) => l.healthBeforeOpen),
+    liquidations: liqs,
+    liquidationsDuringFreeze: liqs.filter((l) => l.duringFreeze),
+    liquidationsSeizingNvdax: liqs.filter((l) => l.nvdaxSeized).length,
+    freezeActionSummary: win.freezeActionSummary,
+    largestFreezeDraws: draws.sort((a, b) => b.usd - a.usd).slice(0, 10),
+    nearestMissKamino: win.nearestMissDebtOver1k.slice(0, 3),
+    nearestAtShadow: big.slice(0, 5).map((l) => ({ obligation: l.obligation, market: l.market, debtUsd: l.debtUsd, minHealthAtShadowDuringFreeze: l.minHealthAtShadowDuringFreeze, healthAtT1: l.healthAtT1, healthBeforeOpen: l.healthBeforeOpen, healthAfterOpen: l.healthAfterOpen })),
+    obligations: ranked.filter((l) => l.debtUsd >= 1000).slice(0, 25),
+    note: "Health = liquidation LTV / LTV from Kamino obligation snapshots (E1 hourly rebuilt from daily snapshots + transactions + hourly oracle: research/out/kamino-nvdax-loans.json). Health at shadow reprices only the NVDAx collateral at the token-market shadow price. Loans under $1k of debt are counted but not listed.",
   };
 }
 

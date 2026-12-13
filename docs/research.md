@@ -24,6 +24,7 @@ statistics are committed; no raw prices are republished.
 |---|---|---|---|
 | `research/out/calibration.json` | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) | Standardized shadow-vs-reference error distribution by hours to each checkpoint (T1, T2), sample sizes, median absolute error of shadow vs frozen price, leave-one-weekend-out reliability, per-weekend rows | Simulator probability model (F per bucket), Replay screen, "proof it works" table |
 | `research/out/error-distribution.json` | [`research/scripts/calibration.ts`](../research/scripts/calibration.ts) | The same z distribution in `@unfreeze/engine`'s `ErrorDistribution` shape (`buckets: number[][]` over `HOUR_BUCKETS` [0,2) [2,6) [6,12) [12,24) [24,48) [48,inf)), per checkpoint, at most 500 quantile points per bucket, plus `sampleSize[]` and `weekends[]` | Simulator: `probabilityBelow(z*, h, checkpoints.T2)`; show `sampleSize[b]`, not the array length |
+| `research/out/kamino-nvdax-loans.json` | [`research/scripts/kamino-loans.ts`](../research/scripts/kamino-loans.ts) | Every Kamino obligation that held NVDAx in November 2026 (1,577; 415 with debt), daily history, hourly rows in each event window, freeze-time actions, all 78 November liquidations on NVDAx loans (decoded on chain), nearest misses, Jupiter Lend NVDAx vault snapshot | Replay screen (loans), Lender view examples |
 | `research/out/replays.json`, `research/out/replay-<id>.json` | [`research/scripts/replay.ts`](../research/scripts/replay.ts) | The three November Nvidia events: 5-minute timeline of shadow price, band, sources and the oracle price Kamino used; freeze start, end and step per Kamino market; lows by session; when the token market priced 25-100% of the Monday move; the five-minute pre-open move; NVDAx-backed loans | Replay screen |
 | `research/out/gaps.json` | [`research/scripts/gaps.ts`](../research/scripts/gaps.ts) | Ten years of closure gaps per covered stock (weekend, long weekend, midweek holiday), sigma, quantiles, Student-t fit, worst-5% mean, three largest drops and rises, and the pooled standardized distribution | Cover pricing (gap distribution, stress term, largest gaps), simulator (sigma), Cover screen histogram |
 
@@ -146,6 +147,14 @@ at the unfreeze?
   of the drop**; the deepest single pool reached 93.8%. Over the weekend proper (to Sunday 20:00
   ET) the token market had priced only 57% (68% in the deepest pool). The 80-88% figure holds
   once the overnight session is included, which is exactly the window Kamino keeps frozen.
+- **Loans.** 351 Kamino loans held NVDAx as collateral; the 47 with hourly rows (every loan with
+  at least $10k of debt, plus liquidated and near-miss loans) carried $1.70M of debt. At T1 none
+  was below health 1 at either price; $144k of debt sat on the watch list (health 1-1.15) at the
+  shadow price. Just before the open one loan, `H3PyTc8j...` ($2.85k debt), was at health 0.98
+  at the shadow price while the frozen oracle showed 1.03. **It was liquidated at 09:30:02 ET**, the
+  moment Kamino priced again ($571 repaid, NVDAx seized), and again on Nov 10. That is the loan the
+  shadow price flagged and the oracle hid. All 5 liquidations in the window came at or after the
+  open; none during the freeze. The next nearest, `64ZEDtut...` ($2.3k), bottomed at 1.014.
 
 ### Nov 14-15, rally then reversal (`replay-2026-11-14-rally.json`)
 
@@ -156,9 +165,18 @@ Question: did the frozen price hide borrowing room, and was any of it drawn?
   frozen price hid about 2.6% of collateral value (borrowing room). At T1 it was still 2.2% above.
   It then reversed to 155.76 (Monday 07:28 ET, 4.4% below the frozen price) and opened at 159.02.
 - Kamino's feed did **not** step up into the rally: it stayed frozen through T1 and stepped down
-  0.8% (xStocks) and 2.0% (Sentora) at the open. The hidden room was never available to draw on
-  Kamino, so no Kamino borrower was exposed to the step-up-then-reversal path the published
-  account describes for other markets.
+  0.8% (xStocks) and 2.0% (Sentora) at the open. The Sunday room (shadow above the frozen price)
+  could not be drawn on Kamino.
+- **But room was drawn the other way: borrowing at a frozen price above the market.** During the
+  freeze, NVDAx-collateral loans made 41 borrows ($172.8k) and 14 withdrawals ($19.5k). Most came
+  on Monday between 04:28 and 04:48 ET, when the shadow price sat 1.3-1.8% below the frozen
+  price: `D7BaC2Aw...` borrowed $85k (LTV 0.30 to 0.51 against a 0.55 limit) and `GrNfY8rR...`
+  $50k (0.23 to 0.44). The price kept falling to 155.76 (3.8% below the frozen price) before the
+  open. This is the stale-price borrowing the Lender view flags.
+- Nearest miss: `BBgb9qZ2...` ($24.3k debt) touched health 0.998 at the shadow price, and its own
+  Kamino LTV crossed the liquidation LTV on Saturday 20:00 ET (1.001), but it was not liquidated
+  until Nov 18. One liquidation landed during the freeze (Saturday 20:02 ET, `64ZEDtut...`, $341),
+  seizing AAPLx, not NVDAx: the other stock legs still move during the freeze.
 - NVDAx debt in the xStocks market rose from 46.6 to 127.0 tokens during the freeze and was back
   at 52.1 by the open.
 
@@ -173,8 +191,14 @@ Question: how did loans holding NVDAx fare during the five-minute move?
 - The xStocks market's oracle went from 126.09 to 158.17 in the same hour (it reads 158.17 at
   the 09:00 ET sample); Sentora stayed at 126.09 until the 10:00 ET sample (165.28).
 - NVDAx collateral gained 25% (xStocks) to 31% (Sentora) in value at the step, so every loan
-  holding NVDAx as collateral got safer. Only NVDAx debt was hurt: 4.06 tokens were borrowed
-  in the xStocks market (about $512 at the frozen price, $642 after the step).
+  holding NVDAx as collateral got safer: the nearest loan at the shadow price (`DehVvDzP...`, $3.9k)
+  went from health 1.08 before the open to 1.14 after it. No loan was below 1 at either price at
+  T1 or before the open. Only NVDAx debt was hurt: 4.06 tokens were borrowed in the xStocks market
+  (about $512 at the frozen price, $642 after the step).
+- The window's 39 liquidations ($1.9k repaid) came on Friday Nov 20 during market hours, when NVDA
+  fell to about 125, plus one on Friday 22:55 ET (after the close) seizing HOODx. During the freeze 21 withdrawals
+  ($37.5k) took NVDAx out at the frozen 126.09 while the shadow sat 1-8% higher, which cost those
+  borrowers nothing; the risk ran the other way.
 
 ## Live weekend run, 11-14 Dec 2026
 
@@ -191,6 +215,19 @@ the latest snapshot): debt at risk, watch list and the five nearest loans per ma
 before and 2 hours after each checkpoint, and loans that repaid debt and lost collateral within
 two hours of T1 or T2 (liquidation candidates, to confirm by transaction). The report states its
 own status (`before T1` ... `complete`); the committed version is the one run after T2.
+
+### How the loans were found (`kamino-loans.ts`)
+
+`getProgramAccounts` on the klend program (obligation size 3344, market at byte 32, NVDAx reserve
+in a deposit slot at byte 96 + 136 x slot) gives current NVDAx holders; every other obligation in
+both markets was checked through Kamino's per-obligation transaction list for NVDAx activity since
+Nov 1 (Kamino clears an emptied slot and has no close instruction). History comes from Kamino's
+obligation metrics history, which keeps hourly points for about 34 days: Nov 14-15 and Nov 23 are
+observed hourly; Nov 7-8 is rebuilt hourly from daily snapshots, the loan's own transactions and
+Kamino's hourly oracle (checked against observed hours on Nov 14-15: median LTV error 0.0001; ten
+loans off by more than 0.03). Liquidations come from the per-obligation transaction lists and are
+each confirmed by decoding the klend liquidate instruction on chain. Jupiter Lend exposes no
+per-vault position history, so only a current snapshot of vaults 80 and 84 is kept.
 
 ## Charts
 

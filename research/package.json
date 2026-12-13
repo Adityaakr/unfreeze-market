@@ -6,6 +6,8 @@
   "scripts": {
     "gaps": "node research/scripts/gaps.ts",
     "calibration": "node --env-file=.env research/scripts/calibration.ts",
-    "replay": "node --env-file=.env research/scripts/replay.ts"
+    "replay": "node --env-file=.env research/scripts/replay.ts",
+    "kamino-loans": "node research/scripts/kamino-loans.ts",
+    "live": "node --env-file=.env research/scripts/live-weekend.ts"
   }
 }

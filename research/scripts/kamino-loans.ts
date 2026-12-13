@@ -12,19 +12,21 @@
 // 2. Current obligations: getProgramAccounts on the klend program, dataSize 3344, memcmp lendingMarket
 //    (offset 32) and memcmp NVDAx reserve in each of the 8 deposit slots (offset 96 + 136*i).
 //    klend clears a deposit slot when it is fully withdrawn, so this only finds current holders.
-// 3. Past obligations and liquidations: getSignaturesForAddress on the NVDAx supply vault and fee vault
-//    back to 2026-11-01, getTransaction on (a) every fee-vault tx in November (every liquidation that
-//    seizes NVDAx pays the protocol fee into this vault; flash loans of NVDAx also touch it) and
-//    (b) every supply-vault tx since Nov 1 that did not touch the fee vault (deposits / withdrawals).
-//    klend instructions (top level and CPI) are matched by Anchor discriminator; account #1 is the
-//    obligation for deposit / withdraw / borrow / repay / liquidate instructions.
+// 3. Past obligations: getProgramAccounts for every obligation in the market (owner slice); those not
+//    holding NVDAx now are checked through Kamino's per-obligation transaction list back to Nov 1 for
+//    any NVDAx transaction (klend has no close-obligation instruction, so they all still exist).
+//    getSignaturesForAddress on the NVDAx fee vault (liquidation protocol fee receiver) gives per-window
+//    tx counts; ONCHAIN_TX_SCAN=1 also decodes every November fee-vault tx (slow on the public RPC).
 // 4. History: GET /v2/kamino-market/{m}/obligations/{o}/metrics/history. Kamino keeps hourly points
 //    for 34 days, older ranges come back daily, so Nov 1 - Dec 1 is daily and the E2/E3 windows are
-//    hourly (fetched before they expire on ~Dec 17 / ~Dec 24 2026). E1 hourly is reconstructed from the
-//    daily position, the obligation's transactions and Kamino's hourly NVDAx oracle price
-//    (GET /kamino-market/{m}/reserves/{r}/metrics/history?frequency=hour).
+//    hourly (fetched before they expire on ~Dec 17 / ~Dec 24 2026; the on-disk cache keeps them).
+//    E1 hourly is reconstructed from the last daily snapshot, the obligation's transactions and every
+//    reserve's hourly oracle price / LTV / liquidation threshold
+//    (GET /kamino-market/{m}/reserves/{r}/metrics/history?frequency=hour); validated on E2.
 // 5. Transactions per loan: GET /v2/kamino-market/{m}/obligations/{o}/transactions (deposits, withdrawals,
-//    borrows, repays, liquidations with USD values) -> freeze-window actions and liquidation details.
+//    borrows, repays, liquidations with USD values) -> freeze-window actions and liquidations; each
+//    liquidation is verified on-chain (getTransaction, klend liquidate instruction decoded by Anchor
+//    discriminator: account 1 = obligation, 7 = withdraw reserve).
 // 6. Jupiter Lend NVDAx vaults (80, 84): current vault-level snapshot only (no public position list or
 //    history API without a wallet).
 import { createHash } from "node:crypto";
@@ -41,9 +43,12 @@ const NVDAX_DECIMALS = 8;
 const OBLIGATION_SIZE = 3344;
 const NOV1 = Date.parse("2026-11-01T00:00:00Z");
 const DEC1 = Date.parse("2026-12-01T00:00:00Z");
-// Snapshot of "now" for the signature scan; fixed so cached pages stay consistent between runs.
+// Start of the past-obligation / signature scan.
 const SCAN_FROM = NOV1;
-const HOURLY_SERIES_MIN_BORROW_USD = 1000; // hourly series are written only for loans at least this big
+const HOURLY_SERIES_MIN_BORROW_USD = 10000; // hourly series are written for loans at least this big (plus notable ones)
+// compact series rows: one array per point, columns below
+const SERIES_COLS = ["t", "ltv", "liqLtv", "depositsUsd", "borrowsUsd", "bfBorrowsUsd", "borrowLimitUsd", "nvdaxAmount", "nvdaxPriceUsed"] as const;
+const SMALL_LOAN_USD = 100; // loans whose peak debt stays below this keep summary + window stats only
 const JUP_VAULT_IDS = [80, 84];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -94,7 +99,7 @@ function makeGate(intervalMs: number): () => Promise<void> {
     if (at > now) await sleep(at - now);
   };
 }
-const rpcGate = makeGate(260);
+const rpcGate = makeGate(450);
 const kaminoGate = makeGate(150);
 
 const cached = (key: string) => existsSync(join(CACHE_DIR, `${key}.json`));
@@ -107,20 +112,28 @@ interface RpcResponse<T> {
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method, params });
   const key = `rpc/${sha1(body)}`;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const refresh = attempt > 0;
     if (refresh || !cached(key)) await rpcGate();
-    const res = await fetchJsonCached<RpcResponse<T>>(RPC_URL, {
-      method: "POST",
-      body,
-      cacheKey: key,
-      minIntervalMs: 0,
-      refresh,
-      headers: { "content-type": "application/json" },
-    });
+    let res: RpcResponse<T>;
+    try {
+      res = await fetchJsonCached<RpcResponse<T>>(RPC_URL, {
+        method: "POST",
+        body,
+        cacheKey: key,
+        minIntervalMs: 0,
+        refresh,
+        headers: { "content-type": "application/json" },
+      });
+    } catch (err) {
+      // public RPC rate limits (429) outlast the helper's backoff; wait longer and retry
+      if (attempt === 7) throw err;
+      await sleep(15_000 * (attempt + 1));
+      continue;
+    }
     if (!res.error && res.result !== undefined) return res.result;
-    if (attempt === 5) throw new Error(`RPC ${method} failed: ${res.error?.message ?? "no result"}`);
-    await sleep(2000 * (attempt + 1));
+    if (attempt === 7) throw new Error(`RPC ${method} failed: ${res.error?.message ?? "no result"}`);
+    await sleep(3000 * (attempt + 1));
   }
   throw new Error("unreachable");
 }
@@ -316,8 +329,13 @@ interface Pt {
   nvdaxUsd: number;
   nvdaxPriceUsed: number | null;
   src?: string;
+  deps?: { reserve: string; usd: number }[]; // per-reserve values (internal, used by the E1 reconstruction)
+  bors?: { reserve: string; usd: number }[];
 }
 const num = (v: unknown) => (v === undefined || v === null || v === "" ? 0 : Number(v));
+function row(p: Pt): (string | number | null)[] {
+  return SERIES_COLS.map((c) => p[c]);
+}
 function toPt(p: ObligationPoint): Pt {
   const s = p.refreshedStats;
   const nv = p.deposits.filter((d) => d.mintAddress === NVDAX_MINT);
@@ -338,6 +356,8 @@ function toPt(p: ObligationPoint): Pt {
     nvdaxAmount,
     nvdaxUsd,
     nvdaxPriceUsed: nvdaxAmount > 0 ? nvdaxUsd / nvdaxAmount : null,
+    deps: p.deposits.map((d) => ({ reserve: d.reserve, usd: num(d.marketValueRefreshed) })),
+    bors: p.borrows.map((d) => ({ reserve: d.reserve, usd: num(d.marketValueRefreshed) })),
   };
 }
 
@@ -452,7 +472,15 @@ async function main() {
   sources.add(`${RPC_URL.includes("api.mainnet-beta") ? RPC_URL : "SOLANA_RPC_URL"} getProgramAccounts ${KLEND} dataSize=${OBLIGATION_SIZE} memcmp lendingMarket@32 + NVDAx reserve@96+136*slot`);
   console.log(`  ${current.size} current obligations hold NVDAx`);
 
-  // ---- 3. signatures on NVDAx supply + fee vaults since Nov 1, parse txs ----
+  // ---- 3. past NVDAx obligations + liquidations since Nov 1 ----
+  // 3a. Every obligation in each market (getProgramAccounts, owner slice only). Those not holding NVDAx
+  //     now are checked through Kamino's per-obligation transaction list (newest first, back to Nov 1)
+  //     for any NVDAx deposit / withdraw / liquidation. klend has no close-obligation instruction, so
+  //     an obligation that held NVDAx in November still exists and is in this list.
+  // 3b. Signature counts on the NVDAx fee vault per window (every liquidation seizing NVDAx pays its
+  //     protocol fee there; NVDAx flash loans do too). Decoding those txs over the public RPC is slow
+  //     (rate limited to well under 1 getTransaction/s), so it only runs with ONCHAIN_TX_SCAN=1;
+  //     liquidations reported by Kamino are always verified on-chain with getTransaction.
   async function signatures(addr: string): Promise<{ signature: string; blockTime: number; slot: number; err: unknown }[]> {
     const out: { signature: string; blockTime: number; slot: number; err: unknown }[] = [];
     let before: string | undefined;
@@ -468,88 +496,139 @@ async function main() {
     return out.filter((s) => s.blockTime * 1000 >= SCAN_FROM);
   }
 
+  interface Leg {
+    token: string;
+    amount: number;
+    usd: number;
+  }
   interface Liq {
     signature: string;
-    slot: number;
+    slot: number | null;
     time: string;
     obligation: string;
     market: string;
-    liquidator: string;
-    repayReserve: string;
-    repayToken?: string;
-    repaidAmount: number | null;
-    repaidUsd?: number;
-    collateralSeizedNvdax: number | null;
-    collateralSeizedUsd?: number;
-    maxRepayArg: number;
     windows: string[];
+    liquidator: string | null;
+    reason?: string;
+    repaid: Leg[]; // debt repaid by the liquidator
+    seized: (Leg & { bonusRate?: number })[]; // collateral withdrawn to the liquidator (incl. bonus)
+    nvdaxSeized: number; // NVDAx amount seized (0 if another collateral was taken)
+    repaidUsd: number;
+    seizedUsd: number;
+    withdrawReserves: string[]; // decoded from the on-chain liquidate instruction(s)
+    onchainVerified: boolean;
     source: string;
   }
   const liquidations = new Map<string, Liq>();
   const discovered = new Map<string, { market: string; ixCount: number }>();
   const scanStats: Record<string, unknown>[] = [];
   const windowTags = (ms: number) => EVENTS.filter((e) => ms >= e.searchFrom && ms < e.searchTo).map((e) => e.id);
+  const isNvdaxTx = (t: KTx, m: { nvdaxReserve: string }) => t.liquidityTokenMint === NVDAX_MINT || t.reserve === m.nvdaxReserve;
+  const owners = new Map<string, string>();
+
+  // klend liquidate accounts: 0 liquidator, 1 obligation, 2 lending market, 4 repay reserve,
+  // 6 repay liquidity supply, 7 withdraw reserve, 11 withdraw liquidity supply, 12 withdraw fee receiver
+  function decodeLiquidationTx(tx: RawTx, sig: string, m: { market: string; nvdaxReserve: string }): Liq[] {
+    const out = new Map<string, Liq>();
+    for (const ix of klendIxs(tx)) {
+      if (!ix.name.startsWith("liquidate_obligation") || ix.accounts[2] !== m.market) continue;
+      const ms = tx.blockTime * 1000;
+      const obl = ix.accounts[1]!;
+      const l = out.get(obl) ?? {
+        signature: sig,
+        slot: tx.slot,
+        time: isoUtc(ms),
+        obligation: obl,
+        market: m.market,
+        windows: windowTags(ms),
+        liquidator: ix.accounts[0]!,
+        repaid: [],
+        seized: [],
+        nvdaxSeized: 0,
+        repaidUsd: 0,
+        seizedUsd: 0,
+        withdrawReserves: [],
+        onchainVerified: true,
+        source: "onchain",
+      };
+      l.withdrawReserves.push(ix.accounts[7]!);
+      if (ix.accounts[7] === m.nvdaxReserve) l.nvdaxSeized += -(tokenDelta(tx, ix.accounts[11]!) ?? 0);
+      out.set(obl, l);
+    }
+    return [...out.values()];
+  }
 
   for (const m of markets) {
-    console.log(`signatures ${m.name}...`);
-    const feeSigs = await signatures(m.feeVault);
-    const supplySigs = await signatures(m.supplyVault);
-    const feeSet = new Set(feeSigs.map((s) => s.signature));
-    const toFetch = [
-      ...feeSigs.filter((s) => !s.err && s.blockTime * 1000 < DEC1),
-      ...supplySigs.filter((s) => !s.err && !feeSet.has(s.signature)),
-    ];
-    console.log(`  fee vault ${feeSigs.length} sigs, supply vault ${supplySigs.length} sigs, fetching ${toFetch.length} txs`);
-    const ixNames: Record<string, number> = {};
-    let flashOnly = 0;
-    const txs = await pool(toFetch, 4, (s) =>
-      rpc<RawTx | null>("getTransaction", [s.signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]),
-    );
-    txs.forEach((tx, i) => {
-      if (!tx || tx.meta?.err) return;
-      const sig = toFetch[i]!.signature;
-      const ixs = klendIxs(tx).filter((x) => x.accounts[2] === m.market && x.accounts.includes(m.nvdaxReserve));
-      if (!ixs.length) flashOnly++;
-      for (const ix of ixs) {
-        ixNames[ix.name] = (ixNames[ix.name] ?? 0) + 1;
-        const obl = ix.accounts[1]!;
-        const d = discovered.get(obl) ?? { market: m.market, ixCount: 0 };
-        d.ixCount++;
-        discovered.set(obl, d);
-        if (ix.name.startsWith("liquidate_obligation") && ix.accounts[7] === m.nvdaxReserve) {
-          const ms = tx.blockTime * 1000;
-          const seized = tokenDelta(tx, ix.accounts[11]!);
-          liquidations.set(sig, {
-            signature: sig,
-            slot: tx.slot,
-            time: isoUtc(ms),
-            obligation: obl,
-            market: m.market,
-            liquidator: ix.accounts[0]!,
-            repayReserve: ix.accounts[4]!,
-            repaidAmount: tokenDelta(tx, ix.accounts[6]!),
-            collateralSeizedNvdax: seized === null ? null : -seized,
-            maxRepayArg: Number(ix.data.readBigUInt64LE(8)),
-            windows: windowTags(ms),
-            source: "onchain fee-vault scan",
-          });
-        }
+    console.log(`all obligations in ${m.name}...`);
+    const all = await rpc<{ pubkey: string; account: { data: [string, string] } }[]>("getProgramAccounts", [
+      KLEND,
+      { encoding: "base64", dataSlice: { offset: 64, length: 32 }, filters: [{ dataSize: OBLIGATION_SIZE }, { memcmp: { offset: 32, bytes: m.market } }] },
+    ]);
+    for (const a of all) owners.set(a.pubkey, b58encode(Buffer.from(a.account.data[0], "base64")));
+    const others = all.map((a) => a.pubkey).filter((o) => !current.has(o));
+    console.log(`  ${all.length} obligations, ${others.length} without NVDAx now -> transaction lists`);
+    const hits = await pool(others, 4, async (o) => {
+      let token: string | undefined;
+      const found: KTx[] = [];
+      for (let page = 0; page < 20; page++) {
+        const r = await kamino<{ transactions: KTx[]; paginationToken?: string }>(
+          `/v2/kamino-market/${m.market}/obligations/${o}/transactions?env=mainnet-beta&sort=desc&limit=100${token ? `&paginationToken=${encodeURIComponent(token)}` : ""}`,
+        );
+        found.push(...r.transactions.filter((t) => t.timestamp >= SCAN_FROM && isNvdaxTx(t, m)));
+        const oldest = r.transactions.at(-1)?.timestamp ?? 0;
+        if (!r.paginationToken || !r.transactions.length || oldest < SCAN_FROM) break;
+        token = r.paginationToken;
       }
+      return found;
     });
-    scanStats.push({
+    let nvdaxTxs = 0;
+    others.forEach((o, i) => {
+      const f = hits[i] ?? [];
+      if (!f.length) return;
+      nvdaxTxs += f.length;
+      discovered.set(o, { market: m.market, ixCount: f.length });
+    });
+    for (const o of current.values()) if (o.market === m.market) discovered.set(o.obligation, discovered.get(o.obligation) ?? { market: m.market, ixCount: 0 });
+
+    console.log(`  signatures ${m.name}...`);
+    const feeSigs = await signatures(m.feeVault);
+    const feeNov = feeSigs.filter((s) => !s.err && s.blockTime * 1000 < DEC1);
+    const stat: Record<string, unknown> = {
       market: m.market,
+      obligationsInMarket: all.length,
+      obligationsWithNvdaxNow: all.length - others.length,
+      otherObligationsCheckedViaKaminoTxList: others.length,
+      otherObligationsWithNvdaxTxSinceNov1: others.filter((_, i) => (hits[i] ?? []).length).length,
+      nvdaxTxsFoundOnThem: nvdaxTxs,
       feeVault: m.feeVault,
-      supplyVault: m.supplyVault,
-      feeVaultSigsSinceNov1: feeSigs.length,
-      feeVaultSigsNov: feeSigs.filter((s) => s.blockTime * 1000 < DEC1).length,
-      supplyVaultSigsSinceNov1: supplySigs.length,
-      txsParsed: toFetch.length,
-      txsWithoutNvdaxObligationIx: flashOnly,
-      klendIxCounts: ixNames,
-    });
+      feeVaultSuccessfulTxsNov: feeNov.length,
+      feeVaultTxsPerWindow: Object.fromEntries(
+        EVENTS.map((e) => [e.id, feeSigs.filter((s) => !s.err && s.blockTime * 1000 >= e.searchFrom && s.blockTime * 1000 < e.searchTo).length]),
+      ),
+    };
+    if (process.env.ONCHAIN_TX_SCAN === "1") {
+      console.log(`  decoding ${feeNov.length} November fee-vault txs (slow)...`);
+      const ixNames: Record<string, number> = {};
+      const txs = await pool(feeNov, 2, (s) =>
+        rpc<RawTx | null>("getTransaction", [s.signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]),
+      );
+      txs.forEach((tx, i) => {
+        if (!tx || tx.meta?.err) return;
+        for (const ix of klendIxs(tx)) ixNames[ix.name] = (ixNames[ix.name] ?? 0) + 1;
+        for (const l of decodeLiquidationTx(tx, feeNov[i]!.signature, m)) {
+          if (!l.withdrawReserves.includes(m.nvdaxReserve)) continue;
+          liquidations.set(`${l.signature}:${l.obligation}`, l);
+          discovered.set(l.obligation, discovered.get(l.obligation) ?? { market: m.market, ixCount: 1 });
+        }
+      });
+      stat.onchainDecodedTxs = feeNov.length;
+      stat.klendIxCountsInFeeVaultTxs = ixNames;
+    }
+    scanStats.push(stat);
   }
-  sources.add("RPC getSignaturesForAddress (NVDAx reserve supply vault + fee vault) + getTransaction maxSupportedTransactionVersion=1");
-  console.log(`  ${discovered.size} obligations touched NVDAx since Nov 1; ${liquidations.size} on-chain liquidations found`);
+  sources.add(`RPC getProgramAccounts (all obligations per market, owner slice) + ${KAMINO}/v2/kamino-market/{market}/obligations/{obligation}/transactions?env=mainnet-beta&sort=desc&limit=100&paginationToken`);
+  sources.add("RPC getSignaturesForAddress on each NVDAx reserve fee vault (liquidation protocol fee receiver)");
+  console.log(`  ${discovered.size} obligations held or touched NVDAx since Nov 1`);
 
   // ---- 4. daily history for every candidate ----
   const candidates = new Map<string, string>(); // obligation -> market
@@ -570,7 +649,7 @@ async function main() {
   const heldNov: { obligation: string; market: string; daily: Pt[] }[] = [];
   candList.forEach(([o, m], i) => {
     const pts = daily[i] ?? [];
-    const touchedNov = discovered.has(o) || [...liquidations.values()].some((l) => l.obligation === o);
+    const touchedNov = (discovered.get(o)?.ixCount ?? 0) > 0 || [...liquidations.values()].some((l) => l.obligation === o);
     if (pts.some((p) => p.nvdaxAmount > 0) || (touchedNov && pts.length)) heldNov.push({ obligation: o, market: m, daily: pts });
   });
   const loansBase = heldNov.filter((x) => x.daily.some((p) => p.nvdaxAmount > 0 && p.borrowsUsd > 0.01));
@@ -596,50 +675,97 @@ async function main() {
   sources.add(`${KAMINO}/v2/kamino-market/{market}/obligations/{obligation}/transactions?env=mainnet-beta`);
 
   // E1 reconstruction (also run on E2 to measure its error against real hourly points)
+  // Hourly oracle price, LTV and liquidation threshold of every reserve in each market around E1/E2
+  // (E2 only to validate the reconstruction against real hourly snapshots).
+  type RH = Map<number, { px: number; lt: number; mx: number }>;
+  const reserveHourly = new Map<string, RH>(); // `${reserve}` -> hour -> values
+  for (const m of markets) {
+    const rows = await kamino<ReserveMetricsRow[]>(`/kamino-market/${m.market}/reserves/metrics?env=mainnet-beta`);
+    for (const r of rows) {
+      const map: RH = reserveHourly.get(r.reserve) ?? new Map();
+      for (const e of EVENTS.slice(0, 2)) {
+        const h = await kamino<ReserveHistory>(
+          `/kamino-market/${m.market}/reserves/${r.reserve}/metrics/history?env=mainnet-beta&start=${isoUtc(e.hourlyFrom - 48 * HOUR)}&end=${isoUtc(e.hourlyTo)}&frequency=hour`,
+        );
+        for (const p of h.history) {
+          map.set(Date.parse(p.timestamp), { px: num(p.metrics.assetOraclePriceUSD), lt: num(p.metrics.liquidationThreshold), mx: num(p.metrics.loanToValue) });
+        }
+      }
+      reserveHourly.set(r.reserve, map);
+    }
+  }
+
+  // Hourly reconstruction from the last daily snapshot before each hour, the obligation's own transactions
+  // and every reserve's hourly oracle price (value ratio method), LTV and liquidation threshold.
   function reconstruct(e: EventDef, l: { market: string; daily: Pt[] }, txs: KTx[]): Pt[] {
     const m = marketBy.get(l.market)!;
     const out: Pt[] = [];
     const dayMs = 24 * HOUR;
+    const at = (reserve: string, ms: number) => reserveHourly.get(reserve)?.get(Math.floor(ms / HOUR) * HOUR);
+    const ratio = (reserve: string, from: number, to: number) => {
+      const a = at(reserve, from)?.px;
+      const b = at(reserve, to)?.px;
+      return a && b ? b / a : 1;
+    };
     for (let h = e.hourlyFrom; h < e.hourlyTo; h += HOUR) {
-      // daily point labelled D holds the last snapshot of UTC day D (~D+24h); use the latest one before h
+      // daily point labelled D holds the last snapshot of UTC day D; its state is ~ the hour bucket D+23h
       const snapLabel = Math.floor(h / dayMs) * dayMs - dayMs;
       const snap = l.daily.find((p) => Date.parse(p.t) === snapLabel);
-      const px = m.oracle.get(h);
-      if (!snap || px === undefined) continue;
+      const nvPx = m.oracle.get(h);
+      if (!snap || nvPx === undefined) continue;
       const snapEnd = snapLabel + dayMs;
+      const snapHour = snapEnd - HOUR;
+      const dep = new Map<string, number>();
+      const bor = new Map<string, number>();
+      for (const d of snap.deps ?? []) dep.set(d.reserve, (dep.get(d.reserve) ?? 0) + d.usd * ratio(d.reserve, snapHour, h));
+      for (const b of snap.bors ?? []) bor.set(b.reserve, (bor.get(b.reserve) ?? 0) + b.usd * ratio(b.reserve, snapHour, h));
       let nv = snap.nvdaxAmount;
-      let debt = snap.borrowsUsd;
       for (const t of txs) {
         // value at hour bucket h is the last snapshot within [h, h+1h): include txs up to h+1h
-        if (t.timestamp < snapEnd || t.timestamp >= h + HOUR) continue;
+        if (t.timestamp < snapEnd || t.timestamp >= h + HOUR || !t.reserve) continue;
         const amt = num(t.liquidityTokenAmount);
-        const usd = num(t.liquidityUsdValue);
+        const usdAtH = num(t.liquidityUsdValue) * ratio(t.reserve, t.timestamp, h);
         const name = t.transactionDisplayName;
-        if (t.liquidityTokenMint === NVDAX_MINT && (name === "deposit")) nv += amt;
-        else if (t.liquidityTokenMint === NVDAX_MINT && (name === "withdraw" || t.isLiquidationWithdrawal || /liquidat/i.test(name))) nv -= amt;
-        else if (name === "borrow") debt += usd;
-        else if (name === "repay" || /liquidat/i.test(t.transactionName)) debt -= usd;
+        const isNv = t.liquidityTokenMint === NVDAX_MINT;
+        const liq = /liquidat/i.test(t.transactionName);
+        if (name === "deposit") {
+          dep.set(t.reserve, (dep.get(t.reserve) ?? 0) + usdAtH);
+          if (isNv) nv += amt;
+        } else if (name === "withdraw" || (liq && t.isLiquidationWithdrawal)) {
+          dep.set(t.reserve, (dep.get(t.reserve) ?? 0) - usdAtH);
+          if (isNv) nv -= amt;
+        } else if (name === "borrow") bor.set(t.reserve, (bor.get(t.reserve) ?? 0) + usdAtH);
+        else if (name === "repay" || liq) bor.set(t.reserve, (bor.get(t.reserve) ?? 0) - usdAtH);
       }
-      const otherUsd = Math.max(0, snap.depositsUsd - snap.nvdaxUsd);
-      const nvUsd = nv * px;
-      const deposits = nvUsd + otherUsd;
+      let deposits = 0;
+      let liqLimit = 0;
+      let borrowLimit = 0;
+      for (const [r, v0] of dep) {
+        const v = Math.max(0, v0);
+        const rh = at(r, h);
+        deposits += v;
+        liqLimit += v * (rh?.lt ?? snap.liqLtv);
+        borrowLimit += v * (rh?.mx ?? (snap.depositsUsd > 0 ? snap.borrowLimitUsd / snap.depositsUsd : 0));
+      }
+      const debt = Math.max(0, [...bor.values()].reduce((a, b) => a + b, 0));
       const bf = snap.borrowsUsd > 0 ? snap.bfBorrowsUsd / snap.borrowsUsd : 1;
-      const bfDebt = Math.max(0, debt) * bf;
+      const bfDebt = debt * bf;
       const ltv = deposits > 0 ? bfDebt / deposits : 0;
-      const maxLtvW = snap.depositsUsd > 0 ? snap.borrowLimitUsd / snap.depositsUsd : 0;
+      const liqLtv = deposits > 0 ? liqLimit / deposits : snap.liqLtv;
+      nv = Math.max(0, nv);
       out.push({
         t: isoUtc(h),
         ltv,
-        liqLtv: snap.liqLtv,
-        ltvOverLiq: snap.liqLtv > 0 ? ltv / snap.liqLtv : null,
+        liqLtv,
+        ltvOverLiq: liqLtv > 0 ? ltv / liqLtv : null,
         depositsUsd: deposits,
-        borrowsUsd: Math.max(0, debt),
+        borrowsUsd: debt,
         bfBorrowsUsd: bfDebt,
-        borrowLimitUsd: deposits * maxLtvW,
-        liqLimitUsd: deposits * snap.liqLtv,
+        borrowLimitUsd: borrowLimit,
+        liqLimitUsd: liqLimit,
         nvdaxAmount: nv,
-        nvdaxUsd: nvUsd,
-        nvdaxPriceUsed: px,
+        nvdaxUsd: nv * nvPx,
+        nvdaxPriceUsed: nvPx,
         src: "recon",
       });
     }
@@ -647,7 +773,7 @@ async function main() {
   }
 
   // ---- 6. assemble loans ----
-  const ownerOf = (o: string) => current.get(o)?.owner;
+  const ownerOf = (o: string) => current.get(o)?.owner ?? owners.get(o);
   const obligations = loansBase.map((l, i) => {
     const d = loanData[i]!;
     const e1 = reconstruct(EVENTS[0]!, l, d.txs);
@@ -668,11 +794,9 @@ async function main() {
           event: e.id,
           t: isoUtc(t.timestamp),
           action: t.transactionDisplayName,
-          ix: t.transactionName,
           token: t.liquidityToken,
           amount: num(t.liquidityTokenAmount),
           usd: num(t.liquidityUsdValue),
-          priceUsed: num(t.liquidityTokenPrice),
           signature: t.transactionSignature,
         })),
     );
@@ -701,11 +825,6 @@ async function main() {
     const peakBorrows = Math.max(...l.daily.map((p) => p.borrowsUsd), ...Object.values(d.hourly).flat().map((p) => p.borrowsUsd));
     const peakNvdax = Math.max(...l.daily.map((p) => p.nvdaxAmount));
     const peakNvdaxUsd = Math.max(...l.daily.map((p) => p.nvdaxUsd));
-    const keepHourly = peakBorrows >= HOURLY_SERIES_MIN_BORROW_USD;
-    const strip = (p: Pt) => {
-      const { ltvOverLiq: _r, nvdaxUsd: _u, ...rest } = p;
-      return rest;
-    };
     return {
       obligation: l.obligation,
       owner: ownerOf(l.obligation) ?? null,
@@ -719,42 +838,74 @@ async function main() {
       novemberActions: novTx
         .filter((t) => t.transactionName !== "refreshObligation" && t.transactionDisplayName !== "create")
         .map((t) => ({ t: isoUtc(t.timestamp), action: t.transactionDisplayName, token: t.liquidityToken, amount: num(t.liquidityTokenAmount), usd: num(t.liquidityUsdValue) })),
-      history: l.daily.map(strip),
-      hourly: keepHourly ? Object.fromEntries(Object.entries(hourly).map(([k, v]) => [k, v.map(strip)])) : undefined,
+      liquidationsInNov: 0,
+      history: l.daily.map(row),
+      hourly: undefined as Record<string, (string | number | null)[][]> | undefined,
+      _hourly: hourly,
       _txs: d.txs,
     };
   });
 
-  // liquidation details from Kamino tx lists (merge with on-chain scan)
+  // liquidation details from Kamino tx lists: per tx, the repay leg(s) and the seized-collateral leg(s)
+  const kaminoLegsSeen = new Set<string>();
   for (const o of obligations) {
     for (const t of o._txs) {
-      if (!/liquidat/i.test(t.transactionName) && !t.isLiquidationWithdrawal) continue;
+      if (!/liquidat/i.test(t.transactionName)) continue;
       if (t.timestamp < NOV1 || t.timestamp >= DEC1) continue;
-      const l: Liq = liquidations.get(t.transactionSignature) ?? {
+      const key = `${t.transactionSignature}:${o.obligation}`;
+      const l: Liq = liquidations.get(key) ?? {
         signature: t.transactionSignature,
-        slot: 0,
+        slot: null,
         time: isoUtc(t.timestamp),
         obligation: o.obligation,
         market: o.market,
-        liquidator: "",
-        repayReserve: "",
-        repaidAmount: null,
-        collateralSeizedNvdax: null,
-        maxRepayArg: 0,
         windows: windowTags(t.timestamp),
-        source: "kamino obligation transactions",
+        liquidator: null,
+        repaid: [],
+        seized: [],
+        nvdaxSeized: 0,
+        repaidUsd: 0,
+        seizedUsd: 0,
+        withdrawReserves: [],
+        onchainVerified: false,
+        source: "kamino",
       };
-      if (t.liquidityTokenMint === NVDAX_MINT && (t.isLiquidationWithdrawal || /withdraw/i.test(t.transactionDisplayName))) {
-        l.collateralSeizedUsd = num(t.liquidityUsdValue);
-        l.collateralSeizedNvdax ??= num(t.liquidityTokenAmount);
-      } else if (t.liquidityTokenMint !== NVDAX_MINT || !t.isLiquidationWithdrawal) {
-        l.repaidUsd = num(t.liquidityUsdValue);
-        l.repayToken = t.liquidityToken;
+      if (!kaminoLegsSeen.has(key)) {
+        // the on-chain decode may have set nvdaxSeized from token deltas; Kamino legs are authoritative
+        if (l.source === "onchain") l.nvdaxSeized = 0;
+        l.source = l.source === "onchain" ? "onchain + kamino" : "kamino";
+        kaminoLegsSeen.add(key);
       }
-      liquidations.set(t.transactionSignature, l);
+      const leg = { token: t.liquidityToken, amount: num(t.liquidityTokenAmount), usd: num(t.liquidityUsdValue) };
+      const extra = t as unknown as Record<string, string | undefined>;
+      if (t.isLiquidationWithdrawal) {
+        l.seized.push({ ...leg, bonusRate: extra.liquidationBonusRate !== undefined ? num(extra.liquidationBonusRate) : undefined });
+        l.seizedUsd += leg.usd;
+        if (t.liquidityTokenMint === NVDAX_MINT) l.nvdaxSeized += leg.amount;
+        if (extra.liquidationReason) l.reason = extra.liquidationReason;
+      } else {
+        l.repaid.push(leg);
+        l.repaidUsd += leg.usd;
+      }
+      liquidations.set(key, l);
     }
   }
+  // verify every Kamino-reported liquidation on-chain (a few dozen getTransaction calls)
+  for (const l of liquidations.values()) {
+    if (l.onchainVerified) continue;
+    const m = marketBy.get(l.market)!;
+    const tx = await rpc<RawTx | null>("getTransaction", [l.signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }]);
+    const dec = tx && !tx.meta?.err ? decodeLiquidationTx(tx, l.signature, m).find((x) => x.obligation === l.obligation) : undefined;
+    if (!dec) continue;
+    l.onchainVerified = true;
+    l.slot = dec.slot;
+    l.liquidator = dec.liquidator;
+    l.withdrawReserves = dec.withdrawReserves;
+    l.time = dec.time;
+  }
   const liqList = [...liquidations.values()].filter((l) => Date.parse(l.time) >= NOV1 && Date.parse(l.time) < DEC1).sort((a, b) => a.time.localeCompare(b.time));
+
+  for (const o of obligations) o.liquidationsInNov = liqList.filter((l) => l.obligation === o.obligation).length;
 
   // ---- 7. per-window summaries ----
   const windows = EVENTS.map((e) => {
@@ -792,11 +943,12 @@ async function main() {
       healthSource: e.id === "E1" ? "reconstructed hourly (daily position + txs + hourly oracle price)" : "Kamino hourly obligation snapshots",
       loansWithDebt: ranked.length,
       liquidations: liqList.filter((l) => l.windows.includes(e.id)).length,
-      nearestMiss: ranked.slice(0, 5).map((x) => ({
-        obligation: x.o.obligation,
-        market: x.o.market,
-        ...x.s,
-      })),
+      nearestMiss: ranked.slice(0, 5).map((x) => ({ obligation: x.o.obligation, market: x.o.market, ...x.s })),
+      nearestMissDebtOver1k: ranked
+        .filter((x) => num(x.s.borrowsUsdAtMax) >= 1000)
+        .slice(0, 5)
+        .map((x) => ({ obligation: x.o.obligation, market: x.o.market, ...x.s })),
+      loansAboveLiqLtv: ranked.filter((x) => num(x.s.maxLtvOverLiq) >= 1).length,
       freezeActionSummary: {
         borrows: actions.filter((a) => a.action === "borrow").length,
         borrowUsd: actions.filter((a) => a.action === "borrow").reduce((s, a) => s + a.usd, 0),
@@ -809,6 +961,24 @@ async function main() {
       oracle: oracleFrozen,
     };
   });
+
+  // hourly series: big loans, liquidated loans, nearest misses, and loans that borrowed/withdrew in a freeze
+  // (per window, to keep the file small)
+  for (const o of obligations) {
+    const hourly: Record<string, (string | number | null)[][]> = {};
+    for (const w of windows) {
+      const notable = [...w.nearestMiss, ...w.nearestMissDebtOver1k].some((x) => x.obligation === o.obligation);
+      const liquidated = liqList.some((l) => l.obligation === o.obligation && l.windows.includes(w.event));
+      const drew = o.freezeActions.some((a) => a.event === w.event && (a.action === "borrow" || a.action === "withdraw") && a.usd >= 100);
+      const e = EVENTS.find((x) => x.id === w.event)!;
+      // written rows: Fri 16:00 ET -> Mon 16:00 ET (stats above use the full Fri 12:00 -> Tue 00:00 ET fetch)
+      const pts = (o._hourly[w.event] ?? []).filter((p) => Date.parse(p.t) >= e.freezeStart - 4 * HOUR && Date.parse(p.t) < e.freezeEnd + 6.5 * HOUR);
+      if (pts.length && (o.peak.borrowsUsd >= HOURLY_SERIES_MIN_BORROW_USD || notable || liquidated || drew)) hourly[w.event] = pts.map(row);
+    }
+    if (Object.keys(hourly).length) o.hourly = hourly;
+    if (o.peak.borrowsUsd < 1000) o.novemberActions = []; // freezeActions still list every in-freeze action
+    if (o.peak.borrowsUsd < SMALL_LOAN_USD) o.history = []; // tiny loans: summary + window stats only
+  }
 
   // E2 reconstruction accuracy
   const errs = obligations.map((o) => o.reconLtvMaxAbsErrE2).filter((x): x is number => x !== null).sort((a, b) => a - b);
@@ -857,9 +1027,9 @@ async function main() {
     "History point convention: t is the Kamino bucket label (UTC). Each value is the LAST snapshot inside the bucket: an hourly point labelled 14:00Z holds the state at ~14:59Z (it already reflects a 14:30Z open); a daily point labelled D 00:00Z holds the state at end of UTC day D.",
     "Kamino keeps hourly obligation history for 34 days; ranges starting more than 33 days ago come back daily. On 2026-12-13 hourly data from ~2026-11-10 onward was available, so E1 (Nov 6-9) hourly points are reconstructed (src: recon) and E2/E3 are real hourly snapshots.",
     "ltv is Kamino's loanToValue (borrow-factor-adjusted debt / collateral); liqLtv is the obligation's liquidation LTV; liquidation happens when ltv >= liqLtv (ltvOverLiq >= 1).",
-    `Obligation discovery covers current NVDAx holders (getProgramAccounts) plus every obligation that ran an NVDAx deposit/withdraw/liquidate instruction since 2026-11-01. An obligation that held NVDAx all of November and was closed with no NVDAx instruction is impossible (closing requires withdrawing), so the union is complete for November barring RPC gaps.`,
-    `obligations[] lists only loans (NVDAx collateral and debt at the same daily snapshot in November): ${borrowers}. Hourly series are included only for loans with peak debt >= $${HOURLY_SERIES_MIN_BORROW_USD}; window stats cover all loans.`,
-    "Liquidation search: every November tx touching an NVDAx reserve fee vault (the liquidation protocol fee always lands there) was fetched and decoded; plus liquidation entries in each loan's Kamino transaction history.",
+    "Obligation discovery: current NVDAx holders (getProgramAccounts with NVDAx reserve in a deposit slot; klend clears a slot when it is fully withdrawn) plus every other obligation in the market whose Kamino transaction list has an NVDAx transaction since 2026-11-01. klend has no close-obligation instruction, so obligations that held NVDAx in November still exist and were all checked.",
+    `obligations[] lists only loans (NVDAx collateral and debt at the same daily snapshot in November): ${borrowers}. Series (history, hourly.E1/E2/E3) are compact rows with columns seriesColumns. Hourly rows cover Fri 16:00 ET -> Mon 16:00 ET; windowStats use Fri 12:00 ET -> Tue 00:00 ET. Hourly series (per window) are included for loans with peak debt >= $${HOURLY_SERIES_MIN_BORROW_USD}, and for smaller loans that were a top-5 nearest miss, were liquidated, or borrowed/withdrew >= $100 during that window's freeze. Loans with peak debt < $${SMALL_LOAN_USD} have no daily rows; novemberActions are listed for loans with peak debt >= $1000 (freezeActions are listed for all). windowStats and window rankings cover all loans. E1 reconstruction reprices every deposit and borrow from the last daily snapshot with each reserve's hourly Kamino oracle price, applies the obligation's own transactions, and uses each reserve's hourly LTV / liquidation threshold; interest accrual and elevation-group overrides are ignored.`,
+    "Liquidation search: liquidation entries in the Kamino transaction list of every November NVDAx loan (and of every other market obligation with an NVDAx tx since Nov 1), each verified on-chain with getTransaction (decoded klend liquidate instruction with the NVDAx reserve as withdraw reserve). scan[].feeVaultTxsPerWindow counts all txs touching the NVDAx fee vault (liquidations + NVDAx flash loans) as an upper bound; ONCHAIN_TX_SCAN=1 decodes all of them (slow on the public RPC).",
     "Liquidation and flash-loan instructions run inside the same tx as the price refresh, so on-chain token deltas are per-tx; repaidUsd / collateralSeizedUsd come from Kamino's transaction API.",
   );
 
@@ -869,7 +1039,7 @@ async function main() {
       script: scriptPath(import.meta.url),
       generatedAt: isoUtc(Date.now()),
       method:
-        "Markets: Kamino API reserves/metrics scan for the NVDAx mint. Obligations: RPC getProgramAccounts (klend, memcmp market + NVDAx reserve in deposit slots) for current holders, plus obligations found in decoded txs from getSignaturesForAddress on the NVDAx reserve supply vault and fee vault since 2026-11-01. History: Kamino v2 obligation metrics/history (daily Nov 1-Dec 1, hourly E2/E3 windows), E1 hourly reconstructed. Liquidations: decoded klend liquidate instructions in every November fee-vault tx, cross-checked with Kamino per-obligation transactions.",
+        "Markets: Kamino API reserves/metrics scan for the NVDAx mint. Obligations: RPC getProgramAccounts (klend, memcmp market + NVDAx reserve in deposit slots) for current holders, plus every other obligation in the market (getProgramAccounts) whose Kamino transaction list shows an NVDAx tx since 2026-11-01. History: Kamino v2 obligation metrics/history (daily Nov 1-Dec 1, hourly E2/E3 windows), E1 hourly reconstructed. Liquidations: Kamino per-obligation transactions, verified by decoding the klend liquidate instruction on-chain; fee-vault signature counts per window as an upper bound.",
       sources: [...sources],
       nvdaxMint: NVDAX_MINT,
       klendProgram: KLEND,
@@ -902,9 +1072,10 @@ async function main() {
         .map((o) => ({ obligation: o.obligation, market: o.market, ...o.peak })),
     },
     windows,
+    seriesColumns: SERIES_COLS,
     obligations: obligations
       .sort((a, b) => b.peak.borrowsUsd - a.peak.borrowsUsd)
-      .map(({ _txs, ...o }) => o),
+      .map(({ _txs, _hourly, ...o }) => o),
     liquidations: liqList,
     searchedWindows: EVENTS.map((e) => ({ event: e.id, from: isoUtc(e.searchFrom), to: isoUtc(e.searchTo) })).concat([
       { event: "NOV", from: isoUtc(NOV1), to: isoUtc(DEC1) },
@@ -913,7 +1084,7 @@ async function main() {
     jupiterLend: jupiter,
     notes,
   };
-  writeOut("kamino-nvdax-loans.json", out);
+  writeOut("kamino-nvdax-loans.json", out, 4);
   console.log(JSON.stringify(out.summary, null, 1));
   for (const w of windows) console.log(w.event, "liqs", w.liquidations, "nearest", JSON.stringify(w.nearestMiss[0] ?? null), JSON.stringify(w.freezeActionSummary));
 }
