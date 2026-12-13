@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { ASSET_LIST } from "@/lib/logos";
 import { DEMO_WALLETS } from "@/lib/desk/wallets";
@@ -76,7 +77,26 @@ export function useCommandPalette() {
   return { open, setOpen };
 }
 
+const noop = () => () => {};
+
+/** Rendered into document.body: the top bar's backdrop-filter would trap a fixed overlay. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const mounted = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  return mounted
+    ? createPortal(
+        <div className="theme-app contents">
+          <Palette open={open} onClose={onClose} />
+        </div>,
+        document.body,
+      )
+    : null;
+}
+
+function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
