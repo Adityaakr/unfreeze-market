@@ -18,6 +18,7 @@ import { MarketStrip } from "@/components/cg/market-strip";
 import { CgStreamProvider, LivePrice } from "@/components/cg/stream-context";
 import { TokenLogo } from "@/components/cg/token-logo";
 import { WeekendChart } from "@/components/cg/weekend-chart";
+import { SafeLtvPanel } from "@/components/track/safe-ltv-panel";
 import { CoinGeckoAttribution, NumberDrawer, PricePair } from "@/components/risk";
 import { CG_ASSETS, findAsset } from "@/lib/cg/assets";
 import { loadCgAsset } from "@/lib/cg/asset-data";
@@ -134,6 +135,8 @@ export default async function Page({
             )}
           </ScreenPanel>
         </div>
+
+        <SafeLtvPanel asset={a.ticker} row={row} />
 
         <div className="grid gap-6 [&>*]:min-w-0 2xl:grid-cols-2">
           <PerpsPanel perps={d.perps} />

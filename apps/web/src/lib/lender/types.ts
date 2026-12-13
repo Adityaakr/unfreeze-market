@@ -86,7 +86,11 @@ export interface AssetStress {
   depth2pctUsd: number | null;
   /** Collateral value of this stock over its 2% depth. */
   depthCover: number | null;
-  prov: { gap: Provenance; depth: Provenance };
+  /** Weekend-safe LTV in this market (docs/track-record.md); null at grade C or without data. */
+  safeLtv: number | null;
+  /** The market's own max LTV for this stock, beside it. */
+  maxLtv: number | null;
+  prov: { gap: Provenance; depth: Provenance; safeLtv?: Provenance };
 }
 
 export interface SuggestedLimit {

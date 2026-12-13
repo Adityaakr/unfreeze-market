@@ -364,7 +364,7 @@ function AssetsTable({ data }: { data: LenderData }) {
           blurb="Gap and band from the Desk; grade C renders grey and is not counted as risk"
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-[13px]">
+          <table className="w-full min-w-[940px] text-[13px]">
             <thead className="text-[11.5px] text-muted">
               <tr className="[&>th]:px-4 [&>th]:py-3 [&>th]:font-medium">
                 <th className="pl-5! text-left">Stock</th>
@@ -372,6 +372,7 @@ function AssetsTable({ data }: { data: LenderData }) {
                 <th className="text-right">Shadow</th>
                 <th className="text-right">Gap</th>
                 <th className="text-center">Grade</th>
+                <th className="text-right">Safe LTV</th>
                 <th className="text-right">Loans</th>
                 <th className="text-right">Debt</th>
                 <th className="text-right">Collateral</th>
@@ -421,6 +422,19 @@ function AssetsTable({ data }: { data: LenderData }) {
                   </td>
                   <td className="text-center">
                     <GradeChip grade={a.grade} />
+                  </td>
+                  <td className="text-right" data-testid="safe-ltv-cell">
+                    <NumberDrawer
+                      provenance={a.prov.safeLtv}
+                      className={cn("t-num", a.safeLtv === null ? "text-grey-value" : "text-ink")}
+                    >
+                      {a.safeLtv === null ? DASH : fmtPct(a.safeLtv, 1, false)}
+                    </NumberDrawer>
+                    {a.maxLtv !== null && (
+                      <div className="t-num text-[11px] text-faint">
+                        max {fmtPct(a.maxLtv, 0, false)}
+                      </div>
+                    )}
                   </td>
                   <td className="t-num text-right text-body">{a.loans}</td>
                   <td className="t-num text-right text-ink">{fmtCompactUsd(a.debtUsd)}</td>

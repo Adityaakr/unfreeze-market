@@ -33,6 +33,7 @@ import {
   type ShadowQuoteForLoan,
 } from "@unfreeze/engine";
 import { fmtCompactUsd, fmtPct, fmtUsd } from "@/lib/format";
+import { marketSafeLtv } from "@/lib/track";
 import type { Clock, DataMode, DeskRow } from "@/lib/desk/types";
 import type {
   AssetStress,
@@ -492,6 +493,7 @@ export function computeLender(input: LenderInput): LenderFull {
       ),
     );
     const dp = depth.get(a) ?? null;
+    const safe = marketSafeLtv(a, market.key, row.shadow, ratio?.oracle ?? null, row.grade);
     const gap = ratio ? ratio.price.minus(1) : null;
     const gapC = ratio ? ratio.low.minus(1) : null;
     assets.push({
@@ -508,7 +510,10 @@ export function computeLender(input: LenderInput): LenderFull {
       collateralUsd: n0(coll),
       depth2pctUsd: n(dp),
       depthCover: dp && dp.gt(0) ? n(coll.div(dp)) : null,
+      safeLtv: safe?.safeLtv ?? null,
+      maxLtv: safe?.maxLtv ?? null,
       prov: {
+        ...(safe ? { safeLtv: safe.prov } : {}),
         gap: {
           label: `${a} gap in ${market.label}`,
           formula:

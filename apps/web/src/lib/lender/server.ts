@@ -1,5 +1,6 @@
 import "server-only";
 import lenderSnapshot from "@/data/demo/lender.json";
+import { marketSafeLtv } from "@/lib/track";
 import { cached } from "@/lib/desk/cache";
 import { loadDesk } from "@/lib/desk/load";
 import { recorder } from "@/lib/desk/recorder";
@@ -31,7 +32,17 @@ function demoLender(market: string, notice: string | null = null): LenderFull {
   const m = SNAP.markets[market] ?? SNAP.markets[DEFAULT_MARKET] ?? Object.values(SNAP.markets)[0];
   if (!m) throw new Error("demo lender snapshot is empty");
   // Demo keeps each market's lowest-health loans only (the CSV in demo mode lists those).
-  return { data: { ...m.data, mode: "demo", notice }, allPositions: m.data.positions };
+  // The weekend-safe LTV is derived from the snapshot's own shadow, oracle and grade.
+  const assets = m.data.assets.map((a) => {
+    const safe = marketSafeLtv(a.asset, m.data.market.key, a.shadow, a.oracle, a.grade);
+    return {
+      ...a,
+      safeLtv: safe?.safeLtv ?? null,
+      maxLtv: safe?.maxLtv ?? null,
+      prov: { ...a.prov, ...(safe ? { safeLtv: safe.prov } : {}) },
+    };
+  });
+  return { data: { ...m.data, assets, mode: "demo", notice }, allPositions: m.data.positions };
 }
 
 async function liveLender(market: string): Promise<LenderFull> {
