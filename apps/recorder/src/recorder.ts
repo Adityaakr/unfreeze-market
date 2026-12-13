@@ -9,7 +9,7 @@ import { SHADOW_METHOD, computeShadow, gapPct, type TreasuryInput } from "./shad
 import { floorMinute, inFreezeWindow } from "./schedule";
 import { discoverAsset, perpRows, poolRows, tickerRows } from "./sources/coingecko";
 import { fetchJupVaults, jupOraclePrice } from "./sources/jupiter";
-import { decodeReserve, scopeChainPrice, fetchKaminoReserves, fetchObligations, type KaminoReserveMeta } from "./sources/kamino";
+import { decodeReserve, scopeChainPrice, fetchKaminoReserves, fetchObligations, fetchReservePricing, repriceObligation, type KaminoReserveMeta, type ReservePricing } from "./sources/kamino";
 import { readJupiterLoans } from "./sources/jupiterLoans";
 import { effectiveMultiplier, fetchMultipliers, type MintMultiplier } from "./sources/multipliers";
 import type { AssetState, LoanRow, OracleRow, QuoteRow } from "./types";
@@ -481,22 +481,33 @@ export class Recorder {
     const owner = this.mintToAsset();
     for (const m of KAMINO_MARKETS) {
       try {
-        const obs = await fetchObligations(this.rpc, m.market);
+        const obs = (await fetchObligations(this.rpc, m.market)).filter((o) => o.borrows.length > 0 && o.deposits.length > 0);
+        const used = [...new Set(obs.flatMap((o) => [...o.deposits.map((d) => d.reserve), ...o.borrows.map((b) => b.reserve)]))];
+        const pricing = await fetchReservePricing(this.rpc, used, errors).catch((e) => {
+          errors.push(`kamino loan reserves ${m.name}: ${msg(e)}`);
+          return new Map<string, ReservePricing>();
+        });
         for (const o of obs) {
-          if (o.borrows.length === 0 || o.deposits.length === 0) continue;
+          // Stored obligation values are as of its last refresh; revalue at today's reserve state.
+          const now = repriceObligation(o, pricing);
           out.push({
             protocol: "kamino", market: m.market, account: o.obligation, owner: o.owner,
-            collateral: o.deposits.map((d) => {
+            collateral: o.deposits.map((d, i) => {
               const r = byReserve.get(d.reserve);
-              return { reserve: d.reserve, symbol: r?.symbol ?? null, mint: r?.mint ?? null, asset: r ? (owner.get(r.mint) ?? null) : null, deposited_ctokens: d.depositedAmount, market_value_usd: d.marketValueUsd };
+              return { reserve: d.reserve, symbol: r?.symbol ?? null, mint: r?.mint ?? null, asset: r ? (owner.get(r.mint) ?? null) : null, deposited_ctokens: d.depositedAmount, market_value_usd: now?.deposits[i] ?? d.marketValueUsd, stored_market_value_usd: d.marketValueUsd };
             }),
-            debt: o.borrows.map((b) => {
+            debt: o.borrows.map((b, i) => {
               const r = byReserve.get(b.reserve);
-              return { reserve: b.reserve, symbol: r?.symbol ?? null, mint: r?.mint ?? null, borrowed_amount: b.borrowedAmount, market_value_usd: b.marketValueUsd, bf_adjusted_usd: b.bfAdjustedValueUsd };
+              const v = now?.borrows[i];
+              return { reserve: b.reserve, symbol: r?.symbol ?? null, mint: r?.mint ?? null, borrowed_amount: b.borrowedAmount, market_value_usd: v?.marketValueUsd ?? b.marketValueUsd, bf_adjusted_usd: v?.bfAdjustedValueUsd ?? b.bfAdjustedValueUsd, stored_market_value_usd: b.marketValueUsd };
             }),
-            depositedValueUsd: o.depositedValueUsd, debtValueUsd: o.borrowedAssetsValueUsd, bfAdjustedDebtUsd: o.bfAdjustedDebtUsd,
-            allowedBorrowUsd: o.allowedBorrowUsd, liquidationBorrowUsd: o.unhealthyBorrowUsd, lastUpdateSlot: Number(o.lastUpdateSlot),
-            extra: { market_name: m.name },
+            depositedValueUsd: now?.depositedValueUsd ?? o.depositedValueUsd, debtValueUsd: now?.debtValueUsd ?? o.borrowedAssetsValueUsd,
+            bfAdjustedDebtUsd: now?.bfAdjustedDebtUsd ?? o.bfAdjustedDebtUsd, allowedBorrowUsd: now?.allowedBorrowUsd ?? o.allowedBorrowUsd,
+            liquidationBorrowUsd: now?.liquidationBorrowUsd ?? o.unhealthyBorrowUsd, lastUpdateSlot: Number(o.lastUpdateSlot),
+            extra: {
+              market_name: m.name, values: now ? "repriced" : "stored",
+              stored: { deposited_value_usd: o.depositedValueUsd, debt_value_usd: o.borrowedAssetsValueUsd, allowed_borrow_usd: o.allowedBorrowUsd, liquidation_borrow_usd: o.unhealthyBorrowUsd },
+            },
           });
         }
       } catch (e) {

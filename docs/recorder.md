@@ -24,7 +24,7 @@ server-only CoinGecko Pro client it uses.
 | tick   | Shadow price per asset (method `recorder-v1`), band, grade, source count, oracle price and gap                                                                                                                                                                                                           | computed, see below                                          |
 | live   | Swaps on the deepest Solana pool of each asset (reserve at or above $250k), aggregated per pool per minute: count, volume, VWAP, last price, last trade time; pauses for the rest of the UTC day after `WS_DAILY_MSG_CAP` (100k) messages                                                                | WebSocket `OnchainTrade`                                     |
 | 5 min  | Treasury companies: amount per share, m_nav, asset value per share                                                                                                                                                                                                                                       | `/public_treasury/{entity}`                                  |
-| 10 min | Kamino open loans (obligations with a borrow) in the four markets: deposits, borrows, values, borrow limit and liquidation limit as of their last refresh                                                                                                                                                | klend Obligation accounts via `getProgramAccounts`           |
+| 10 min | Kamino open loans (obligations with a borrow) in the four markets: deposits, borrows, values, borrow limit and liquidation limit, revalued at the current reserve state                                                                                                                                  | klend Obligation accounts via `getProgramAccounts`           |
 | 10 min | Token-2022 Scaled UI multiplier of every wrapper mint, with the pending multiplier and its effective time                                                                                                                                                                                                | mint accounts, jsonParsed                                    |
 | 30 min | Jupiter Lend open loans in the 8 stock vaults (NVDAx, TSLAx, SPYx, QQQx against USDC and JupUSD)                                                                                                                                                                                                         | `@unfreeze/lending` `getJupiterVaultLoans` (lend-read)       |
 | 30 min | Asset discovery: Solana wrapper mints per stock, their pools, CoinGecko's aggregate tokenized price                                                                                                                                                                                                      | `/rwas/{id}`, `/onchain/networks/solana/tokens/{mint}/pools` |
@@ -82,8 +82,14 @@ Migrations are in `apps/recorder/migrations` and apply at start.
 | `ws_trades_minute` | pool × minute                      | `trades`, `volume_usd`, `vwap_usd`, `last_price_usd`, `last_trade_at`                                                                                                                                          |
 | `api_usage`        | hourly                             | `used`, `remaining`                                                                                                                                                                                            |
 
-Kamino loan values are the obligation's stored values from its last refresh (Kamino's own
-numbers); reprice them with `oracle_prices` or the shadow price. Jupiter loan values use the
+Kamino loan values are revalued each read (`repriceObligation` in `apps/recorder/src/sources/kamino.ts`):
+an obligation stores values only as of its last refresh, which can be months old (13 Dec 2026:
+stored xStocks deposits $19.62M against $16.54M now; Opening Bell debt $3.52M against $2.52M).
+Collateral = cTokens x liquidity per cToken x the reserve's Scope price; debt = borrowed amount x
+the reserve's cumulative borrow rate over the obligation's x price. Borrow and liquidation limits
+keep their stored ratio to collateral. On 13 Dec 2026 the four markets' repriced debt matched
+Kamino's reported totals within 0.012% and four sampled obligations matched Kamino's API to the
+dollar. The stored values stay in `extra.stored` and each leg's `stored_market_value_usd`. Jupiter loan values use the
 vault's oracle price in the debt token.
 
 ## Read API (no key needed, CORS open, read-only)

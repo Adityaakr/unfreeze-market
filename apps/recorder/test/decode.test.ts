@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { base58, sfToString } from "../src/rpc";
 import { inFreezeWindow } from "../src/schedule";
-import { decodeObligation, decodeReserve, SCOPE_PRICES_LEN, scopeChainPrice } from "../src/sources/kamino";
+import Decimal from "decimal.js";
+import { decodeObligation, decodeReserve, repriceObligation, SCOPE_PRICES_LEN, scopeChainPrice, type DecodedObligation, type ReservePricing } from "../src/sources/kamino";
 import { jupOraclePrice, type JupVault } from "../src/sources/jupiter";
 import { effectiveMultiplier } from "../src/sources/multipliers";
 
@@ -114,5 +115,36 @@ describe("kamino scope price", () => {
     expect(scopeChainPrice(p, [])).toBeNull();
     expect(scopeChainPrice(p, [3])).toBeNull(); // empty slot
     expect(scopeChainPrice(Buffer.alloc(10), [497])).toBeNull();
+  });
+});
+
+describe("kamino obligation repricing", () => {
+  // Shape of Opening Bell's largest loan (67oamEGW…): stored values from 3 Dec 2026, FWDI since fell.
+  const ob: DecodedObligation = {
+    obligation: "67oam", lastUpdateSlot: 1n, market: "m", owner: "w",
+    deposits: [{ reserve: "fwdi", depositedAmount: "3134871000000", marketValueUsd: "11489333.56" }],
+    borrows: [{ reserve: "usdc", borrowedAmount: "2498205843958.636", marketValueUsd: "3496663.62", bfAdjustedValueUsd: "3496663.62", cumulativeBorrowRateSf: 1000n }],
+    depositedValueUsd: "11489333.56", bfAdjustedDebtUsd: "3496663.62", borrowedAssetsValueUsd: "3496663.62",
+    allowedBorrowUsd: "2872333.39", unhealthyBorrowUsd: "4595733.42",
+  };
+  const pricing = (fwdi: string): Map<string, ReservePricing> => new Map([
+    ["fwdi", { price: new Decimal(fwdi), decimals: 6, liquidityPerCtoken: new Decimal(1), cumulativeBorrowRateSf: 0n, loanToValuePct: 25, liquidationThresholdPct: 40 }],
+    ["usdc", { price: new Decimal("1.0006"), decimals: 6, liquidityPerCtoken: new Decimal(1), cumulativeBorrowRateSf: 1001n, loanToValuePct: 0, liquidationThresholdPct: 0 }],
+  ]);
+
+  it("revalues collateral and debt at today's reserve state", () => {
+    const r = repriceObligation(ob, pricing("2.64"))!;
+    expect(Number(r.depositedValueUsd)).toBeCloseTo(3134871 * 2.64, 2);
+    // borrowed x (reserve rate / obligation rate) x price
+    expect(Number(r.debtValueUsd)).toBeCloseTo(2498205.843958636 * 1.001 * 1.0006, 2);
+    // limits keep their stored ratio to collateral
+    expect(Number(r.liquidationBorrowUsd) / Number(r.depositedValueUsd)).toBeCloseTo(0.4, 6);
+    expect(Number(r.debtValueUsd) / Number(r.depositedValueUsd)).toBeCloseTo(0.3022, 3);
+  });
+
+  it("returns null when a reserve is missing", () => {
+    const p = pricing("2.64");
+    p.delete("usdc");
+    expect(repriceObligation(ob, p)).toBeNull();
   });
 });

@@ -41,6 +41,12 @@ export interface DecodedReserve {
   scopeFeed: string;
   /** Scope price chain: indices multiplied together; 65535 ends the chain. */
   scopeChain: number[];
+  /** Cumulative borrow rate (scaled by 2^60) as of the reserve's last update. */
+  cumulativeBorrowRateSf: bigint;
+  /** Liquidity tokens (raw units) behind one collateral (cToken) unit. */
+  liquidityPerCtoken: string;
+  loanToValuePct: number;
+  liquidationThresholdPct: number;
 }
 
 // Offsets in the klend Reserve account (verified against the Kamino API price on 2026-12-12).
@@ -57,8 +63,27 @@ export function decodeReserve(buf: Buffer): DecodedReserve {
     marketPriceUpdatedTs: Number(buf.readBigUInt64LE(264)),
     mintDecimals: Number(buf.readBigUInt64LE(272)),
     scopeFeed: readPubkey(buf, SCOPE_CONFIG_AT),
+    cumulativeBorrowRateSf: readU128(buf, 296),
+    liquidityPerCtoken: liquidityPerCtoken(buf),
+    loanToValuePct: buf[4872] ?? 0,
+    liquidationThresholdPct: buf[4873] ?? 0,
     scopeChain: [0, 1, 2, 3].map((i) => buf.readUInt16LE(SCOPE_CONFIG_AT + 32 + 2 * i)).filter((i) => i !== SCOPE_CHAIN_END),
   };
+}
+
+// Reserve offsets beyond the price (checked against klend-sdk on 2026-12-13 for 22 reserves):
+// cumulative_borrow_rate_bsf 296, accumulated protocol / referrer / pending referrer fees (sf) 344,
+// 360, 376, collateral mint_total_supply 2592, config loan_to_value_pct 4872, liquidation_threshold_pct 4873.
+function liquidityPerCtoken(buf: Buffer): string {
+  if (buf.length < 2600) return "1";
+  const SCALE = new Decimal(2).pow(60);
+  const borrowedSf = readU128(buf, 232);
+  const feesSf = readU128(buf, 344) + readU128(buf, 360) + readU128(buf, 376);
+  const total = new Decimal(buf.readBigUInt64LE(224).toString()).add(
+    new Decimal((borrowedSf - feesSf).toString()).div(SCALE),
+  );
+  const supply = new Decimal(buf.readBigUInt64LE(2592).toString());
+  return supply.gt(0) && total.gt(0) ? total.div(supply).toString() : "1";
 }
 
 // ---- Scope ----
@@ -112,7 +137,7 @@ export interface DecodedObligation {
   market: string;
   owner: string;
   deposits: { reserve: string; depositedAmount: string; marketValueUsd: string }[];
-  borrows: { reserve: string; borrowedAmount: string; marketValueUsd: string; bfAdjustedValueUsd: string }[];
+  borrows: { reserve: string; borrowedAmount: string; marketValueUsd: string; bfAdjustedValueUsd: string; cumulativeBorrowRateSf: bigint }[];
   depositedValueUsd: string;
   bfAdjustedDebtUsd: string;
   borrowedAssetsValueUsd: string;
@@ -143,6 +168,7 @@ export function decodeObligation(pubkey: string, buf: Buffer): DecodedObligation
       borrowedAmount: sfToString(borrowed),
       marketValueUsd: sfToString(readU128(buf, o + 104)),
       bfAdjustedValueUsd: sfToString(readU128(buf, o + 120)),
+      cumulativeBorrowRateSf: readU128(buf, o + 32),
     });
   }
   return {
@@ -167,4 +193,112 @@ export async function fetchObligations(rpc: SolanaRpc, market: string): Promise<
     { offset: 0, length: 2272 },
   );
   return accounts.map((a) => decodeObligation(a.pubkey, a.data));
+}
+
+// ---- Loan value at today's prices ----
+/**
+ * Every reserve's current price (Scope, else the reserve cache), cToken rate, borrow index and
+ * limits, to revalue obligations whose stored values date from their last refresh.
+ */
+export async function fetchReservePricing(rpc: SolanaRpc, addresses: string[], errors: string[]): Promise<Map<string, ReservePricing>> {
+  const out = new Map<string, ReservePricing>();
+  const decoded = new Map<string, ReturnType<typeof decodeReserve>>();
+  for (let i = 0; i < addresses.length; i += 100) {
+    const chunk = addresses.slice(i, i + 100);
+    const { accounts } = await rpc.getMultipleAccounts(chunk);
+    chunk.forEach((a, j) => { const b = accounts[j]; if (b) decoded.set(a, decodeReserve(b)); });
+  }
+  const feeds = [...new Set([...decoded.values()].flatMap((d) => (d.scopeChain.length ? [d.scopeFeed] : [])))];
+  const scope = new Map<string, Buffer>();
+  if (feeds.length) {
+    try {
+      const r = await rpc.getMultipleAccounts(feeds);
+      feeds.forEach((f, i) => { const b = r.accounts[i]; if (b) scope.set(f, b); });
+    } catch (e) {
+      errors.push(`kamino loan scope: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  for (const [a, d] of decoded) {
+    const sbuf = scope.get(d.scopeFeed);
+    const sp = sbuf ? scopeChainPrice(sbuf, d.scopeChain) : null;
+    out.set(a, {
+      price: new Decimal(sp?.price ?? d.marketPrice), decimals: d.mintDecimals, liquidityPerCtoken: new Decimal(d.liquidityPerCtoken),
+      cumulativeBorrowRateSf: d.cumulativeBorrowRateSf, loanToValuePct: d.loanToValuePct, liquidationThresholdPct: d.liquidationThresholdPct,
+    });
+  }
+  return out;
+}
+
+/** What one reserve needs to value obligation legs now. */
+export interface ReservePricing {
+  /** USD per whole token: the Scope price (falls back to the reserve's cached price). */
+  price: Decimal;
+  decimals: number;
+  liquidityPerCtoken: Decimal;
+  cumulativeBorrowRateSf: bigint;
+  loanToValuePct: number;
+  liquidationThresholdPct: number;
+}
+
+export interface RepricedLoan {
+  deposits: string[];
+  borrows: { marketValueUsd: string; bfAdjustedValueUsd: string }[];
+  depositedValueUsd: string;
+  debtValueUsd: string;
+  bfAdjustedDebtUsd: string;
+  allowedBorrowUsd: string;
+  liquidationBorrowUsd: string;
+}
+
+/**
+ * An obligation's stored values are as of its last refresh, which can be days old: Opening Bell's
+ * largest loan still showed $3.50M debt and $11.49M collateral from 3 Dec 2026 while Kamino's API
+ * said $2.50M and $8.28M. Revalue every leg from its amounts: collateral = cTokens x liquidity per
+ * cToken x price, debt = borrowed amount x reserve rate / obligation rate (interest since the last
+ * update) x price. Borrow limits and borrow-factor debt keep their stored ratio to the collateral
+ * and debt (so elevation-group parameters carry over); without stored values, the reserve LTV and
+ * liquidation threshold apply. Returns null when a reserve is missing.
+ */
+export function repriceObligation(o: DecodedObligation, reserves: Map<string, ReservePricing>): RepricedLoan | null {
+  const ten = (d: number) => new Decimal(10).pow(d);
+  const deposits: Decimal[] = [];
+  let allowedFromConfig = new Decimal(0);
+  let liquidationFromConfig = new Decimal(0);
+  for (const d of o.deposits) {
+    const r = reserves.get(d.reserve);
+    if (!r) return null;
+    const v = new Decimal(d.depositedAmount).mul(r.liquidityPerCtoken).div(ten(r.decimals)).mul(r.price);
+    deposits.push(v);
+    allowedFromConfig = allowedFromConfig.add(v.mul(r.loanToValuePct).div(100));
+    liquidationFromConfig = liquidationFromConfig.add(v.mul(r.liquidationThresholdPct).div(100));
+  }
+  const borrows: RepricedLoan["borrows"] = [];
+  let debt = new Decimal(0);
+  let bfDebt = new Decimal(0);
+  for (const b of o.borrows) {
+    const r = reserves.get(b.reserve);
+    if (!r) return null;
+    const accrual =
+      b.cumulativeBorrowRateSf > 0n && r.cumulativeBorrowRateSf >= b.cumulativeBorrowRateSf
+        ? new Decimal(r.cumulativeBorrowRateSf.toString()).div(b.cumulativeBorrowRateSf.toString())
+        : new Decimal(1);
+    const v = new Decimal(b.borrowedAmount).mul(accrual).div(ten(r.decimals)).mul(r.price);
+    const storedMv = new Decimal(b.marketValueUsd);
+    const bfRatio = storedMv.gt(0) ? new Decimal(b.bfAdjustedValueUsd).div(storedMv) : new Decimal(1);
+    borrows.push({ marketValueUsd: v.toString(), bfAdjustedValueUsd: v.mul(bfRatio).toString() });
+    debt = debt.add(v);
+    bfDebt = bfDebt.add(v.mul(bfRatio));
+  }
+  const deposited = deposits.reduce((a, b) => a.add(b), new Decimal(0));
+  const storedDeposited = new Decimal(o.depositedValueUsd);
+  const scale = storedDeposited.gt(0) ? deposited.div(storedDeposited) : null;
+  return {
+    deposits: deposits.map((d) => d.toString()),
+    borrows,
+    depositedValueUsd: deposited.toString(),
+    debtValueUsd: debt.toString(),
+    bfAdjustedDebtUsd: bfDebt.toString(),
+    allowedBorrowUsd: (scale ? new Decimal(o.allowedBorrowUsd).mul(scale) : allowedFromConfig).toString(),
+    liquidationBorrowUsd: (scale ? new Decimal(o.unhealthyBorrowUsd).mul(scale) : liquidationFromConfig).toString(),
+  };
 }
