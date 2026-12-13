@@ -18,6 +18,7 @@ export const SCREENS = [
 
 /** App-only screens: in the app nav, not in the marketing "six screens" section. */
 export const APP_EXTRA_SCREENS = [
+  { href: "/app/called-shot", label: "Called shot", blurb: "The reopen price, called in advance" },
   { href: "/app/markets", label: "Markets", blurb: "Every collateral stock, live" },
   { href: "/app/alerts", label: "Alerts", blurb: "Get a Blink when it slips" },
   { href: "/app/coingecko", label: "Data", blurb: "How we use CoinGecko" },

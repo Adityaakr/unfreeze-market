@@ -503,7 +503,7 @@ change code. The product overview is in [README.md](README.md); the system map i
 **Unfreeze** is a weekend risk desk for stock-backed loans on Solana. Lending markets (Kamino,
 Jupiter Lend) hold Friday's stock price over the weekend while tokenized stocks and equity perps
 keep trading. Unfreeze builds a live shadow price from CoinGecko data, projects each loan to the
-unfreeze (T1 Sunday 20:00 ET, T2 Monday 09:30 ET), builds a one-signature fix, prices weekend gap
+unfreeze (T1 Sunday 21:00 ET, T2 Monday 09:30 ET), builds a one-signature fix, prices weekend gap
 cover settled by a devnet Anchor program, alerts with a Solana Action (Blink) link to the fix,
 and replays past weekends.
 
@@ -1135,6 +1135,100 @@ withdrawals wait while any series is active. Program rules and the 13 Rust tests
 
 ---
 
+<!-- file: docs/called-shot.md -->
+
+# Called shot
+
+Before the lending oracles reopen after a weekend freeze, Unfreeze freezes the price each oracle
+is about to print (the shadow price at a cut-off) and the loans that price will hurt, hashes the
+file and stamps the hash on Solana. After the reopen the forecast is checked against the first
+print. The page is `/app/called-shot`; when markets are open `/app` opens on it (the recorded
+reopen, with a scrubber and a countdown to the next freeze), and while the oracles are frozen
+`/app` opens the live Desk.
+
+## Timeline (weekend of 11-14 Dec 2026)
+
+| Event                                           | ET               | UTC              | IST       |
+| ----------------------------------------------- | ---------------- | ---------------- | --------- |
+| Freeze starts                                   | Fri 11 Dec 20:00 | Sat 01:00        | Sat 06:30 |
+| **Cut-off: forecast frozen**                    | Sun 13 Dec 19:15 | Mon 14 Dec 00:15 | Mon 05:45 |
+| Earliest reopen (pre-23/5 rule)                 | Sun 20:00        | Mon 01:00        | Mon 06:30 |
+| **T1: reopen under 23/5** (Jupiter Lend prints) | Sun 21:00        | Mon 02:00        | Mon 07:30 |
+| Per-loan table revealed (T1 + 30 min)           | Sun 21:30        | Mon 02:30        | Mon 08:00 |
+| T2: regular open (Kamino prints)                | Mon 09:30        | Mon 14:30        | Mon 20:00 |
+
+The cut-off is 19:15 ET on the day before the reopening trading day (`forecastCutoff` in
+`packages/engine/src/forecast.ts`), 45 minutes before the earliest possible reopen. T1 is 21:00 ET
+since 23/5 trading started on 6 Dec 2026 (`reopenMinutes` in `packages/engine/src/calendar.ts`).
+
+## How it runs
+
+1. **Cut-off (automatic).** The recorder (`apps/recorder/src/forecast.ts`, `maybeForecast`) checks
+   every 20 s. Once the cut-off minute's tick has finished (or 3 minutes after the cut-off at most)
+   it reads, as of that minute, every asset's quotes, the recorder-v1 shadow, every lending oracle
+   with the mint multiplier in force, and the latest loan snapshot of each protocol, builds the file
+   with `buildForecast` (`@unfreeze/engine`), serialises it with `canonicalJson` (keys sorted, no
+   whitespace) and stores the exact bytes and their SHA-256 in the `forecasts` table
+   (`apps/recorder/migrations/002_forecasts.sql`). One row per cut-off, never rewritten.
+2. **Publish before the reopen (owner).** Open `/app/called-shot`: it shows the hash, the post text
+   (per-stock call and hash, no wallets; "Copy post") and the **Stamp forecast** button. The button
+   builds one SPL Memo instruction carrying the hash, and the owner's own wallet signs and sends it
+   on mainnet. The server never signs and nothing is sent until the button is pressed. Then add the
+   memo signature and the X post URL to `apps/web/src/data/called-shot.json` under the cut-off key;
+   the page then checks on chain that the memo log carries the hash and shows "Hash verified on
+   chain".
+3. **Reveal (automatic, T1 + 30 min).** `/api/forecast` starts returning the per-loan table and
+   `/api/forecast/raw` the exact hashed bytes.
+4. **Reconcile (automatic, live).** `/api/forecast/reconcile` finds each oracle's first print after
+   the cut-off (first recorder minute whose per-share price differs from the frozen price) and
+   scores the call against it; the page reads it on every load. Kamino's rows fill in at T2.
+5. **Commit the record.** `node research/scripts/forecast.ts verify` writes
+   `research/out/forecast-<date>.json` (byte-identical to the hashed file, checked) and
+   `node research/scripts/forecast.ts reconcile` writes `research/out/called-shot-<date>.json`.
+
+## The file
+
+`kind: "unfreeze-forecast"`, `version: 1`. Fields: `window` (freeze start, T1, T2), `cutoff`,
+`method` (formulas in words), `stocks` (per asset: `forecast` = shadow price, band, grade, sources,
+method, the five heaviest quotes; `oracles` = each lending market's frozen price per share, raw
+price, multiplier, when it prints (Jupiter T1, Kamino T2) and the expected step; `noCall` for grade
+C or a forecast more than 25% from every oracle, i.e. a unit mismatch), `loans` (loans healthy at
+the frozen price that fall below health 1.15 at the forecast and below their current health, debt
+at least $10, each priced at its own market's oracle, with legs), `loanSummary`, `source`,
+attribution and disclaimer.
+
+Health at the forecast: `H_f = H_now × (Σ collateral legs × forecast/frozen ÷ collateral) ÷
+(Σ debt legs × forecast/frozen ÷ debt)`, with `H_now` = liquidation borrow limit / borrow-factor
+adjusted debt as each protocol reports it.
+
+## API (recorder, read-only)
+
+| Route                             | Returns                                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/forecast?cutoff=`           | latest (or given) forecast: hash, times, `revealed`, the file without `loans` until revealed                                          |
+| `/api/forecast/raw?cutoff=`       | the exact hashed bytes, after the reveal (403 before); header `x-sha256`                                                              |
+| `/api/forecast/reconcile?cutoff=` | first prints, per-row errors, summary; per-loan outcome after the reveal                                                              |
+| `/api/forecast/preview?at=`       | rehearsal: the file as it would be built at `at` (public part and hash). At the official cut-off minute it reproduces the stored hash |
+| `/api/forecasts`                  | every stored cut-off with its hash                                                                                                    |
+
+Verify a hash: `curl -s "$RECORDER/api/forecast/raw?cutoff=2026-12-14T00:15:00.000Z" | shasum -a 256`.
+
+## Post text
+
+The page builds it (`postText` in `apps/web/src/lib/calledshot/text.ts`): stocks with a Jupiter Lend
+vault first (they print at T1), then the rest, up to six, then the hash and the page link. The
+per-loan table is never in the post.
+
+## What it does not claim
+
+- The forecast is Unfreeze's shadow price, built from CoinGecko data; it is not a CoinGecko field.
+- Kamino held its price to the Monday open in every replay (docs/research.md), so its rows are
+  scored at T2, not at the reopen.
+- Measures risk; not financial advice.
+
+
+---
+
 <!-- file: docs/coingecko.md -->
 
 # CoinGecko in Unfreeze
@@ -1547,10 +1641,13 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 cover-client: the LiteSVM program suite builds its harness only when gap_cover.so exists, so a fresh clone's pnpm test skips those 3 tests instead of failing (vitest runs skipped describe bodies).
 - 2026-12-13 web: fix options name the xStock token held (TSLAx), not the underlying; the loan card relabels older snapshot rows at render so the demo snapshot need not be retaken.
 - 2026-12-13 devnet: route (b), our own Anchor `replica_lending` program, not a klend fork: klend on devnet has no Scope oracle to drive, and the weekend risk only needs LTV, liquidation threshold, bonus, close factor and a freezable oracle.
-- 2026-12-13 devnet: the replica oracle copies the mainnet oracle every minute (Railway `replica-keeper`), including `market_open` and the source's last change time, so replica loans freeze and unfreeze with the real ones instead of on a scripted clock.
+- 2026-12-13 devnet: the replica oracle posts CoinGecko's live on-chain price of the real xStock (per share x multiplier) while the real market's oracle publishes, and the real oracle's held price with `market_open = false` and its last change time while it is frozen; the real oracle is the schedule, so holidays and early closes match mainnet. Fallback: the real oracle's price.
 - 2026-12-13 devnet: replica stocks are Token-2022 mints with the mainnet Scaled UI multiplier, so per-share pricing and the engine run unchanged; replica USDC is its own mint (keeper is mint authority), separate from the cover pool's demo USDC.
 - 2026-12-13 devnet: real loans are seeded at their real health with debt capped at $15k; loans above max LTV are opened by an atomic LTV lift to the liquidation threshold, borrow, restore.
-- 2026-12-13 devnet: the demo wallet is a wallet-adapter (keypair in localStorage, devnet only) so Fix and Cover sign through the same `useWallet` path as Phantom; the server builds, simulates and relays, never signs for a user.
+- 2026-12-13 devnet: owner steer: no app wallet. Users connect their own wallet set to devnet and bring their own SOL; every action (open, repay, add collateral, repay with collateral, liquidate, buy cover, claim) is one signed transaction, built and simulated by the server, never simulate-only.
+- 2026-12-13 devnet: the relay sends only transactions the server built: builds return an HMAC ticket over the message with a 10-minute expiry (stateless across serverless instances), adopted from roster's issued-hash relay.
+- 2026-12-13 devnet: the keeper liquidates only after a loan stays below health 1 for 15 minutes, so a user can liquidate it first; its status answers 503 when its SOL is low (roster pattern).
+- 2026-12-13 devnet: browser tests sign through a Wallet Standard wallet registered by the test (key in Node, outside the repo) instead of a wallet in the app.
 - 2026-12-13 devnet: devnet is a network switch (cookie `uf_net`, or `?net=devnet`) over the same screens; Position and Fix reuse `buildLoanView` and `LoanCard`, with provenance relabelled to replica accounts.
 - 2026-12-13 lender: loans restated in oracle dollars (leg value at price 1, stock legs scaled by S/O of the loan's own market) because the recorder stores leg values, not amounts; Kamino legs take the obligation's average threshold (liquidation_borrow/deposited), so health now equals Kamino's own figure.
 - 2026-12-13 lender: depth within 2% = 0.5% of Solana pool reserves (constant-product bound) from the recorder's /api/assets; conservative for concentrated pools, stated in the drawer.
@@ -1560,6 +1657,12 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 lender: Jupiter Lend loans open in Position by deriving the position-NFT mint PDA and reading its holder, because the lend-read client needs an Anchor wallet env on the server.
 - 2026-12-13 replay: the screen reads slimmed copies of research/out made by apps/web/scripts/replay-data.mjs (Vercel bundles only apps/web); the live tab reads the recorder's minute series from the freeze start.
 - 2026-12-13 web: Lender and Replay screens are built (supersedes the placeholder note above).
+- 2026-12-13 engine: T1 moves to Sun 21:00 ET from 6 Dec 2026 (23/5 trading reopens after the 20:00-21:00 break; 20:00 ET before), so this weekend's T1 is Mon 14 Dec 02:00 UTC (07:30 IST); chain evidence for last Sunday's first oracle update to follow.
+- 2026-12-13 called-shot: the recorder freezes the forecast itself at the cut-off (19:15 ET the day before the reopen) from its own tables with @unfreeze/engine and stores the exact canonical JSON and SHA-256, so the hash does not depend on the web app, a laptop or a manual run; the per-loan table is withheld by the API until T1 + 30 min.
+- 2026-12-13 called-shot: the forecast is the engine shadow price at the cut-off (recorder-v1 for thin assets, as on the Desk); a stock gets no call at grade C or when the forecast sits more than 25% from every oracle (GLXY on Opening Bell, a unit mismatch).
+- 2026-12-13 called-shot: listed loans are those healthy at the frozen price that fall below 1.15 at the forecast; loans already below 1 (118 today, mostly stale dust) are counted, not credited to the reopen.
+- 2026-12-13 called-shot: the hash goes on chain as an SPL Memo the owner signs with their own wallet from the page; the stamped signature and X post URL live in apps/web/src/data/called-shot.json and the page verifies the memo log on chain.
+- 2026-12-13 called-shot: /app opens the called-shot page (recorded reopen, scrubber, countdown) when the engine phase is open, and the live Desk while frozen or before T2.
 
 
 ---
@@ -1682,7 +1785,7 @@ the light homepage and the dark app.
    "Data by CoinGecko API". Add `<CoinGeckoAttribution />` next to any section built from CoinGecko
    data. Scores, grades and labels are ours, never presented as CoinGecko fields.
 8. **No fake data in `/app`.** Placeholders describe what will be there.
-9. **Times** in ET for checkpoints (T1 Sun 20:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
+9. **Times** in ET for checkpoints (T1 Sun 21:00 ET, T2 Mon 09:30 ET) and UTC for timestamps.
 
 ## Page anatomy
 
@@ -1855,25 +1958,50 @@ mainnet oracle. Open it at `/app/devnet`, or flip the header switch from **Mainn
 
 ## The flow
 
-1. **Wallet.** "Use a demo wallet" makes a keypair in the browser (localStorage, devnet only), or
-   connect Phantom, Solflare or Backpack switched to devnet. "Get demo funds" mints 25,000 replica
-   USDC, a few shares of each replica stock and 0.05 SOL from the keeper, plus 1,000 cover USDC.
-2. **Open a replica loan.** Pick a market, a stock, shares and a target health. The server builds
-   `init_obligation` + `deposit` + `borrow`, simulates it on devnet, the wallet signs and the server
-   relays it.
+Every action is a real devnet transaction signed by the user's own wallet (Phantom, Solflare or
+Backpack with its network set to Devnet). The app has no wallet of its own and no "simulate only"
+path: each button builds the transaction on the server for the connected wallet, stops with the
+reason if devnet would reject it, then asks the wallet to sign and relays it.
+
+1. **Wallet.** Connect your wallet on devnet. Bring a little devnet SOL for fees
+   (faucet.solana.com); the app tells you when the wallet has none. "Get replica tokens" mints
+   25,000 replica USDC and a few shares of each replica xStock (plus 1,000 cover USDC) to it.
+2. **Open a replica loan.** Pick a market, a stock, shares and a target health, then "Deposit and
+   borrow": `init_obligation` + `deposit` + `borrow` in one transaction.
 3. **Position.** `/app/position?net=devnet&wallet=…` reads the wallet's replica obligations, turns
    them into `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as mainnet:
    health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,
    cost if liquidated, act-when.
-4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low)
-   and signs each as a real transaction: `repay`, `repay_with_collateral` (the market buys stock at
-   the oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
-5. **Cover.** `/app/cover` signs `buy_cover` on the existing gap-cover program with the same wallet
-   (the demo wallet is registered in the app's wallet list).
-6. **T1.** The keeper copies the mainnet oracle every minute. While Jupiter's oracle is frozen the
-   replica feeds show the Friday close; when it resumes at T1 (Sun 20:00 ET) the replica moves to
-   the real price, replica healths move with it, and loans below 1 are liquidated by the keeper.
-   Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+4. **Fix.** `/app/devnet/fix` sizes the three fixes with the engine (health 1.25 at the band low);
+   each is one signed transaction: `repay`, `repay_with_collateral` (the market buys stock at the
+   oracle less 0.5%, the replica of a flash repay plus a Jupiter swap) and `deposit`.
+5. **Liquidate.** A replica loan below health 1 shows a Liquidate button: the connected wallet
+   repays up to the close factor in replica USDC and receives that value of the loan's largest
+   collateral leg plus the bonus, as a liquidator bot would on mainnet. The keeper liquidates only
+   loans that stay below 1 for 15 minutes, so users get the first chance.
+6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet; the
+   console's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
+7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter replica starts
+   posting CoinGecko's live price again, replica healths move with it, and loans that fall below 1
+   can be liquidated. Kamino's oracle stays frozen to about T2, so the Kamino replica does too.
+
+## Pricing: real prices, the real freeze schedule
+
+Every minute the keeper posts each replica feed:
+
+- **When the real market's oracle publishes**, the feed gets CoinGecko's live on-chain price of the
+  real xStock (`/onchain/simple/networks/solana/token_price/<mainnet mints>`, one call for all
+  six). CoinGecko prices one token, i.e. one share; the feed is per protocol unit, so the keeper
+  multiplies by the Scaled UI multiplier. The program stamps `last_change_ts` when the price moves.
+- **When the real oracle is frozen** (weekends, holidays), the feed posts the real oracle's held
+  price with `market_open = false` and the real oracle's last change time, so the replica freezes
+  at the same value and unfreezes at the same moment.
+- If CoinGecko has no price, the feed falls back to the real oracle's own price.
+
+The schedule comes from the real oracle (Kamino's Scope feed holds the Friday close to about T2,
+Jupiter's holds its Friday evening close and resumes at T1), not from a clock in our code, so a holiday
+or an early close behaves as it does on mainnet. The decision is in `feedPrice`
+(`packages/replica-client/src/server.ts`) and unit tested.
 
 ## Why a replica and not klend on devnet
 
@@ -1923,10 +2051,34 @@ health under 1.06.
 ## Keeper
 
 `packages/replica-client/scripts/keeper.ts`, on Railway as `replica-keeper`
-(https://replica-keeper-production.up.railway.app shows the last pass). Every minute it reads the
-mainnet Kamino and Jupiter oracles with `@unfreeze/lending` (`readOracleSnapshot`), posts each price
-to its replica feed with `market_open` and the source's last change time, then liquidates any
-replica loan below health 1.
+(https://replica-keeper-production.up.railway.app). Every minute it reads the mainnet Kamino and
+Jupiter oracles with `@unfreeze/lending` (`readOracleSnapshot`) and CoinGecko's prices, posts every
+replica feed (one transaction per market), then liquidates replica loans that have been below
+health 1 for `LIQUIDATION_GRACE_SEC` (900). Its status page reports the last pass, the price source
+of each feed and the keeper's SOL, and answers HTTP 503 when the keeper is below `KEEPER_LOW_SOL`
+(0.2) or the last pass failed, so an uptime check catches it. Env: `REPLICA_KEEPER_SECRET`,
+`COINGECKO_API_KEY`, `KEEPER_INTERVAL_SEC`, `LIQUIDATION_GRACE_SEC`, `PORT`.
+
+## Relay and faucet
+
+- The server builds every transaction for the connected wallet and returns it with a ticket (an
+  HMAC over the transaction message and a 10-minute expiry). `/api/devnet/submit` relays only a
+  signed transaction whose message matches a ticket, and only one that calls `replica_lending` and
+  nothing outside the token, ATA, system and compute-budget programs. Stateless, so it holds
+  across serverless instances.
+- `/api/devnet/faucet` mints replica USDC and replica xStocks from the keeper (their mint
+  authority), which pays the fees. It sends no SOL: the wallet brings its own, as on mainnet.
+  Limits: one per wallet per 5 minutes, five per IP per hour, refused above 200,000 replica USDC.
+
+## What we took from roster
+
+roster (an options venue in this workspace) was read for its devnet design. It has no on-chain
+oracle and no CoinGecko pricing, so the oracle above is ours. Adopted: replica mints tied to the
+real mainnet mint and priced from it; the always-on keeper with a health endpoint that turns 503
+when its wallet runs low; a relay that sends only transactions the server built; per-IP faucet
+limits next to per-wallet ones; and browser tests that sign through an injected wallet instead of
+mocking the chain. Not adopted: its SOL top-up from the faucet (here the user brings SOL) and its
+in-app burner wallet (here the app ships no wallet; the e2e wallet exists only in the tests).
 
 ## Running it
 
@@ -1937,21 +2089,22 @@ REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:bootstrap  # 
 REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:seed
 REPLICA_ENV_FILE=… pnpm --filter @unfreeze/replica-client devnet:keeper     # --once for one pass
 pnpm --filter @unfreeze/replica-client devnet:status
-cd apps/web && npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flow in a browser
+E2E_DEVNET_WALLET=<keypair.json with devnet SOL> npx playwright test e2e/devnet.spec.ts --project=desktop   # signed flows, in apps/web
+E2E_DEVNET_COVER=1 E2E_BASE_URL=https://unfreeze-market.vercel.app …   # + buy cover (needs the cover secrets)
 ```
 
 `REPLICA_ENV_FILE` points at a file outside the repo with `REPLICA_ADMIN_KEYPAIR` and
 `REPLICA_KEEPER_KEYPAIR` (paths to keypair files). The web app needs `REPLICA_KEEPER_SECRET` (the
-keeper key, for the faucet) in `apps/web/.env.local` or the host's env; `REPLICA_RPC_URL` is
-optional.
+keeper key: faucet and relay tickets) in `apps/web/.env.local` or the host's env;
+`REPLICA_RPC_URL` is optional. The e2e wallet registers itself as a Wallet Standard wallet from the
+test (`apps/web/e2e/devnet-wallet.ts`) and signs in Node; its key stays outside the repo.
 
 ## Trust
 
 - Devnet only. Replica tokens have no value. The keeper key mints them and posts prices; it is the
   replica's single trusted party, as Scope's and Jupiter's oracle keepers are on mainnet.
-- The server never signs for a user. It builds and simulates; the wallet signs; the relay sends
-  only transactions that call `replica_lending` and nothing outside the token, ATA, system and
-  compute-budget programs.
+- The server never signs for a user. It builds and simulates; the user's wallet signs; the relay
+  sends only what the server built (ticket) and only the allowed programs.
 - Mainnet stays read-only: on mainnet the app only reads and simulates, and Fix signs with the
   user's own wallet.
 
@@ -2033,13 +2186,13 @@ Freeze window (`currentOrNextFreeze`, `checkpoints`): for a last trading day `L`
 `N` with at least one closed day between them,
 
 - freeze start = `L` 20:00 ET,
-- **T1** = the day before `N`, 20:00 ET (overnight session resumes, the feed publishes again),
+- **T1** = the day before `N`, 21:00 ET (trading resumes under 23/5, the feed publishes again; 20:00 ET before 6 Dec 2026),
 - **T2** = `N` 09:30 ET (regular open).
 
-A normal weekend gives Fri 20:00 → Sun 20:00 → Mon 09:30. A Monday holiday moves T1 to Mon 20:00 and
+A normal weekend gives Fri 20:00 → Sun 21:00 → Mon 09:30. A Monday holiday moves T1 to Mon 21:00 and
 T2 to Tue 09:30; a Friday holiday starts the freeze on Thursday 20:00; a mid-week holiday is a short
 freeze. Phases: `open` (before the freeze), `frozen` (to T1), `between-t1-t2`. This weekend:
-freeze 2026-12-12 01:00 UTC, T1 2026-12-14 01:00 UTC (06:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
+freeze 2026-12-12 01:00 UTC, T1 2026-12-14 02:00 UTC (07:30 IST), T2 2026-12-14 14:30 UTC (20:00 IST).
 
 `oracleMode(lastUpdate, now)`: inside the frozen phase an oracle older than 30 min is `frozen`, a
 younger one `live` (lag mode); outside it `fresh` or `stale`.

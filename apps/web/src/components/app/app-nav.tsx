@@ -18,6 +18,7 @@ const byHref = (h: string) => APP_SCREENS.find((s) => s.href === h);
 /** Rail order: Desk and Markets first (explore), then the loan flow; utilities at the bottom. */
 const MAIN_HREFS = [
   "/app/desk",
+  "/app/called-shot",
   "/app/markets",
   "/app/position",
   "/app/fix",
@@ -35,6 +36,7 @@ const UTIL: Item[] = APP_SCREENS.filter((s) => !MAIN.includes(s));
 
 export const SCREEN_ICON: Record<ScreenHref, IconName> = {
   "/app/desk": "desk",
+  "/app/called-shot": "spark",
   "/app/position": "position",
   "/app/fix": "fix",
   "/app/cover": "cover",
@@ -53,7 +55,7 @@ function useActive() {
 
 /** Sidebar groups: explore, the loan flow, market-wide risk. Utilities sit at the bottom. */
 const GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Explore", hrefs: ["/app/desk", "/app/markets"] },
+  { title: "Explore", hrefs: ["/app/desk", "/app/called-shot", "/app/markets"] },
   { title: "Your loan", hrefs: ["/app/position", "/app/fix", "/app/cover"] },
   { title: "Market risk", hrefs: ["/app/lender", "/app/replay"] },
 ];
