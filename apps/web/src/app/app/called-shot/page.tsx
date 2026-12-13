@@ -4,6 +4,7 @@ import { Hero, SectionHead } from "@/components/app/screen";
 import { ReopenChart } from "@/components/calledshot/reopen-chart";
 import { ProofRow } from "@/components/calledshot/proof";
 import { CalledShotStatus } from "@/components/calledshot/status";
+import { TrackRecord } from "@/components/calledshot/track-record";
 import { CoinGeckoAttribution, NumberDrawer, RiskBadge, healthLevel } from "@/components/risk";
 import { AssetLogo } from "@/components/tokens/token-logo";
 import { loadCalledShot, type CalledShot, type PublicFile } from "@/lib/calledshot/load";
@@ -208,6 +209,8 @@ export default async function Page({
           )}
         </div>
       </section>
+
+      <TrackRecord data={data} />
 
       {file && <LoansSection data={data} file={file} />}
 
