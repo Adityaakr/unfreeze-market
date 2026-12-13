@@ -39,3 +39,5 @@ node scripts/smoke.mjs http://localhost:3000  # local
 It walks `apps/web/src/app`, requests every static page and every `GET` route handler, and fails on
 anything but a 200 that renders (title present, no error page, valid JSON for JSON routes; same-site
 redirects such as `/app` to `/app/desk` are followed, an off-site redirect means a login wall).
+It also checks the no-wallet paths: Desk in demo mode, one asset page, and a pasted address (the
+first wallet from `/api/position`'s `demoWallets`) on Position in both demo and live mode.

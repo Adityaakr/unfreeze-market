@@ -33,13 +33,40 @@ for (const file of walk(appDir)) {
 }
 targets.sort((a, b) => a.path.localeCompare(b.path));
 
+// No-wallet paths: demo mode, a pasted address (first demo wallet) and one asset page.
+const has = (p) => targets.some((t) => t.path === p);
+if (has("/app/desk"))
+  targets.push(
+    { path: "/app/desk?mode=demo", kind: "page" },
+    { path: "/app/desk/NVDA", kind: "page" },
+  );
+if (has("/api/desk"))
+  targets.push(
+    { path: "/api/desk?mode=demo", kind: "api" },
+    { path: "/api/desk/NVDA", kind: "api" },
+  );
+if (has("/api/position")) {
+  const wallet = await fetch(`${base}/api/position`, { signal: AbortSignal.timeout(30_000) })
+    .then((r) => r.json())
+    .then((d) => d?.demoWallets?.[0]?.owner)
+    .catch(() => undefined);
+  if (wallet) {
+    for (const mode of ["demo", "live"]) {
+      targets.push({ path: `/api/position?wallet=${wallet}&mode=${mode}`, kind: "api" });
+      targets.push({ path: `/app/position?wallet=${wallet}&mode=${mode}`, kind: "page" });
+    }
+  } else
+    targets.push({ path: "/api/position#no-demo-wallets", kind: "api", fail: "no demoWallets" });
+}
+
 let failed = 0;
 for (const t of targets) {
   const started = Date.now();
   let status = 0;
   let note = "";
   try {
-    const res = await fetch(base + t.path, { signal: AbortSignal.timeout(30_000) });
+    // live position reads go to mainnet RPC and can take ~10s; the route allows 60s
+    const res = await fetch(base + t.path, { signal: AbortSignal.timeout(60_000) });
     status = res.status;
     const body = await res.text();
     if (t.kind === "page") {
@@ -59,6 +86,7 @@ for (const t of targets) {
   } catch (e) {
     note = String(e?.message ?? e);
   }
+  if (t.fail) note = t.fail;
   const ok = status === 200 && !note;
   if (!ok) failed++;
   console.log(
