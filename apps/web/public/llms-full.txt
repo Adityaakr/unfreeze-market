@@ -145,7 +145,16 @@ price is shown grey and never produces advice.
 
 ## Screens
 
-<!-- Screenshots: the submission step adds 2-4 images here (docs/screenshots/). -->
+<table>
+  <tr>
+    <td width="50%">Markets: 13 stocks, frozen oracle against the live shadow price, gap, grade and loans at shadowMarkets during the freeze, 13 Dec 2026: frozen oracle against the shadow price, gap, grade and loans at the shadow price.</td>
+    <td width="50%">NVDA asset page: shadow price 128.18 grade A against the frozen oracle 127.47, with 141 CoinGecko sourcesAsset: NVDA's shadow price from 141 live CoinGecko quotes (perps, venues, Solana pools) against the frozen oracle.</td>
+  </tr>
+  <tr>
+    <td width="50%">Position: a real Kamino NVDAx loan with health now, at shadow, band low, liquidation odds by T2 and cost if liquidatedPosition: a real Kamino NVDAx loan restated at the shadow price and projected to T1 and T2.</td>
+    <td width="50%">Replay of 7-8 Nov 2026: the Kamino oracle flat at Friday's price while the shadow price falls, then the step at the openReplay, 7-8 Nov 2026: Kamino's oracle held $187.22 for 65 hours while the shadow price fell; at T2 the shadow was 0.20% from the open.</td>
+  </tr>
+</table>
 
 | Screen                                                                                                                                         | Try it                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -1190,7 +1199,7 @@ Read from chain and Kamino's price history on 13 Dec:
    whitespace) and stores the exact bytes and their SHA-256 in the `forecasts` table
    (`apps/recorder/migrations/002_forecasts.sql`). One row per cut-off, never rewritten.
 2. **Publish before the reopen (owner).** Open `/app/called-shot`: once locked, the proof row
-   under "The call" shows the hash (copy), **Stamp on Solana** and **Copy post** (a drawer with the
+   under "The call" shows the hash (copy), **Stamp forecast** and **Copy post** (a drawer with the
    post as it reads, a copy button and "Open in X"). Stamp builds one SPL Memo instruction carrying
    the hash, and the owner's own wallet signs and sends it on mainnet. The server never signs and nothing is sent until the button is pressed. Then add the
    memo signature and the X post URL to `apps/web/src/data/called-shot.json` under the cut-off key;
@@ -1717,6 +1726,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 track-record: the 95% band is the forecast times the 2.5-97.5% quantiles of standardized errors from earlier weekends only (expanding window, stocks pooled); tonight is scored with the history's distribution and never added to it.
 - 2026-12-13 track-record: weekend-safe LTV = liquidation LTV x min(1, band low / frozen) on the stock's share of collateral; it never loosens the market's limit, and grade C shows none.
 - 2026-12-13 track-record: the pass bar (shadow closer than the Friday close on 80% of stock-weekends, 95% band coverage 90-97%) was set before the backtest and is missed on the first half (54% at the cut-off, 68% before the open); the page and docs publish the real numbers.
+- 2026-12-13 submission: README screenshots are captured from the live app in live mode during the freeze (not demo mode), so they show the state the product exists for; the video is cut only from the owner's recordings, following docs/submission/shot-list.md.
 
 
 ---

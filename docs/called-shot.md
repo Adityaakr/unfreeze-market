@@ -46,7 +46,7 @@ Read from chain and Kamino's price history on 13 Dec:
    whitespace) and stores the exact bytes and their SHA-256 in the `forecasts` table
    (`apps/recorder/migrations/002_forecasts.sql`). One row per cut-off, never rewritten.
 2. **Publish before the reopen (owner).** Open `/app/called-shot`: once locked, the proof row
-   under "The call" shows the hash (copy), **Stamp on Solana** and **Copy post** (a drawer with the
+   under "The call" shows the hash (copy), **Stamp forecast** and **Copy post** (a drawer with the
    post as it reads, a copy button and "Open in X"). Stamp builds one SPL Memo instruction carrying
    the hash, and the owner's own wallet signs and sends it on mainnet. The server never signs and nothing is sent until the button is pressed. Then add the
    memo signature and the X post URL to `apps/web/src/data/called-shot.json` under the cut-off key;

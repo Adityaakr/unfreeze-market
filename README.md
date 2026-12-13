@@ -138,7 +138,16 @@ price is shown grey and never produces advice.
 
 ## Screens
 
-<!-- Screenshots: the submission step adds 2-4 images here (docs/screenshots/). -->
+<table>
+  <tr>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk"><img src="docs/screenshots/markets.png" alt="Markets: 13 stocks, frozen oracle against the live shadow price, gap, grade and loans at shadow"></a><br><sub><b>Markets</b> during the freeze, 13 Dec 2026: frozen oracle against the shadow price, gap, grade and loans at the shadow price.</sub></td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk/NVDA"><img src="docs/screenshots/asset.png" alt="NVDA asset page: shadow price 128.18 grade A against the frozen oracle 127.47, with 141 CoinGecko sources"></a><br><sub><b>Asset</b>: NVDA's shadow price from 141 live CoinGecko quotes (perps, venues, Solana pools) against the frozen oracle.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR"><img src="docs/screenshots/position.png" alt="Position: a real Kamino NVDAx loan with health now, at shadow, band low, liquidation odds by T2 and cost if liquidated"></a><br><sub><b>Position</b>: a real Kamino NVDAx loan restated at the shadow price and projected to T1 and T2.</sub></td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/replay"><img src="docs/screenshots/replay.png" alt="Replay of 7-8 Nov 2026: the Kamino oracle flat at Friday's price while the shadow price falls, then the step at the open"></a><br><sub><b>Replay</b>, 7-8 Nov 2026: Kamino's oracle held $187.22 for 65 hours while the shadow price fell; at T2 the shadow was 0.20% from the open.</sub></td>
+  </tr>
+</table>
 
 | Screen                                                                                                                                         | Try it                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
