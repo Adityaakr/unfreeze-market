@@ -253,7 +253,7 @@ export function ReplayView({
       <section>
         <SectionHead
           title="Weekend"
-          description="Three November Nvidia weekends replayed from CoinGecko pool candles and Kamino loan history, then this weekend as the recorder sees it."
+          description="Three November NVDA weekends, then this one."
           aside={<CoinGeckoAttribution />}
         />
         <TabPills
@@ -798,7 +798,7 @@ function LiveView({ run, onAsset }: { run: LiveRun; onAsset: (a: string) => void
       <section>
         <SectionHead
           title="What happens at the unfreeze"
-          description="The oracle's first new price after each checkpoint, against the shadow price at the checkpoint."
+          description="First oracle print after each checkpoint, against the shadow price."
         />
         <div className="grid gap-3 md:grid-cols-2" data-testid="live-checkpoints">
           {run.checkpoints.map((c) => (

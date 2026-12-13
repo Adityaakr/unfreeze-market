@@ -35,7 +35,6 @@ export default async function Page({
         title="Fix"
         art="fix"
         headline="The smallest repair that gets a loan to a safe buffer."
-        sub="Repay from the wallet, repay with collateral, or add collateral. Each one is built, simulated against the live market and explained in plain words before your wallet is asked to sign."
         aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       >

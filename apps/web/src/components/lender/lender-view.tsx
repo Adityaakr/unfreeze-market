@@ -224,7 +224,7 @@ function Scenarios({ scenarios }: { scenarios: ScenarioView[] }) {
     <section data-testid="scenarios">
       <SectionHead
         title="Shortfall by scenario"
-        description="Every stock gaps from its frozen price by the same amount at the unfreeze. Loans that fall under health 1 are liquidated and their stock is sold into Solana pool depth."
+        description="All stocks gap by the same amount; loans under health 1 are liquidated into pool depth."
       />
       <div className="grid gap-3 md:grid-cols-3">
         {scenarios.map((x, i) => (
@@ -354,7 +354,7 @@ function AssetsTable({ data }: { data: LenderData }) {
     <section data-testid="lender-assets">
       <SectionHead
         title="Collateral stocks"
-        description="Oracle and shadow per share in this market, the gap the unfreeze would apply today, and how much of the collateral the pools could absorb."
+        description="Oracle, shadow, gap and pool depth per stock."
       />
       <div className="app-card overflow-hidden">
         <GroupHead
@@ -469,9 +469,7 @@ function StalePanel({ data }: { data: LenderData }) {
       </div>
       {s.byWallet.length === 0 ? (
         <p className="px-5 py-5 text-[14px] leading-[22px] text-body" data-testid="stale-empty">
-          No wallet in this market can draw more at the frozen price than the shadow price allows:
-          every stock&apos;s shadow price sits at or above its frozen oracle price, so the freeze is
-          hiding no borrowing room right now. The Replay screen shows the weekends when it did.
+          None now: every shadow price sits at or above its frozen oracle.
         </p>
       ) : (
         <ul className="divide-y divide-line">
@@ -515,8 +513,7 @@ function LimitsPanel({ data }: { data: LenderData }) {
       />
       {data.limits.length === 0 ? (
         <p className="px-5 py-5 text-[14px] leading-[22px] text-body" data-testid="limits-empty">
-          None. No stock in this market has a band low more than 1% under its frozen price, and no
-          capacity exists only at the frozen price.
+          None: no band low sits more than 1% under its frozen price.
         </p>
       ) : (
         <ul className="divide-y divide-line">

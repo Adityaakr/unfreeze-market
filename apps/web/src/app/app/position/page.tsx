@@ -38,7 +38,6 @@ export default async function Page({
         title="Position"
         art="position"
         headline="Your loan, restated at the unfreeze."
-        sub="Every stock-backed loan of a wallet on Kamino and Jupiter Lend at the shadow price: health, liquidation price, the odds at each checkpoint and what a liquidation would cost."
         aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       >
@@ -59,7 +58,7 @@ export default async function Page({
           <section>
             <SectionHead
               title="What you will see"
-              description="Paste any wallet, connect one, or open a real wallet above. Nothing is signed on this screen."
+              description="Paste a wallet. Nothing is signed here."
             />
             <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {(

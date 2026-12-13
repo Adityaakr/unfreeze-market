@@ -126,8 +126,8 @@ function CoverInner({
           <div>
             <h2 className="text-[18px] font-medium text-ink">Terms</h2>
             <p className="mt-1 text-[13px] leading-5 text-body">
-              Pays N × min(max(d − K, 0), W) where d is the drop from Friday&apos;s reference close
-              to the oracle&apos;s first price after the Monday 09:30 ET open.
+              <span className="t-num">N × min(max(d − K, 0), W)</span>, d = drop from Friday&apos;s
+              close to Monday&apos;s first oracle price.
             </p>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Stock">
@@ -580,8 +580,7 @@ function BuyPanel({ view }: { view: CoverView }) {
         <div>
           <h2 className="text-[18px] font-medium text-ink">Buy cover</h2>
           <p className="mt-1 text-[13px] leading-5 text-body">
-            Unfreeze signs this exact quote; your wallet signs one transaction that checks the
-            signature, takes the premium and creates the policy.
+            One signature: pays the premium and creates the policy.
           </p>
         </div>
         {phase !== "idle" && <Steps steps={["Quote", "Sign", "Settle", "Policy"]} current={step} />}

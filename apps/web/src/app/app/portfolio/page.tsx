@@ -40,7 +40,6 @@ export default async function Page({
         title="Portfolio"
         art="position"
         headline="Your loans, restated at the unfreeze."
-        sub="Borrow against tokenized stocks, see each loan at the live shadow price with its odds of liquidation at T1 and T2, and fix it in one signature before pricing resumes."
         howHref={null}
       />
       <div className="flex flex-col gap-8">
@@ -67,7 +66,7 @@ export default async function Page({
           <section data-testid="devnet-page">
             <SectionHead
               title={wallet ? "Account" : "Get started"}
-              description="Connect your wallet, get test funds, then borrow against a tokenized stock. Your wallet signs every step."
+              description="Connect, get test funds, borrow. Your wallet signs each step."
             />
             <DevnetConsole status={status} />
           </section>

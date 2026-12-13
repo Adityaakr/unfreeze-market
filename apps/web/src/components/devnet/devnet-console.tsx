@@ -189,8 +189,7 @@ export function DevnetConsole({ status }: { status: DevnetStatus }) {
           ) : (
             <div className="flex flex-col gap-3">
               <p className="text-[14px] leading-5 text-body">
-                Connect Phantom, Solflare or Backpack. Every action is a transaction your wallet
-                signs; Unfreeze never holds funds or keys.
+                Phantom, Solflare or Backpack. Unfreeze never holds funds or keys.
               </p>
               <ConnectButton
                 onAddress={() => undefined}
@@ -395,10 +394,7 @@ function CoverPolicies({ wallet }: { wallet: string }) {
       {rows === null ? (
         <p className="text-[13px] text-muted">Reading policies…</p>
       ) : rows.length === 0 ? (
-        <p className="text-[13px] text-body">
-          No policies yet. Cover pays if the stock reopens below your strike after the weekend; buy
-          it on the Cover screen with this wallet.
-        </p>
+        <p className="text-[13px] text-body">No policies yet. Buy one on Cover.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line" data-testid="devnet-policies">
           {rows.map((p) => (

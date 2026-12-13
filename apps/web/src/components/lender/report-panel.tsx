@@ -43,7 +43,7 @@ export function ReportPanel({ data }: { data: LenderData }) {
     <section data-testid="lender-report">
       <SectionHead
         title="Weekend report"
-        description="The same numbers for a curator or a risk team: totals, top risks, scenarios, stale-price borrowing and suggested temporary limits."
+        description="Totals, top risks, scenarios and suggested limits."
       />
       <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr]">
         <div className="app-card flex flex-col gap-4 p-5">

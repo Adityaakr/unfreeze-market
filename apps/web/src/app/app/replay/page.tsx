@@ -33,7 +33,6 @@ export default async function Page({
         title="Replay"
         art="replay"
         headline="Prove the numbers on weekends that already happened."
-        sub="A past weekend on a timeline: the price the market held against the shadow price, each loan's health at both, and what the unfreeze did. Step through the hours; every chart links to the script that made it."
         aside={
           <ModeToggle mode={mode} takenAt={selected === LIVE_ID ? LIVE_DEMO_TAKEN_AT : null} />
         }

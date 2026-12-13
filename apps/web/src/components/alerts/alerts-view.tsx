@@ -568,9 +568,7 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
   return (
     <ScreenPanel title="Solana Action (Blink)">
       <p className="mb-4 text-[13px] leading-5 text-body">
-        Every alert links here. A Blink client fetches this Action, shows the card, and on a button
-        press the server builds and simulates the fix for the loan owner&apos;s wallet to sign. The
-        server never signs.
+        Every alert links here. The owner&apos;s wallet signs; the server never does.
       </p>
       <div
         className="overflow-hidden rounded-card border border-line bg-white"

@@ -33,7 +33,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         title="Cover"
         art="cover"
         headline="Protection that pays if a stock reopens below your level."
-        sub="Priced from ten years of Friday-close to Monday-open moves, or from the live shadow price during the freeze, and settled by a Solana program."
         aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
         howHref={null}
       />

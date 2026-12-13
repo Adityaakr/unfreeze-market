@@ -35,13 +35,7 @@ export default async function Page({
       >
         <span aria-hidden>←</span> Portfolio
       </Link>
-      <Hero
-        title="Fix"
-        art="fix"
-        headline="Restore your buffer in one signature."
-        sub="Repay from the wallet, repay with collateral, or add collateral. Each fix is sized to health 1.25 at the band low, simulated, then signed by your wallet and read back from chain."
-        howHref={null}
-      />
+      <Hero title="Fix" art="fix" headline="Restore your buffer in one signature." howHref={null} />
       {error || !loan ? (
         <ScreenPanel title="No open loan">
           <p className="text-[14px] text-body">
