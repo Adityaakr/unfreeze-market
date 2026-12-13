@@ -15,6 +15,6 @@
     // Solana's public RPC (api.*.solana.com) refuses requests from Cloudflare Workers
     // ("Your IP or provider is blocked"): use public endpoints that accept them.
     "SOLANA_RPC_URL": "https://solana-rpc.publicnode.com",
-    "COVER_RPC_URL": "https://solana-devnet.api.onfinality.io/public",
+    // COVER_RPC_URL (devnet) is a keyed URL set as a secret: `npx wrangler secret put COVER_RPC_URL`.
   },
 }

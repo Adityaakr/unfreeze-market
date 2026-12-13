@@ -1784,8 +1784,9 @@ Solana's public RPC (`api.mainnet-beta.solana.com`, `api.devnet.solana.com`) ref
 Workers ("Your IP or provider is blocked"). Mainnet reads use `https://solana-rpc.publicnode.com`.
 For devnet no keyless endpoint tested holds up from Workers (OnFinality's public endpoint and
 Omnia answer 429, Tatum allows 5 calls a minute and no `getProgramAccounts`), so the devnet
-Portfolio and the gap-cover program reads time out until `COVER_RPC_URL` is set to a keyed
-endpoint, for example a free Helius devnet URL, as a secret.
+Portfolio and the gap-cover program read devnet through `COVER_RPC_URL`, a keyed Helius devnet URL
+set as a Worker secret (devnet reads only; mainnet reads keep `SOLANA_RPC_URL`). Without it the
+code falls back to `https://api.devnet.solana.com`, which Workers cannot reach.
 
 ### Variables on Cloudflare
 
@@ -1797,7 +1798,7 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 | ----------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
 | `RECORDER_API_URL`                                                                  | var    | `https://recorder-production-0e34e716.up.railway.app`                                                       |
 | `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
-| `COVER_RPC_URL`                                                                     | var    | `https://solana-devnet.api.onfinality.io/public` (see above; override with a keyed URL as a secret)         |
+| `COVER_RPC_URL`                                                                     | secret | keyed Helius devnet URL (set; see above)                                                                    |
 | `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
 | `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
 
