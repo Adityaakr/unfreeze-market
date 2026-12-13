@@ -61,7 +61,8 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 | `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
 | `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
 
-`NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time.
+`NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time; `build:cf` defaults
+the site URL to the workers.dev address, which robots.txt, the sitemap and the social card use.
 
 ## Vercel
 

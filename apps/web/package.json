@@ -6,7 +6,7 @@
     "dev": "next dev --webpack --port 3000",
     "build": "next build --webpack",
     "start": "next start",
-    "build:cf": "UNFREEZE_HOST=cloudflare opennextjs-cloudflare build && node scripts/cf-static.mjs",
+    "build:cf": "UNFREEZE_HOST=cloudflare NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://unfreeze-market.08quant.workers.dev} opennextjs-cloudflare build && node scripts/cf-static.mjs",
     "preview:cf": "pnpm build:cf && opennextjs-cloudflare preview",
     "deploy:cf": "pnpm build:cf && opennextjs-cloudflare deploy",
     "lint": "eslint .",
