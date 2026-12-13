@@ -11,21 +11,21 @@ exponential backoff; it supports the filtered `getProgramAccounts` calls below).
 
 ## API
 
-| Function                                                                           | Returns                                                                                                        |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `getKaminoWalletLoans(wallet)`                                                     | `Loan[]` across the four Kamino stock markets (klend-sdk `getAllUserObligations`)                              |
-| `getKaminoLoan(market, obligation)`                                                | one `Loan`                                                                                                     |
-| `getKaminoMarketLoans(market, { stockOnly, withDebtOnly })`                        | every loan in a market (lender view); `stockOnly` uses `getAllObligationsByDepositedReserve` per stock reserve |
-| `getKaminoOracleReadings(market)`                                                  | `OracleReading[]` per stock reserve                                                                            |
-| `getKaminoObligationHistory(market, obligation, start, end)`                       | Kamino's loan metrics history (replays)                                                                        |
-| `getJupiterWalletLoans(wallet)`                                                    | `Loan[]` from `GET /lend/v1/borrow/positions?users=`                                                           |
-| `getJupiterVaultLoans(vaultId, { resolveOwners })`                                 | every position in a vault, decoded from chain in batches (1,453 positions in about 1 s)                        |
-| `getJupiterVaultLoan(vaultId, nftId)`                                              | one position with its owner                                                                                    |
-| `getJupiterOracleReadings()`                                                       | `OracleReading[]` per stock vault                                                                              |
-| `readOracleSnapshot()`                                                             | both protocols' readings                                                                                       |
-| `getScaledUiConfigs(mints)`                                                        | Token-2022 Scaled UI multiplier per mint                                                                       |
-| `buildFixOptions(loan, { repayAmount, addCollateralAmount, shadowPricePerShare })` | the three fixes, each built and simulated, or `{ kind, error }` with a plain-English refusal                   |
-| `buildFix(loan, kind, input)`                                                      | one fix; throws `FixError` with a plain-English message                                                        |
+| Function                                                                           | Returns                                                                                                                                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getKaminoWalletLoans(wallet)`                                                     | `Loan[]` across the four Kamino stock markets (obligation addresses from Kamino's API, read by address; `getAllUserObligations` scan as fallback) |
+| `getKaminoLoan(market, obligation)`                                                | one `Loan`                                                                                                                                        |
+| `getKaminoMarketLoans(market, { stockOnly, withDebtOnly })`                        | every loan in a market (lender view); `stockOnly` uses `getAllObligationsByDepositedReserve` per stock reserve                                    |
+| `getKaminoOracleReadings(market)`                                                  | `OracleReading[]` per stock reserve                                                                                                               |
+| `getKaminoObligationHistory(market, obligation, start, end)`                       | Kamino's loan metrics history (replays)                                                                                                           |
+| `getJupiterWalletLoans(wallet)`                                                    | `Loan[]` from `GET /lend/v1/borrow/positions?users=`                                                                                              |
+| `getJupiterVaultLoans(vaultId, { resolveOwners })`                                 | every position in a vault, decoded from chain in batches (1,453 positions in about 1 s)                                                           |
+| `getJupiterVaultLoan(vaultId, nftId)`                                              | one position with its owner                                                                                                                       |
+| `getJupiterOracleReadings()`                                                       | `OracleReading[]` per stock vault                                                                                                                 |
+| `readOracleSnapshot()`                                                             | both protocols' readings                                                                                                                          |
+| `getScaledUiConfigs(mints)`                                                        | Token-2022 Scaled UI multiplier per mint                                                                                                          |
+| `buildFixOptions(loan, { repayAmount, addCollateralAmount, shadowPricePerShare })` | the three fixes, each built and simulated, or `{ kind, error }` with a plain-English refusal                                                      |
+| `buildFix(loan, kind, input)`                                                      | one fix; throws `FixError` with a plain-English message                                                                                           |
 
 `Loan` (see `src/types.ts`) is JSON-safe: decimals are strings. `health = liquidationLtv / ltv`; the loan is
 liquidatable below 1. Kamino LTV uses borrow-factor-adjusted debt (as Kamino does). Jupiter Lend prices are

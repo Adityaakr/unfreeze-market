@@ -12,7 +12,11 @@ import { createRpc, type KitRpc } from "../rpc.js";
 import { getScaledUiConfigs, type ScaledUiConfig } from "../token2022.js";
 import type { CollateralLeg, DebtLeg, Loan, OracleReading } from "../types.js";
 import { classifyOracle } from "../oracle-mode.js";
-import { getKaminoReserveHistory, lastPriceChangeFromHistory } from "./api.js";
+import {
+  getKaminoReserveHistory,
+  getKaminoWalletObligationsApi,
+  lastPriceChangeFromHistory,
+} from "./api.js";
 
 const SLOT_MS = 400;
 const marketCache = new Map<string, { at: number; market: KaminoMarket }>();
@@ -133,6 +137,31 @@ async function multipliersFor(market: KaminoMarket): Promise<Map<string, ScaledU
   return getScaledUiConfigs(reserveMints(market));
 }
 
+/**
+ * A wallet's obligations in one market. Kamino's API lists the addresses without an RPC scan, then
+ * each obligation is read from chain (one account each). A public RPC rate-limits the
+ * getProgramAccounts scan quickly, so it is only the fallback: when the API fails, or lists an
+ * obligation the chain no longer has.
+ */
+async function walletObligations(
+  market: KaminoMarket,
+  marketAddress: string,
+  wallet: string,
+  rpc: KitRpc,
+): Promise<KaminoObligation[]> {
+  const listed = await getKaminoWalletObligationsApi(marketAddress, wallet).catch(() => null);
+  if (listed && listed.length === 0) return [];
+  if (listed) {
+    const read = await Promise.all(
+      listed.map((o) => market.getObligationByAddress(address(o.obligationAddress))),
+    );
+    const found = read.filter((o): o is KaminoObligation => o !== null);
+    if (found.length === listed.length) return found;
+  }
+  const instant = await getCurrentLedgerInstant(rpc as never);
+  return market.getAllUserObligations(address(wallet), instant);
+}
+
 /** Every loan a wallet holds across the stock markets (or the given markets). */
 export async function getKaminoWalletLoans(
   wallet: string,
@@ -142,8 +171,7 @@ export async function getKaminoWalletLoans(
   const out: Loan[] = [];
   for (const ref of markets) {
     const market = await loadKaminoMarket(ref.address, rpc);
-    const instant = await getCurrentLedgerInstant(rpc as never);
-    const obligations = await market.getAllUserObligations(address(wallet), instant);
+    const obligations = await walletObligations(market, ref.address, wallet, rpc);
     if (!obligations.length) continue;
     const mults = await multipliersFor(market);
     for (const o of obligations) {
