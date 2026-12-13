@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import { APP_BUTTON, APP_BUTTON_BASE } from "@/components/ui/button-styles";
 import { cn } from "@/lib/cn";
 import { fmtNum, fmtPct, fmtUsd } from "@/lib/format";
 import { appearSpring } from "@/lib/motion";
@@ -80,7 +81,11 @@ export function LoanCard({
         <Link
           href={fixHref ?? `/app/fix?wallet=${wallet}&loan=${encodeURIComponent(loan.id)}`}
           data-testid="fix-it"
-          className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-[13px] bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] px-5 text-[14px] font-medium whitespace-nowrap text-paper shadow-[0_8px_24px_-8px_rgb(110_120_255/0.6)] transition-[filter] duration-200 hover:brightness-110 md:self-auto"
+          className={cn(
+            APP_BUTTON_BASE,
+            APP_BUTTON.primary,
+            "h-11 gap-2 self-start rounded-[14px] px-5 text-[15px] md:self-auto",
+          )}
         >
           Fix it
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
@@ -218,8 +223,7 @@ export function LoanCard({
               data-verdict={loan.act.verdict}
               className={cn(
                 "mt-3 rounded-[12px] px-3 py-2.5 text-[13px] leading-5",
-                loan.act.verdict === "act" &&
-                  "bg-[linear-gradient(135deg,#7f7bff,#5b8dff)] text-paper",
+                loan.act.verdict === "act" && "bg-primary text-white shadow-btn",
                 loan.act.verdict === "wait" && "bg-lilac-3 text-ink ring-1 ring-lilac-2",
                 loan.act.verdict === "no-advice" && "bg-surface-2 text-muted ring-1 ring-line",
               )}

@@ -42,10 +42,7 @@ export function TokenLogo({
       loading="lazy"
       decoding="async"
       style={style}
-      className={cn(
-        "shrink-0 rounded-full bg-surface-3 object-cover ring-1 ring-line",
-        className,
-      )}
+      className={cn("shrink-0 rounded-full bg-surface-3 object-cover ring-1 ring-line", className)}
     />
   );
 }

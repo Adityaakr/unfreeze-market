@@ -24,10 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${satoshi.variable} ${jetbrains.variable}`}
-    >
+    <html lang="en" className={`${satoshi.variable} ${jetbrains.variable}`}>
       <body>{children}</body>
     </html>
   );

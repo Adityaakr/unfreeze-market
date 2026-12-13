@@ -64,7 +64,10 @@ export function TabPills<K extends string>({
             <span className="relative">{t.label}</span>
             {t.count !== undefined && (
               <span
-                className={cn("t-num relative text-[11.5px]", active ? "text-primary/70" : "text-faint")}
+                className={cn(
+                  "t-num relative text-[11.5px]",
+                  active ? "text-primary/70" : "text-faint",
+                )}
               >
                 {t.count}
               </span>

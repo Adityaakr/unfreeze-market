@@ -63,7 +63,12 @@ interface ActionCard {
 
 const METRIC_OPTIONS: { value: Metric; label: string; def: number; step: number }[] = [
   { value: "health_shadow", label: "Health at the shadow price falls under", def: 1.1, step: 0.01 },
-  { value: "health_conservative", label: "Health at the band low falls under", def: 1.1, step: 0.01 },
+  {
+    value: "health_conservative",
+    label: "Health at the band low falls under",
+    def: 1.1,
+    step: 0.01,
+  },
   { value: "p_liq", label: "Odds of liquidation rise over (%)", def: 10, step: 1 },
 ];
 
@@ -84,12 +89,17 @@ function writeKeys(k: Keys) {
 const ago = (iso: string | null) => {
   if (!iso) return "never";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  return s < 90 ? `${Math.round(s)} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
+  return s < 90
+    ? `${Math.round(s)} s ago`
+    : s < 5400
+      ? `${Math.round(s / 60)} min ago`
+      : `${Math.round(s / 3600)} h ago`;
 };
 
 const input =
   "rounded-btn border border-line bg-off-white px-3 py-2.5 text-[14px] text-ink outline-none focus:border-primary focus:bg-white";
-const btn = "rounded-btn border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors duration-300 ease-template disabled:opacity-50";
+const btn =
+  "rounded-btn border-[1.5px] px-4 py-2 text-[13px] font-bold transition-colors duration-300 ease-template disabled:opacity-50";
 const btnPrimary = cn(btn, "border-btn-line bg-primary text-white shadow-btn hover:bg-ink");
 const btnGhost = cn(btn, "border-line bg-white text-ink hover:border-primary hover:text-primary");
 
@@ -106,20 +116,26 @@ export function AlertsView({
 }) {
   const [state, setState] = useState<AlertsState | null>(null);
   const [keys, setKeys] = useState<Keys>({});
-  const [loan, setLoan] = useState(initialLoan && loans.some((l) => l.id === initialLoan) ? initialLoan : "");
+  const [loan, setLoan] = useState(
+    initialLoan && loans.some((l) => l.id === initialLoan) ? initialLoan : "",
+  );
   const [metric, setMetric] = useState<Metric>("health_shadow");
   const [threshold, setThreshold] = useState("1.10");
   const [target, setTarget] = useState("1.25");
   const [webhook, setWebhook] = useState("");
   const [telegram, setTelegram] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [flash, setFlash] = useState<{ ok: boolean; text: string; link?: string | null } | null>(null);
+  const [flash, setFlash] = useState<{ ok: boolean; text: string; link?: string | null } | null>(
+    null,
+  );
 
   const refresh = useCallback(
     () =>
       fetch(`/api/alerts?wallet=${wallet}`, { cache: "no-store" })
         .then((r) => r.json() as Promise<AlertsState>)
-        .then(setState, (e: unknown) => setState({ configured: false, error: e instanceof Error ? e.message : String(e) })),
+        .then(setState, (e: unknown) =>
+          setState({ configured: false, error: e instanceof Error ? e.message : String(e) }),
+        ),
     [wallet],
   );
 
@@ -167,7 +183,10 @@ export function AlertsView({
         telegram?: { link: string | null; note?: string } | null;
       };
       if (!r.ok || !j.rule || !j.manageToken) throw new Error(j.error ?? `HTTP ${r.status}`);
-      const k = { ...readKeys(), [j.rule.id]: { token: j.manageToken, telegram: j.telegram?.link ?? null } };
+      const k = {
+        ...readKeys(),
+        [j.rule.id]: { token: j.manageToken, telegram: j.telegram?.link ?? null },
+      };
       writeKeys(k);
       setKeys(k);
       setFlash({
@@ -203,7 +222,9 @@ export function AlertsView({
         setKeys(k);
         setFlash({ ok: true, text: "Rule deleted." });
       } else {
-        const sent = j.event?.deliveries.map((d) => `${d.channel} ${d.ok ? "ok" : `failed (${d.detail})`}`).join(", ");
+        const sent = j.event?.deliveries
+          .map((d) => `${d.channel} ${d.ok ? "ok" : `failed (${d.detail})`}`)
+          .join(", ");
         setFlash({ ok: true, text: `Test alert sent: ${sent}.` });
       }
       await refresh();
@@ -214,18 +235,25 @@ export function AlertsView({
     }
   };
 
-  const loanName = (id: string | null) => (id ? (loans.find((l) => l.id === id)?.label ?? id) : "Any loan of this wallet");
+  const loanName = (id: string | null) =>
+    id ? (loans.find((l) => l.id === id)?.label ?? id) : "Any loan of this wallet";
   const configured = state?.configured ?? true;
   const opt = METRIC_OPTIONS.find((x) => x.value === metric)!;
 
   return (
     <div className="flex flex-col gap-6" data-testid="alerts-view">
       {loadError && (
-        <p className="rounded-card border border-line bg-white px-4 py-3 text-[13px] text-body">{loadError}</p>
+        <p className="rounded-card border border-line bg-white px-4 py-3 text-[13px] text-body">
+          {loadError}
+        </p>
       )}
       {state && !configured && (
-        <p className="rounded-card border border-line bg-white px-4 py-3 text-[13px] text-body" data-testid="alerts-off">
-          The alert service is not reachable from this deployment ({state.error ?? "not configured"}). The Solana Action below works without it.
+        <p
+          className="rounded-card border border-line bg-white px-4 py-3 text-[13px] text-body"
+          data-testid="alerts-off"
+        >
+          The alert service is not reachable from this deployment ({state.error ?? "not configured"}
+          ). The Solana Action below works without it.
         </p>
       )}
 
@@ -234,7 +262,12 @@ export function AlertsView({
           <form onSubmit={create} className="flex flex-col gap-4" data-testid="alerts-form">
             <label className="flex flex-col gap-1.5 text-[13px] text-body">
               Loan
-              <select className={input} value={loan} onChange={(e) => setLoan(e.target.value)} data-testid="alerts-loan">
+              <select
+                className={input}
+                value={loan}
+                onChange={(e) => setLoan(e.target.value)}
+                data-testid="alerts-loan"
+              >
                 <option value="">Any loan of this wallet (the worst one)</option>
                 {loans.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -246,7 +279,12 @@ export function AlertsView({
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_120px]">
               <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-body">
                 Alert when
-                <select className={input} value={metric} onChange={(e) => onMetric(e.target.value as Metric)} data-testid="alerts-metric">
+                <select
+                  className={input}
+                  value={metric}
+                  onChange={(e) => onMetric(e.target.value as Metric)}
+                  data-testid="alerts-metric"
+                >
                   {METRIC_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -271,14 +309,32 @@ export function AlertsView({
             </div>
             <label className="flex flex-col gap-1.5 text-[13px] text-body">
               Fix target in the alert (health at the band low)
-              <input className={cn(input, "t-num")} type="number" step={0.05} min={1.05} max={3} value={target} onChange={(e) => setTarget(e.target.value)} />
+              <input
+                className={cn(input, "t-num")}
+                type="number"
+                step={0.05}
+                min={1.05}
+                max={3}
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              />
             </label>
             <fieldset className="flex flex-col gap-2 text-[13px] text-body">
               <legend className="mb-1.5">Send to</legend>
               <span className="text-ink">In-app inbox (always)</span>
-              <label className={cn("flex items-center gap-2", !state?.telegram?.enabled && "opacity-60")}>
-                <input type="checkbox" checked={telegram} onChange={(e) => setTelegram(e.target.checked)} data-testid="alerts-telegram" />
-                Telegram {state?.telegram?.username ? `(@${state.telegram.username})` : "(bot not configured on this server)"}
+              <label
+                className={cn("flex items-center gap-2", !state?.telegram?.enabled && "opacity-60")}
+              >
+                <input
+                  type="checkbox"
+                  checked={telegram}
+                  onChange={(e) => setTelegram(e.target.checked)}
+                  data-testid="alerts-telegram"
+                />
+                Telegram{" "}
+                {state?.telegram?.username
+                  ? `(@${state.telegram.username})`
+                  : "(bot not configured on this server)"}
               </label>
               <input
                 className={input}
@@ -288,14 +344,27 @@ export function AlertsView({
                 data-testid="alerts-webhook"
               />
             </fieldset>
-            <button type="submit" className={btnPrimary} disabled={busy === "create" || !configured} data-testid="alerts-create">
+            <button
+              type="submit"
+              className={btnPrimary}
+              disabled={busy === "create" || !configured}
+              data-testid="alerts-create"
+            >
               {busy === "create" ? "Saving…" : "Save rule"}
             </button>
             {flash && (
-              <p className={cn("text-[13px]", flash.ok ? "text-ink" : "text-risk")} data-testid="alerts-flash">
+              <p
+                className={cn("text-[13px]", flash.ok ? "text-ink" : "text-risk")}
+                data-testid="alerts-flash"
+              >
                 {flash.text}{" "}
                 {flash.link && (
-                  <a href={flash.link} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
+                  <a
+                    href={flash.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-primary underline"
+                  >
                     Connect Telegram
                   </a>
                 )}
@@ -326,7 +395,11 @@ export function AlertsView({
             {state.rules.map((r) => {
               const mine = Boolean(keys[r.id]);
               return (
-                <li key={r.id} className="flex flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between" data-testid="alerts-rule">
+                <li
+                  key={r.id}
+                  className="flex flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between"
+                  data-testid="alerts-rule"
+                >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-[14px] font-medium text-ink">
                       {r.text}{" "}
@@ -341,7 +414,8 @@ export function AlertsView({
                       )}
                     </span>
                     <span className="text-[12px] text-muted">
-                      {loanName(r.loan)} · now <span className="t-num">{r.lastValueText}</span> · checked {ago(r.lastCheckedAt)} · inbox
+                      {loanName(r.loan)} · now <span className="t-num">{r.lastValueText}</span> ·
+                      checked {ago(r.lastCheckedAt)} · inbox
                       {r.channels.telegram ? ` · Telegram ${r.channels.telegram}` : ""}
                       {r.channels.webhook ? ` · webhook ${r.channels.webhook}` : ""}
                       {r.lastError ? ` · ${r.lastError}` : ""}
@@ -349,16 +423,30 @@ export function AlertsView({
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
                     {mine && keys[r.id]?.telegram && r.channels.telegram !== "linked" && (
-                      <a href={keys[r.id]!.telegram!} target="_blank" rel="noreferrer" className={btnGhost}>
+                      <a
+                        href={keys[r.id]!.telegram!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={btnGhost}
+                      >
                         Connect Telegram
                       </a>
                     )}
                     {mine ? (
                       <>
-                        <button className={btnGhost} disabled={busy !== null} onClick={() => void act(r.id, "test")} data-testid="alerts-test">
+                        <button
+                          className={btnGhost}
+                          disabled={busy !== null}
+                          onClick={() => void act(r.id, "test")}
+                          data-testid="alerts-test"
+                        >
                           {busy === `test:${r.id}` ? "Sending…" : "Send test"}
                         </button>
-                        <button className={btnGhost} disabled={busy !== null} onClick={() => void act(r.id, "delete")}>
+                        <button
+                          className={btnGhost}
+                          disabled={busy !== null}
+                          onClick={() => void act(r.id, "delete")}
+                        >
                           Delete
                         </button>
                       </>
@@ -376,15 +464,22 @@ export function AlertsView({
       <ScreenPanel title="Inbox">
         {!state?.events?.length ? (
           <p className="text-[14px] text-body" data-testid="alerts-empty-inbox">
-            Nothing yet. Alerts land here as well as on Telegram and your webhook. Press Send test on a rule to see one now.
+            Nothing yet. Alerts land here as well as on Telegram and your webhook. Press Send test
+            on a rule to see one now.
           </p>
         ) : (
           <ul className="flex flex-col gap-3" data-testid="alerts-inbox">
             {state.events.map((e) => (
-              <li key={e.id} className="rounded-card border border-line bg-off-white p-4" data-testid="alerts-event">
+              <li
+                key={e.id}
+                className="rounded-card border border-line bg-off-white p-4"
+                data-testid="alerts-event"
+              >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[14px] font-medium text-ink">{e.title}</span>
-                  <span className="text-[12px] text-muted">{new Date(e.createdAt).toUTCString().replace(" GMT", " UTC")}</span>
+                  <span className="text-[12px] text-muted">
+                    {new Date(e.createdAt).toUTCString().replace(" GMT", " UTC")}
+                  </span>
                 </div>
                 <p className="whitespace-pre-wrap break-words text-[13px] leading-5 text-body">
                   {e.body
@@ -404,7 +499,9 @@ export function AlertsView({
                     </a>
                   )}
                   <span className="text-[12px] text-muted">
-                    {e.deliveries.map((d) => `${d.channel} ${d.ok ? "delivered" : "failed"}`).join(" · ")}
+                    {e.deliveries
+                      .map((d) => `${d.channel} ${d.ok ? "delivered" : "failed"}`)
+                      .join(" · ")}
                   </span>
                 </div>
               </li>
@@ -418,7 +515,11 @@ export function AlertsView({
 
 /** The Solana Action for this loan, rendered the way a Blink client shows it, with the links to share. */
 function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; target: string }) {
-  const [got, setGot] = useState<{ url: string; card: ActionCard | null; err: string | null } | null>(null);
+  const [got, setGot] = useState<{
+    url: string;
+    card: ActionCard | null;
+    err: string | null;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   // The origin only exists in the browser; null on the server render so hydration matches.
   const origin = useSyncExternalStore(
@@ -447,7 +548,12 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
     fetch(url)
       .then(async (r) => {
         const j = (await r.json()) as ActionCard & { message?: string };
-        if (live) setGot(r.ok ? { url, card: j, err: null } : { url, card: null, err: j.message ?? `HTTP ${r.status}` });
+        if (live)
+          setGot(
+            r.ok
+              ? { url, card: j, err: null }
+              : { url, card: null, err: j.message ?? `HTTP ${r.status}` },
+          );
       })
       .catch((e: unknown) => {
         if (live) setGot({ url, card: null, err: e instanceof Error ? e.message : String(e) });
@@ -462,14 +568,22 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
   return (
     <ScreenPanel title="Solana Action (Blink)">
       <p className="mb-4 text-[13px] leading-5 text-body">
-        Every alert links here. A Blink client fetches this Action, shows the card, and on a button press the server builds and simulates the fix
-        for the loan owner&apos;s wallet to sign. The server never signs.
+        Every alert links here. A Blink client fetches this Action, shows the card, and on a button
+        press the server builds and simulates the fix for the loan owner&apos;s wallet to sign. The
+        server never signs.
       </p>
-      <div className="overflow-hidden rounded-card border border-line bg-white" data-testid="blink-card">
+      <div
+        className="overflow-hidden rounded-card border border-line bg-white"
+        data-testid="blink-card"
+      >
         {card ? (
           <div className="flex flex-col sm:flex-row">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={card.icon} alt="" className="aspect-square w-full shrink-0 self-start bg-lilac-3 object-cover sm:size-[180px]" />
+            <img
+              src={card.icon}
+              alt=""
+              className="aspect-square w-full shrink-0 self-start bg-lilac-3 object-cover sm:size-[180px]"
+            />
             <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
               <span className="text-[15px] font-medium text-ink">{card.title}</span>
               <span className="text-[12px] leading-[18px] text-body">{card.description}</span>
@@ -477,7 +591,14 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
               <div className="mt-1 flex flex-wrap gap-2">
                 {card.links?.actions.length ? (
                   card.links.actions.map((a) => (
-                    <a key={a.href} href={urls?.blink} target="_blank" rel="noreferrer" className={btnPrimary} data-testid="blink-button">
+                    <a
+                      key={a.href}
+                      href={urls?.blink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={btnPrimary}
+                      data-testid="blink-button"
+                    >
                       {a.label}
                     </a>
                   ))
@@ -493,7 +614,13 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
       </div>
       {urls && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <a href={urls.blink} target="_blank" rel="noreferrer" className={btnPrimary} data-testid="blink-open">
+          <a
+            href={urls.blink}
+            target="_blank"
+            rel="noreferrer"
+            className={btnPrimary}
+            data-testid="blink-open"
+          >
             Open in dial.to
           </a>
           <button
@@ -507,7 +634,12 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
           >
             {copied ? "Copied" : "Copy share link"}
           </button>
-          <a href={urls.action} target="_blank" rel="noreferrer" className="text-[12px] text-muted underline">
+          <a
+            href={urls.action}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[12px] text-muted underline"
+          >
             Action JSON
           </a>
         </div>

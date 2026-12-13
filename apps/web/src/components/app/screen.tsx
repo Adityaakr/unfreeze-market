@@ -151,7 +151,9 @@ export function SectionHead({
       <div className="min-w-0">
         <h2 className="t-section">{title}</h2>
         {description && (
-          <p className="mt-1.5 max-w-[640px] text-[15px] leading-[22px] text-muted">{description}</p>
+          <p className="mt-1.5 max-w-[640px] text-[15px] leading-[22px] text-muted">
+            {description}
+          </p>
         )}
       </div>
       {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
@@ -176,7 +178,9 @@ export function ScreenPanel({
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && (
-            <h2 className="text-[18px] leading-6 font-medium tracking-[-0.02em] text-ink">{title}</h2>
+            <h2 className="text-[18px] leading-6 font-medium tracking-[-0.02em] text-ink">
+              {title}
+            </h2>
           )}
           {aside}
         </div>

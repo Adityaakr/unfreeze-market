@@ -60,8 +60,8 @@ function WalletForm({ mode }: { mode: DataMode }) {
         <label className="sr-only" htmlFor="fix-wallet">
           Solana wallet address
         </label>
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-paper/15 bg-night/55 px-3.5 backdrop-blur-md transition-colors focus-within:border-paper/30">
-          <Icon name="wallet" className="size-[18px] text-paper/55" />
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-line bg-white px-3.5 shadow-[0_1px_2px_rgb(12_12_12/0.04)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-lilac-3">
+          <Icon name="wallet" className="size-[18px] text-muted" />
           <input
             id="fix-wallet"
             name="wallet"
@@ -69,24 +69,24 @@ function WalletForm({ mode }: { mode: DataMode }) {
             placeholder="Paste the wallet that owns the loan"
             spellCheck={false}
             autoComplete="off"
-            className="t-num min-w-0 flex-1 bg-transparent text-[14px] text-paper outline-none placeholder:font-sans placeholder:text-paper/45"
+            className="t-num min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:font-sans placeholder:text-muted"
           />
         </div>
-        <AppButton type="submit" variant="light" className="h-12 rounded-[14px]">
+        <AppButton type="submit" variant="primary" className="h-12 rounded-[14px]">
           Open <Icon name="chev" className="size-4" />
         </AppButton>
       </form>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-[12px] text-paper/60">Real wallets with stock-backed loans</span>
+        <span className="mr-1 text-[12px] text-muted">Real wallets with stock-backed loans</span>
         {wallets.map((w) => (
           <Link
             key={w.owner}
             href={`/app/fix?wallet=${w.owner}`}
             data-testid="fix-demo-wallet"
-            className="inline-flex h-8 items-center gap-2 rounded-pill border border-paper/15 bg-paper/5 px-3 text-[12px] text-paper/85 transition-colors hover:border-paper/30 hover:bg-paper/10"
+            className="inline-flex h-8 items-center gap-2 rounded-pill border border-line bg-white/85 px-3 text-[12px] text-body backdrop-blur-sm transition-colors hover:border-lilac hover:bg-white hover:text-ink"
           >
             <span className="t-num">{shortAddr(w.owner)}</span>
-            <span className="text-paper/55">{w.label}</span>
+            <span className="text-muted">{w.label}</span>
           </Link>
         ))}
       </div>
@@ -166,8 +166,8 @@ async function Fix({
               className={cn(
                 "rounded-pill border px-3 py-1 text-[12px] transition-colors",
                 l.id === loan.id
-                  ? "border-primary/60 bg-lilac-2 text-paper"
-                  : "border-line bg-surface-2 text-body hover:border-faint",
+                  ? "border-primary/50 bg-lilac-3 text-primary"
+                  : "border-line bg-white text-body hover:border-lilac hover:text-ink",
               )}
             >
               {l.collateral

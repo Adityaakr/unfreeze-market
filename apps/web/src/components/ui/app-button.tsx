@@ -34,12 +34,7 @@ export function AppButton({
   children,
   ...rest
 }: Props) {
-  const cls = cn(
-    APP_BUTTON_BASE,
-    variants[variant],
-    sizes[size],
-    className,
-  );
+  const cls = cn(APP_BUTTON_BASE, variants[variant], sizes[size], className);
   const inner = (
     <>
       {icon && <Icon name={icon} className="size-4" />}

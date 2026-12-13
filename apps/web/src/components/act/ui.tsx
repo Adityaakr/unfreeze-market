@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_BUTTON, APP_BUTTON_BASE } from "@/components/ui/button-styles";
 import { cn } from "@/lib/cn";
 import { fmtNum } from "@/lib/format";
 import { RiskBadge, healthLevel } from "@/components/risk";
@@ -8,11 +9,10 @@ import { RiskBadge, healthLevel } from "@/components/risk";
  * Button classes for screens that cannot use `AppButton` directly. Tokens only (no hex), so they
  * follow the shared theme. Prefer `AppButton` in new code.
  */
-export const BTN_BASE =
-  "inline-flex shrink-0 items-center justify-center gap-2 h-11 rounded-[13px] px-5 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,border-color,filter] duration-200 ease-template focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45";
-export const BTN_PRIMARY = `${BTN_BASE} bg-primary text-paper hover:brightness-110`;
-export const BTN_GHOST = `${BTN_BASE} border border-line bg-surface-2 text-ink hover:bg-surface-3`;
-export const BTN_LIGHT = `${BTN_BASE} bg-paper text-night hover:bg-frost`;
+export const BTN_BASE = `${APP_BUTTON_BASE} gap-2 h-11 rounded-[14px] px-5 text-[15px] disabled:cursor-not-allowed`;
+export const BTN_PRIMARY = `${BTN_BASE} ${APP_BUTTON.primary}`;
+export const BTN_GHOST = `${BTN_BASE} border border-line ${APP_BUTTON.ghost}`;
+export const BTN_LIGHT = `${BTN_BASE} ${APP_BUTTON.light}`;
 
 /** Label over a value, the stat block used across the Fix and Cover screens. */
 export function Stat({
@@ -107,8 +107,8 @@ export function Choice({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 ease-template",
         active
-          ? "border-primary/60 bg-lilac-2 text-paper"
-          : "border-line bg-surface-2 text-body hover:border-faint hover:text-ink",
+          ? "border-primary/50 bg-lilac-3 text-primary"
+          : "border-line bg-white text-body hover:border-lilac hover:text-ink",
         className,
       )}
     >
@@ -159,7 +159,7 @@ export function Range({
         value={value}
         data-testid={testId}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-pill [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-panel [&::-moz-range-thumb]:bg-paper [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-panel [&::-webkit-slider-thumb]:bg-paper [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-lilac-2)]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-pill [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-lilac-2)]"
         style={{
           background: `linear-gradient(to right, var(--color-primary) ${pct}%, var(--color-surface-3) ${pct}%)`,
         }}
@@ -178,7 +178,7 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
             className={cn(
               "t-num grid size-5 place-items-center rounded-full text-[11px] font-medium",
               i < current
-                ? "bg-primary text-night"
+                ? "bg-primary text-white"
                 : i === current
                   ? "bg-lilac-2 text-primary-2 ring-1 ring-primary"
                   : "bg-surface-2 text-muted",

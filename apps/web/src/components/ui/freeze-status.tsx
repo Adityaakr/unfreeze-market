@@ -47,10 +47,7 @@ export function FreezeStatus({
     >
       <Icon
         name={frozen ? "snow" : "clock"}
-        className={cn(
-          "size-4",
-          frozen ? "text-primary" : "text-sky",
-        )}
+        className={cn("size-4", frozen ? "text-primary" : "text-sky")}
       />
       <span className="t-num">{label}</span>
     </span>

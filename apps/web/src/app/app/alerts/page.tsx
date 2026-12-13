@@ -13,7 +13,11 @@ export const metadata: Metadata = { title: "Alerts" };
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ wallet?: string; loan?: string; mode?: string }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ wallet?: string; loan?: string; mode?: string }>;
+}) {
   const sp = await searchParams;
   const wallet = (sp.wallet ?? "").trim();
   return (
@@ -23,7 +27,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
         lead="Set a line such as projected health under 1.10. A job checks it every minute of the freeze against the recorder's CoinGecko shadow prices. When it fires you get a Telegram message, a webhook post and an inbox entry, each with a Solana Action link that opens the prebuilt fix for signing."
       />
       {wallet ? (
-        <Suspense key={wallet} fallback={<p className="text-[14px] text-body">Reading the loans of {shortAddr(wallet)}…</p>}>
+        <Suspense
+          key={wallet}
+          fallback={
+            <p className="text-[14px] text-body">Reading the loans of {shortAddr(wallet)}…</p>
+          }
+        >
           <Loaded wallet={wallet} loan={sp.loan ?? ""} modeParam={sp.mode} />
         </Suspense>
       ) : (
@@ -33,20 +42,40 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ w
   );
 }
 
-async function Loaded({ wallet, loan, modeParam }: { wallet: string; loan: string; modeParam?: string }) {
+async function Loaded({
+  wallet,
+  loan,
+  modeParam,
+}: {
+  wallet: string;
+  loan: string;
+  modeParam?: string;
+}) {
   const mode = resolveMode(modeParam, (await cookies()).get(MODE_COOKIE)?.value);
   const r = await loadPositions(wallet, mode);
   const loans: AlertLoan[] = r.ok
     ? r.data.loans.map((l) => ({
         id: l.id,
-        label: `${l.collateral.filter((c) => c.isStock).map((c) => c.symbol).join(" + ") || "Stock"} · ${l.marketName}`,
+        label: `${
+          l.collateral
+            .filter((c) => c.isStock)
+            .map((c) => c.symbol)
+            .join(" + ") || "Stock"
+        } · ${l.marketName}`,
         healthShadow: l.health.shadow,
         healthConservative: l.health.conservative,
         pLiq: l.probability ? Math.max(l.probability.t1.p, l.probability.t2.p) : null,
         debtUsd: l.debtUsd,
       }))
     : [];
-  return <AlertsView wallet={wallet} loans={loans} initialLoan={loan} loadError={r.ok ? r.data.notice : r.error} />;
+  return (
+    <AlertsView
+      wallet={wallet}
+      loans={loans}
+      initialLoan={loan}
+      loadError={r.ok ? r.data.notice : r.error}
+    />
+  );
 }
 
 function Pick() {

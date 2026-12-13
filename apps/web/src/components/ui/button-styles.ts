@@ -5,7 +5,8 @@
  */
 export const APP_BUTTON = {
   primary: "border-[1.5px] border-btn-line bg-primary text-white shadow-btn hover:bg-ink",
-  light: "border border-line bg-white text-ink hover:border-primary hover:bg-primary hover:text-white",
+  light:
+    "border border-line bg-white text-ink hover:border-primary hover:bg-primary hover:text-white",
   ghost: "bg-surface-2 text-ink hover:bg-surface-3",
   outline: "border border-line bg-white text-ink hover:border-lilac hover:bg-lilac-3",
 } as const;

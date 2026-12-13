@@ -83,11 +83,7 @@ export default async function Page({
             <AppButton href="/app/position" variant="primary" icon="wallet">
               Check a loan
             </AppButton>
-            <AppButton
-              href={`/app/desk/${a.ticker}`}
-              variant="light"
-              iconRight="chev"
-            >
+            <AppButton href={`/app/desk/${a.ticker}`} variant="light" iconRight="chev">
               Shadow price sources
             </AppButton>
           </>

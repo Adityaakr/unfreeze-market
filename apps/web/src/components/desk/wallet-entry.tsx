@@ -57,11 +57,7 @@ export function WalletEntry({
   return (
     <SolanaWalletProvider>
       <section className={cn(hero ? "max-w-[760px]" : "app-card p-5 md:p-6", className)}>
-        {title && (
-          <div className={cn("mb-3 text-[15px] font-medium", "text-ink")}>
-            {title}
-          </div>
-        )}
+        {title && <div className={cn("mb-3 text-[15px] font-medium", "text-ink")}>{title}</div>}
         <form
           className="flex flex-col gap-2.5 md:flex-row"
           onSubmit={(e) => {
@@ -80,10 +76,7 @@ export function WalletEntry({
                 : "border-line bg-surface-2 focus-within:border-primary/60 focus-within:bg-white",
             )}
           >
-            <Icon
-              name="wallet"
-              className={cn("size-[18px]", "text-muted")}
-            />
+            <Icon name="wallet" className={cn("size-[18px]", "text-muted")} />
             <input
               id="wallet-input"
               data-testid="wallet-input"
@@ -110,16 +103,10 @@ export function WalletEntry({
             >
               Open <Icon name="chev" className="size-4" />
             </button>
-            <ConnectButton
-              onAddress={go}
-              variant="light"
-              className="[&>button]:h-12"
-            />
+            <ConnectButton onAddress={go} variant="light" className="[&>button]:h-12" />
           </div>
         </form>
-        {error && (
-          <p className={cn("mt-2 text-[12px]", "text-muted")}>{error}</p>
-        )}
+        {error && <p className={cn("mt-2 text-[12px]", "text-muted")}>{error}</p>}
         {demoWallets.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className={cn("mr-1 text-[12px]", "text-muted")}>
@@ -142,9 +129,7 @@ export function WalletEntry({
                 <LogoStack symbols={tokensOf(w.label)} size={22} />
                 <span className="font-medium">{tokensOf(w.label).join(" + ")}</span>
                 <ProtocolLogo protocol={w.protocol} size={14} />
-                <span className={cn("t-num", "text-muted")}>
-                  {shortAddr(w.owner)}
-                </span>
+                <span className={cn("t-num", "text-muted")}>{shortAddr(w.owner)}</span>
               </button>
             ))}
           </div>
