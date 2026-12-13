@@ -25,7 +25,8 @@ flowchart TB
   subgraph SERVE["Compute and serve"]
     direction LR
     ENG["packages/engine<br/>pure functions, decimal.js<br/>shadow price, simulator,<br/>fix sizing, cover pricing, calendar"]
-    WEB["apps/web on Vercel<br/>6 screens + JSON API<br/>llms.txt, openapi.json"]
+    WEB["apps/web on Vercel<br/>screens + JSON API + Blink<br/>llms.txt, openapi.json"]
+    ALERT["apps/alerts on Railway<br/>rules, minute evaluator,<br/>Telegram, webhooks"]
   end
 
   subgraph CHAIN["Users and chain"]
@@ -43,6 +44,9 @@ flowchart TB
   BARS --> RES
   CG --> RES
   REC -->|read API| WEB
+  CG -->|/api/cg, server-only| WEB
+  WEB <-->|/api/position, proxy| ALERT
+  ALERT -->|alert + Blink link| USER
   LEND --> WEB
   ENG --> WEB
   RES -->|error distribution, gaps| ENG
@@ -57,6 +61,7 @@ flowchart TB
 | -------------------------------- | ------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Web app and API                  | `apps/web`                            | Vercel, `https://unfreeze-market.vercel.app`                  | `COINGECKO_API_KEY`, `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET` (server env only) |
 | Recorder                         | `apps/recorder`, `packages/coingecko` | Railway service `recorder` + Postgres                         | `COINGECKO_API_KEY`, `DATABASE_URL`                                                 |
+| Alerts                           | `apps/alerts`                         | Railway service `alerts`, own tables in the recorder Postgres | `DATABASE_URL`, `ALERTS_API_SECRET`, `TELEGRAM_BOT_TOKEN` (optional)                |
 | Engine                           | `packages/engine`                     | imported by web, recorder, cover-client                       | none (pure functions)                                                               |
 | Lending readers and fix builders | `packages/lending`                    | imported by web route handlers                                | none (public RPC; never signs)                                                      |
 | Cover program                    | `programs/gap-cover`                  | Solana devnet, `8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc` | admin, settler, quote signer keys live off-chain                                    |
@@ -202,6 +207,7 @@ withdrawals wait while any series is active. Program rules and the 13 Rust tests
 | Lender measures                             | `debtAtRisk`, `scenarioShortfall`, `stalePriceBorrowing`                | `packages/engine/src/lender.ts`                                                 | [engine.md](engine.md#lender-measures-lenderts)                 |
 | Cover premium, payout, quote payload        | `priceCoverConditional`, `priceCoverUnconditional`, `buildQuotePayload` | `packages/engine/src/cover.ts`                                                  | [engine.md](engine.md#gap-cover-coverts)                        |
 | Payout on chain                             | program payout; `payout` (bigint, identical)                            | `programs/gap-cover/src/lib.rs`; `packages/cover-client/src/payout.ts`          | [cover.md](cover.md)                                            |
+| Alert fire, remind, re-arm                  | `metricValue`, `breached`, `decide`                                     | `apps/alerts/src/rules.ts`                                                      | [alerts.md](alerts.md#rules)                                    |
 | Error distribution F, weekend sigma         | `calibration.ts`                                                        | `research/scripts/calibration.ts` writes `research/out/error-distribution.json` | [research.md](research.md#calibrationjson)                      |
 
 ## Trust and safety model
@@ -215,6 +221,9 @@ withdrawals wait while any series is active. Program rules and the 13 Rust tests
 - **Devnet.** The gap-cover program, its demo USDC mint and faucet run on devnet. The quote signer
   key signs quotes on the server; the program verifies the Ed25519 signature before taking a
   premium, and a quote's nonce makes it single-use.
+- **Alerts and Blink.** Anyone may set an alert on any wallet (loans are public); a per-rule manage
+  token guards test and delete, and listings never show webhook URLs or Telegram chats. The Blink
+  POST builds the same simulated fix as the Fix screen and refuses non-owner signers.
 - **Stated trust.** On devnet the settler key posts prices it read from Kamino's mainnet oracle.
   That is a trusted role; the Cover screen says so (`SETTLEMENT_TRUST_NOTE`). Production would read
   the oracle account on chain. `void_series` refunds premiums if the settler never acts.
