@@ -9,10 +9,13 @@ export const metadata: Metadata = {
   },
   description:
     "Lending markets hold Friday's stock price all weekend. Unfreeze shows a live CoinGecko-built shadow price, projects your Kamino or Jupiter Lend loan at the unfreeze, and builds the fix before pricing resumes.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://unfreeze-market.vercel.app"),
   icons: { icon: "/favicon.svg" },
   openGraph: { siteName: "Unfreeze", type: "website" },
   twitter: { card: "summary_large_image" },
+  alternates: {
+    types: { "text/plain": "/llms.txt", "application/json": "/openapi.json" },
+  },
 };
 
 export const viewport: Viewport = {
