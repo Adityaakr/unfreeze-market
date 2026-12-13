@@ -718,7 +718,7 @@ function DeskCard({
       </div>
       <div className="flex items-center justify-between gap-2 text-[12px] text-muted">
         <NumberDrawer provenance={exposureProv(e, r.asset, expAsOf)} className="t-num">
-          {e ? `${e.loans.toLocaleString("en-US")} loans` : "— loans"}
+          {e ? `${e.loans.toLocaleString("en-US")} loans` : "—"}
         </NumberDrawer>
         <SlipBadges e={e} muted={grey} compact />
       </div>

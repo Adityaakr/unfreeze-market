@@ -62,6 +62,8 @@ export function ConnectButton({
       <button
         type="button"
         data-testid={testId}
+        aria-label={compact ? "Connect wallet" : undefined}
+        aria-expanded={open}
         onClick={() => {
           setError(null);
           setOpen((o) => !o);
