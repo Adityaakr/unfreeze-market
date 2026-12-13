@@ -102,12 +102,21 @@ interface RecOracleRow {
 }
 
 const FALLBACK_SOURCE =
-  "recorder /api/oracle (Kamino Scope feed or Jupiter vault, read each minute)";
+  "Unfreeze recorder /api/oracle (Kamino Scope feed or Jupiter Lend vault, read each minute)";
 
-/** Every market's oracle for one asset from the recorder's last minutes (latest row per account). */
+/** Minutes of oracle history read per asset: longer than the 30-minute frozen threshold. */
+const MODE_WINDOW_MIN = 40;
+const FROZEN_AFTER_MS = 30 * 60_000;
+
+/**
+ * Every market's oracle for one asset from the recorder's last 40 minutes: the latest row per
+ * account, with the last price change and the mode read off the minute series (the recorder reads
+ * the same Scope feed and Jupiter vaults each minute). Unchanged for the whole window means frozen
+ * with the change time unknown (before the window); changed inside it gives the change minute.
+ */
 async function recorderAssetReadings(asset: string): Promise<OracleRead[]> {
-  const from = new Date(Date.now() - 5 * 60_000).toISOString();
   const rows = await cached(`oracles:rec:${asset}`, 60_000, async () => {
+    const from = new Date(Date.now() - MODE_WINDOW_MIN * 60_000).toISOString();
     const res = await fetch(
       `${RECORDER_URL}/api/oracle?asset=${encodeURIComponent(asset)}&from=${encodeURIComponent(from)}`,
       { cache: "no-store", signal: AbortSignal.timeout(5_000) },
@@ -115,17 +124,35 @@ async function recorderAssetReadings(asset: string): Promise<OracleRead[]> {
     if (!res.ok) throw new Error(`recorder /api/oracle: ${res.status}`);
     return ((await res.json()) as { rows: RecOracleRow[] }).rows;
   });
-  const byAccount = new Map<string, RecOracleRow>();
+  const byAccount = new Map<string, RecOracleRow[]>();
   for (const r of rows) {
     if (r.price === null || (r.protocol !== "kamino" && r.protocol !== "jupiter")) continue;
-    if (idleAt(r.oracle_updated_at, r.minute)) continue;
-    const prev = byAccount.get(r.account);
-    if (!prev || prev.minute < r.minute) byAccount.set(r.account, r);
+    const list = byAccount.get(r.account) ?? [];
+    list.push(r);
+    byAccount.set(r.account, list);
   }
-  return [...byAccount.values()].map((r): OracleRead => {
+  const out: OracleRead[] = [];
+  for (const list of byAccount.values()) {
+    list.sort((a, b) => (a.minute < b.minute ? -1 : a.minute > b.minute ? 1 : 0));
+    const r = list[list.length - 1];
+    if (!r || idleAt(r.oracle_updated_at, r.minute)) continue;
+    // The run of minutes at the latest price, walking back.
+    let i = list.length - 1;
+    while (i > 0 && list[i - 1]?.price === r.price) i--;
+    const changed = i > 0;
+    const first = list[0];
+    const span = first ? new Date(r.minute).getTime() - new Date(first.minute).getTime() : 0;
+    const lastChange = changed ? (list[i]?.minute ?? null) : null;
+    const mode: OracleRead["mode"] = changed
+      ? new Date(r.minute).getTime() - new Date(lastChange ?? r.minute).getTime() > FROZEN_AFTER_MS
+        ? "frozen"
+        : "live"
+      : span > FROZEN_AFTER_MS
+        ? "frozen"
+        : "unknown";
     const jup = r.protocol === "jupiter";
     const mult = Number(r.multiplier ?? 1) || 1;
-    return {
+    out.push({
       protocol: jup ? "jupiter" : "kamino",
       // Jupiter Lend: one market per vault, as the chain read reports it.
       market: jup ? r.account : r.market,
@@ -139,13 +166,17 @@ async function recorderAssetReadings(asset: string): Promise<OracleRead[]> {
       asset,
       pricePerShare: Number(r.price) / mult,
       multiplier: mult,
-      lastChange: null,
+      lastChange,
       lastRefresh: r.oracle_updated_at,
-      mode: "unknown",
-      source: FALLBACK_SOURCE,
+      mode,
+      source:
+        changed || mode !== "frozen"
+          ? FALLBACK_SOURCE
+          : `${FALLBACK_SOURCE}; unchanged for the last ${MODE_WINDOW_MIN} min`,
       readAt: r.minute,
-    };
-  });
+    });
+  }
+  return out;
 }
 
 async function recorderReadings(): Promise<OracleRead[]> {
@@ -181,12 +212,19 @@ async function recorderReadings(): Promise<OracleRead[]> {
 }
 
 /**
- * Every stock oracle on Kamino and Jupiter Lend, read from chain through @unfreeze/lending (about
- * 15 s cold for all 24, so cached for 5 minutes and served stale while it refreshes). A page never
- * waits more than 6 s for it: past that, the recorder's latest oracle per asset is shown while the
- * chain read finishes in the background for the next request.
+ * Every stock oracle on Kamino and Jupiter Lend. By default from the recorder, which reads the same
+ * Scope feed and Jupiter vaults every minute: no chain read per web instance (that read took about
+ * 15 s of decoding for all 24 and was most of the web app's server CPU). With ORACLE_SOURCE=chain
+ * (and not on the Cloudflare build, which has no lending SDKs) the web server reads the chain
+ * itself through @unfreeze/lending, cached for 5 minutes; a page never waits more than 6 s for it
+ * and shows the recorder's readings meanwhile.
  */
 export async function oracleReadings(): Promise<{ reads: OracleRead[]; fallback: boolean }> {
+  if (
+    process.env.ORACLE_SOURCE !== "chain" ||
+    process.env.NEXT_PUBLIC_UNFREEZE_HOST === "cloudflare"
+  )
+    return { reads: await recorderReadings(), fallback: false };
   const chain = chainReadings();
   chain.catch((e) =>
     console.warn("[desk] chain oracle read failed:", e instanceof Error ? e.message : e),

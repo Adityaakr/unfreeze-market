@@ -21,7 +21,8 @@ import { AssetLogo, ProtocolLogo } from "@/components/tokens/token-logo";
 import { MarketsSwitch } from "./markets-switch";
 import { GradeChip, ModeChip, Notice, etLabel } from "./bits";
 
-const REFRESH_MS = 60_000;
+/** The recorder writes one minute at a time; two minutes keeps the Desk current at half the requests. */
+const REFRESH_MS = 120_000;
 const KIND: Record<string, AssetKind> = Object.fromEntries(
   CG_ASSETS.map((a) => [a.ticker, a.kind]),
 );
@@ -29,7 +30,7 @@ type Tab = "overview" | AssetKind | "kamino" | "jupiter";
 type SortKey = "asset" | "oracle" | "shadow" | "gap" | "change" | "volume" | "loans";
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-/** Polls /api/desk in live mode. Demo data never changes. */
+/** Polls /api/desk in live mode while the tab is visible. Demo data never changes. */
 function useDesk(initial: DeskData) {
   const [polled, setPolled] = useState<DeskData | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
@@ -41,6 +42,8 @@ function useDesk(initial: DeskData) {
     if (initial.mode !== "live") return;
     let alive = true;
     const tick = async () => {
+      // A hidden tab does not poll.
+      if (document.visibilityState === "hidden") return;
       try {
         const r = await fetch("/api/desk?mode=live", { cache: "no-store" });
         if (r.ok && alive) {

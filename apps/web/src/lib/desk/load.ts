@@ -1,5 +1,6 @@
 import "server-only";
 import { buildLiveAsset } from "./asset";
+import { cached } from "./cache";
 import { demoAsset, demoDesk, demoPositions, DEMO_WALLETS } from "./demo";
 import { buildLiveDesk } from "./desk";
 import { demoExposure, liveExposure } from "./exposure";
@@ -8,12 +9,20 @@ import type { AssetDetail, DataMode, DeskData, PositionData } from "./types";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
+/**
+ * Live Desk and asset views are rebuilt at most every 30 s per server instance (the recorder
+ * writes once a minute); requests in between share the last build.
+ */
+const LIVE_TTL_MS = 30_000;
+
 /** Desk in the asked mode; a live failure falls back to the demo snapshot with a notice. */
 export async function loadDesk(mode: DataMode): Promise<DeskData> {
   if (mode === "demo") return { ...demoDesk(), exposure: demoExposure() };
   try {
-    const d = await buildLiveDesk();
-    return { ...d, exposure: await liveExposure(d.rows) };
+    return await cached("desk:live", LIVE_TTL_MS, async () => {
+      const d = await buildLiveDesk();
+      return { ...d, exposure: await liveExposure(d.rows) };
+    });
   } catch (e) {
     return {
       ...demoDesk(),
@@ -28,7 +37,7 @@ export async function loadAsset(asset: string, mode: DataMode): Promise<AssetDet
   if (!/^[A-Z]{1,8}$/.test(a)) return null;
   if (mode === "demo") return demoAsset(a);
   try {
-    return await buildLiveAsset(a);
+    return await cached(`asset:live:${a}`, LIVE_TTL_MS, () => buildLiveAsset(a));
   } catch (e) {
     const d = demoAsset(a);
     return d

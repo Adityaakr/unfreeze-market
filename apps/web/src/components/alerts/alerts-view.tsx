@@ -144,7 +144,9 @@ export function AlertsView({
       setKeys(readKeys());
       void refresh();
     }, 0);
-    const t = setInterval(() => void refresh(), 30_000);
+    const t = setInterval(() => {
+      if (document.visibilityState !== "hidden") void refresh();
+    }, 60_000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
