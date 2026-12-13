@@ -63,6 +63,8 @@ const ABOUT = {
   "desk.md": "Desk, asset and Position screens and their route handlers",
   "qa-design.md":
     "design QA of the homepage and app screens against the Framer template: method, fixes, open items",
+  "qa-e2e.md":
+    "end-to-end QA checklist with evidence: suites, smoke, numbers against CoinGecko and the protocols, fix, cover, secrets",
   "engine.md":
     "formulas: units, shadow price, calendar, health, probability, cost, fix sizing, lender measures, cover pricing",
   "fix-cover.md": "Fix and Cover screens: sizing, build, simulation, signing, quotes",
