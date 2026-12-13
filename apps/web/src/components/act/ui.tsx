@@ -4,6 +4,16 @@ import { cn } from "@/lib/cn";
 import { fmtNum } from "@/lib/format";
 import { RiskBadge, healthLevel } from "@/components/risk";
 
+/**
+ * Button classes for screens that cannot use `AppButton` directly. Tokens only (no hex), so they
+ * follow the shared theme. Prefer `AppButton` in new code.
+ */
+export const BTN_BASE =
+  "inline-flex shrink-0 items-center justify-center gap-2 h-11 rounded-[13px] px-5 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,border-color,filter] duration-200 ease-template focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45";
+export const BTN_PRIMARY = `${BTN_BASE} bg-primary text-paper hover:brightness-110`;
+export const BTN_GHOST = `${BTN_BASE} border border-line bg-surface-2 text-ink hover:bg-surface-3`;
+export const BTN_LIGHT = `${BTN_BASE} bg-paper text-night hover:bg-frost`;
+
 /** Label over a value, the stat block used across the Fix and Cover screens. */
 export function Stat({
   label,
