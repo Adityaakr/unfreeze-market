@@ -1,5 +1,6 @@
 import { readEnv } from "./config";
 import { createPool, migrate } from "./db";
+import { maybeForecast } from "./forecast";
 import { Recorder } from "./recorder";
 import { startServer } from "./server";
 
@@ -49,6 +50,19 @@ async function loop(): Promise<void> {
     }
   }
 }
+// The called shot: store the forecast once the cut-off minute is recorded (docs/called-shot.md).
+let forecasting = false;
+setInterval(() => {
+  if (forecasting) return;
+  forecasting = true;
+  maybeForecast(db, new Date())
+    .then((r) => r && log({ forecast: r }))
+    .catch((e: unknown) => log({ forecastError: e instanceof Error ? e.stack : String(e) }))
+    .finally(() => {
+      forecasting = false;
+    });
+}, 20_000);
+
 // Check every 5s; a tick starts in the first seconds of each due minute.
 setInterval(() => void loop(), 5_000);
 void loop();

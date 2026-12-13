@@ -1,5 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { canonicalJson, currentOrNextFreeze, publicForecast } from "@unfreeze/engine";
 import type { Db } from "./db";
+import { forecastView, loadForecastFile, sha256Hex, type StoredForecast } from "./forecast";
 import type { Recorder } from "./recorder";
 
 const ASSET_RE = /^[A-Z]{1,8}$/;
@@ -57,7 +59,9 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const to = parseTime(u.searchParams.get("to"), new Date());
       const from = parseTime(u.searchParams.get("from"), new Date(to.getTime() - 24 * 3600_000));
       const r = await db.query(
-        "select minute, protocol, market, account, symbol, price, oracle_updated_at from oracle_prices where asset = $1 and minute between $2 and $3 order by minute, protocol, market limit 50000",
+        `select o.minute, o.protocol, o.market, o.account, o.symbol, o.price, o.oracle_updated_at, o.mint,
+                (select m.multiplier from mint_multipliers m where m.mint = o.mint and m.minute <= o.minute order by m.minute desc limit 1) as multiplier
+         from oracle_prices o where o.asset = $1 and o.minute between $2 and $3 order by o.minute, o.protocol, o.market limit 50000`,
         [asset, from, to],
       );
       return { asset, from, to, rows: r.rows };
@@ -97,6 +101,26 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       ).rows;
       return { snapshots, rows: r.rows };
     },
+    "/api/forecast": async (u) => {
+      const c = u.searchParams.get("cutoff");
+      const r = c
+        ? await db.query<StoredForecast>("select * from forecasts where cutoff = $1", [parseTime(c, new Date(0))])
+        : await db.query<StoredForecast>("select * from forecasts order by cutoff desc limit 1");
+      const f = r.rows[0];
+      if (!f) throw new HttpError(404, "no forecast stored yet");
+      return forecastView(f, new Date());
+    },
+    "/api/forecasts": async () => {
+      const r = await db.query("select cutoff, t1, t2, reveal_at, sha256, created_at from forecasts order by cutoff desc limit 100");
+      return { rows: r.rows };
+    },
+    "/api/forecast/preview": async (u) => {
+      // A rehearsal: the forecast as it would be built at `at` (default now). Public part only.
+      const at = parseTime(u.searchParams.get("at"), new Date());
+      const sec = Math.floor(at.getTime() / 60_000) * 60;
+      const file = await loadForecastFile(db, currentOrNextFreeze(sec), sec);
+      return { preview: true, sha256: sha256Hex(canonicalJson(file)), file: publicForecast(file), attribution: "Data by CoinGecko API" };
+    },
     "/api/ticks": async (u) => {
       const limit = Math.min(1440, Math.max(1, Number(u.searchParams.get("limit") ?? 60)));
       return (await db.query("select * from ticks order by minute desc limit $1", [limit])).rows;
@@ -114,6 +138,15 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       if (u.pathname === "/") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         return res.end(STATUS_HTML);
+      }
+      if (u.pathname === "/api/forecast/raw") {
+        // The exact hashed bytes, once revealed: sha256sum of this body equals the published hash.
+        const r = await db.query<StoredForecast>("select * from forecasts where cutoff = $1", [parseTime(u.searchParams.get("cutoff"), new Date(0))]);
+        const f = r.rows[0];
+        if (!f) return send(res, 404, { error: "no forecast for that cutoff" });
+        if (new Date() < f.reveal_at) return send(res, 403, { error: "not revealed yet", revealAt: f.reveal_at, sha256: f.sha256 });
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": "no-store", "x-sha256": f.sha256 });
+        return res.end(f.body);
       }
       const h = routes[u.pathname];
       if (!h) return send(res, 404, { error: "not found", routes: Object.keys(routes) });

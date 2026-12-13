@@ -10,3 +10,4 @@ export * from "./fix";
 export * from "./lender";
 export * from "./cover";
 export * from "./oracle";
+export * from "./forecast";

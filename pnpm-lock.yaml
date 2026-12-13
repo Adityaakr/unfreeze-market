@@ -60,6 +60,9 @@ importers:
       '@unfreeze/coingecko':
         specifier: workspace:*
         version: link:../../packages/coingecko
+      '@unfreeze/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@unfreeze/lending':
         specifier: workspace:*
         version: link:../../packages/lending
