@@ -60,7 +60,9 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const from = parseTime(u.searchParams.get("from"), new Date(to.getTime() - 24 * 3600_000));
       const r = await db.query(
         `select o.minute, o.protocol, o.market, o.account, o.symbol, o.price, o.oracle_updated_at, o.mint,
-                (select m.multiplier from mint_multipliers m where m.mint = o.mint and m.minute <= o.minute order by m.minute desc limit 1) as multiplier
+                (select case when m.new_multiplier is not null and m.new_multiplier_effective_at > to_timestamp(0) and m.new_multiplier_effective_at <= o.minute
+                             then m.new_multiplier else m.multiplier end
+                 from mint_multipliers m where m.mint = o.mint and m.minute <= o.minute order by m.minute desc limit 1) as multiplier
          from oracle_prices o where o.asset = $1 and o.minute between $2 and $3 order by o.minute, o.protocol, o.market limit 50000`,
         [asset, from, to],
       );

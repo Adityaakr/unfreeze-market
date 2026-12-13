@@ -80,8 +80,13 @@ export async function loadForecastFile(
      order by protocol, market, account, minute desc`,
     [at],
   );
+  // The multiplier in force at the cut-off: the pending one once its effective time has passed.
   const mm = await db.query<{ mint: string; multiplier: string }>(
-    `select distinct on (mint) mint, multiplier::text from mint_multipliers where minute <= $1 order by mint, minute desc`,
+    `select distinct on (mint) mint,
+            (case when new_multiplier is not null and new_multiplier_effective_at is not null
+                       and new_multiplier_effective_at > to_timestamp(0) and new_multiplier_effective_at <= $1
+                  then new_multiplier else multiplier end)::text as multiplier
+     from mint_multipliers where minute <= $1 order by mint, minute desc`,
     [at],
   );
   const mult = new Map(mm.rows.map((r) => [r.mint, r.multiplier]));
