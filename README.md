@@ -387,18 +387,20 @@ Run your own recorder, research or devnet program: [docs/recorder.md](docs/recor
 
 ## Tests
 
-| Suite                                                 | Count                  | Run                                         |
-| ----------------------------------------------------- | ---------------------- | ------------------------------------------- |
-| `@unfreeze/engine`                                    | 63                     | `pnpm --filter @unfreeze/engine test`       |
-| `@unfreeze/coingecko`                                 | 61                     | `pnpm --filter @unfreeze/coingecko test`    |
-| `@unfreeze/cover-client`                              | 27                     | `pnpm --filter @unfreeze/cover-client test` |
-| `@unfreeze/lending`                                   | 21                     | `pnpm --filter @unfreeze/lending test`      |
-| `@unfreeze/recorder`                                  | 14                     | `pnpm --filter @unfreeze/recorder test`     |
-| `@unfreeze/alerts`                                    | 12                     | `pnpm --filter @unfreeze/alerts test`       |
-| `programs/gap-cover` (LiteSVM on the real `.so`)      | 13                     | `cd programs/gap-cover && cargo test`       |
-| `apps/web` end to end (Playwright, desktop and phone) | desk, fix, cover specs | `pnpm --filter @unfreeze/web test:e2e`      |
+| Suite                                                 | Count                                | Run                                         |
+| ----------------------------------------------------- | ------------------------------------ | ------------------------------------------- |
+| `@unfreeze/engine`                                    | 63                                   | `pnpm --filter @unfreeze/engine test`       |
+| `@unfreeze/coingecko`                                 | 61                                   | `pnpm --filter @unfreeze/coingecko test`    |
+| `@unfreeze/cover-client`                              | 27 (3 need the built program, below) | `pnpm --filter @unfreeze/cover-client test` |
+| `@unfreeze/lending`                                   | 21                                   | `pnpm --filter @unfreeze/lending test`      |
+| `@unfreeze/recorder`                                  | 14                                   | `pnpm --filter @unfreeze/recorder test`     |
+| `@unfreeze/alerts`                                    | 12                                   | `pnpm --filter @unfreeze/alerts test`       |
+| `programs/gap-cover` (LiteSVM on the real `.so`)      | 13                                   | `cd programs/gap-cover && cargo test`       |
+| `apps/web` end to end (Playwright, desktop and phone) | desk, fix, cover specs               | `pnpm --filter @unfreeze/web test:e2e`      |
 
-Engine tests run on recorded inputs (the NVDA freeze minute, the NVDAx multiplier, Forward
+The 3 cover-client program tests load `programs/gap-cover/target/deploy/gap_cover.so`, which
+is not in git: run `cargo build-sbf --arch v3` in `programs/gap-cover` first, or they are skipped
+(a fresh clone shows 195 passed, 3 skipped). Engine tests run on recorded inputs (the NVDA freeze minute, the NVDAx multiplier, Forward
 Industries holdings) with hand-checked numbers. The e2e suite also asserts that no API response
 carries a CoinGecko key. Counts as of 13 Dec 2026.
 

@@ -73,7 +73,9 @@ node apps/web/scripts/llms.mjs                                       # rebuild p
 ```
 
 Test counts on 13 Dec 2026: engine 63, coingecko 61, cover-client 27, lending 21, recorder 14,
-alerts 12 (198 vitest), 13 Rust tests, plus the Playwright suites in `apps/web/e2e`.
+alerts 12 (198 vitest), 13 Rust tests, plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
+program tests skip until `programs/gap-cover/target/deploy/gap_cover.so` is built (`cargo build-sbf
+--arch v3`).
 
 ## Environment
 
