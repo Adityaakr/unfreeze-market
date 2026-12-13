@@ -3,6 +3,7 @@ import {
   checkpoints,
   currentOrNextFreeze,
   forecastCutoff,
+  forecastRevealAt,
   type ForecastFile,
   type LoanOutcome,
   type OraclePrint,
@@ -73,7 +74,7 @@ export interface CalledShot {
   now: string;
   phase: "open" | "frozen" | "between-t1-t2";
   /** The next cut-off and freeze checkpoints, for the countdown. */
-  next: { cutoff: string; freezeStart: string; t1: string; t2: string };
+  next: { cutoff: string; freezeStart: string; t1: string; revealAt: string; t2: string };
   forecast: StoredView | null;
   preview: { sha256: string; file: PublicFile } | null;
   recon: ReconView | null;
@@ -212,6 +213,7 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
     cutoff: iso(forecastCutoff(nextW)),
     freezeStart: iso(nextW.freezeStart),
     t1: iso(nextW.t1),
+    revealAt: iso(forecastRevealAt(nextW)),
     t2: iso(nextW.t2),
   };
   const out: CalledShot = {
@@ -232,6 +234,14 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
   } catch (e) {
     if (!(e instanceof Error && e.message.endsWith("404"))) out.error = String(e);
   }
+  // Last weekend's call stays the page through the week (the recorded reopen); once the next
+  // freeze starts, the page turns to the coming call.
+  if (
+    out.forecast &&
+    Date.parse(out.forecast.cutoff) < Date.parse(next.cutoff) &&
+    nowSec >= nextW.freezeStart
+  )
+    out.forecast = null;
   let from: number;
   let to: number;
   if (out.forecast) {

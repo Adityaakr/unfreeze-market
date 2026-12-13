@@ -6,11 +6,23 @@ const LIVE = process.env.E2E_LIVE !== "0";
 test.describe("Called shot", () => {
   test.skip(!LIVE, "reads the recorder");
 
-  test("hash, countdown, timeline scrubber and the per-stock call", async ({ page }) => {
+  test("status, beats, proof row, the call table and the timeline scrubber", async ({ page }) => {
     await page.goto("/app/called-shot");
     await expect(page.getByRole("heading", { name: "Called shot", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("countdown")).toBeVisible();
-    await expect(page.getByTestId("forecast-hash")).toHaveText(/^[0-9a-f]{64}$/);
+    await expect(page.getByTestId("countdown")).toContainText(
+      /Forecast locks in|Locking|Reopen in|Reopened|Result/,
+    );
+    await expect(page.getByTestId("beats").locator("li")).toHaveCount(4);
+    // The proof row (hash, stamp, post) exists once the recorder has locked the forecast.
+    const hash = page.getByTestId("forecast-hash");
+    if (await page.getByTestId("proof").count()) {
+      await expect(hash).toHaveAttribute("data-sha", /^[0-9a-f]{64}$/);
+      await page.getByTestId("post-open").click();
+      await expect(page.getByTestId("post-text")).toContainText("sha256");
+      await page.keyboard.press("Escape");
+    }
+    expect(await page.getByTestId("call-row").count()).toBeGreaterThan(3);
+    await expect(page.getByTestId("call-table")).not.toContainText("$0.00");
     await expect(page.getByTestId("reopen-chart")).toBeVisible();
     const scrub = page.getByTestId("scrubber");
     await scrub.focus();

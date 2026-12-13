@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero, SectionHead } from "@/components/app/screen";
-import { Countdown, type Milestone } from "@/components/calledshot/countdown";
 import { ReopenChart } from "@/components/calledshot/reopen-chart";
-import { CopyButton, StampForecast } from "@/components/calledshot/stamp";
+import { ProofRow } from "@/components/calledshot/proof";
+import { CalledShotStatus } from "@/components/calledshot/status";
 import { CoinGeckoAttribution, NumberDrawer, RiskBadge, healthLevel } from "@/components/risk";
 import { AssetLogo } from "@/components/tokens/token-logo";
-import { Pill } from "@/components/ui/pill";
 import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
 import { loadCalledShot, type CalledShot, type PublicFile } from "@/lib/calledshot/load";
-import { etLabel, istLabel, postText, shortKey } from "@/lib/calledshot/text";
+import { istLabel, postText, shortKey } from "@/lib/calledshot/text";
 import { cn } from "@/lib/cn";
 import { DASH, fmtPct, fmtUsd } from "@/lib/format";
 import type { Provenance } from "@/lib/provenance";
@@ -94,41 +93,41 @@ export default async function Page({
   const data = await loadCalledShot(asset);
   const f = data.forecast;
   const file: PublicFile | null = f?.file ?? data.preview?.file ?? null;
-  const sha = f?.sha256 ?? data.preview?.sha256 ?? null;
-
-  const milestones: Milestone[] = [
-    { label: "Forecast freezes in", at: data.next.cutoff },
-    { label: "Oracles reopen in", at: data.next.t1 },
-    { label: "Kamino reopens in", at: data.next.t2 },
-  ];
-  // After this weekend's T2 the engine's next window is next weekend: count to its freeze.
-  if (f && Date.parse(f.t2) < Date.parse(data.now))
-    milestones.unshift({ label: "Next freeze in", at: data.next.freezeStart });
-
-  const reopened = f ? Date.parse(data.now) >= Date.parse(f.t1) : false;
-  const headline = !f
-    ? "Tonight we publish the price the oracles are about to print."
-    : reopened
-      ? "We called the reopen price before the oracles printed it."
-      : "The forecast is frozen and hashed. The oracles have not printed yet.";
+  const sha = f?.sha256 ?? null;
+  const times = f
+    ? { cutoff: f.cutoff, t1: f.t1, revealAt: f.revealAt, t2: f.t2 }
+    : {
+        cutoff: data.next.cutoff,
+        t1: data.next.t1,
+        revealAt: data.next.revealAt,
+        t2: data.next.t2,
+      };
+  const sum = data.recon?.summary ?? null;
+  const reopened = Date.parse(data.now) >= Date.parse(times.t1);
 
   return (
     <>
       <Hero
         title="Called shot"
         art="replay"
-        headline={headline}
-        sub={
-          <>
-            Lending markets hold Friday&apos;s price over the weekend. At{" "}
-            {f ? istLabel(f.cutoff) : "the cut-off"} Unfreeze freezes its shadow price for every
-            stock as the forecast of each oracle&apos;s first print, hashes the file and stamps the
-            hash on Solana. Then the reopen happens on this timeline.
-          </>
-        }
-        aside={<Countdown milestones={milestones} />}
+        sub="Before Solana's lending oracles reopen, Unfreeze locks the price they will print and hashes it. Then the oracles print."
         howHref={null}
-      />
+      >
+        <CalledShotStatus
+          times={{ ...times, nextFreeze: data.next.freezeStart }}
+          locked={f !== null}
+          sha={sha}
+          result={
+            sum
+              ? {
+                  ours: sum.medianAbsForecastError ? Number(sum.medianAbsForecastError) : null,
+                  frozen: sum.medianAbsFrozenError ? Number(sum.medianAbsFrozenError) : null,
+                  printed: sum.printed,
+                }
+              : null
+          }
+        />
+      </Hero>
 
       {data.error && (
         <p className="mb-6 rounded-[14px] border border-line bg-surface-2 px-4 py-3 text-[13px] text-body">
@@ -136,137 +135,48 @@ export default async function Page({
         </p>
       )}
 
-      {/* The call */}
       <section className="mb-10">
         <SectionHead
-          title={data.kind === "preview" ? "The call, as it stands now" : "The call"}
+          title="The call"
           description={
-            data.kind === "preview"
-              ? `This is what the forecast file would hold if it froze now. The official one freezes at ${istLabel(data.next.cutoff)} (${etLabel(data.next.cutoff)}).`
-              : `Frozen at ${istLabel(f!.cutoff)} from the recorder's data for that minute, stored by the recorder and never rewritten.`
+            f
+              ? `Locked ${istLabel(f.cutoff)}.`
+              : `Live until it locks at ${istLabel(times.cutoff)}.`
           }
           aside={<CoinGeckoAttribution />}
         />
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <div className="app-card flex min-w-0 flex-col gap-4 p-5 md:p-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Pill tone={data.kind === "preview" ? "muted" : "accent"}>
-                {data.kind === "preview"
-                  ? "Preview, not stamped"
-                  : f!.revealed
-                    ? "Revealed"
-                    : "Sealed"}
-              </Pill>
-              {data.memo && (
-                <Pill tone={data.memo.verified ? "accent" : "muted"}>
-                  {data.memo.verified ? "Hash verified on chain" : "Memo not verified yet"}
-                </Pill>
-              )}
-              {f && (
-                <span className="t-num text-[12px] text-muted">stored {istLabel(f.createdAt)}</span>
-              )}
-            </div>
-            <div>
-              <div className="mb-1.5 text-[12px] text-muted">SHA-256 of the forecast file</div>
-              <div className="flex items-start gap-2">
-                <code
-                  className="t-num min-w-0 flex-1 rounded-[12px] bg-surface-2 px-3 py-2.5 text-[13px] leading-5 break-all text-ink"
-                  data-testid="forecast-hash"
-                >
-                  {sha ?? DASH}
-                </code>
-                {sha && <CopyButton text={sha} />}
-              </div>
-            </div>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[13px] sm:grid-cols-4">
-              <Fact k="Cut-off" v={file ? etLabel(file.cutoff) : DASH} />
-              <Fact k="Reopen (T1)" v={file ? etLabel(file.window.t1) : DASH} />
-              <Fact
-                k="Stocks called"
-                v={file ? String(file.stocks.filter((s) => !s.noCall).length) : DASH}
+        {sha && (
+          <div className="mb-4">
+            <SolanaWalletProvider>
+              <ProofRow
+                sha={sha}
+                cutoff={f?.cutoff ?? null}
+                lockLabel={istLabel(times.cutoff)}
+                memo={data.memo}
+                xPost={data.xPost}
+                post={
+                  file && sha ? postText(postStocks(file), sha, times.t1, times.revealAt) : null
+                }
+                raw={f?.raw ?? null}
               />
-              <Fact
-                k="Loans in the sealed table"
-                v={file ? String(file.loanSummary.liquidatable + file.loanSummary.watch) : DASH}
-              />
-            </dl>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
-              {data.memo && (
-                <a
-                  className="text-primary-2 hover:underline"
-                  href={`https://solscan.io/tx/${data.memo.tx}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Memo transaction ↗
-                </a>
-              )}
-              {data.xPost && (
-                <a
-                  className="text-primary-2 hover:underline"
-                  href={data.xPost}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  The post on X ↗
-                </a>
-              )}
-              {f?.raw && (
-                <a
-                  className="text-primary-2 hover:underline"
-                  href={f.raw}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  The hashed file ↗
-                </a>
-              )}
-              <a
-                className="text-primary-2 hover:underline"
-                href={`${RECORDER_URL}/api/forecast`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Recorder API ↗
-              </a>
-            </div>
+            </SolanaWalletProvider>
           </div>
-
-          <div className="app-card flex min-w-0 flex-col gap-4 p-5 md:p-6">
-            <div className="text-[15px] font-semibold text-ink">Stamp it before the reopen</div>
-            {f && sha ? (
-              <SolanaWalletProvider>
-                <StampForecast sha256={sha} cutoff={f.cutoff} stamped={data.memo?.tx ?? null} />
-              </SolanaWalletProvider>
-            ) : (
-              <p className="text-[13px] leading-5 text-muted">
-                The Stamp button appears once the recorder has frozen the forecast at{" "}
-                {istLabel(data.next.cutoff)}.
-              </p>
-            )}
-            {file && sha && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] text-muted">Post text (no wallets in it)</span>
-                  <CopyButton
-                    text={postText(postStocks(file), sha, file.window.t1)}
-                    label="Copy post"
-                  />
-                </div>
-                <pre className="t-num max-h-[180px] overflow-auto rounded-[12px] bg-surface-2 p-3 text-[12px] leading-[18px] whitespace-pre-wrap text-body">
-                  {postText(postStocks(file), sha, file.window.t1)}
-                </pre>
-              </div>
-            )}
-          </div>
-        </div>
+        )}
+        {file && file.stocks.length > 0 ? (
+          <CallTable data={data} file={file} reopened={reopened} />
+        ) : (
+          <p className="app-card p-5 text-[13px] text-muted">No forecast could be read.</p>
+        )}
       </section>
 
-      {/* The reopen */}
       <section className="mb-10">
         <SectionHead
-          title={f ? "The reopen, minute by minute" : "The last six hours"}
-          description="Shadow price and band (Unfreeze, from CoinGecko data) against each lending market's oracle, per share. Press play: the oracle holds Friday's price, then snaps onto the market at the reopen."
+          title={reopened && f ? "The snap" : "Frozen oracle against our price"}
+          description={
+            reopened && f
+              ? "Press play: the oracle holds Friday's price, then snaps onto ours."
+              : "The oracle holds Friday's price; our price follows the market."
+          }
           aside={
             <div className="flex flex-wrap gap-1.5">
               {FEATURED.concat(FEATURED.includes(asset) ? [] : [asset]).map((a) => (
@@ -299,35 +209,23 @@ export default async function Page({
         </div>
       </section>
 
-      {/* Forecast vs print */}
-      {file && <ForecastTable data={data} file={file} />}
-
-      {/* Loans */}
       {file && <LoansSection data={data} file={file} />}
 
-      {/* Verify */}
-      <section className="mb-4">
-        <SectionHead
-          title="Check it yourself"
-          description="The hash is over the canonical JSON (keys sorted, no whitespace, UTF-8). Anyone can recompute it once the file is revealed."
-        />
-        <pre className="t-num app-card overflow-x-auto p-4 text-[12.5px] leading-5 text-body">
+      <details className="group mb-4 app-card px-5 py-4">
+        <summary className="cursor-pointer list-none text-[14px] font-medium text-ink">
+          Verify the hash <span className="text-muted group-open:hidden">↓</span>
+        </summary>
+        <pre className="t-num mt-3 overflow-x-auto text-[12.5px] leading-5 text-body">
           {`curl -s '${RECORDER_URL}/api/forecast' | jq '{cutoff, sha256, revealed}'
 curl -s '${RECORDER_URL}/api/forecast/raw?cutoff=${f?.cutoff ?? "<cutoff>"}' | shasum -a 256
-curl -s '${RECORDER_URL}/api/forecast/reconcile' | jq '.summary'
-node research/scripts/forecast.ts verify   # writes research/out/forecast-<date>.json`}
+curl -s '${RECORDER_URL}/api/forecast/reconcile' | jq '.summary'`}
         </pre>
-      </section>
+        <p className="mt-2 text-[12px] text-muted">
+          SHA-256 over the canonical JSON (keys sorted, no whitespace). The file opens{" "}
+          {istLabel(times.revealAt)}.
+        </p>
+      </details>
     </>
-  );
-}
-
-function Fact({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[12px] text-muted">{k}</dt>
-      <dd className="t-num truncate text-[14px] text-ink">{v}</dd>
-    </div>
   );
 }
 
@@ -362,158 +260,107 @@ function chartMarks(data: CalledShot, asset: string) {
   };
 }
 
-function ForecastTable({ data, file }: { data: CalledShot; file: PublicFile }) {
-  const rows = data.recon?.summary.rows ?? [];
-  const sum = data.recon?.summary ?? null;
-  const pct = (v: string | null) => (v === null ? DASH : fmtPct(Number(v)));
+/** The oracle that prints first for a stock: Jupiter Lend at T1 if it lends on it, else Kamino. */
+function lead(s: Stock) {
+  return s.oracles.find((o) => o.protocol === "jupiter") ?? s.oracles[0] ?? null;
+}
+
+function Change({ v }: { v: number | null }) {
+  if (v === null || !Number.isFinite(v)) return <span className="text-muted">{DASH}</span>;
   return (
-    <section className="mb-10">
-      <SectionHead
-        title="Forecast against the first print"
-        description="Each stock against each market that lends on it. Jupiter Lend prints at the reopen (T1); Kamino held its price to the Monday open (T2) in every replay."
-      />
-      {sum && sum.printed > 0 && (
-        <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="recon-summary">
-          <Tile k="Markets printed" v={`${sum.printed} of ${sum.rows.length}`} />
-          <Tile
-            k="Median miss, our call"
-            v={
-              sum.medianAbsForecastError
-                ? fmtPct(Number(sum.medianAbsForecastError), 2, false)
-                : DASH
-            }
-          />
-          <Tile
-            k="Median miss, frozen price"
-            v={sum.medianAbsFrozenError ? fmtPct(Number(sum.medianAbsFrozenError), 2, false) : DASH}
-          />
-          <Tile k="Call closer than frozen" v={`${sum.forecastCloser} of ${sum.called}`} />
-        </div>
-      )}
-      {/* Phone: one card per stock, each market a row (design system: tables become cards). */}
-      <ul className="flex flex-col gap-3 lg:hidden" data-testid="forecast-cards">
-        {file.stocks.map((s) => {
-          const grey = s.noCall !== null || s.forecast.grade === "C";
-          return (
-            <li key={s.asset} className="app-card p-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 font-semibold text-ink">
-                  <AssetLogo asset={s.asset} size={26} />
-                  {s.asset}
-                  <Pill tone={grey ? "muted" : "neutral"}>
-                    {grey ? "no call" : s.forecast.grade}
-                  </Pill>
-                </span>
-                <span
-                  className={cn(
-                    "t-num text-[18px] font-medium",
-                    grey ? "text-grey-value" : "text-ink",
-                  )}
-                >
-                  <NumberDrawer provenance={forecastProv(s, file)}>
-                    {fmtUsd(Number(s.forecast.price))}
-                  </NumberDrawer>
-                </span>
-              </div>
-              <ul className="mt-3 flex flex-col gap-2">
-                {s.oracles.map((o) => {
-                  const r = rows.find(
-                    (x) =>
-                      x.asset === s.asset && x.protocol === o.protocol && x.market === o.market,
-                  );
-                  return (
-                    <li
-                      key={`${o.protocol}:${o.market}`}
-                      className="grid grid-cols-3 gap-2 rounded-[12px] bg-surface-2/60 px-3 py-2 text-[12px]"
-                    >
-                      <span className="col-span-3 text-body">
-                        {o.marketName} <span className="text-muted">· {o.printsAt}</span>
-                      </span>
-                      <span>
-                        <span className="block text-muted">Frozen</span>
-                        <span className="t-num text-ink">{fmtUsd(Number(o.frozen))}</span>
-                      </span>
-                      <span>
-                        <span className="block text-muted">First print</span>
-                        <span className="t-num text-ink">
-                          {r?.print ? fmtUsd(Number(r.print)) : "not yet"}
-                        </span>
-                      </span>
-                      <span>
-                        <span className="block text-muted">{r?.print ? "Our miss" : "Step"}</span>
-                        <span className="t-num text-ink">
-                          {grey ? DASH : r?.print ? pct(r.forecastError) : pct(o.expectedStep)}
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="app-card hidden overflow-x-auto lg:block">
-        <table className="w-full min-w-[860px] text-[13px]">
-          <thead>
-            <tr className="border-b border-line text-left text-[11.5px] text-muted">
-              <th className="px-4 py-3 font-medium">Stock</th>
-              <th className="px-3 py-3 font-medium">Market</th>
-              <th className="px-3 py-3 text-right font-medium">Frozen</th>
-              <th className="px-3 py-3 text-right font-medium">Our call</th>
-              <th className="px-3 py-3 text-right font-medium">Expected step</th>
-              <th className="px-3 py-3 text-right font-medium">First print</th>
-              <th className="px-3 py-3 text-right font-medium">Our miss</th>
-              <th className="px-4 py-3 text-right font-medium">Frozen miss</th>
-            </tr>
-          </thead>
-          <tbody>
-            {file.stocks.flatMap((s) =>
-              s.oracles.map((o, k) => {
-                const r = rows.find(
+    <span className="t-num inline-flex items-center gap-1 text-ink">
+      <span aria-hidden className="text-[11px] text-muted">
+        {v > 0 ? "▲" : v < 0 ? "▼" : "•"}
+      </span>
+      {fmtPct(Math.abs(v), 2, false)}
+      <span className="sr-only">{v > 0 ? "up" : v < 0 ? "down" : "flat"}</span>
+    </span>
+  );
+}
+
+/**
+ * One row per stock: frozen oracle, our call, the change between them. Once a market has printed
+ * the row adds the first print and how far each price missed it.
+ */
+function CallTable({
+  data,
+  file,
+  reopened,
+}: {
+  data: CalledShot;
+  file: PublicFile;
+  reopened: boolean;
+}) {
+  const rows = data.recon?.summary.rows ?? [];
+  const printed = reopened && rows.some((r) => r.print !== null);
+  return (
+    <div className="app-card overflow-hidden" data-testid="call-table">
+      <table className="w-full table-fixed text-[13px] max-sm:text-[12.5px]">
+        <thead className="text-[11.5px] text-muted">
+          <tr className="[&>th]:px-2 [&>th]:py-3 [&>th]:font-medium sm:[&>th]:px-3 md:[&>th]:px-4">
+            <th className="w-[34%] pl-4! text-left md:pl-5!">Stock</th>
+            <th className={cn("text-right", printed && "max-sm:hidden")}>Frozen oracle</th>
+            <th className="text-right">Our call</th>
+            {printed ? (
+              <>
+                <th className="text-right">First print</th>
+                <th className="pr-4! text-right md:pr-5!">Miss</th>
+              </>
+            ) : (
+              <th className="pr-4! text-right md:pr-5!">Change</th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {file.stocks.map((s) => {
+            const o = lead(s);
+            const grey = s.noCall !== null || s.forecast.grade === "C";
+            const r = o
+              ? rows.find(
                   (x) => x.asset === s.asset && x.protocol === o.protocol && x.market === o.market,
-                );
-                const grey = s.noCall !== null || s.forecast.grade === "C";
-                return (
-                  <tr
-                    key={`${s.asset}:${o.protocol}:${o.market}`}
-                    className="border-b border-line-2 last:border-0 hover:bg-surface-2/60"
-                  >
-                    <td className="px-4 py-2.5">
-                      {k === 0 && (
-                        <span className="flex items-center gap-2 font-semibold text-ink">
-                          <AssetLogo asset={s.asset} size={22} />
-                          {s.asset}
-                          <Pill
-                            tone={grey ? "muted" : "neutral"}
-                            title={s.noCall ?? `grade ${s.forecast.grade}`}
-                          >
-                            {grey ? "no call" : s.forecast.grade}
-                          </Pill>
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5 text-body">
-                      {o.marketName} <span className="text-muted">· {o.printsAt}</span>
-                    </td>
-                    <td className="t-num px-3 py-2.5 text-right text-body">
-                      {fmtUsd(Number(o.frozen))}
-                    </td>
-                    <td
-                      className={cn(
-                        "t-num px-3 py-2.5 text-right",
-                        grey ? "text-grey-value" : "text-ink",
-                      )}
+                )
+              : undefined;
+            const step = o && !grey ? Number(s.forecast.price) / Number(o.frozen) - 1 : null;
+            return (
+              <tr
+                key={s.asset}
+                data-testid="call-row"
+                className="border-t border-line align-middle [&>td]:px-2 [&>td]:py-3 sm:[&>td]:px-3 md:[&>td]:px-4"
+              >
+                <td className="pl-4! md:pl-5!">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <AssetLogo asset={s.asset} size={26} />
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-ink">{s.asset}</span>
+                      <span className="block truncate text-[11.5px] text-muted">
+                        {o
+                          ? `${o.protocol === "jupiter" ? "Jupiter" : "Kamino"} · ${o.printsAt}`
+                          : DASH}
+                      </span>
+                    </span>
+                  </span>
+                </td>
+                <td className={cn("t-num text-right text-body", printed && "max-sm:hidden")}>
+                  {o ? fmtUsd(Number(o.frozen)) : DASH}
+                </td>
+                <td className="text-right">
+                  {grey ? (
+                    <span className="text-grey-value" title={s.noCall ?? "grade C"}>
+                      no call
+                    </span>
+                  ) : (
+                    <NumberDrawer
+                      provenance={forecastProv(s, file)}
+                      className="t-num font-medium text-ink"
                     >
-                      <NumberDrawer provenance={forecastProv(s, file)}>
-                        {fmtUsd(Number(s.forecast.price))}
-                      </NumberDrawer>
-                    </td>
-                    <td className="t-num px-3 py-2.5 text-right text-body">
-                      {grey ? DASH : pct(o.expectedStep)}
-                    </td>
-                    <td className="t-num px-3 py-2.5 text-right text-ink">
-                      {r?.print ? (
+                      {fmtUsd(Number(s.forecast.price))}
+                    </NumberDrawer>
+                  )}
+                </td>
+                {printed ? (
+                  <>
+                    <td className="t-num text-right text-ink">
+                      {r?.print && o ? (
                         <NumberDrawer
                           provenance={printProv(
                             s.asset,
@@ -526,32 +373,48 @@ function ForecastTable({ data, file }: { data: CalledShot; file: PublicFile }) {
                           {fmtUsd(Number(r.print))}
                         </NumberDrawer>
                       ) : (
-                        <span className="text-muted">not yet</span>
+                        <span className="text-muted">
+                          {o?.printsAt === "T2" ? "Mon" : "not yet"}
+                        </span>
                       )}
                     </td>
-                    <td className="t-num px-3 py-2.5 text-right text-ink">
-                      {grey ? DASH : pct(r?.forecastError ?? null)}
+                    <td className="pr-4! text-right md:pr-5!">
+                      {r?.print && !grey ? (
+                        <span className="flex flex-col items-end">
+                          <span className="t-num text-ink">
+                            {fmtPct(Math.abs(Number(r.forecastError)), 2, false)}
+                          </span>
+                          <span className="t-num text-[11.5px] text-muted">
+                            frozen {fmtPct(Math.abs(Number(r.frozenError)), 2, false)}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-muted">{DASH}</span>
+                      )}
                     </td>
-                    <td className="t-num px-4 py-2.5 text-right text-body">
-                      {pct(r?.frozenError ?? null)}
-                    </td>
-                  </tr>
-                );
-              }),
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                  </>
+                ) : (
+                  <td className="pr-4! text-right md:pr-5!">
+                    <Change v={step} />
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
-function Tile({ k, v }: { k: string; v: string }) {
+function Count({ n, label, debt }: { n: number; label: string; debt: string }) {
   return (
-    <div className="app-card px-4 py-3">
-      <div className="text-[12px] text-muted">{k}</div>
-      <div className="t-num text-[22px] leading-8 font-medium tracking-[-0.02em] text-ink">{v}</div>
-    </div>
+    <span className="flex items-baseline gap-2">
+      <span className="t-num text-[22px] leading-7 font-medium text-ink">{n}</span>
+      <span className="text-[13px] text-body">
+        {label} <span className="t-num text-muted">· {fmtUsd(Number(debt), 0)}</span>
+      </span>
+    </span>
   );
 }
 
@@ -562,20 +425,20 @@ function LoansSection({ data, file }: { data: CalledShot; file: PublicFile }) {
   return (
     <section className="mb-10">
       <SectionHead
-        title="Loans the forecast flags"
-        description={`Loans healthy at the frozen price that fall below health 1.15 at the forecast, each priced at its own market's oracle. ${s.loansRead.toLocaleString("en-US")} stock-backed loans read (${fmtUsd(Number(s.debtReadUsd), 0)} of debt).`}
+        title="Loans it flags"
+        description={`Healthy at the frozen price, below health 1.15 at our call. ${s.loansRead.toLocaleString("en-US")} loans read.`}
       />
       {!rows ? (
-        <div className="app-card flex flex-col gap-2 p-5 md:p-6" data-testid="loans-sealed">
-          <div className="text-[15px] font-semibold text-ink">
-            Sealed until {data.forecast ? istLabel(data.forecast.revealAt) : "after the reopen"}
-          </div>
-          <p className="max-w-[640px] text-[13px] leading-5 text-muted">
-            The per-loan table is inside the hashed file, so it is committed now without pointing at
-            wallets before the reopen: {s.liquidatable} loan{s.liquidatable === 1 ? "" : "s"} below
-            health 1 ({fmtUsd(Number(s.debtLiquidatableUsd), 0)} of debt) and {s.watch} on the watch
-            list ({fmtUsd(Number(s.debtWatchUsd), 0)}).
-          </p>
+        <div
+          className="app-card flex flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4"
+          data-testid="loans-sealed"
+        >
+          <Count n={s.liquidatable} label="below health 1" debt={s.debtLiquidatableUsd} />
+          <Count n={s.watch} label="on the watch list" debt={s.debtWatchUsd} />
+          <span className="text-[13px] text-muted md:ml-auto">
+            Sealed in the hash · out{" "}
+            {data.forecast ? istLabel(data.forecast.revealAt) : istLabel(data.next.revealAt)}
+          </span>
         </div>
       ) : rows.length === 0 ? (
         <p className="app-card p-5 text-[13px] text-muted">

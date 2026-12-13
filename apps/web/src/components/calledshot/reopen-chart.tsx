@@ -143,7 +143,10 @@ export function ReopenChart({ timeline, marks }: { timeline: Timeline; marks: Ch
       if (hold > 0) {
         hold -= dt;
       } else {
-        const steps = dt / msPerPoint;
+        // Ease into the reopen: the last few minutes before the first print run at a third of the
+        // speed, so the eye is on the oracle line when it moves (the lead beat of the sequence).
+        const near = firstPrint - start;
+        const steps = dt / (near > 0 && near < 12 ? msPerPoint * 3 : msPerPoint);
         const nextI = Math.min(n - 1, start + steps);
         // Hold briefly just after the first print so the snap registers.
         if (start < firstPrint && nextI >= firstPrint) hold = 900;
@@ -425,7 +428,13 @@ export function ReopenChart({ timeline, marks }: { timeline: Timeline; marks: Ch
           )}
           data-testid="play-reopen"
         >
-          {playing ? "Pause" : i >= n - 1 ? "Replay the reopen" : "Play"}
+          {playing
+            ? "Pause"
+            : i >= n - 1 && marks.t1 !== null
+              ? "Replay the reopen"
+              : i >= n - 1
+                ? "Replay"
+                : "Play"}
         </button>
         <input
           type="range"

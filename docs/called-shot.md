@@ -45,14 +45,14 @@ Read from chain and Kamino's price history on 13 Dec:
    with `buildForecast` (`@unfreeze/engine`), serialises it with `canonicalJson` (keys sorted, no
    whitespace) and stores the exact bytes and their SHA-256 in the `forecasts` table
    (`apps/recorder/migrations/002_forecasts.sql`). One row per cut-off, never rewritten.
-2. **Publish before the reopen (owner).** Open `/app/called-shot`: it shows the hash, the post text
-   (per-stock call and hash, no wallets; "Copy post") and the **Stamp forecast** button. The button
-   builds one SPL Memo instruction carrying the hash, and the owner's own wallet signs and sends it
-   on mainnet. The server never signs and nothing is sent until the button is pressed. Then add the
+2. **Publish before the reopen (owner).** Open `/app/called-shot`: once locked, the proof row
+   under "The call" shows the hash (copy), **Stamp on Solana** and **Copy post** (a drawer with the
+   post as it reads, a copy button and "Open in X"). Stamp builds one SPL Memo instruction carrying
+   the hash, and the owner's own wallet signs and sends it on mainnet. The server never signs and nothing is sent until the button is pressed. Then add the
    memo signature and the X post URL to `apps/web/src/data/called-shot.json` under the cut-off key;
    the page then checks on chain that the memo log carries the hash and shows "Hash verified on
    chain".
-3. **Reveal (automatic, T1 + 30 min).** `/api/forecast` starts returning the per-loan table and
+3. **Reveal (automatic, 21:30 ET).** `/api/forecast` starts returning the per-loan table and
    `/api/forecast/raw` the exact hashed bytes.
 4. **Reconcile (automatic, live).** `/api/forecast/reconcile` finds each oracle's first print after
    the cut-off (first recorder minute whose per-share price differs from the frozen price) and
@@ -90,9 +90,26 @@ Verify a hash: `curl -s "$RECORDER/api/forecast/raw?cutoff=2026-12-14T00:15:00.0
 
 ## Post text
 
-The page builds it (`postText` in `apps/web/src/lib/calledshot/text.ts`): stocks with a Jupiter Lend
-vault first (they print at T1), then the rest, up to six, then the hash and the page link. The
-per-loan table is never in the post.
+The page builds it (`postText` in `apps/web/src/lib/calledshot/text.ts`): the oracle reopen time
+(Jupiter Lend's feed, Sun 20:00 ET, not the exchanges' 21:00), stocks with a Jupiter Lend vault
+first (they print at T1), then the rest, up to six, then when the loans come out, the hash and the
+page link. The per-loan table is never in the post.
+
+## The page
+
+- **Hero:** one status line that moves through the weekend ("Forecast locks in 3h 12m", "Reopen
+  in 41m" with "Locked · sha256 …", "Reopened · waiting for the first print", "Result · our call
+  missed by …"), and four beats with IST and ET times: forecast locks, Jupiter Lend reopens, loans
+  revealed, Kamino reopens. The page refreshes itself when a beat passes
+  (`apps/web/src/components/calledshot/status.tsx`).
+- **The call:** the proof row (once locked) and one row per stock: frozen oracle (the market that
+  prints first), our call, the change. After the first prints the row shows the print and the
+  miss, ours and the frozen price's.
+- **The chart:** frozen oracle against our price; after the reopen, Play runs from the cut-off,
+  slows for the last minutes before the first print, and holds 900 ms when the oracle snaps.
+- **Loans it flags:** counts and "sealed in the hash" until the reveal, then the table.
+- Last weekend's call stays the page through the week; at the next freeze it turns to the coming
+  call (`loadCalledShot`).
 
 ## What it does not claim
 

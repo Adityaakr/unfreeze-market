@@ -24,11 +24,14 @@ export function StampForecast({
   sha256,
   cutoff,
   stamped,
+  compact = false,
 }: {
   sha256: string;
   cutoff: string;
   /** The memo transaction already on record, if any. */
   stamped: string | null;
+  /** One small button for the proof row; the explanation moves to its tooltip. */
+  compact?: boolean;
 }) {
   const { publicKey, sendTransaction } = useWallet();
   const { connection } = useConnection();
@@ -74,6 +77,48 @@ export function StampForecast({
   };
 
   const shown = stamped ?? sig;
+  const help =
+    "One Memo instruction with the hash, signed and sent by your own wallet (fee about 0.000005 SOL). The server never signs.";
+  if (compact) {
+    const cls = cn(
+      "inline-flex h-9 items-center gap-2 rounded-[11px] px-3 text-[13px] transition-colors active:scale-[0.97]",
+    );
+    if (shown)
+      return (
+        <a
+          href={`https://solscan.io/tx/${shown}`}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(cls, "border border-line bg-surface text-ink hover:bg-surface-2")}
+          data-testid="stamp-done"
+        >
+          Memo on Solana ↗
+        </a>
+      );
+    return publicKey ? (
+      <span className="inline-flex items-center gap-2" data-testid="stamp">
+        <button
+          type="button"
+          onClick={stamp}
+          disabled={state === "signing"}
+          title={help}
+          className={cn(cls, "bg-primary text-white hover:bg-ink disabled:opacity-70")}
+        >
+          {state === "signing" ? "Waiting for the wallet…" : "Stamp on Solana"}
+        </button>
+        {error && <span className="text-[12px] text-body">{error}</span>}
+      </span>
+    ) : (
+      <span title={help} data-testid="stamp">
+        <ConnectButton
+          onAddress={() => undefined}
+          variant="primary"
+          testId="stamp-connect"
+          className="[&>button]:h-9! [&>button]:rounded-[11px]! [&>button]:px-3! [&>button]:text-[13px]! [&>div]:right-auto! [&>div]:left-0!"
+        />
+      </span>
+    );
+  }
   if (shown)
     return (
       <div className="flex flex-col gap-1.5" data-testid="stamp-done">
@@ -115,17 +160,25 @@ export function StampForecast({
       ) : (
         <ConnectButton onAddress={() => undefined} variant="primary" testId="stamp-connect" />
       )}
-      <p className="max-w-[340px] text-[12px] leading-4 text-muted">
-        One Memo instruction with the hash, signed by your own wallet on Solana (fee about 0.000005
-        SOL). The server never signs.
-      </p>
+      <p className="max-w-[340px] text-[12px] leading-4 text-muted">{help}</p>
       {error && <p className="text-[12px] text-body">{error}</p>}
     </div>
   );
 }
 
 /** Copy a string, with a short confirmation. */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({
+  text,
+  label = "Copy",
+  compact = false,
+  primary = false,
+}: {
+  text: string;
+  label?: string;
+  /** Small, inside a chip. */
+  compact?: boolean;
+  primary?: boolean;
+}) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -136,11 +189,19 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           setTimeout(() => setDone(false), 1500);
         });
       }}
-      className={cn(
-        APP_BUTTON_BASE,
-        APP_BUTTON.ghost,
-        "h-8 rounded-[10px] px-3 text-[13px] active:scale-[0.97]",
-      )}
+      className={
+        compact
+          ? "-mr-1 rounded-[7px] px-1.5 py-0.5 text-[12px] text-primary-2 transition-colors hover:bg-lilac-3 active:scale-[0.97]"
+          : cn(
+              APP_BUTTON_BASE,
+              primary ? APP_BUTTON.primary : APP_BUTTON.ghost,
+              primary
+                ? "h-10 rounded-[13px] px-4 text-[14px]"
+                : "h-8 rounded-[10px] px-3 text-[13px]",
+              "active:scale-[0.97]",
+            )
+      }
+      aria-label={compact ? `${label} ${text}` : undefined}
     >
       {done ? "Copied" : label}
     </button>
