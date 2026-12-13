@@ -18,6 +18,8 @@ export const maxDuration = 60;
 
 /** Blink clients wait a few seconds for metadata: past this the generic card is returned. */
 const GET_BUDGET_MS = 9_000;
+/** RPC transport failures (Solana kit 8100002, HTTP 429, resets, timeouts): worth one retry. */
+const TRANSIENT = /8100002|\b429\b|Too Many Requests|fetch failed|ECONNRESET|ETIMEDOUT|timed out/i;
 
 const f2 = (n: number | null | undefined) => (n === null || n === undefined || !Number.isFinite(n) ? "–" : n.toFixed(2));
 const amt = (n: number | null, dp = 4) => (n === null ? "" : n.toLocaleString("en-US", { maximumFractionDigits: n >= 100 ? 2 : dp }));
@@ -135,10 +137,17 @@ export async function POST(req: NextRequest) {
     if (!riskiest) return actionError("This wallet has no stock-backed loan on Kamino or Jupiter Lend.", 404);
     loan = riskiest.id;
   }
-  const r = await buildFixTx(account, loan, p.kind, p.target);
+  let r = await buildFixTx(account, loan, p.kind, p.target);
+  // The public mainnet RPC rate-limits now and then: retry a transport error once before refusing.
+  if (r.ok && !r.result.ok && TRANSIENT.test(r.result.error ?? "")) r = await buildFixTx(account, loan, p.kind, p.target);
   if (!r.ok) return actionError(r.error, r.status);
   const b = r.result;
-  if (!b.ok || !b.txBase64) return actionError(b.error ?? `Simulation failed: ${b.simulation?.message ?? "unknown error"}`, 422);
+  if (!b.ok || !b.txBase64) {
+    const msg = TRANSIENT.test(b.error ?? "")
+      ? "The Solana RPC is busy right now. Press the button again in a few seconds."
+      : (b.error ?? `Simulation failed: ${b.simulation?.message ?? "unknown error"}`);
+    return actionError(msg, TRANSIENT.test(b.error ?? "") ? 503 : 422);
+  }
   const failedGuard = b.guards?.find((g) => !g.ok);
   if (failedGuard) return actionError(`Refused by the ${failedGuard.name} guard: ${failedGuard.detail}`, 422);
   const res: ActionPostResponse = {

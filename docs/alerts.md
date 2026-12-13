@@ -1,5 +1,7 @@
 # Alerts and the Solana Action (Blink)
 
+Live: screen https://unfreeze-market.vercel.app/app/alerts · Action https://unfreeze-market.vercel.app/api/actions/fix · service https://alerts-production-49a20eb9.up.railway.app/health
+
 A borrower sets a line such as "projected health under 1.10". A server job checks it every minute
 of the freeze; when it fires, a Telegram message, a webhook post and an in-app inbox entry each carry
 a Solana Action link that opens the prebuilt fix for signing.
@@ -41,7 +43,7 @@ or the Telegram chat.
 - **Webhook** (optional per rule): JSON POST with `text` (Slack) and `content` (Discord) plus the
   rule, loan, value and links. https only; private, loopback and internal hosts refused, also after DNS
   resolution; 5 s timeout; no redirects.
-- **Telegram** (optional, needs a bot token): plain message with "Sign the fix (Blink)" and "Open in
+- **Telegram** (optional, needs a bot token; unit-tested against a stubbed Bot API): plain message with "Sign the fix (Blink)" and "Open in
   Unfreeze" buttons. Linking: the rule's answer carries `t.me/<bot>?start=<code>`; the bot long-polls
   and ties the chat to the rule on `/start <code>`. `/rules` lists, `/stop` unlinks.
 
@@ -64,7 +66,7 @@ returned and the fix is sized on the button press.
 `{"account": "<signer>"}` builds the same transaction as the Fix screen (`buildFixTx`: re-read
 from chain, `@unfreeze/lending` builder, mainnet simulation, guards) and returns
 `{type: "transaction", transaction, message, links.next}` (inline "completed" card). Refusals are
-`{message}` with 4xx: signer is not the loan owner (403), simulation failed or a guard refused (422).
+`{message}` with 4xx: signer is not the loan owner (403), simulation failed or a guard refused (422), RPC busy after one retry (503).
 The server never signs. Headers: CORS for Blink clients, `X-Action-Version: 2.4`,
 `X-Blockchain-Ids: solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`.
 
