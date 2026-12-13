@@ -27,6 +27,31 @@ importers:
         specifier: ^8.48.0
         version: 8.75.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
 
+  apps/alerts:
+    dependencies:
+      pg:
+        specifier: ^8.16.3
+        version: 8.23.1
+      tsx:
+        specifier: ^4.20.6
+        version: 4.23.15
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      '@types/pg':
+        specifier: ^8.15.6
+        version: 8.23.1
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)
+
   apps/recorder:
     dependencies:
       '@solana/web3.js':

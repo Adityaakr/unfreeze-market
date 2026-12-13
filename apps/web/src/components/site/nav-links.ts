@@ -14,3 +14,6 @@ export const SCREENS = [
   { href: "/app/lender", label: "Lender", blurb: "Stress a whole market" },
   { href: "/app/replay", label: "Replay", blurb: "Prove the numbers" },
 ] as const;
+
+/** App-only screens: in the app nav, not in the marketing "six screens" section. */
+export const APP_EXTRA_SCREENS = [{ href: "/app/alerts", label: "Alerts", blurb: "Get a Blink when it slips" }] as const;

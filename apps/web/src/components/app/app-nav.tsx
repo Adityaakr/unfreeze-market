@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { MockIcon } from "@/components/mocks/mock-chrome";
-import { SCREENS } from "@/components/site/nav-links";
+import { APP_EXTRA_SCREENS, SCREENS } from "@/components/site/nav-links";
 
 const ICON = {
   "/app/desk": "desk",
@@ -14,6 +14,7 @@ const ICON = {
   "/app/cover": "cover",
   "/app/lender": "lender",
   "/app/replay": "replay",
+  "/app/alerts": "bell",
 } as const;
 
 /** Sidebar on lg+, horizontal scrolling tab bar below it. Same items, same order. */
@@ -25,7 +26,7 @@ export function AppNav({ orientation }: { orientation: "vertical" | "horizontal"
       aria-label="App screens"
       className={cn(vertical ? "flex flex-col gap-1" : "flex gap-1 overflow-x-auto")}
     >
-      {SCREENS.map((s) => {
+      {[...SCREENS, ...APP_EXTRA_SCREENS].map((s) => {
         const active = path === s.href || path.startsWith(`${s.href}/`);
         return (
           <Link

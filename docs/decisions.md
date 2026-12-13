@@ -48,3 +48,8 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 cover: the screen prices with the engine directly for the preview and with cover-client issueQuote (same pricer) for the signed quote; the browser signs with signTransaction and the server relays to devnet only transactions that call the gap-cover program.
 - 2026-12-13 cover: a devnet faucet route gives judges 1,000 demo USDC and 0.02 SOL (once per 10 min per wallet, refused above 5,000 USDC); QUOTE_SIGNER_SECRET and COVER_FAUCET_SECRET set in Vercel production.
 - 2026-12-13 web: integration marks are each project's official full-colour logo from its brand kit or repo (apps/web/public/logos, sources in docs/design-system.md); no monochrome adaptation, since Solana and CoinGecko forbid recolouring and a mixed band would look inconsistent.
+- 2026-12-13 alerts: alerts run as their own Railway service (apps/alerts) with own tables in the recorder's Postgres; the web app proxies it with a shared secret because Postgres has no public proxy.
+- 2026-12-13 alerts: rules are evaluated on the web app's /api/position live numbers (recorder shadow prices + chain + engine) so an alert says exactly what the Position screen says; demo fallbacks and grade C never fire.
+- 2026-12-13 alerts: fire once, remind every 6 h while past the line, re-arm 0.02 past it; no login, a per-rule manage token in localStorage guards test/delete.
+- 2026-12-13 alerts: Telegram is optional (TELEGRAM_BOT_TOKEN, long polling); inbox and https webhooks (Slack/Discord shaped, private hosts refused) work with no token.
+- 2026-12-13 blink: Solana Action types and headers hand-written (no @solana/actions dependency); POST reuses buildFixTx and refuses non-owner signers, failed simulations and failed guards.
