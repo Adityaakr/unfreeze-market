@@ -19,7 +19,7 @@ test.describe("App · information architecture", () => {
     await expect(page).toHaveURL(/\/app\/portfolio$/);
     const w = "E3a8LvXqMzWKLJVxnLrRS9FJ2xcFJTn2NXf4v73FcL9P";
     await page.goto(`/app/position?net=devnet&wallet=${w}`);
-    await expect(page).toHaveURL(new RegExp(`/app/portfolio\\?wallet=${w}`));
+    await expect(page).toHaveURL(new RegExp(`/app/portfolio\\?(.*&)?wallet=${w}`));
     await page.goto(`/app/devnet/fix?wallet=${w}`);
     await expect(page).toHaveURL(new RegExp(`/app/portfolio/fix\\?wallet=${w}`));
   });

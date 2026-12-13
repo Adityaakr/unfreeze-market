@@ -40,6 +40,21 @@ const nextConfig: NextConfig = {
     "@unfreeze/cover-client",
     "@unfreeze/replica-client",
   ],
+  // One product (docs/devnet.md): the old devnet area and the separate Markets page moved.
+  // Query strings carry over, so ?wallet= and &loan= survive.
+  async redirects() {
+    return [
+      { source: "/app/devnet", destination: "/app/portfolio", permanent: false },
+      { source: "/app/devnet/fix", destination: "/app/portfolio/fix", permanent: false },
+      { source: "/app/markets", destination: "/app/desk", permanent: false },
+      {
+        source: "/app/position",
+        has: [{ type: "query", key: "net", value: "devnet" }],
+        destination: "/app/portfolio",
+        permanent: false,
+      },
+    ];
+  },
   // Built with webpack (`--webpack`): @unfreeze/lending imports its TS files with NodeNext-style
   // `.js` extensions, which Turbopack does not map back to `.ts`.
   webpack: (config: WebpackConfig, { isServer }: { isServer: boolean }) => {
