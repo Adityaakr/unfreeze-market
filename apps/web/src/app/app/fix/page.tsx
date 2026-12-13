@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { ScreenHeader, ScreenPanel } from "@/components/app/screen";
+import { Hero, ScreenPanel } from "@/components/app/screen";
+import { BTN_LIGHT } from "@/components/act/ui";
+import { Icon } from "@/components/ui/icon";
 import { Checkpoints, ModeToggle } from "@/components/desk/bits";
 import { FixView } from "@/components/fix/fix-view";
 import { DEMO_TAKEN_AT, DEMO_WALLETS } from "@/lib/desk/demo";
@@ -29,31 +31,37 @@ export default async function Page({
   const wallet = (sp.wallet ?? "").trim();
   return (
     <>
-      <ScreenHeader
+      <Hero
         title="Fix"
-        lead="Pick a buffer and get the smallest repair that reaches it: repay from the wallet, repay with collateral, or add collateral. Each one is built, simulated on mainnet and shown in plain words before your wallet is asked to sign."
-        actions={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
-      />
+        art="fix"
+        headline="The smallest repair that gets a loan to a safe buffer."
+        sub="Repay from the wallet, repay with collateral, or add collateral. Each one is built, simulated on mainnet and explained in plain words before your wallet is asked to sign."
+        aside={<ModeToggle mode={mode} takenAt={DEMO_TAKEN_AT} />}
+        howHref={null}
+      >
+        {!wallet && <WalletForm mode={mode} />}
+      </Hero>
       {wallet ? (
         <Suspense key={`${wallet}:${sp.loan}:${mode}`} fallback={<Loading wallet={wallet} />}>
           <Fix wallet={wallet} loanId={sp.loan ?? ""} target={parseTarget(sp.target)} mode={mode} />
         </Suspense>
       ) : (
-        <Pick mode={mode} />
+        <Pick />
       )}
     </>
   );
 }
 
-function Pick({ mode }: { mode: DataMode }) {
+function WalletForm({ mode }: { mode: DataMode }) {
   const wallets = mode === "demo" ? DEMO_WALLETS : ALL_WALLETS;
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenPanel title="Open a loan to fix">
-        <form action="/app/fix" className="flex flex-col gap-3 md:flex-row">
-          <label className="sr-only" htmlFor="fix-wallet">
-            Solana wallet address
-          </label>
+    <div className="max-w-[760px]">
+      <form action="/app/fix" className="flex flex-col gap-2.5 md:flex-row">
+        <label className="sr-only" htmlFor="fix-wallet">
+          Solana wallet address
+        </label>
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-white/12 bg-[#050913]/55 px-3.5 backdrop-blur-md transition-colors focus-within:border-white/30">
+          <Icon name="wallet" className="size-[18px] text-paper/55" />
           <input
             id="fix-wallet"
             name="wallet"
@@ -61,43 +69,49 @@ function Pick({ mode }: { mode: DataMode }) {
             placeholder="Paste the wallet that owns the loan"
             spellCheck={false}
             autoComplete="off"
-            className="t-num min-w-0 flex-1 rounded-btn border border-line bg-off-white px-4 py-3 text-[14px] text-ink outline-none placeholder:font-sans placeholder:text-muted focus:border-primary focus:bg-white"
+            className="t-num min-w-0 flex-1 bg-transparent text-[14px] text-paper outline-none placeholder:font-sans placeholder:text-paper/45"
           />
-          <button
-            type="submit"
-            className="rounded-btn border-[1.5px] border-btn-line bg-primary px-6 py-3 text-[14px] font-bold text-white transition-colors duration-300 ease-template hover:bg-black"
-          >
-            Open
-          </button>
-        </form>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[12px] text-muted">Real wallets with stock-backed loans:</span>
-          {wallets.map((w) => (
-            <Link
-              key={w.owner}
-              href={`/app/fix?wallet=${w.owner}`}
-              data-testid="fix-demo-wallet"
-              className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-off-white px-3 py-1 text-[12px] text-body transition-colors hover:border-primary hover:text-primary"
-            >
-              <span className="t-num">{shortAddr(w.owner)}</span>
-              <span className="text-muted">{w.label}</span>
-            </Link>
-          ))}
         </div>
-      </ScreenPanel>
+        <button type="submit" className={cn(BTN_LIGHT, "h-12 rounded-[14px]")}>
+          Open <Icon name="chev" className="size-4" />
+        </button>
+      </form>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-[12px] text-paper/60">Real wallets with stock-backed loans</span>
+        {wallets.map((w) => (
+          <Link
+            key={w.owner}
+            href={`/app/fix?wallet=${w.owner}`}
+            data-testid="fix-demo-wallet"
+            className="inline-flex h-8 items-center gap-2 rounded-pill border border-white/12 bg-white/[0.06] px-3 text-[12px] text-paper/85 transition-colors hover:border-white/30 hover:bg-white/10"
+          >
+            <span className="t-num">{shortAddr(w.owner)}</span>
+            <span className="text-paper/55">{w.label}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Pick() {
+  return (
+    <div className="flex flex-col gap-6">
       <ScreenPanel title="How a fix works">
         <ol className="grid gap-3 text-[14px] leading-5 text-body md:grid-cols-3">
-          <li className="rounded-card bg-off-white p-4">
-            <b className="font-medium text-ink">1. Size it.</b> The engine finds the smallest repay, sale or top-up that
-            lifts health to your target at the conservative shadow price.
+          <li className="rounded-[16px] bg-surface-2/60 p-4">
+            <b className="font-medium text-ink">1. Size it.</b> The engine finds the smallest repay,
+            sale or top-up that lifts health to your target at the conservative shadow price.
           </li>
-          <li className="rounded-card bg-off-white p-4">
-            <b className="font-medium text-ink">2. Simulate it.</b> The exact transaction runs through mainnet simulation.
-            Swaps are capped at 50 bps slippage and refused above 2% impact or 1.5% from the shadow price.
+          <li className="rounded-[16px] bg-surface-2/60 p-4">
+            <b className="font-medium text-ink">2. Simulate it.</b> The exact transaction runs
+            through mainnet simulation. Swaps are capped at 50 bps slippage and refused above 2%
+            impact or 1.5% from the shadow price.
           </li>
-          <li className="rounded-card bg-off-white p-4">
-            <b className="font-medium text-ink">3. Sign it.</b> Only the loan owner&apos;s wallet can sign. After it
-            confirms, the loan is re-read from chain and shown with the signature.
+          <li className="rounded-[16px] bg-surface-2/60 p-4">
+            <b className="font-medium text-ink">3. Sign it.</b> Only the loan owner&apos;s wallet
+            can sign. After it confirms, the loan is re-read from chain and shown with the
+            signature.
           </li>
         </ol>
       </ScreenPanel>
@@ -105,7 +119,17 @@ function Pick({ mode }: { mode: DataMode }) {
   );
 }
 
-async function Fix({ wallet, loanId, target, mode }: { wallet: string; loanId: string; target: number; mode: DataMode }) {
+async function Fix({
+  wallet,
+  loanId,
+  target,
+  mode,
+}: {
+  wallet: string;
+  loanId: string;
+  target: number;
+  mode: DataMode;
+}) {
   const r = await loadPositions(wallet, mode);
   if (!r.ok)
     return (
@@ -141,11 +165,16 @@ async function Fix({ wallet, loanId, target, mode }: { wallet: string; loanId: s
               href={`/app/fix?wallet=${wallet}&loan=${encodeURIComponent(l.id)}`}
               className={cn(
                 "rounded-pill border px-3 py-1 text-[12px] transition-colors",
-                l.id === loan.id ? "border-primary bg-primary text-white" : "border-line bg-white text-body hover:border-primary",
+                l.id === loan.id
+                  ? "border-primary/60 bg-lilac-2 text-paper"
+                  : "border-line bg-surface-2 text-body hover:border-faint",
               )}
             >
-              {l.collateral.filter((c) => c.isStock).map((c) => c.symbol).join("+")} · {fmtUsd(l.debtUsd, 0)} ·{" "}
-              <span className="t-num">{fmtNum(l.health.shadow, 2)}</span>
+              {l.collateral
+                .filter((c) => c.isStock)
+                .map((c) => c.symbol)
+                .join("+")}{" "}
+              · {fmtUsd(l.debtUsd, 0)} · <span className="t-num">{fmtNum(l.health.shadow, 2)}</span>
             </Link>
           ))}
         </nav>
@@ -159,10 +188,11 @@ function Loading({ wallet }: { wallet: string }) {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" data-testid="fix-loading">
       <p className="text-[14px] text-body">
-        Reading <span className="t-num">{shortAddr(wallet)}</span> from Kamino and Jupiter Lend and sizing the fixes…
+        Reading <span className="t-num">{shortAddr(wallet)}</span> from Kamino and Jupiter Lend and
+        sizing the fixes…
       </p>
       {[0, 1].map((i) => (
-        <div key={i} className="h-[220px] animate-pulse rounded-panel border border-line bg-white" />
+        <div key={i} className="h-[220px] animate-pulse app-card" />
       ))}
     </div>
   );

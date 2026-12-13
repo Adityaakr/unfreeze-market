@@ -8,12 +8,28 @@ import { cn } from "@/lib/cn";
 import { fmtNum, fmtPct, fmtUsd } from "@/lib/format";
 import { appearSpring } from "@/lib/motion";
 import { shortAddr } from "@/lib/desk/text";
-import { FIX_TEXT, type FixBuildResult, type FixKind, type FixPlan, type FixPlanOption } from "@/lib/fix/types";
+import {
+  FIX_TEXT,
+  type FixBuildResult,
+  type FixKind,
+  type FixPlan,
+  type FixPlanOption,
+} from "@/lib/fix/types";
 import { CoinGeckoAttribution, NumberDrawer, PricePair } from "@/components/risk";
 import { GradeChip } from "@/components/desk/bits";
 import { ConnectButton } from "@/components/wallet/connect-button";
 import { SolanaWalletProvider } from "@/components/wallet/wallet-provider";
-import { Choice, Health, Range, Spinner, Stat, Steps, shortSig } from "@/components/act/ui";
+import {
+  BTN_GHOST,
+  BTN_PRIMARY,
+  Choice,
+  Health,
+  Range,
+  Spinner,
+  Stat,
+  Steps,
+  shortSig,
+} from "@/components/act/ui";
 
 const QUOTE_MAX_AGE_MS = 20_000;
 const TX_MAX_AGE_MS = 60_000;
@@ -91,7 +107,12 @@ function FixInner({ initial }: { initial: FixPlan }) {
         const r = await fetch("/api/fix/build", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ wallet: plan.wallet, loan: loan.id, kind: k, target: plan.target }),
+          body: JSON.stringify({
+            wallet: plan.wallet,
+            loan: loan.id,
+            kind: k,
+            target: plan.target,
+          }),
         });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? "Could not build the transaction");
@@ -111,13 +132,14 @@ function FixInner({ initial }: { initial: FixPlan }) {
       {plan.notice && <Note>{plan.notice}</Note>}
       <LoanSummary plan={plan} />
 
-      <section className="rounded-panel border border-line bg-white p-5 shadow-panel md:p-6">
+      <section className="app-card p-5 md:p-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div className="flex flex-col gap-2">
             <h2 className="text-[18px] font-medium text-ink">Target buffer</h2>
             <p className="text-[14px] leading-5 text-body">
-              Health to reach at the <b className="font-medium text-ink">conservative shadow price</b> (each stock at its band
-              low). 1.25 means the stock can fall another 20% from there before liquidation.
+              Health to reach at the{" "}
+              <b className="font-medium text-ink">conservative shadow price</b> (each stock at its
+              band low). 1.25 means the stock can fall another 20% from there before liquidation.
             </p>
           </div>
           <div className="flex flex-col gap-3">
@@ -133,7 +155,9 @@ function FixInner({ initial }: { initial: FixPlan }) {
               hint={
                 <span className="inline-flex items-center gap-2">
                   {loading && <Spinner className="size-3 text-primary" />}
-                  {loading ? "Re-sizing…" : `Sized at ${plan.sizingBasis === "band-low" ? "the band low" : "the oracle price"}`}
+                  {loading
+                    ? "Re-sizing…"
+                    : `Sized at ${plan.sizingBasis === "band-low" ? "the band low" : "the oracle price"}`}
                 </span>
               }
             />
@@ -151,11 +175,16 @@ function FixInner({ initial }: { initial: FixPlan }) {
       </section>
 
       {!plan.needed ? (
-        <section className="rounded-card border border-line bg-white p-5 md:p-6" data-testid="fix-not-needed">
-          <h2 className="text-[16px] font-medium text-ink">Nothing to fix at {plan.target.toFixed(2)}</h2>
+        <section
+          className="rounded-[16px] border border-line bg-surface p-5 md:p-6"
+          data-testid="fix-not-needed"
+        >
+          <h2 className="text-[16px] font-medium text-ink">
+            Nothing to fix at {plan.target.toFixed(2)}
+          </h2>
           <p className="mt-1 text-[14px] text-body">
-            Health at the conservative shadow price is already {fmtNum(loan.health.conservative, 3)}. Raise the target to
-            see what a bigger buffer would take, or insure the remaining gap.
+            Health at the conservative shadow price is already {fmtNum(loan.health.conservative, 3)}
+            . Raise the target to see what a bigger buffer would take, or insure the remaining gap.
           </p>
           <CoverLink plan={plan} className="mt-4" />
         </section>
@@ -184,7 +213,7 @@ function FixInner({ initial }: { initial: FixPlan }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={appearSpring}
-            className="rounded-panel border border-line bg-white shadow-panel"
+            className="app-card"
             data-testid="fix-build"
           >
             <BuildPanel
@@ -221,8 +250,8 @@ function FixInner({ initial }: { initial: FixPlan }) {
 
       {demo && (
         <Note>
-          Demo mode sizes the fix on the recorded loan. Switch to <b>Live</b> to build the real transaction, simulate it on
-          mainnet and sign it with the owner&apos;s wallet.
+          Demo mode sizes the fix on the recorded loan. Switch to <b>Live</b> to build the real
+          transaction, simulate it on mainnet and sign it with the owner&apos;s wallet.
         </Note>
       )}
     </div>
@@ -231,7 +260,10 @@ function FixInner({ initial }: { initial: FixPlan }) {
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-lilac-2 bg-lilac-3 px-4 py-3 text-[13px] leading-5 text-body" role="status">
+    <div
+      className="rounded-[16px] border border-lilac-2 bg-lilac-3 px-4 py-3 text-[13px] leading-5 text-body"
+      role="status"
+    >
       {children}
     </div>
   );
@@ -241,12 +273,15 @@ function LoanSummary({ plan }: { plan: FixPlan }) {
   const l = plan.loan;
   const stocks = l.collateral.filter((c) => c.isStock);
   return (
-    <section className="overflow-hidden rounded-panel border border-line bg-white shadow-panel" data-testid="fix-loan">
+    <section className="app-card overflow-hidden" data-testid="fix-loan">
       <header className="flex flex-col gap-2 border-b border-line-2 px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
         <div className="min-w-0">
-          <h2 className="text-[18px] font-medium text-ink">{stocks.map((c) => c.symbol).join(" + ") || "Loan"}</h2>
+          <h2 className="text-[18px] font-medium text-ink">
+            {stocks.map((c) => c.symbol).join(" + ") || "Loan"}
+          </h2>
           <div className="t-num truncate text-[12px] text-muted" title={l.id}>
-            {l.marketName} · {l.id.length > 20 ? `${l.id.slice(0, 8)}…${l.id.slice(-6)}` : l.id} · owner {shortAddr(l.owner)}
+            {l.marketName} · {l.id.length > 20 ? `${l.id.slice(0, 8)}…${l.id.slice(-6)}` : l.id} ·
+            owner {shortAddr(l.owner)}
           </div>
         </div>
         <Link
@@ -272,7 +307,10 @@ function LoanSummary({ plan }: { plan: FixPlan }) {
             <Health value={l.health.conservative} muted={l.lowConfidence} />
           </NumberDrawer>
         </Cell>
-        <Cell label="Debt · collateral" sub={l.debt.map((d) => `${fmtNum(d.amount, 2)} ${d.symbol}`).join(" + ")}>
+        <Cell
+          label="Debt · collateral"
+          sub={l.debt.map((d) => `${fmtNum(d.amount, 2)} ${d.symbol}`).join(" + ")}
+        >
           <span className="t-num text-[17px] font-medium text-ink">
             <NumberDrawer provenance={l.prov.debt}>{fmtUsd(l.debtUsd)}</NumberDrawer>
             <span className="text-muted"> · </span>
@@ -282,7 +320,10 @@ function LoanSummary({ plan }: { plan: FixPlan }) {
       </div>
       <div className="flex flex-col gap-3 px-5 py-4 md:px-6">
         {stocks.map((c) => (
-          <div key={c.symbol} className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div
+            key={c.symbol}
+            className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+          >
             <div className="flex items-center gap-2 text-[14px] text-ink">
               <span className="font-medium">{c.symbol}</span>
               <span className="t-num text-muted">{fmtNum(c.amount, 4)} sh</span>
@@ -306,9 +347,17 @@ function LoanSummary({ plan }: { plan: FixPlan }) {
   );
 }
 
-function Cell({ label, sub, children }: { label: string; sub?: string; children: React.ReactNode }) {
+function Cell({
+  label,
+  sub,
+  children,
+}: {
+  label: string;
+  sub?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="min-w-0 bg-white px-5 py-4 md:px-6">
+    <div className="min-w-0 bg-surface px-5 py-4 md:px-6">
       <div className="text-[12px] text-muted">{label}</div>
       <div className="mt-1">{children}</div>
       {sub && <div className="mt-0.5 truncate text-[11px] text-muted">{sub}</div>}
@@ -335,8 +384,7 @@ function OptionCard({
 }) {
   const t = FIX_TEXT[o.kind];
   const cheapest =
-    o.feasible &&
-    plan.options.filter((x) => x.feasible).every((x) => x.costUsd >= o.costUsd);
+    o.feasible && plan.options.filter((x) => x.feasible).every((x) => x.costUsd >= o.costUsd);
   const demo = plan.mode === "demo";
   return (
     <motion.article
@@ -346,8 +394,8 @@ function OptionCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...appearSpring, delay: index * 0.06 }}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-card border bg-white p-5 transition-shadow duration-300",
-        selected ? "border-primary shadow-float" : "border-line hover:shadow-panel",
+        "flex min-w-0 flex-col gap-4 rounded-[20px] border bg-surface p-5 transition-[border-color,background-color] duration-200",
+        selected ? "border-primary/70 bg-surface-2" : "border-line hover:border-faint",
         !o.feasible && "opacity-80",
       )}
     >
@@ -364,10 +412,18 @@ function OptionCard({
       </div>
       <dl className="flex flex-col gap-2 text-[13px]">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-muted">{o.kind === "repay-from-wallet" ? "Repay" : o.kind === "add-collateral" ? "Add" : "Sell"}</dt>
+          <dt className="text-muted">
+            {o.kind === "repay-from-wallet"
+              ? "Repay"
+              : o.kind === "add-collateral"
+                ? "Add"
+                : "Sell"}
+          </dt>
           <dd className="t-num text-right text-ink" data-testid="fix-amount">
             <NumberDrawer provenance={o.prov.amount} className="font-medium">
-              {o.amountToken !== null ? `${fmtNum(o.amountToken, o.kind === "repay-from-wallet" ? 2 : 4)} ${o.asset}` : "—"}
+              {o.amountToken !== null
+                ? `${fmtNum(o.amountToken, o.kind === "repay-from-wallet" ? 2 : 4)} ${o.asset}`
+                : "—"}
             </NumberDrawer>
             <div className="text-[11px] text-muted">{fmtUsd(o.amountUsd)}</div>
           </dd>
@@ -386,7 +442,7 @@ function OptionCard({
             <NumberDrawer provenance={o.prov.cost}>{fmtUsd(o.costUsd)}</NumberDrawer>
           </dd>
         </div>
-        <div className="mt-1 rounded-[12px] bg-off-white p-3">
+        <div className="mt-1 rounded-[12px] bg-surface-2/60 p-3">
           <div className="mb-1.5 text-[11px] text-muted">Health after</div>
           <NumberDrawer provenance={o.prov.after} className="w-full text-left">
             <div className="grid grid-cols-2 gap-2">
@@ -405,14 +461,16 @@ function OptionCard({
       <p className="text-[12px] leading-4 text-muted">
         Fits when: {t.fits} Cost: {t.cost.toLowerCase()}.
       </p>
-      {!o.feasible && o.reason && <p className="text-[13px] text-body">Not possible: {o.reason}.</p>}
+      {!o.feasible && o.reason && (
+        <p className="text-[13px] text-body">Not possible: {o.reason}.</p>
+      )}
       <button
         type="button"
         data-testid="fix-build-button"
         disabled={disabled || !o.feasible || demo}
         onClick={onBuild}
         title={demo ? "Switch to live mode to build the transaction" : undefined}
-        className="mt-auto inline-flex items-center justify-center gap-2 rounded-btn border-[1.5px] border-btn-line bg-primary px-5 py-3 text-[14px] font-bold text-white transition-colors duration-300 ease-template hover:bg-black disabled:cursor-not-allowed disabled:bg-lilac disabled:text-white"
+        className={cn(BTN_PRIMARY, "mt-auto")}
       >
         {demo ? "Live mode builds the transaction" : "Build and simulate"}
       </button>
@@ -452,7 +510,18 @@ function BuildPanel({
   onConfirmFailed: (m: string) => void;
 }) {
   const t = FIX_TEXT[option.kind];
-  const step = phase === "building" ? 0 : phase === "built" ? 1 : phase === "signing" ? 2 : phase === "confirming" ? 3 : phase === "done" ? 5 : 0;
+  const step =
+    phase === "building"
+      ? 0
+      : phase === "built"
+        ? 1
+        : phase === "signing"
+          ? 2
+          : phase === "confirming"
+            ? 3
+            : phase === "done"
+              ? 5
+              : 0;
   const age = build ? now - new Date(build.builtAt).getTime() : 0;
   const maxAge = option.kind === "repay-with-collateral" ? QUOTE_MAX_AGE_MS : TX_MAX_AGE_MS;
   const stale = !!build && age > maxAge;
@@ -464,13 +533,20 @@ function BuildPanel({
       </div>
 
       {phase === "building" && (
-        <p className="inline-flex items-center gap-2 text-[14px] text-body" data-testid="fix-building">
-          <Spinner className="text-primary" /> Building the transaction for {shortAddr(plan.wallet)} and simulating it on mainnet…
+        <p
+          className="inline-flex items-center gap-2 text-[14px] text-body"
+          data-testid="fix-building"
+        >
+          <Spinner className="text-primary" /> Building the transaction for {shortAddr(plan.wallet)}{" "}
+          and simulating it on mainnet…
         </p>
       )}
 
       {error && (
-        <div className="rounded-card border border-line bg-off-white px-4 py-3 text-[14px] text-ink" data-testid="fix-error">
+        <div
+          className="rounded-[16px] border border-line bg-surface-2/60 px-4 py-3 text-[14px] text-ink"
+          data-testid="fix-error"
+        >
           {error}
         </div>
       )}
@@ -478,7 +554,10 @@ function BuildPanel({
       {build && (
         <>
           {build.error ? (
-            <div className="rounded-card border border-line bg-off-white px-4 py-3" data-testid="fix-refused">
+            <div
+              className="rounded-[16px] border border-line bg-surface-2/60 px-4 py-3"
+              data-testid="fix-refused"
+            >
               <div className="text-[12px] text-muted">The builder refused this fix</div>
               <p className="mt-1 text-[14px] text-ink">{build.error}</p>
             </div>
@@ -487,23 +566,32 @@ function BuildPanel({
               <div className="flex min-w-0 flex-col gap-4">
                 <div
                   className={cn(
-                    "rounded-card border px-4 py-3",
-                    build.simulation?.ok ? "border-primary/40 bg-lilac-3" : "border-line bg-off-white",
+                    "rounded-[16px] border px-4 py-3",
+                    build.simulation?.ok
+                      ? "border-primary/40 bg-lilac-3"
+                      : "border-line bg-surface-2/60",
                   )}
                   data-testid="fix-simulation"
                   data-ok={build.simulation?.ok ? "1" : "0"}
                 >
                   <div className="text-[12px] text-muted">Simulation on mainnet</div>
-                  <p className="mt-1 text-[15px] leading-6 font-medium text-ink">{build.simulation?.message}</p>
+                  <p className="mt-1 text-[15px] leading-6 font-medium text-ink">
+                    {build.simulation?.message}
+                  </p>
                   {build.summary && <p className="mt-1 text-[13px] text-body">{build.summary}</p>}
                 </div>
                 {build.guards && build.guards.length > 0 && (
-                  <div className="rounded-card border border-line p-4">
+                  <div className="rounded-[16px] border border-line p-4">
                     <div className="mb-2 text-[12px] text-muted">Swap guards</div>
                     <ul className="flex flex-col gap-1.5 text-[13px]">
                       {build.guards.map((g) => (
                         <li key={g.name} className="flex items-start gap-2">
-                          <span className={cn("t-num mt-0.5 text-[11px] font-medium", g.ok ? "text-primary" : "text-ink")}>
+                          <span
+                            className={cn(
+                              "t-num mt-0.5 text-[11px] font-medium",
+                              g.ok ? "text-primary" : "text-ink",
+                            )}
+                          >
                             {g.ok ? "PASS" : "FAIL"}
                           </span>
                           <span className="text-body">{g.detail}</span>
@@ -512,21 +600,26 @@ function BuildPanel({
                     </ul>
                     {build.quote && (
                       <div className="t-num mt-3 border-t border-line-2 pt-3 text-[12px] text-body">
-                        Sell {build.quote.inAmount} → {build.quote.outAmount} (min {build.quote.minOutAmount}) via{" "}
-                        {build.quote.route}
+                        Sell {build.quote.inAmount} → {build.quote.outAmount} (min{" "}
+                        {build.quote.minOutAmount}) via {build.quote.route}
                       </div>
                     )}
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <Stat label="Cost of acting" sub="this fix">
-                    <span className="t-num text-[18px] font-medium text-ink">{fmtUsd(option.costUsd)}</span>
+                    <span className="t-num text-[18px] font-medium text-ink">
+                      {fmtUsd(option.costUsd)}
+                    </span>
                   </Stat>
                   <Stat
                     label="Expected loss of waiting"
                     sub={`by ${plan.loan.bindingCheckpoint}, ${plan.loan.bindingCheckpoint === "T2" ? "Mon 09:30 ET" : "Sun 20:00 ET"}`}
                   >
-                    <NumberDrawer provenance={plan.loan.expectedLoss?.prov} className="t-num text-[18px] font-medium text-ink">
+                    <NumberDrawer
+                      provenance={plan.loan.expectedLoss?.prov}
+                      className="t-num text-[18px] font-medium text-ink"
+                    >
                       {fmtUsd(plan.waitingLossUsd)}
                     </NumberDrawer>
                   </Stat>
@@ -544,7 +637,8 @@ function BuildPanel({
                   </Stat>
                   <Stat label="At band low" sub="after">
                     <span className="t-num text-ink">
-                      {fmtNum(plan.loan.health.conservative, 2)} → {fmtNum(option.after.conservative, 2)}
+                      {fmtNum(plan.loan.health.conservative, 2)} →{" "}
+                      {fmtNum(option.after.conservative, 2)}
                     </span>
                   </Stat>
                 </div>
@@ -581,7 +675,10 @@ function BuildPanel({
 function TxPreview({ build }: { build: FixBuildResult }) {
   const [raw, setRaw] = useState(false);
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-card border border-line p-4" data-testid="fix-preview">
+    <div
+      className="flex min-w-0 flex-col gap-3 rounded-[16px] border border-line p-4"
+      data-testid="fix-preview"
+    >
       <div className="text-[12px] text-muted">Transaction preview</div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
         <dt className="text-muted">Fee payer / signer</dt>
@@ -593,7 +690,9 @@ function TxPreview({ build }: { build: FixBuildResult }) {
         <dt className="text-muted">Size</dt>
         <dd className="t-num text-right text-ink">{build.sizeBytes} / 1232 bytes</dd>
         <dt className="text-muted">Compute (simulated)</dt>
-        <dd className="t-num text-right text-ink">{fmtNum(build.simulation?.unitsConsumed ?? null, 0)} CU</dd>
+        <dd className="t-num text-right text-ink">
+          {fmtNum(build.simulation?.unitsConsumed ?? null, 0)} CU
+        </dd>
         <dt className="text-muted">Recent blockhash</dt>
         <dd className="t-num truncate text-right text-ink" title={build.blockhash}>
           {build.blockhash ? shortSig(build.blockhash) : "—"}
@@ -603,27 +702,36 @@ function TxPreview({ build }: { build: FixBuildResult }) {
         <div className="mb-1 text-[12px] text-muted">Programs called</div>
         <ul className="flex flex-wrap gap-1.5">
           {(build.programs ?? []).map((p) => (
-            <li key={p.id} title={p.id} className="rounded-pill bg-soft-2 px-2 py-0.5 text-[11px] text-body ring-1 ring-line">
+            <li
+              key={p.id}
+              title={p.id}
+              className="rounded-pill bg-surface-2 px-2 py-0.5 text-[11px] text-body ring-1 ring-line"
+            >
               {p.name}
             </li>
           ))}
         </ul>
       </div>
-      <button type="button" onClick={() => setRaw((r) => !r)} className="self-start text-[12px] text-primary underline-offset-4 hover:underline">
+      <button
+        type="button"
+        onClick={() => setRaw((r) => !r)}
+        className="self-start text-[12px] text-primary underline-offset-4 hover:underline"
+      >
         {raw ? "Hide" : "Show"} raw transaction and logs
       </button>
       {raw && (
         <div className="flex flex-col gap-2">
-          <pre className="t-num max-h-28 overflow-auto rounded-[10px] bg-off-white p-2 text-[10px] break-all whitespace-pre-wrap text-body">
+          <pre className="t-num max-h-28 overflow-auto rounded-[10px] bg-surface-2/60 p-2 text-[10px] break-all whitespace-pre-wrap text-body">
             {build.txBase64}
           </pre>
-          <pre className="t-num max-h-48 overflow-auto rounded-[10px] bg-off-white p-2 text-[10px] whitespace-pre-wrap text-body">
+          <pre className="t-num max-h-48 overflow-auto rounded-[10px] bg-surface-2/60 p-2 text-[10px] whitespace-pre-wrap text-body">
             {(build.simulation?.logs ?? []).join("\n")}
           </pre>
         </div>
       )}
       <p className="text-[11px] leading-4 text-muted">
-        Unsigned. Unfreeze never signs or holds funds: your wallet shows this transaction and signs it, or not.
+        Unsigned. Unfreeze never signs or holds funds: your wallet shows this transaction and signs
+        it, or not.
       </p>
     </div>
   );
@@ -671,8 +779,13 @@ function SignBar({
     let sent = false;
     try {
       const { VersionedTransaction } = await import("@solana/web3.js");
-      const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(build.txBase64), (c) => c.charCodeAt(0)));
-      const sig = await sendTransaction(tx, connection, { skipPreflight: false, preflightCommitment: "confirmed" });
+      const tx = VersionedTransaction.deserialize(
+        Uint8Array.from(atob(build.txBase64), (c) => c.charCodeAt(0)),
+      );
+      const sig = await sendTransaction(tx, connection, {
+        skipPreflight: false,
+        preflightCommitment: "confirmed",
+      });
       sent = true;
       onSigned(sig);
       const until = Date.now() + 90_000;
@@ -690,49 +803,67 @@ function SignBar({
           return;
         }
       }
-      onConfirmFailed("Not confirmed within 90 seconds. Check the signature in an explorer before trying again.");
+      onConfirmFailed(
+        "Not confirmed within 90 seconds. Check the signature in an explorer before trying again.",
+      );
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       if (sent) onConfirmFailed(m);
-      else onSignFailed(/reject|declin|cancel/i.test(m) ? "You declined the signature in the wallet. Nothing was sent." : m);
+      else
+        onSignFailed(
+          /reject|declin|cancel/i.test(m)
+            ? "You declined the signature in the wallet. Nothing was sent."
+            : m,
+        );
     }
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-line bg-off-white p-4 md:flex-row md:items-center md:justify-between" data-testid="fix-sign">
+    <div
+      className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface-2/60 p-4 md:flex-row md:items-center md:justify-between"
+      data-testid="fix-sign"
+    >
       <div className="text-[13px] leading-5 text-body">
         {!simOk ? (
-          <>The simulation failed, so there is nothing to sign. Pick another fix or a smaller target.</>
+          <>
+            The simulation failed, so there is nothing to sign. Pick another fix or a smaller
+            target.
+          </>
         ) : stale ? (
           <>
-            {build.quote ? "The swap quote is older than 20 seconds" : "The transaction is older than a minute"}: build it
-            again for a fresh {build.quote ? "quote" : "blockhash"} before signing.
+            {build.quote
+              ? "The swap quote is older than 20 seconds"
+              : "The transaction is older than a minute"}
+            : build it again for a fresh {build.quote ? "quote" : "blockhash"} before signing.
           </>
         ) : !connected ? (
-          <>Connect the wallet that owns this loan ({shortAddr(owner)}) to sign. Nothing is signed until you approve it in the wallet.</>
+          <>
+            Connect the wallet that owns this loan ({shortAddr(owner)}) to sign. Nothing is signed
+            until you approve it in the wallet.
+          </>
         ) : !isOwner ? (
           <>
-            The connected wallet {shortAddr(connected)} does not own this loan. Only {shortAddr(owner)} can sign this fix.
+            The connected wallet {shortAddr(connected)} does not own this loan. Only{" "}
+            {shortAddr(owner)} can sign this fix.
           </>
         ) : phase === "confirming" && signature ? (
           <span className="inline-flex items-center gap-2">
-            <Spinner className="text-primary" /> Sent {shortSig(signature)}. Waiting for confirmation, then re-reading the loan…
+            <Spinner className="text-primary" /> Sent {shortSig(signature)}. Waiting for
+            confirmation, then re-reading the loan…
           </span>
         ) : (
           <>
-            Ready to sign. {build.quote ? `Quote valid for ${Math.max(0, Math.ceil((maxAgeMs - ageMs) / 1000))} s.` : ""} Your
-            wallet shows the transaction before anything is sent.
+            Ready to sign.{" "}
+            {build.quote
+              ? `Quote valid for ${Math.max(0, Math.ceil((maxAgeMs - ageMs) / 1000))} s.`
+              : ""}{" "}
+            Your wallet shows the transaction before anything is sent.
           </>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {simOk && stale && (
-          <button
-            type="button"
-            onClick={onRebuild}
-            data-testid="fix-requote"
-            className="rounded-btn border border-line bg-white px-5 py-3 text-[14px] font-bold text-ink hover:bg-black hover:text-white"
-          >
+          <button type="button" onClick={onRebuild} data-testid="fix-requote" className={BTN_GHOST}>
             Build again
           </button>
         )}
@@ -743,7 +874,7 @@ function SignBar({
             data-testid="fix-sign-button"
             disabled={!isOwner || phase === "signing" || phase === "confirming"}
             onClick={sign}
-            className="inline-flex items-center gap-2 rounded-btn border-[1.5px] border-btn-line bg-primary px-6 py-3 text-[15px] font-bold text-white transition-colors duration-300 ease-template hover:bg-black disabled:cursor-not-allowed disabled:bg-lilac"
+            className={BTN_PRIMARY}
           >
             {phase === "signing" ? (
               <>
@@ -759,12 +890,25 @@ function SignBar({
   );
 }
 
-function Done({ plan, after, signature }: { plan: FixPlan; after: FixPlan | null; signature: string }) {
+function Done({
+  plan,
+  after,
+  signature,
+}: {
+  plan: FixPlan;
+  after: FixPlan | null;
+  signature: string;
+}) {
   const a = after?.loan ?? null;
   return (
-    <div className="flex flex-col gap-4 rounded-card border border-primary/40 bg-lilac-3 p-4" data-testid="fix-done">
+    <div
+      className="flex flex-col gap-4 rounded-[16px] border border-primary/40 bg-lilac-3 p-4"
+      data-testid="fix-done"
+    >
       <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-        <h3 className="text-[16px] font-medium text-ink">Confirmed. The loan was re-read from chain.</h3>
+        <h3 className="text-[16px] font-medium text-ink">
+          Confirmed. The loan was re-read from chain.
+        </h3>
         <a
           href={`https://solscan.io/tx/${signature}`}
           target="_blank"
@@ -788,7 +932,9 @@ function Done({ plan, after, signature }: { plan: FixPlan; after: FixPlan | null
           </Stat>
         ))}
         <Stat label="Debt" sub={`was ${fmtUsd(plan.loan.debtUsd)}`}>
-          <span className="t-num text-[15px] font-medium text-ink">{fmtUsd(a?.debtUsd ?? null)}</span>
+          <span className="t-num text-[15px] font-medium text-ink">
+            {fmtUsd(a?.debtUsd ?? null)}
+          </span>
         </Stat>
       </div>
       <CoverLink plan={after ?? plan} />
@@ -801,15 +947,21 @@ function CoverLink({ plan, className }: { plan: FixPlan; className?: string }) {
   if (!stock) return null;
   const d = plan.loan.collateral.find((c) => c.asset === stock)?.distanceConservative;
   return (
-    <div className={cn("flex flex-col gap-2 md:flex-row md:items-center md:justify-between", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-2 md:flex-row md:items-center md:justify-between",
+        className,
+      )}
+    >
       <p className="text-[13px] text-body">
         Insure what is left: weekend gap cover on {stock} pays if it reopens more than{" "}
-        {d !== null && d !== undefined ? fmtPct(Math.max(0, d), 1, false) : "the strike"} below Friday&apos;s close.
+        {d !== null && d !== undefined ? fmtPct(Math.max(0, d), 1, false) : "the strike"} below
+        Friday&apos;s close.
       </p>
       <Link
         href={`/app/cover?wallet=${plan.wallet}&loan=${encodeURIComponent(plan.loan.id)}`}
         data-testid="fix-cover-link"
-        className="inline-flex shrink-0 items-center justify-center rounded-btn border border-line bg-white px-5 py-2.5 text-[14px] font-bold text-ink transition-colors duration-300 ease-template hover:bg-black hover:text-white"
+        className={BTN_GHOST}
       >
         Price gap cover
       </Link>
