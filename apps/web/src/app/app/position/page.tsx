@@ -30,7 +30,8 @@ export default async function Page({
   const jar = await cookies();
   const mode = resolveMode(sp.mode, jar.get(MODE_COOKIE)?.value);
   const wallet = (sp.wallet ?? "").trim();
-  if (resolveNet(sp.net, jar.get(NET_COOKIE)?.value) === "devnet") return <DevnetLoans wallet={wallet} />;
+  if (resolveNet(sp.net, jar.get(NET_COOKIE)?.value) === "devnet")
+    return <DevnetLoans wallet={wallet} />;
   const wallets = mode === "demo" ? DEMO_WALLETS : ALL_WALLETS;
   return (
     <>
