@@ -1444,6 +1444,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: metadataBase falls back to https://unfreeze-market.vercel.app (NEXT_PUBLIC_SITE_URL is not set on Vercel, so OG URLs pointed at localhost); robots.ts and sitemap.ts added; GET /api is a static route index and /openapi.json covers every route.
 - 2026-12-13 docs: no licence badge or LICENSE file; choosing a licence is the owner's call (code gap noted).
 - 2026-12-13 web: Lender and Replay screens are still placeholders (code gap); their engine measures (packages/engine/src/lender.ts) and datasets (research/out) exist, and the README says so.
+- 2026-12-13 cover-client: the LiteSVM program suite builds its harness only when gap_cover.so exists, so a fresh clone's pnpm test skips those 3 tests instead of failing (vitest runs skipped describe bodies).
 
 
 ---
