@@ -72,7 +72,11 @@ export default async function Page({
           />
         }
         sub={`${a.name} · ${a.issuer} ${a.kind === "etf" ? "ETF" : "stock"} token on Solana. Every market number on this page is live CoinGecko data: the tokenized aggregate, equity perps, Solana pools, swaps and holders.`}
-        aside={<TokenLogo src={logo} symbol={a.symbol} size={64} />}
+        aside={
+          <span className="hidden md:block">
+            <TokenLogo src={logo} symbol={a.symbol} size={64} />
+          </span>
+        }
         howHref={null}
         actions={
           <>

@@ -127,12 +127,10 @@ export function KpiRow({ d }: { d: CgAssetBundle }) {
           label: "Funding rate",
           formula:
             "Σ(funding_i × OI_i) / Σ OI_i over perpetual venues (our aggregate of CoinGecko fields)",
-          inputs: (p?.rows ?? [])
-            .slice(0, 5)
-            .map((x) => ({
-              name: x.venue,
-              value: x.fundingRate === null ? DASH : `${x.fundingRate.toFixed(4)}%`,
-            })),
+          inputs: (p?.rows ?? []).slice(0, 5).map((x) => ({
+            name: x.venue,
+            value: x.fundingRate === null ? DASH : `${x.fundingRate.toFixed(4)}%`,
+          })),
           sources: [drvSrc],
           asOf: at,
         }}
@@ -148,12 +146,10 @@ export function KpiRow({ d }: { d: CgAssetBundle }) {
           label: "Basis",
           formula:
             "Σ(basis_i × OI_i) / Σ OI_i; basis is CoinGecko's perp-vs-index spread in percent",
-          inputs: (p?.rows ?? [])
-            .slice(0, 5)
-            .map((x) => ({
-              name: x.venue,
-              value: x.basis === null ? DASH : `${x.basis.toFixed(3)}%`,
-            })),
+          inputs: (p?.rows ?? []).slice(0, 5).map((x) => ({
+            name: x.venue,
+            value: x.basis === null ? DASH : `${x.basis.toFixed(3)}%`,
+          })),
           sources: [drvSrc],
           asOf: at,
         }}
@@ -230,7 +226,9 @@ export function PerpsPanel({ perps }: { perps: CgPerpSummary | null }) {
                     {r.fundingRate === null ? DASH : `${r.fundingRate.toFixed(4)}%`}
                   </td>
                   <td className="t-num text-right">{compactUsd(r.openInterest)}</td>
-                  <td className="t-num text-right whitespace-nowrap text-muted">{ago(r.lastTradedAt)}</td>
+                  <td className="t-num text-right whitespace-nowrap text-muted">
+                    {ago(r.lastTradedAt)}
+                  </td>
                 </tr>
               ))}
             </tbody>

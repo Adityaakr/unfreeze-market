@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Hero } from "@/components/app/screen";
+import { LiveTape } from "@/components/cg/live-trades";
 import { ModeToggle } from "@/components/desk/bits";
 import { DeskView } from "@/components/desk/desk-view";
 import { WalletEntry } from "@/components/desk/wallet-entry";
@@ -29,6 +30,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
       >
         <WalletEntry demoWallets={data.mode === "demo" ? DEMO_WALLETS : ALL_WALLETS} variant="hero" title={null} />
       </Hero>
+      <div className="mb-6">
+        <LiveTape />
+      </div>
       <DeskView initial={data} market={market} />
     </>
   );

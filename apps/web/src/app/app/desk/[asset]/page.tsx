@@ -51,7 +51,17 @@ export default async function Page({
       <ScreenHeader
         title={`${r.asset} · ${r.name}`}
         lead="The frozen oracle price of each lending market against the live shadow price, and every source behind the shadow price with its weight and staleness."
-        actions={<ModeToggle mode={d.mode} takenAt={DEMO_TAKEN_AT} />}
+        actions={
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/app/asset/${r.asset}`}
+              className="rounded-pill bg-white/10 px-3 py-1.5 text-[13px] font-medium text-paper hover:bg-white/15"
+            >
+              Market data
+            </Link>
+            <ModeToggle mode={d.mode} takenAt={DEMO_TAKEN_AT} />
+          </div>
+        }
       />
       {d.notice && <Notice>{d.notice}</Notice>}
       <div className="flex flex-col gap-6">

@@ -194,7 +194,7 @@ export const CATALOG: CatalogEntry[] = [
     path: "/onchain/networks/solana/tokens/{mint}/top_holders",
     plan: "Analyst+",
     powers:
-      "The largest holders of the wrapper, with lending vaults labelled: how much of the supply sits as collateral.",
+      "The largest holders of the collateral mint, with their share and value: how concentrated the collateral is.",
     screens: ["Asset", "Lender"],
     callers: ["web"],
     ttlSec: 1800,
@@ -240,10 +240,10 @@ export const CATALOG: CatalogEntry[] = [
   {
     id: "coins-markets",
     group: "Coins and market",
-    path: "/coins/markets?category=xstocks-ecosystem&sparkline=true",
+    path: "/coins/markets?ids=bitcoin,solana,ethereum,usd-coin,kamino,jupiter-exchange-solana",
     plan: "All",
     powers:
-      "Every xStock with price, 24h and 7d change and a 7-day sparkline: the tokenized-stocks movers in the market strip.",
+      "Prices, 24h change and logos of the coins in the market strip, plus the Kamino and Jupiter logos beside loans.",
     screens: ["Desk", "Everywhere"],
     callers: ["web"],
     ttlSec: 120,
@@ -254,8 +254,9 @@ export const CATALOG: CatalogEntry[] = [
     group: "Coins and market",
     path: "/coins/{id}",
     plan: "All",
-    powers: "Wrapper metadata, links and supply: the description and links on the asset page.",
-    screens: ["Asset"],
+    powers:
+      "Wrapper metadata, links and supply, shown as a live sample here (asset descriptions come from onchain token info).",
+    screens: ["CoinGecko"],
     callers: ["web"],
     ttlSec: 3600,
     docs: `${DOCS}/coins-id`,

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { CoinGeckoAttribution } from "@/components/risk";
 import { cn } from "@/lib/cn";
 import { CG_ASSETS } from "@/lib/cg/assets";
+import { tokenLogo } from "@/lib/logos";
 import { DASH, fmtNum, fmtUsd } from "@/lib/format";
 import { Change } from "./change";
 import { LiveBadge } from "./live-badge";
@@ -103,7 +104,9 @@ export function LiveTrades({
                       {fmtUsd(t.priceUsd, t.priceUsd !== null && t.priceUsd < 10 ? 4 : 2)}
                     </td>
                     <td className="t-num text-right">
-                      {t.amount === null ? DASH : fmtNum(t.amount, t.amount < 0.01 ? 6 : t.amount < 1 ? 4 : 2)}
+                      {t.amount === null
+                        ? DASH
+                        : fmtNum(t.amount, t.amount < 0.01 ? 6 : t.amount < 1 ? 4 : 2)}
                     </td>
                     <td className="t-num text-right">{compactUsd(t.volumeUsd)}</td>
                     <td className="text-muted">{t.pool ? `${t.pool.slice(0, 4)}…` : DASH}</td>
@@ -126,7 +129,7 @@ export function LiveTrades({
 }
 
 /** One-line tape of the latest swaps across every collateral stock, for the Desk. */
-export function LiveTape({ logos }: { logos: Record<string, string> }) {
+export function LiveTape({ logos = {} }: { logos?: Record<string, string> }) {
   const { status, trades, prices } = useCgStream(
     CG_ASSETS.slice(0, 10).map((a) => a.symbol),
     24,
@@ -155,7 +158,11 @@ export function LiveTape({ logos }: { logos: Record<string, string> }) {
                 exit={{ opacity: 0 }}
                 className="flex shrink-0 items-center gap-1.5 text-body hover:text-ink"
               >
-                <TokenLogo src={logos[a.symbol]} symbol={a.symbol} size={16} />
+                <TokenLogo
+                  src={logos[a.symbol] ?? tokenLogo(a.symbol)?.image}
+                  symbol={a.symbol}
+                  size={16}
+                />
                 <span className="font-medium text-ink">{a.symbol}</span>
                 <span className={t.kind === "buy" ? "text-emerald-400" : "text-rose-400"}>
                   {t.kind}
