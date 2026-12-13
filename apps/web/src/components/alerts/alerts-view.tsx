@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ScreenPanel } from "@/components/app/screen";
+import { RiskBadge } from "@/components/risk";
 import { cn } from "@/lib/cn";
 import { fmtNum, fmtUsd } from "@/lib/format";
 
@@ -291,7 +292,7 @@ export function AlertsView({
               {busy === "create" ? "Saving…" : "Save rule"}
             </button>
             {flash && (
-              <p className={cn("text-[13px]", flash.ok ? "text-ink" : "text-[#b42318]")} data-testid="alerts-flash">
+              <p className={cn("text-[13px]", flash.ok ? "text-ink" : "text-risk")} data-testid="alerts-flash">
                 {flash.text}{" "}
                 {flash.link && (
                   <a href={flash.link} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
@@ -329,14 +330,15 @@ export function AlertsView({
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-[14px] font-medium text-ink">
                       {r.text}{" "}
-                      <span
-                        className={cn(
-                          "ml-1 rounded-pill px-2 py-0.5 text-[11px] font-medium",
-                          r.state === "fired" ? "bg-[#fef3f2] text-[#b42318]" : "bg-lilac-3 text-primary",
-                        )}
-                      >
-                        {r.state === "fired" ? "Firing" : "Armed"}
-                      </span>
+                      {r.state === "fired" ? (
+                        <RiskBadge level="at-risk" className="ml-1">
+                          Firing
+                        </RiskBadge>
+                      ) : (
+                        <span className="ml-1 inline-flex rounded-pill bg-soft-2 px-2.5 py-[3px] text-[12px] leading-4 font-medium text-body ring-1 ring-line ring-inset">
+                          Armed
+                        </span>
+                      )}
                     </span>
                     <span className="text-[12px] text-muted">
                       {loanName(r.loan)} · now <span className="t-num">{r.lastValueText}</span> · checked {ago(r.lastCheckedAt)} · inbox
@@ -471,7 +473,7 @@ function BlinkPanel({ wallet, loan, target }: { wallet: string; loan: string; ta
             <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
               <span className="text-[15px] font-medium text-ink">{card.title}</span>
               <span className="text-[12px] leading-[18px] text-body">{card.description}</span>
-              {card.error && <span className="text-[12px] text-[#b42318]">{card.error.message}</span>}
+              {card.error && <span className="text-[12px] text-risk">{card.error.message}</span>}
               <div className="mt-1 flex flex-wrap gap-2">
                 {card.links?.actions.length ? (
                   card.links.actions.map((a) => (
