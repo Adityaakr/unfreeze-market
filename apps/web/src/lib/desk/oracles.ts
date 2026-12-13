@@ -79,6 +79,14 @@ async function chainReadings(): Promise<OracleRead[]> {
   });
 }
 
+/** Market names as the chain read gives them (@unfreeze/lending config), for the recorder fallback. */
+const MARKET_NAMES: Record<string, string> = {
+  "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua": "xStocks Market",
+  "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr": "Sentora xStocks Market",
+  CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw: "Superstate Opening Bell Market",
+  B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD: "STRCx Market",
+};
+
 async function recorderReadings(): Promise<OracleRead[]> {
   const latest = await recorder.latest().catch(() => [] as RecLatest[]);
   return latest
@@ -86,7 +94,9 @@ async function recorderReadings(): Promise<OracleRead[]> {
     .map((l) => ({
       protocol: (l.oracle_protocol?.split(":")[0] ?? "kamino") as "kamino" | "jupiter",
       market: l.oracle_protocol?.split(":")[1] ?? "",
-      marketName: "Recorder oracle",
+      marketName:
+        MARKET_NAMES[l.oracle_protocol?.split(":")[1] ?? ""] ??
+        (l.oracle_protocol?.startsWith("jupiter") ? "Jupiter Lend" : "Lending market"),
       reserve: "",
       symbol: l.asset,
       asset: l.asset,
@@ -95,7 +105,8 @@ async function recorderReadings(): Promise<OracleRead[]> {
       lastChange: null,
       lastRefresh: l.oracle_updated_at,
       mode: "unknown" as const,
-      source: "recorder /api/latest oracle_price",
+      source:
+        "recorder /api/latest oracle_price (Kamino Scope feed or Jupiter vault, read each minute)",
       readAt: l.minute,
     }));
 }

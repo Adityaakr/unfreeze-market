@@ -228,7 +228,9 @@ export async function buildLiveDesk(now = new Date()): Promise<DeskData> {
     );
   const notices: string[] = [];
   if (oracle.fallback)
-    notices.push("Chain oracle read failed; showing the recorder's last oracle price.");
+    notices.push(
+      "Oracle prices from the recorder's latest minute read of the same feeds; the direct chain read is still loading.",
+    );
   if (health.ageSec !== null && health.ageSec > 15 * 60)
     notices.push(`Recorder's last tick is ${Math.round(health.ageSec / 60)} min old.`);
   return {

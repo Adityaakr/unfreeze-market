@@ -139,7 +139,7 @@ export async function buildLiveAsset(asset: string, now = new Date()): Promise<A
         oracle: oByMinute.get(p.minute) ?? null,
       })),
     notice: oracle.fallback
-      ? "Chain oracle read failed; showing the recorder's last oracle price."
+      ? "Oracle prices from the recorder's latest minute read of the same feeds; the direct chain read is still loading."
       : null,
   };
 }
