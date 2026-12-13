@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** One product: few destinations, old routes redirect, no network switch in the shell. */
 test.describe("App · information architecture", () => {

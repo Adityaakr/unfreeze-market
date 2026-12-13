@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 const LIVE = process.env.E2E_LIVE !== "0";
 const KAMINO = "UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR";

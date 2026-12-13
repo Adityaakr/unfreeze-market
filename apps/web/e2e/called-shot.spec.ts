@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // Reads the recorder's live API (the forecast, its preview and the minute timeline).
 const LIVE = process.env.E2E_LIVE !== "0";

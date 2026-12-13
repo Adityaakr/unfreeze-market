@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** CoinGecko-backed screens and routes. These read CoinGecko live; skip with E2E_LIVE=0. */
 test.skip(process.env.E2E_LIVE === "0", "live CoinGecko reads");
