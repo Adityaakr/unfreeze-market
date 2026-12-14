@@ -36,11 +36,12 @@ Geist Mono for every number.
 
 ## Brand
 
-The mark is a faceted crown (the frozen price, cut like ice) that closes into a smooth arc (the
-price moving again), crossed by the freeze line, with one hand dropping from it: the moment pricing
-resumes. White glyph on a violet → blue → ice tile (`#6a5cff → #4d7dff → #5fd0ff`). The tile is a CSS
-gradient (not an SVG gradient id) so several marks on one page never break each other. Wordmark:
-"Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em). It reads at 16 px (favicon).
+The mark is a 2x2 grid: three deep-indigo (`#1b1446`) quarter-discs, each anchored to its outer
+corner (the frozen markets), and one purple-to-blue circle (`#8f72ff → #3d7bff`) in the fourth cell
+(the price that keeps trading); the gaps between them form a four-pointed star. On dark backgrounds
+the quarters turn white (`public/favicon.svg` does this with `prefers-color-scheme`). The circle's
+gradient is CSS (not an SVG gradient id) so several marks on one page never break each other.
+Wordmark: "Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em). It reads at 16 px (favicon).
 
 ## Rules
 

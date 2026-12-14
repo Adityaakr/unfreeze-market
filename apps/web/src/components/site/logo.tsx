@@ -2,36 +2,27 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 /**
- * Unfreeze mark: a faceted crown (the frozen price, cut like ice) closing into a smooth arc (the
- * price moving again), crossed by the freeze line, with one hand dropping from it: the moment
- * pricing resumes. Violet-to-ice tile so it reads on the light homepage and the dark app, and
- * stays legible at 16px (favicon). Keep in step with public/favicon.svg and app/icon art.
+ * Unfreeze mark: a 2x2 grid of three deep-indigo quarter-discs, each anchored to its outer corner
+ * (the frozen markets), and one purple-to-blue circle in the fourth cell (the price that keeps
+ * trading). The gaps between them form a four-pointed star. Reads from 16px (favicon) up. Keep in
+ * step with public/favicon.svg and public/og.png.
  */
 export function LogoMark({ className, title }: { className?: string; title?: string }) {
-  // The tile is a CSS gradient, not an SVG <linearGradient>: gradient ids shared between several
+  // The circle's gradient is CSS, not an SVG <linearGradient>: gradient ids shared between several
   // inline SVGs break when the first one is display:none (the rail on phones).
   return (
     <span
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
-      className={cn(
-        "relative inline-block size-7 shrink-0 overflow-hidden rounded-[28%] bg-[linear-gradient(135deg,#6a5cff_0%,#4d7dff_55%,#5fd0ff_100%)]",
-        className,
-      )}
+      className={cn("relative inline-block size-7 shrink-0 text-[#1b1446]", className)}
     >
-      <span className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.28),rgb(255_255_255/0))]" />
-      <svg viewBox="0 0 32 32" className="relative size-full" aria-hidden>
-        <path
-          d="M8.5 16.5V12.2L12.2 8.5h7.6l3.7 3.7v4.3a7.5 7.5 0 0 1-15 0Z"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-        <path d="M8.5 16.5h15" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".7" />
-        <path d="M16 16.5v4.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <svg viewBox="0 0 96 96" className="absolute inset-0 size-full" aria-hidden>
+        <path d="M0 0H44A44 44 0 0 1 0 44Z" fill="currentColor" />
+        <path d="M96 0V44A44 44 0 0 1 52 0Z" fill="currentColor" />
+        <path d="M0 96V52A44 44 0 0 1 44 96Z" fill="currentColor" />
       </svg>
+      <span className="absolute top-[56.25%] left-[56.25%] size-[41.67%] rounded-full bg-[linear-gradient(135deg,#8f72ff_0%,#3d7bff_100%)]" />
     </span>
   );
 }

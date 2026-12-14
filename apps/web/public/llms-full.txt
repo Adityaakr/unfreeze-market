@@ -1918,6 +1918,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-14 called-shot: T1 stays Sun 20:00 ET although tonight Jupiter Lend's first changed prices came at 01:10-01:13 UTC (about 20:10 ET; 20:00:58 ET on 6 Dec); the cut-off is 45 min before 20:00 either way and the reveal at 21:30 ET is after both, so a late feed only moves the first-print minute, which the reconciliation measures.
 - 2026-12-14 submission: the video is cut from the uf-calledshot recordings plus screencasts of the live app; it shows no memo stamp, X post or signed fix, because none was made, and captions use only reconciled or on-screen numbers.
 - 2026-12-14 readme: this weekend's called shot goes near the top with a timeline, the score, screenshots and curl checks, plus research/out/evidence-2026-12-14.json as its machine-readable twin and the OpenTimestamps proof committed beside the forecast; a judge or agent should be able to check the claim without trusting us.
+- 2026-12-14 brand: new mark (three indigo quarter-discs, one purple-to-blue circle) in LogoMark, favicon.svg and og.png, matching the demo video; the owner asked for it on the website.
 
 
 ---
@@ -2075,11 +2076,12 @@ Geist Mono for every number.
 
 ## Brand
 
-The mark is a faceted crown (the frozen price, cut like ice) that closes into a smooth arc (the
-price moving again), crossed by the freeze line, with one hand dropping from it: the moment pricing
-resumes. White glyph on a violet → blue → ice tile (`#6a5cff → #4d7dff → #5fd0ff`). The tile is a CSS
-gradient (not an SVG gradient id) so several marks on one page never break each other. Wordmark:
-"Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em). It reads at 16 px (favicon).
+The mark is a 2x2 grid: three deep-indigo (`#1b1446`) quarter-discs, each anchored to its outer
+corner (the frozen markets), and one purple-to-blue circle (`#8f72ff → #3d7bff`) in the fourth cell
+(the price that keeps trading); the gaps between them form a four-pointed star. On dark backgrounds
+the quarters turn white (`public/favicon.svg` does this with `prefers-color-scheme`). The circle's
+gradient is CSS (not an SVG gradient id) so several marks on one page never break each other.
+Wordmark: "Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em). It reads at 16 px (favicon).
 
 ## Rules
 
