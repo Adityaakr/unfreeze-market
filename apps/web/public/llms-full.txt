@@ -1797,6 +1797,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: the Cloudflare build swaps @unfreeze/lending for a stub (the SDKs are 3x the worker size limit); wallet loans there come from the recorder's Kamino snapshot and fix transactions are unavailable.
 - 2026-12-13 web: no server-side image work: next/image is unoptimized (logos load from CoinGecko's CDN), the social card is a static public/og.png, and the Blink icon is plain SVG.
 - 2026-12-14 called-shot: T1 stays Sun 20:00 ET although tonight Jupiter Lend's first changed prices came at 01:10-01:13 UTC (about 20:10 ET; 20:00:58 ET on 6 Dec); the cut-off is 45 min before 20:00 either way and the reveal at 21:30 ET is after both, so a late feed only moves the first-print minute, which the reconciliation measures.
+- 2026-12-14 submission: the video is cut from the uf-calledshot recordings plus screencasts of the live app; it shows no memo stamp, X post or signed fix, because none was made, and captions use only reconciled or on-screen numbers.
 
 
 ---
@@ -3675,6 +3676,13 @@ the latest snapshot): debt at risk, watch list and the five nearest loans per ma
 before and 2 hours after each checkpoint, and loans that repaid debt and lost collateral within
 two hours of T1 or T2 (liquidation candidates, to confirm by transaction). The report states its
 own status (`before T1` ... `complete`); the committed version is the one run after T2.
+
+Interim, after T1 (run Mon 14 Dec 03:20 UTC): Jupiter Lend's stock vault oracles held one price
+from the recorder's start through the weekend and stepped at 01:10-01:13 UTC, minutes after T1
+(NVDAx +0.68%, TSLAx +0.66%, QQQx +0.46%, SPYx +0.34%). Kamino's stock reserves did not step at
+T1, as in November: they stay frozen toward T2. At T1 every stock's forecast error from the shadow
+price landed inside the calibrated 5-95% range at every horizon from 48 h to 15 minutes. No Kamino
+loan repaid debt and lost collateral within two hours of T1 (no liquidation candidates).
 
 ### How the loans were found (`kamino-loans.ts`)
 

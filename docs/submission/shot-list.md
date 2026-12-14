@@ -146,3 +146,30 @@ App: https://unfreeze-market.vercel.app · Recorder: https://recorder-production
 
 The clips (any format), `{OWNER_WALLET}`, the X post URL, the memo signature and the fix
 signature. The edit uses only these clips plus title and caption cards.
+
+## The cut as built (14 Dec 2026)
+
+`firstmate/data/uf-submission/video/unfreeze-demo.mp4`: 2:52, 1920×1080, 30 fps, H.264, silent
+stereo track, captions burned in. No memo transaction or X post was made before the reopen, so the
+proof shown is the hash row on the page, which the recorder stored at 00:15:45 UTC. The owner opened
+no loan, so the fix is shown up to "Build and simulate" on a real MSTRx loan; nothing is signed on
+camera.
+
+| Time      | Footage                                                                             | Source                             |
+| --------- | ----------------------------------------------------------------------------------- | ---------------------------------- |
+| 0:00-0:04 | Title card                                                                          | edit                               |
+| 0:04-0:17 | Position, real Kamino NVDAx loan (health 1.404 at Kamino's price, 1.411 at shadow)  | live app, 14 Dec 04:0x UTC         |
+| 0:17-0:37 | Asset NVDA: shadow price drawer, sources by perps, venues and pools                 | live app, 14 Dec                   |
+| 0:37-0:45 | Called shot at the lock, "Reopen in 44m", hash row                                  | uf-calledshot recording, 05:46 IST |
+| 0:45-1:00 | Called shot chart at 06:41 IST: oracle at $128.14, then printing $129.01            | uf-calledshot recording, 06:41 IST |
+| 1:00-1:28 | Result (median miss 0.36% against 0.56%) and the snap played back                   | live app, 14 Dec                   |
+| 1:28-1:55 | Alerts on a real MSTRx loan with the Blink, then the Fix screen's three sized fixes | live app, 14 Dec                   |
+| 1:55-2:09 | Lender view, all stock markets, total-debt drawer, shortfall scenarios              | live app, 14 Dec                   |
+| 2:09-2:34 | Replay 7-8 Nov: tiles, scrubber, play through T1 and T2                             | live app                           |
+| 2:34-2:47 | Data sources: every CoinGecko endpoint                                              | live app                           |
+| 2:47-2:52 | End card: link, attribution, not financial advice                                   | edit                               |
+
+Captions use only the reconciliation (`research/out/called-shot-2026-12-14.json`), the replay data
+(`apps/web/src/data/replay/2026-11-07-drop.json`) and figures on screen in the same shot. The
+recording and edit scripts are in `firstmate/data/uf-submission/video/scripts/` (`rec.mjs`: CDP
+screencast of the live app; `edit.mjs`: caption cards and the ffmpeg cut).

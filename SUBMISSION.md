@@ -7,28 +7,26 @@
 
 ## Status
 
-| Item                                 | State                                                                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                    |
-| Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                     |
-| README sections the listing asks for | Present (see the checklist below)                                                                                             |
-| Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                       |
-| Demo video                           | Shot list and script ready ([docs/submission/shot-list.md](docs/submission/shot-list.md)); waiting for the owner's recordings |
-| Called shot, Mon 14 Dec              | Forecast locks at 05:45 IST; reconciliation at 08:00 IST                                                                      |
-| Submission form                      | Not submitted. The owner submits it.                                                                                          |
+| Item                                 | State                                                                                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                                           |
+| Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                                            |
+| README sections the listing asks for | Present (see the checklist below)                                                                                                                    |
+| Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                                              |
+| Demo video                           | Cut, 2:52, 1920×1080 H.264: `firstmate/data/uf-submission/video/unfreeze-demo.mp4` (outside the repo). Waiting for upload                            |
+| Called shot, Mon 14 Dec              | Locked 05:45 IST, revealed and reconciled ([docs/called-shot.md](docs/called-shot.md#the-result-mon-14-dec)). No memo transaction or X post was made |
+| Submission form                      | Not submitted. The owner submits it.                                                                                                                 |
 
 ## Owner steps, in order
 
 1. **Make the repo public.** The listing asks for "a public GitHub repo". Run
    `gh repo edit Adityaakr/unfreeze-market --visibility public --accept-visibility-change-consequences`,
    or use GitHub settings. The history passed a secret scan on 13 Dec (below).
-2. **Record** the clips in [docs/submission/shot-list.md](docs/submission/shot-list.md). The
-   called-shot clips have fixed times: 05:45 IST stamp and post, 06:15-07:45 IST reopen.
-3. **Upload the video** (YouTube unlisted, Loom or X, viewable by anyone with the link) once it is
-   cut from your clips, and paste the link into README and the form.
-4. **Post on X** tagging @coingecko_api and @superteam (the listing's "build in public"). The
-   called-shot post from step 2 can be that post.
-5. **Submit** through "Submit Now" on the listing, with the answers below.
+2. **Upload the video** (YouTube unlisted, Loom or X, viewable by anyone with the link):
+   `firstmate/data/uf-submission/video/unfreeze-demo.mp4`. Paste the link into README and the form.
+3. **Post on X** tagging @coingecko_api and @superteam (the listing's "build in public"), with the
+   video and the called-shot result.
+4. **Submit** through "Submit Now" on the listing, with the answers below.
 
 ## Form answers (draft)
 
@@ -95,7 +93,7 @@ the 1-15 Dec build window.
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Live app link                                            | Pass: https://unfreeze-market.vercel.app; all 10 app screens load (1440×900 sweep, 13 Dec 10:40 UTC)            |
 | Public GitHub repo                                       | **Open: private.** Owner step 1                                                                                 |
-| Demo video, 3 minutes at most, viewable by link          | Open: waiting for the owner's recordings                                                                        |
+| Demo video, 3 minutes at most, viewable by link          | Cut (2:52); open until the owner uploads it                                                                     |
 | README: setup steps and `.env.example` with no real keys | Pass: README "Quick start" and "Environment"; `.env.example` holds names only                                   |
 | README: "How CoinGecko API is used"                      | Pass: one row per endpoint                                                                                      |
 | README: "How Solana is used"                             | Pass                                                                                                            |
