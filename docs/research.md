@@ -217,6 +217,13 @@ before and 2 hours after each checkpoint, and loans that repaid debt and lost co
 two hours of T1 or T2 (liquidation candidates, to confirm by transaction). The report states its
 own status (`before T1` ... `complete`); the committed version is the one run after T2.
 
+Interim, after T1 (run Mon 14 Dec 03:20 UTC): Jupiter Lend's stock vault oracles held one price
+from the recorder's start through the weekend and stepped at 01:10-01:13 UTC, minutes after T1
+(NVDAx +0.68%, TSLAx +0.66%, QQQx +0.46%, SPYx +0.34%). Kamino's stock reserves did not step at
+T1, as in November: they stay frozen toward T2. At T1 every stock's forecast error from the shadow
+price landed inside the calibrated 5-95% range at every horizon from 48 h to 15 minutes. No Kamino
+loan repaid debt and lost collateral within two hours of T1 (no liquidation candidates).
+
 ### How the loans were found (`kamino-loans.ts`)
 
 `getProgramAccounts` on the klend program (obligation size 3344, market at byte 32, NVDAx reserve

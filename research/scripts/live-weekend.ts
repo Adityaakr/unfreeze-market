@@ -70,7 +70,8 @@ async function assetReport(ticker: string, cal: Calib) {
   const a = ASSETS.find((x) => x.ticker === ticker)!;
   const sigma = cal.meta.sigmaByStock[ticker] ?? null;
   const to = Math.min(NOW, END);
-  const shadow = (await recorder<{ rows: ShadowRow[] }>(`/api/shadow?asset=${ticker}&from=${isoUtc(tClose - HOUR)}&to=${isoUtc(to)}`)).rows;
+  // A recorder minute with no live source carries price 0: treat it as missing (a dash, never zero).
+  const shadow = (await recorder<{ rows: ShadowRow[] }>(`/api/shadow?asset=${ticker}&from=${isoUtc(tClose - HOUR)}&to=${isoUtc(to)}`)).rows.filter((r) => Number(r.price) > 0);
   const oracleRows = (await recorder<{ rows: OracleRow[] }>(`/api/oracle?asset=${ticker}&from=${isoUtc(tClose - HOUR)}&to=${isoUtc(to)}`)).rows;
   const bars = await loadBars(ticker, { refresh: true });
   const cBar = bars.find((b) => b.date === CLOSE);
