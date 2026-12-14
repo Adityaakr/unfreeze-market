@@ -1922,6 +1922,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-14 deploy: the owner asked for the new logo on the website, so main 307dad5 went to Cloudflare and, by hand, to Vercel production (the submitted URL); Vercel smoke 43/43, Cloudflare 200 on every route one at a time (bursts still hit the free-plan limit).
 - 2026-12-14 devnet: the relay ticket covers the transaction's intent (fee payer and instructions, ComputeBudget and Lighthouse instructions and the blockhash left out), not its message bytes; wallets add a priority fee before signing, which broke every browser-wallet Deposit and borrow with a 403.
 - 2026-12-14 deploy: the owner asked for Vercel too, so main b7f9ad9 (24/7 headline and the relay fix) went to Vercel production by hand and to Cloudflare, which also got the REPLICA_KEEPER_SECRET it lacked (its faucet and relay answered 503); Vercel smoke 43/43, devnet e2e on both hosts passes.
+- 2026-12-14 web: Portfolio's Account section replaces its native selects with market cards (official Kamino and Jupiter marks) and an xStock listbox (logo, name, wallet balance), shows token logos beside balances and the wallet's own icon, and puts health on a banded HealthScale kept in the risk module; the owner asked for real logos and a better presentation, and every figure and the open-loan logic are unchanged.
 
 
 ---
@@ -2076,7 +2077,7 @@ Geist Mono for every number.
 | `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                  |
 | `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
 | `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
-| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `HealthScale`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                      |
 | `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `public/og.png` (social card, set in `src/app/layout.tsx`)                                                                                                                                             |
 | `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
 | `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
@@ -2096,7 +2097,8 @@ Wordmark: "Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em
    `<PricePair>` in cards; in tables, oracle and shadow are adjacent columns with the band under the
    shadow. Grade C renders grey.
 2. **Risk colours only for risk.** `safe` / `watch` / `at-risk` appear only through `<RiskBadge>` (and
-   the `watch` tone on a count of loans slipping). Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
+   the `watch` tone on a count of loans slipping), plus `<HealthScale>` beside it in the same file,
+   whose three bands are exactly those levels. Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
    Low confidence: `<RiskBadge muted>`. Price change is ice (up) or muted (down), never green/red.
    Charts and bars use `primary`, `ice`, `sky`.
 3. **No dots.** Status pills and badges carry no leading dot: status is text + tint (`Pill`,
@@ -2356,7 +2358,12 @@ the wallet to sign and relays it.
    and in the wallet menu) sends 25,000 test USDC, a few shares of each xStock and 1,000 USDC for
    cover.
 2. **Open a loan.** Pick a market, a stock, shares and a target health, then "Deposit and
-   borrow": `init_obligation` + `deposit` + `borrow` in one transaction.
+   borrow": `init_obligation` + `deposit` + `borrow` in one transaction. The market is a pair of
+   cards with Kamino's and Jupiter's marks; the stock is a list with each xStock's logo and the
+   wallet's balance (`src/components/devnet/pickers.tsx`, a radio group and a listbox, both
+   keyboard-driven). The summary shows the oracle price with its frozen or publishing state, the
+   collateral value, the USDC borrow and the health on `HealthScale`. Balances drop trailing zeros
+   (`fmtAmount`).
 3. **Your loans.** `/app/portfolio?wallet=…` reads the wallet's obligations, turns them into
    `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as a mainnet loan:
    health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,

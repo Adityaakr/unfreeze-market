@@ -65,6 +65,21 @@ export function fmtNum(v: Num, digits = 2): string {
   });
 }
 
+/**
+ * Token amount for a balance: thousands separators, no trailing zeros on whole numbers (25,000, not
+ * 25,000.00). A fraction keeps at least `minFraction` digits (USDC 12.50) and at most `maxFraction`.
+ */
+export function fmtAmount(v: Num, maxFraction = 3, minFraction = 0): string {
+  const n = toNumber(v);
+  if (n === null) return DASH;
+  const p = 10 ** maxFraction;
+  const whole = Math.round(n * p) % p === 0;
+  return n.toLocaleString("en-US", {
+    minimumFractionDigits: whole ? 0 : Math.min(minFraction, maxFraction),
+    maximumFractionDigits: maxFraction,
+  });
+}
+
 export function fmtTimeUtc(iso: string | null | undefined): string {
   if (!iso) return DASH;
   const d = new Date(iso);

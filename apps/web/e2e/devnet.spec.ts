@@ -135,6 +135,49 @@ test.describe("Devnet · relay tickets", () => {
   });
 });
 
+test.describe("Devnet · open-a-loan pickers", () => {
+  test.skip(!DEVNET, "E2E_DEVNET=0");
+
+  test("market cards and the collateral list work from the keyboard", async ({ page }) => {
+    await page.goto("/app/portfolio");
+    const market = page.getByRole("radiogroup", { name: "Market" });
+    await expect(market.getByRole("radio")).toHaveCount(2);
+    const kamino = page.getByTestId("devnet-market-kamino-xstocks");
+    const jupiter = page.getByTestId("devnet-market-jupiter-lend");
+    await expect(kamino).toHaveAttribute("aria-checked", "true");
+    await kamino.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(jupiter).toHaveAttribute("aria-checked", "true");
+    await expect(jupiter).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(kamino).toHaveAttribute("aria-checked", "true");
+
+    const symbol = page.getByTestId("devnet-symbol");
+    await expect(symbol).toHaveAttribute("aria-expanded", "false");
+    await symbol.focus();
+    await page.keyboard.press("Enter");
+    const list = page.getByRole("listbox", { name: "Collateral" });
+    await expect(list).toBeFocused();
+    await expect(list.getByRole("option")).toHaveCount(6);
+    await expect(list.getByRole("option", { selected: true })).toContainText("TSLAx");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(list).toBeHidden();
+    await expect(symbol).toBeFocused();
+    await expect(symbol).toHaveAttribute("data-value", "CRCLx");
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("n");
+    await page.keyboard.press("Enter");
+    await expect(symbol).toHaveAttribute("data-value", "NVDAx");
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(symbol).toHaveAttribute("data-value", "NVDAx");
+    await expect(page.locator("main")).not.toContainText(/NaN|undefined/);
+  });
+});
+
 test.describe("Devnet · your own wallet", () => {
   test.skip(!DEVNET || !KP, "E2E_DEVNET_WALLET not set");
   test.skip(({ isMobile }) => isMobile, "one viewport is enough for the signed flow");
@@ -156,8 +199,14 @@ test.describe("Devnet · your own wallet", () => {
       timeout: 60_000,
     });
 
-    await page.getByTestId("devnet-market").selectOption("kamino-xstocks");
-    await page.getByTestId("devnet-symbol").selectOption("TSLAx");
+    await page.getByTestId("devnet-market-kamino-xstocks").click();
+    await expect(page.getByTestId("devnet-market-kamino-xstocks")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.getByTestId("devnet-symbol").click();
+    await page.getByRole("option", { name: /TSLAx/ }).click();
+    await expect(page.getByTestId("devnet-symbol")).toHaveAttribute("data-value", "TSLAx");
     await page.getByTestId("devnet-shares").fill("2");
     await page.getByTestId("devnet-open-loan").click();
     await expect(page.getByTestId("devnet-open").getByTestId("devnet-tx")).toBeVisible({

@@ -36,7 +36,12 @@ the wallet to sign and relays it.
    and in the wallet menu) sends 25,000 test USDC, a few shares of each xStock and 1,000 USDC for
    cover.
 2. **Open a loan.** Pick a market, a stock, shares and a target health, then "Deposit and
-   borrow": `init_obligation` + `deposit` + `borrow` in one transaction.
+   borrow": `init_obligation` + `deposit` + `borrow` in one transaction. The market is a pair of
+   cards with Kamino's and Jupiter's marks; the stock is a list with each xStock's logo and the
+   wallet's balance (`src/components/devnet/pickers.tsx`, a radio group and a listbox, both
+   keyboard-driven). The summary shows the oracle price with its frozen or publishing state, the
+   collateral value, the USDC borrow and the health on `HealthScale`. Balances drop trailing zeros
+   (`fmtAmount`).
 3. **Your loans.** `/app/portfolio?wallet=…` reads the wallet's obligations, turns them into
    `@unfreeze/lending` `Loan`s and runs them through the same `buildLoanView` as a mainnet loan:
    health at the oracle, at the shadow price and at the band low, liquidation odds at T1 and T2,

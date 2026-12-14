@@ -29,7 +29,7 @@ Geist Mono for every number.
 | `src/components/ui/`                             | `Icon` (app icon set), `AppButton` + `button-styles.ts` (`APP_BUTTON`), `Pill`, `TabPills`, `Sparkline`/`Change`, `FreezeStatus`, `useNow`; homepage: `Button`, `Card`, `Reveal`…                                                                                  |
 | `src/components/tokens/token-logo.tsx`           | `TokenLogo` (TSLAx, USDC), `AssetLogo` (NVDA), `ProtocolLogo` (kamino, jupiter), `LogoStack`                                                                                                                                                                       |
 | `src/lib/logos.ts` + `src/data/token-logos.json` | CoinGecko image per asset / token (`pnpm logos`, needs `COINGECKO_API_KEY`)                                                                                                                                                                                        |
-| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                                     |
+| `src/components/risk/`                           | `PricePair`, `RiskBadge`, `HealthScale`, `NumberDrawer`, `CoinGeckoAttribution`, `Disclaimer`                                                                                                                                                                      |
 | `src/components/site/logo.tsx`                   | `LogoMark`, `Logo` (mark + wordmark); `public/favicon.svg`, `public/og.png` (social card, set in `src/app/layout.tsx`)                                                                                                                                             |
 | `src/lib/`                                       | `format.ts` (fmtUsd, fmtCompactUsd, fmtPct, fmtNum, fmtTimeUtc, DASH), `provenance.ts`, `weekend.ts`, `motion.ts`, `cn.ts`                                                                                                                                         |
 | `src/components/site/`, `src/components/mocks/`  | Homepage only. Do not import mocks into `/app` screens.                                                                                                                                                                                                            |
@@ -49,7 +49,8 @@ Wordmark: "Unfreeze" in Instrument Sans semibold, `tracking-heading` (−0.015em
    `<PricePair>` in cards; in tables, oracle and shadow are adjacent columns with the band under the
    shadow. Grade C renders grey.
 2. **Risk colours only for risk.** `safe` / `watch` / `at-risk` appear only through `<RiskBadge>` (and
-   the `watch` tone on a count of loans slipping). Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
+   the `watch` tone on a count of loans slipping), plus `<HealthScale>` beside it in the same file,
+   whose three bands are exactly those levels. Use `healthLevel(h)` (<1 at-risk, <1.15 watch).
    Low confidence: `<RiskBadge muted>`. Price change is ice (up) or muted (down), never green/red.
    Charts and bars use `primary`, `ice`, `sky`.
 3. **No dots.** Status pills and badges carry no leading dot: status is text + tint (`Pill`,
