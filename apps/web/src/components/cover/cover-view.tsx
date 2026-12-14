@@ -688,13 +688,18 @@ function BuyPanel({ view }: { view: CoverView }) {
 }
 
 function PolicyRow({ p }: { p: CoverPolicyView }) {
+  // payoutUsd is what was paid once claimed, and what a settled or void series owes before that.
   const status =
     p.claimed && p.payoutUsd > 0
       ? `paid ${fmtUsd(p.payoutUsd)}`
       : p.seriesStatus === "settled"
-        ? "settled, no payout"
+        ? p.payoutUsd > 0
+          ? `settled, owes ${fmtUsd(p.payoutUsd)}: claim in Portfolio`
+          : "settled, no payout"
         : p.seriesStatus === "void"
-          ? "void, premium refunded"
+          ? p.claimed
+            ? "void, premium refunded"
+            : `void, ${fmtUsd(p.payoutUsd)} premium to refund`
           : `settles ${p.settle ? fmtTimeUtc(p.settle) : "—"}`;
   return (
     <div

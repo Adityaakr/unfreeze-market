@@ -16,6 +16,7 @@ import {
   listPolicies,
   listSeries,
   maxPayout as maxPayoutBase,
+  policyPayout,
   seriesWindow,
   signedQuoteToJson,
   type Pool,
@@ -616,7 +617,8 @@ export async function policiesOf(buyer: Address): Promise<{ policies: CoverPolic
         premiumUsd: Number(p.premium) / USDC,
         maxPayoutUsd: Number(p.maxPayout) / USDC,
         claimed: p.claimed,
-        payoutUsd: Number(p.payout) / USDC,
+        // Paid once claimed; before that, what the settled series owes (the program's own formula).
+        payoutUsd: Number(p.claimed ? p.payout : s ? policyPayout(p, s) : 0n) / USDC,
         boughtAt: new Date(Number(p.boughtAt) * 1000).toISOString(),
         seriesStatus: s?.status ?? null,
         settle: s ? new Date(Number(s.settleTs) * 1000).toISOString() : null,

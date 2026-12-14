@@ -483,17 +483,22 @@ function CoverPolicies({ wallet }: { wallet: string }) {
               <span className="text-muted">
                 {p.claimed
                   ? `claimed ${fmtUsd(p.payoutUsd, 2)}`
-                  : p.seriesStatus === "settled"
-                    ? `pays ${fmtUsd(p.payoutUsd, 2)}`
+                  : p.seriesStatus === "settled" || p.seriesStatus === "void"
+                    ? p.payoutUsd > 0
+                      ? `pays ${fmtUsd(p.payoutUsd, 2)}`
+                      : "settled, no payout"
                     : (p.seriesStatus ?? "open")}
               </span>
-              {!p.claimed && p.seriesStatus === "settled" && (
-                <ClaimButton
-                  wallet={wallet}
-                  policy={p.address}
-                  onDone={() => setTick((t) => t + 1)}
-                />
-              )}
+              {/* The program refuses a claim of nothing (NothingToClaim), so no button for it. */}
+              {!p.claimed &&
+                (p.seriesStatus === "settled" || p.seriesStatus === "void") &&
+                p.payoutUsd > 0 && (
+                  <ClaimButton
+                    wallet={wallet}
+                    policy={p.address}
+                    onDone={() => setTick((t) => t + 1)}
+                  />
+                )}
             </li>
           ))}
         </ul>

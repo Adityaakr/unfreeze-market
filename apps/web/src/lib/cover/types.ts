@@ -92,6 +92,7 @@ export interface CoverPolicyView {
   premiumUsd: number;
   maxPayoutUsd: number;
   claimed: boolean;
+  /** Paid if claimed; otherwise owed by a settled (or refunded by a void) series, 0 before. */
   payoutUsd: number;
   boughtAt: string;
   seriesStatus: string | null;
