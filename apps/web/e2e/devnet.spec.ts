@@ -62,6 +62,15 @@ test.describe("Devnet · API", () => {
 test.describe("Devnet · relay tickets", () => {
   test.skip(!DEVNET || !KP, "E2E_DEVNET_WALLET not set");
 
+  // The relay only sends a transaction devnet accepts, so the wallet needs SPYx first. A 429 means
+  // it was funded in the last few minutes, a 409 that it already holds plenty.
+  test.beforeAll(async ({ request }) => {
+    const r = await request.post("/api/devnet/faucet", {
+      data: { wallet: KP!.publicKey.toBase58() },
+    });
+    expect([200, 409, 429], await r.text()).toContain(r.status());
+  });
+
   test("a signed transaction needs the ticket of its own build", async ({ request }) => {
     const { VersionedTransaction } = await import("@solana/web3.js");
     const build = async (shares: number) =>
@@ -232,6 +241,64 @@ test.describe("Devnet · your own wallet", () => {
       await box.getByTestId(`devnet-sign-${kind}`).click();
       await expect(box.getByTestId("devnet-tx")).toBeVisible({ timeout: 90_000 });
     }
+  });
+
+  test("opens a Jupiter Lend loan, refreshes, and reads the wallet's cover", async ({ page }) => {
+    const wallet = await installDevnetWallet(page, KP!);
+    await page.goto("/app/portfolio");
+    await connectDevnetWallet(page.getByTestId("devnet-page"));
+    await expect(page.getByTestId("devnet-address")).toHaveAttribute("href", new RegExp(wallet));
+
+    await page.getByTestId("devnet-fund").click();
+    await expect(page.getByTestId("devnet-msg").first()).toContainText(/Sent|funded in the last/, {
+      timeout: 60_000,
+    });
+    await page.getByRole("button", { name: "Refresh" }).click();
+
+    await page.getByTestId("devnet-market-jupiter-lend").click();
+    await expect(page.getByTestId("devnet-market-jupiter-lend")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.getByTestId("devnet-symbol").click();
+    await page.getByRole("option", { name: /SPYx/ }).click();
+    await expect(page.getByTestId("devnet-symbol")).toHaveAttribute("data-value", "SPYx");
+    await page.getByTestId("devnet-shares").fill("1");
+    await page.getByTestId("devnet-open-loan").click();
+    await expect(page.getByTestId("devnet-open").getByTestId("devnet-tx")).toBeVisible({
+      timeout: 90_000,
+    });
+
+    await expect(page).toHaveURL(new RegExp(`/app/portfolio\\?wallet=${wallet}`));
+    await expect(page.getByTestId("position-result")).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page
+        .getByTestId("loan-card")
+        .filter({ hasText: /Jupiter/ })
+        .first(),
+    ).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("main")).not.toContainText(/replica|NaN/);
+    await expect(page.getByText("Your gap cover")).toBeVisible();
+    await expect(page.getByText("Reading policies…")).toHaveCount(0, { timeout: 60_000 });
+  });
+
+  test("claims a policy once its series has settled", async ({ page, request }) => {
+    const r = await request.get(`/api/cover/policies?buyer=${KP!.publicKey.toBase58()}`);
+    const { policies = [] } = (await r.json()) as {
+      policies?: { claimed: boolean; seriesStatus?: string }[];
+    };
+    test.skip(
+      !policies.some((p) => !p.claimed && p.seriesStatus === "settled"),
+      "no settled, unclaimed policy in this wallet",
+    );
+    await installDevnetWallet(page, KP!);
+    await page.goto("/app/portfolio");
+    await connectDevnetWallet(page.getByTestId("devnet-page"));
+    const list = page.getByTestId("devnet-policies");
+    await expect(list).toBeVisible({ timeout: 60_000 });
+    await list.getByRole("button", { name: "Claim" }).first().click();
+    // The button leaves once the claim lands, and the row reads "claimed $…".
+    await expect(list).toContainText(/claimed \$/, { timeout: 90_000 });
   });
 
   test("buys gap cover with the same wallet", async ({ page }) => {
