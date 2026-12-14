@@ -2,7 +2,12 @@
 // devnet specs can connect and sign like a user. Its key never enters the page: the page asks Node
 // to sign through an exposed function. The app ships no wallet of its own.
 import { readFileSync } from "node:fs";
-import { Keypair, VersionedTransaction } from "@solana/web3.js";
+import {
+  ComputeBudgetProgram,
+  Keypair,
+  TransactionMessage,
+  VersionedTransaction,
+} from "@solana/web3.js";
 import type { Page } from "@playwright/test";
 
 export const E2E_WALLET_NAME = "E2E Devnet Wallet";
@@ -14,9 +19,26 @@ export function e2eKeypair(): Keypair | null {
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(p, "utf8")) as number[]));
 }
 
+/**
+ * What Phantom, Solflare and Backpack do before signing a transaction the wallet alone signs: add
+ * ComputeBudget instructions (unit limit, priority fee) when it has none. The relay must accept it.
+ */
+export function addPriorityFee(tx: VersionedTransaction): VersionedTransaction {
+  if (tx.message.header.numRequiredSignatures !== 1) return tx;
+  const msg = TransactionMessage.decompile(tx.message);
+  if (msg.instructions.some((i) => i.programId.equals(ComputeBudgetProgram.programId))) return tx;
+  msg.instructions.unshift(
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000 }),
+  );
+  return new VersionedTransaction(
+    tx.version === "legacy" ? msg.compileToLegacyMessage() : msg.compileToV0Message(),
+  );
+}
+
 export async function installDevnetWallet(page: Page, kp: Keypair): Promise<string> {
   await page.exposeFunction("__ufE2eSign", (b64: string) => {
-    const tx = VersionedTransaction.deserialize(Buffer.from(b64, "base64"));
+    const tx = addPriorityFee(VersionedTransaction.deserialize(Buffer.from(b64, "base64")));
     tx.sign([kp]);
     return Buffer.from(tx.serialize()).toString("base64");
   });

@@ -62,6 +62,7 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 | `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
 | `COVER_RPC_URL`                                                                     | secret | keyed Helius devnet URL (set; see above)                                                                    |
 | `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
+| `REPLICA_KEEPER_SECRET`                                                             | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503           |
 | `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
 
 `NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time; `build:cf` defaults

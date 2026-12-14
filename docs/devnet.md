@@ -131,10 +131,17 @@ of each feed and the keeper's SOL, and answers HTTP 503 when the keeper is below
 ## Relay and faucet
 
 - The server builds every transaction for the connected wallet and returns it with a ticket (an
-  HMAC over the transaction message and a 10-minute expiry). `/api/devnet/submit` relays only a
-  signed transaction whose message matches a ticket, and only one that calls `replica_lending` and
-  nothing outside the token, ATA, system and compute-budget programs. Stateless, so it holds
-  across serverless instances.
+  HMAC over the transaction's intent and a 10-minute expiry). The intent is the fee payer and every
+  instruction in order (program, accounts with their signer and writable flags, data), leaving out
+  ComputeBudget and Lighthouse instructions and the blockhash: Phantom, Solflare and Backpack add
+  a priority fee and unit limit before they sign, Phantom can append Lighthouse guards, and some
+  wallets refresh the blockhash. Any other change (an added or dropped instruction, other data,
+  accounts or fee payer) breaks the ticket and the relay answers 403 with "Your wallet changed the
+  transaction…". `/api/devnet/submit` also relays only a transaction that calls `replica_lending`
+  and nothing outside the token, ATA, system, compute-budget and Lighthouse programs, and refuses
+  address-lookup-table transactions. Stateless, so it holds across serverless instances. Code:
+  `packages/replica-client/src/relay.ts`, tests in `packages/replica-client/test/relay.test.ts`;
+  the e2e wallet (`apps/web/e2e/devnet-wallet.ts`) adds a priority fee the way those wallets do.
 - `/api/devnet/faucet` mints replica USDC and replica xStocks from the keeper (their mint
   authority), which pays the fees. It sends no SOL: the wallet brings its own, as on mainnet.
   Limits: one per wallet per 5 minutes, five per IP per hour, refused above 200,000 replica USDC.

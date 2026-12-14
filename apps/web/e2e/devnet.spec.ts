@@ -1,5 +1,10 @@
 import { expect, test } from "./fixtures";
-import { connectDevnetWallet, e2eKeypair, installDevnetWallet } from "./devnet-wallet";
+import {
+  addPriorityFee,
+  connectDevnetWallet,
+  e2eKeypair,
+  installDevnetWallet,
+} from "./devnet-wallet";
 
 /**
  * The devnet replica, end to end in a browser, with a user's own wallet: a Wallet Standard wallet
@@ -82,6 +87,51 @@ test.describe("Devnet · relay tickets", () => {
         await request.post("/api/devnet/submit", { data: { tx: signed, ticket: b.ticket } })
       ).status(),
     ).toBe(403);
+  });
+
+  test("the relay sends a build the wallet gave a priority fee, not one it changed", async ({
+    request,
+  }) => {
+    const { PublicKey, SystemProgram, Transaction, VersionedTransaction } =
+      await import("@solana/web3.js");
+    const build = async () =>
+      (await (
+        await request.post("/api/devnet/open", {
+          data: {
+            wallet: KP!.publicKey.toBase58(),
+            market: "jupiter-lend",
+            symbol: "SPYx",
+            shares: 0.01,
+            borrowUsd: 0,
+          },
+        })
+      ).json()) as { txBase64: string; ticket: string };
+    const a = await build();
+    const tampered = Transaction.from(Buffer.from(a.txBase64, "base64"));
+    tampered.add(
+      SystemProgram.transfer({
+        fromPubkey: KP!.publicKey,
+        toPubkey: new PublicKey("3YkbWehbZ5EXTu9LQFpEByCAW4uw89SoYoo93XBBke9G"),
+        lamports: 1_000,
+      }),
+    );
+    tampered.sign(KP!);
+    const bad = await request.post("/api/devnet/submit", {
+      data: { tx: tampered.serialize().toString("base64"), ticket: a.ticket },
+    });
+    expect(bad.status()).toBe(403);
+    expect(((await bad.json()) as { error: string }).error).toContain("changed the transaction");
+
+    const tx = addPriorityFee(VersionedTransaction.deserialize(Buffer.from(a.txBase64, "base64")));
+    expect(tx.message.compiledInstructions.length).toBeGreaterThan(
+      VersionedTransaction.deserialize(Buffer.from(a.txBase64, "base64")).message
+        .compiledInstructions.length,
+    );
+    tx.sign([KP!]);
+    const ok = await request.post("/api/devnet/submit", {
+      data: { tx: Buffer.from(tx.serialize()).toString("base64"), ticket: a.ticket },
+    });
+    expect(ok.status(), await ok.text()).toBe(200);
   });
 });
 

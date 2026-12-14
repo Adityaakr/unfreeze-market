@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { address, type Address, type Base64EncodedWireTransaction } from "@solana/kit";
 import {
   REPLICA_DEPLOYMENT,
@@ -349,10 +349,9 @@ async function obligationAt(addr: Address) {
 
 // -- relay tickets ------------------------------------------------------------------------------
 // The relay sends only transactions this server built in the last 10 minutes: each build returns a
-// ticket, an HMAC over the transaction message and an expiry. Stateless, so it works across
-// serverless instances.
-
-const TICKET_TTL_MS = 10 * 60_000;
+// ticket, an HMAC over the transaction's intent (fee payer and instructions; wallet-added
+// ComputeBudget and Lighthouse instructions and the blockhash left out) and an expiry. Stateless, so
+// it works across serverless instances. See packages/replica-client/src/relay.ts.
 
 function relayKey(): Buffer {
   const s = process.env.REPLICA_KEEPER_SECRET;
@@ -360,32 +359,12 @@ function relayKey(): Buffer {
   return createHmac("sha256", "unfreeze-devnet-relay").update(s).digest();
 }
 
-async function messageHash(txBase64: string): Promise<string> {
-  const { VersionedTransaction } = await import("@solana/web3.js");
-  const tx = VersionedTransaction.deserialize(Buffer.from(txBase64, "base64"));
-  return createHash("sha256").update(tx.message.serialize()).digest("hex");
+async function relay() {
+  return import("@unfreeze/replica-client/server");
 }
 
-async function ticketFor(txBase64: string, now = Date.now()): Promise<string> {
-  const exp = now + TICKET_TTL_MS;
-  const mac = createHmac("sha256", relayKey())
-    .update(`${exp}.${await messageHash(txBase64)}`)
-    .digest("hex");
-  return `${exp}.${mac}`;
-}
-
-async function checkTicket(ticket: unknown, signedBase64: string, now = Date.now()) {
-  const [expS, mac] = typeof ticket === "string" ? ticket.split(".") : [];
-  const exp = Number(expS);
-  if (!mac || !Number.isFinite(exp)) throw new DevnetError("Build the transaction here first.");
-  if (now > exp)
-    throw new DevnetError("That transaction is older than 10 minutes. Build it again.", 410);
-  const want = createHmac("sha256", relayKey())
-    .update(`${exp}.${await messageHash(signedBase64)}`)
-    .digest();
-  const got = Buffer.from(mac, "hex");
-  if (got.length !== want.length || !timingSafeEqual(got, want))
-    throw new DevnetError("The relay sends only transactions this server built.", 403);
+async function ticketFor(txBase64: string): Promise<string> {
+  return (await relay()).issueTicket(relayKey(), txBase64);
 }
 
 /** Simulate a built transaction and attach its relay ticket. */
@@ -639,6 +618,7 @@ const RELAY_PROGRAMS = new Set([
   "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
   "11111111111111111111111111111111",
   "ComputeBudget111111111111111111111111111111",
+  "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95", // Lighthouse: guard instructions Phantom adds
 ]);
 
 /** Relay a wallet-signed replica transaction (built here: see the ticket) to devnet and confirm it. */
@@ -646,22 +626,21 @@ export async function submit(
   signedBase64: string,
   ticket: unknown,
 ): Promise<{ signature: string; explorer: string }> {
-  const { VersionedTransaction } = await import("@solana/web3.js");
-  let tx;
+  const r = await relay();
+  const key = relayKey();
+  let intent;
   try {
-    tx = VersionedTransaction.deserialize(Buffer.from(signedBase64, "base64"));
-  } catch {
-    throw new DevnetError("That is not a Solana transaction.");
+    intent = r.transactionIntent(signedBase64);
+    if (!intent.programs.includes(REPLICA_LENDING_PROGRAM_ADDRESS))
+      throw new DevnetError("Only replica-lending transactions are relayed.");
+    if (intent.programs.some((p) => !RELAY_PROGRAMS.has(p)))
+      throw new DevnetError("The transaction calls a program the relay does not send.");
+    if (!intent.signed) throw new DevnetError("The transaction is not signed.");
+    r.checkTicket(key, ticket, signedBase64);
+  } catch (e) {
+    if (e instanceof r.RelayRejection) throw new DevnetError(e.message, e.status);
+    throw e;
   }
-  const keys = tx.message.staticAccountKeys.map((k) => k.toBase58());
-  const programs = tx.message.compiledInstructions.map((ix) => keys[ix.programIdIndex]!);
-  if (!programs.includes(REPLICA_LENDING_PROGRAM_ADDRESS))
-    throw new DevnetError("Only replica-lending transactions are relayed.");
-  if (programs.some((p) => !RELAY_PROGRAMS.has(p)))
-    throw new DevnetError("The transaction calls a program the relay does not send.");
-  if (tx.signatures.every((s) => s.every((b) => b === 0)))
-    throw new DevnetError("The transaction is not signed.");
-  await checkTicket(ticket, signedBase64);
   const c = await clients();
   let signature: string;
   try {

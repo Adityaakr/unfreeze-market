@@ -1920,6 +1920,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-14 readme: this weekend's called shot goes near the top with a timeline, the score, screenshots and curl checks, plus research/out/evidence-2026-12-14.json as its machine-readable twin and the OpenTimestamps proof committed beside the forecast; a judge or agent should be able to check the claim without trusting us.
 - 2026-12-14 brand: new mark (three indigo quarter-discs, one purple-to-blue circle) in LogoMark, favicon.svg and og.png, matching the demo video; the owner asked for it on the website.
 - 2026-12-14 deploy: the owner asked for the new logo on the website, so main 307dad5 went to Cloudflare and, by hand, to Vercel production (the submitted URL); Vercel smoke 43/43, Cloudflare 200 on every route one at a time (bursts still hit the free-plan limit).
+- 2026-12-14 devnet: the relay ticket covers the transaction's intent (fee payer and instructions, ComputeBudget and Lighthouse instructions and the blockhash left out), not its message bytes; wallets add a priority fee before signing, which broke every browser-wallet Deposit and borrow with a 403.
 
 
 ---
@@ -1990,6 +1991,7 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 | `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
 | `COVER_RPC_URL`                                                                     | secret | keyed Helius devnet URL (set; see above)                                                                    |
 | `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
+| `REPLICA_KEEPER_SECRET`                                                             | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503           |
 | `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
 
 `NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time; `build:cf` defaults
@@ -2447,10 +2449,17 @@ of each feed and the keeper's SOL, and answers HTTP 503 when the keeper is below
 ## Relay and faucet
 
 - The server builds every transaction for the connected wallet and returns it with a ticket (an
-  HMAC over the transaction message and a 10-minute expiry). `/api/devnet/submit` relays only a
-  signed transaction whose message matches a ticket, and only one that calls `replica_lending` and
-  nothing outside the token, ATA, system and compute-budget programs. Stateless, so it holds
-  across serverless instances.
+  HMAC over the transaction's intent and a 10-minute expiry). The intent is the fee payer and every
+  instruction in order (program, accounts with their signer and writable flags, data), leaving out
+  ComputeBudget and Lighthouse instructions and the blockhash: Phantom, Solflare and Backpack add
+  a priority fee and unit limit before they sign, Phantom can append Lighthouse guards, and some
+  wallets refresh the blockhash. Any other change (an added or dropped instruction, other data,
+  accounts or fee payer) breaks the ticket and the relay answers 403 with "Your wallet changed the
+  transaction…". `/api/devnet/submit` also relays only a transaction that calls `replica_lending`
+  and nothing outside the token, ATA, system, compute-budget and Lighthouse programs, and refuses
+  address-lookup-table transactions. Stateless, so it holds across serverless instances. Code:
+  `packages/replica-client/src/relay.ts`, tests in `packages/replica-client/test/relay.test.ts`;
+  the e2e wallet (`apps/web/e2e/devnet-wallet.ts`) adds a priority fee the way those wallets do.
 - `/api/devnet/faucet` mints replica USDC and replica xStocks from the keeper (their mint
   authority), which pays the fees. It sends no SOL: the wallet brings its own, as on mainnet.
   Limits: one per wallet per 5 minutes, five per IP per hour, refused above 200,000 replica USDC.

@@ -26,6 +26,7 @@ import { debtNow, limits } from "./math";
 import { listObligations, readMarkets, type ReplicaMarketState, type WithAddress } from "./read";
 
 export { devnetClients, sendInstructions, signerFromSecret, type Clients };
+export * from "./relay";
 
 export const replicaClients = (
   url = process.env.REPLICA_RPC_URL ?? process.env.COVER_RPC_URL ?? DEVNET_RPC_URL,
