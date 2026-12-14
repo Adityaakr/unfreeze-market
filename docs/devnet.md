@@ -54,7 +54,10 @@ the wallet to sign and relays it.
    up to the close factor and receives that value of the loan's largest collateral leg plus the
    bonus, as a liquidator bot would on mainnet.
 6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet;
-   Portfolio's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
+   Portfolio's "Your gap cover" lists the wallet's policies with what a settled series owes each
+   (`policyPayout`, the program's formula) and signs `claim` only when that is above zero (the
+   program refuses a claim of nothing). The settlement keeper also pays winners and closes every
+   policy of a settled series on its next pass.
 7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter market starts
    posting CoinGecko's live price again, healths move with it, and loans that fall below 1 can be
    liquidated. Kamino's oracle stays frozen to about T2, so the Kamino market does too.

@@ -2,10 +2,10 @@
 
 Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
 submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It was
-redeployed by hand on 14 Dec 2026 from `main` at b7f9ad9, after 307dad5 earlier that day (a
-`git archive` of `main`, linked to the `unfreeze` project, production deploy from the CLI; smoke
-43/43). Releases go to Cloudflare, and to
-Vercel only by a deliberate manual deploy like that one.
+redeployed by hand on 14 Dec 2026 from `main` at 3a3e2aa (the Account redesign and the cover claim fix), after b7f9ad9 and
+307dad5 earlier that day (a `git archive` of `main`, linked to the `unfreeze` project, production
+deploy from the CLI; smoke 43/43). Releases go to Cloudflare, and to Vercel only by a deliberate
+manual deploy like that one.
 
 ## Cloudflare Workers (free plan)
 
@@ -57,14 +57,15 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 `apps/web` (never in the repo). For `wrangler dev` / `preview:cf`, put secrets in
 `apps/web/.dev.vars` (gitignored).
 
-| Name                                                                                | Kind   | Value / source                                                                                              |
-| ----------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
-| `RECORDER_API_URL`                                                                  | var    | `https://recorder-production-0e34e716.up.railway.app`                                                       |
-| `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
-| `COVER_RPC_URL`                                                                     | secret | keyed Helius devnet URL (set; see above)                                                                    |
-| `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
-| `REPLICA_KEEPER_SECRET`                                                             | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503           |
-| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
+| Name                                         | Kind   | Value / source                                                                                                            |
+| -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `RECORDER_API_URL`                           | var    | `https://recorder-production-0e34e716.up.railway.app`                                                                     |
+| `SOLANA_RPC_URL`                             | var    | `https://solana-rpc.publicnode.com`                                                                                       |
+| `COVER_RPC_URL`                              | secret | keyed Helius devnet URL (set; see above)                                                                                  |
+| `COINGECKO_API_KEY`                          | secret | CoinGecko Pro key (set)                                                                                                   |
+| `REPLICA_KEEPER_SECRET`                      | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503                         |
+| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET` | secret | devnet cover quote key and demo USDC mint authority (set 14 Dec 2026); without them quotes and "Get test USDC" answer 503 |
+| `ALERTS_API_URL`, `ALERTS_API_SECRET`        | secret | optional; without them `/api/alerts` answers `configured: false`                                                          |
 
 `NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time; `build:cf` defaults
 the site URL to the workers.dev address, which robots.txt, the sitemap and the social card use.

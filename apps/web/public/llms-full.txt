@@ -1924,6 +1924,8 @@ One line per decision: date, area, decision, why.
 - 2026-12-14 deploy: the owner asked for Vercel too, so main b7f9ad9 (24/7 headline and the relay fix) went to Vercel production by hand and to Cloudflare, which also got the REPLICA_KEEPER_SECRET it lacked (its faucet and relay answered 503); Vercel smoke 43/43, devnet e2e on both hosts passes.
 - 2026-12-14 web: Portfolio's Account section replaces its native selects with market cards (official Kamino and Jupiter marks) and an xStock listbox (logo, name, wallet balance), shows token logos beside balances and the wallet's own icon, and puts health on a banded HealthScale kept in the risk module; the owner asked for real logos and a better presentation, and every figure and the open-loan logic are unchanged.
 - 2026-12-14 deploy: the owner asked for the Account redesign on the website, so main b29799f went to Cloudflare (version 4298a526); local smoke 43/43, Cloudflare 200 on every route one at a time (bursts still hit error 1102, the free-plan resource limit), devnet API and picker e2e pass on the live worker.
+- 2026-12-14 deploy: the owner asked for every flow to work on the Vercel link with the Account redesign, so main 3a3e2aa went to Vercel production by hand and to Cloudflare (version d5f0030d), which also got the QUOTE_SIGNER_SECRET and COVER_FAUCET_SECRET it lacked ("Get test USDC" answered "The demo faucet is not configured on this server."); devnet e2e with a fresh wallet passes on both hosts, Vercel smoke 43/43, Cloudflare still answers 503 (exceededCpu, the free plan's 10 ms CPU limit) on some routes even with requests spaced 6 s apart.
+- 2026-12-14 cover: a settled policy shows what the series owes it (policyPayout) instead of the on-chain payout field, which stays 0 until a claim, and Claim shows only when that is above zero; the program refuses a claim of nothing, so the button failed for every losing policy.
 
 
 ---
@@ -1934,10 +1936,10 @@ One line per decision: date, area, decision, why.
 
 Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
 submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It was
-redeployed by hand on 14 Dec 2026 from `main` at b7f9ad9, after 307dad5 earlier that day (a
-`git archive` of `main`, linked to the `unfreeze` project, production deploy from the CLI; smoke
-43/43). Releases go to Cloudflare, and to
-Vercel only by a deliberate manual deploy like that one.
+redeployed by hand on 14 Dec 2026 from `main` at 3a3e2aa (the Account redesign and the cover claim fix), after b7f9ad9 and
+307dad5 earlier that day (a `git archive` of `main`, linked to the `unfreeze` project, production
+deploy from the CLI; smoke 43/43). Releases go to Cloudflare, and to Vercel only by a deliberate
+manual deploy like that one.
 
 ## Cloudflare Workers (free plan)
 
@@ -1989,14 +1991,15 @@ Plain vars live in `wrangler.jsonc`; secrets are set with `npx wrangler secret p
 `apps/web` (never in the repo). For `wrangler dev` / `preview:cf`, put secrets in
 `apps/web/.dev.vars` (gitignored).
 
-| Name                                                                                | Kind   | Value / source                                                                                              |
-| ----------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
-| `RECORDER_API_URL`                                                                  | var    | `https://recorder-production-0e34e716.up.railway.app`                                                       |
-| `SOLANA_RPC_URL`                                                                    | var    | `https://solana-rpc.publicnode.com`                                                                         |
-| `COVER_RPC_URL`                                                                     | secret | keyed Helius devnet URL (set; see above)                                                                    |
-| `COINGECKO_API_KEY`                                                                 | secret | CoinGecko Pro key (set)                                                                                     |
-| `REPLICA_KEEPER_SECRET`                                                             | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503           |
-| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET`, `ALERTS_API_URL`, `ALERTS_API_SECRET` | secret | optional; without them cover quotes and the faucet answer 503 and `/api/alerts` answers `configured: false` |
+| Name                                         | Kind   | Value / source                                                                                                            |
+| -------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `RECORDER_API_URL`                           | var    | `https://recorder-production-0e34e716.up.railway.app`                                                                     |
+| `SOLANA_RPC_URL`                             | var    | `https://solana-rpc.publicnode.com`                                                                                       |
+| `COVER_RPC_URL`                              | secret | keyed Helius devnet URL (set; see above)                                                                                  |
+| `COINGECKO_API_KEY`                          | secret | CoinGecko Pro key (set)                                                                                                   |
+| `REPLICA_KEEPER_SECRET`                      | secret | devnet replica keeper key (set 14 Dec 2026): faucet and relay tickets; without it both answer 503                         |
+| `QUOTE_SIGNER_SECRET`, `COVER_FAUCET_SECRET` | secret | devnet cover quote key and demo USDC mint authority (set 14 Dec 2026); without them quotes and "Get test USDC" answer 503 |
+| `ALERTS_API_URL`, `ALERTS_API_SECRET`        | secret | optional; without them `/api/alerts` answers `configured: false`                                                          |
 
 `NEXT_PUBLIC_SOLANA_RPC_URL` and `NEXT_PUBLIC_SITE_URL` are read at build time; `build:cf` defaults
 the site URL to the workers.dev address, which robots.txt, the sitemap and the social card use.
@@ -2377,7 +2380,10 @@ the wallet to sign and relays it.
    up to the close factor and receives that value of the loan's largest collateral leg plus the
    bonus, as a liquidator bot would on mainnet.
 6. **Cover.** `/app/cover` signs `buy_cover` on the gap-cover program with the same wallet;
-   Portfolio's "Your gap cover" lists the wallet's policies and signs `claim` once a series settles.
+   Portfolio's "Your gap cover" lists the wallet's policies with what a settled series owes each
+   (`policyPayout`, the program's formula) and signs `claim` only when that is above zero (the
+   program refuses a claim of nothing). The settlement keeper also pays winners and closes every
+   policy of a settled series on its next pass.
 7. **T1.** When the real Jupiter oracle resumes at T1 (Sunday evening ET) the Jupiter market starts
    posting CoinGecko's live price again, healths move with it, and loans that fall below 1 can be
    liquidated. Kamino's oracle stays frozen to about T2, so the Kamino market does too.
