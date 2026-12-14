@@ -7,15 +7,15 @@
 
 ## Status
 
-| Item                                 | State                                                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                                                         |
-| Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                                                          |
-| README sections the listing asks for | Present (see the checklist below)                                                                                                                                  |
-| Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                                                            |
-| Demo video                           | Voiceover cut, 2:57: `firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4` (script beside it). Silent 2:52 cut kept as `unfreeze-demo.mp4`. Waiting for upload |
-| Called shot, Mon 14 Dec              | Locked 05:45 IST, revealed and reconciled ([docs/called-shot.md](docs/called-shot.md#the-result-mon-14-dec)). No memo transaction or X post was made               |
-| Submission form                      | Not submitted. The owner submits it.                                                                                                                               |
+| Item                                 | State                                                                                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                                           |
+| Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                                            |
+| README sections the listing asks for | Present (see the checklist below)                                                                                                                    |
+| Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                                              |
+| Demo video                           | Uploaded: https://youtu.be/WzVMaI3DSFE (2:56, voiceover cut, viewable by link)                                                                       |
+| Called shot, Mon 14 Dec              | Locked 05:45 IST, revealed and reconciled ([docs/called-shot.md](docs/called-shot.md#the-result-mon-14-dec)). No memo transaction or X post was made |
+| Submission form                      | Not submitted. The owner submits it.                                                                                                                 |
 
 ## Owner steps, in order
 
@@ -58,7 +58,7 @@ cannot see, each loan at the unfreeze, and a one-signature fix.
 > for the owner's wallet to sign, including as a Blink. Lenders get market-wide debt at risk.
 > Every number has a drawer with its formula, inputs and sources. A minute recorder has run
 > since 12 Dec, three November weekends replay on the same screens, and before tonight's reopen
-> the forecast is hashed onto Solana and then scored against the first print.
+> the forecast is hashed, timestamped on Bitcoin through OpenTimestamps and then scored against the first print.
 
 **How CoinGecko API is used (short):** Every shadow-price input comes from CoinGecko: equity perps
 (`/derivatives`), exchange tickers for the xStock wrappers, and Solana pools and trades
