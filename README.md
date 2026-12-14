@@ -26,9 +26,8 @@
   <a href="research/out/evidence-2026-12-14.json">as JSON</a>
 </p>
 
-<!-- DEMO VIDEO: when demo v3 is uploaded, replace https://youtu.be/WzVMaI3DSFE (v2, 2:56) here, in "Live links" and in SUBMISSION.md with the v3 link and its length. -->
 <p align="center">
-  <a href="https://youtu.be/WzVMaI3DSFE">Watch the demo (2:56)</a> ·
+  <a href="https://youtu.be/EO7JNopEtFY">Watch the demo (2:57)</a> ·
   <a href="https://unfreeze-market.vercel.app/app/desk?mode=demo">Open the Desk</a> ·
   <a href="https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo">See a real loan</a> ·
   <a href="https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo">Price weekend cover</a> ·
@@ -42,7 +41,7 @@
 
 | What                                                       | Where                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Demo video (2:56)                                          | https://youtu.be/WzVMaI3DSFE                                                                                                                                                                                                                                                                |
+| Demo video (2:57)                                          | https://youtu.be/EO7JNopEtFY                                                                                                                                                                                                                                                                |
 | App (no wallet needed; paste any address or use demo mode) | https://unfreeze-market.vercel.app                                                                                                                                                                                                                                                          |
 | Public JSON API, OpenAPI 3.1, agent docs                   | [`/api`](https://unfreeze-market.vercel.app/api) · [`/openapi.json`](https://unfreeze-market.vercel.app/openapi.json) · [`/llms.txt`](https://unfreeze-market.vercel.app/llms.txt) · [`/llms-full.txt`](https://unfreeze-market.vercel.app/llms-full.txt)                                   |
 | Recorder (minute data since Sat 12 Dec 2026 21:06 UTC)     | [status page](https://recorder-production-0e34e716.up.railway.app) · [`/health`](https://recorder-production-0e34e716.up.railway.app/health) · [`/api/latest`](https://recorder-production-0e34e716.up.railway.app/api/latest)                                                              |

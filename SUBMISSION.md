@@ -14,15 +14,14 @@
 | Repo                                 | https://github.com/Adityaakr/unfreeze-market, public                                                                                                                                   |
 | README sections the listing asks for | Present (see the checklist below)                                                                                                                                                      |
 | Screenshots                          | 4 under README "Screens" (retaken 15 Dec at 1440 px from the live app), plus the called shot and Portfolio, in `docs/screenshots/`                                                     |
-| Demo video                           | v2 uploaded: https://youtu.be/WzVMaI3DSFE (2:56). v3 is cut but not uploaded: `{v3 video link}`                                                                                        |
+| Demo video                           | v3 uploaded: https://youtu.be/EO7JNopEtFY (2:57)                                                                                                                                       |
 | Called shot, Mon 14 Dec              | Locked 05:45 IST and scored at both reopens: Jupiter Lend 4 of 4 closer, Kamino 4 of 13 ([README](README.md#this-weekend-live-11-14-dec-2026)). No memo transaction or X post was made |
 | Submission form                      | Not submitted. The owner submits it.                                                                                                                                                   |
 
 ## Owner steps, in order
 
 1. ~~Make the repo public.~~ Done: the repo is public.
-2. **Upload demo v3** (YouTube unlisted, Loom or X, viewable by anyone with the link), then replace
-   the v2 link (https://youtu.be/WzVMaI3DSFE) in README (top links and "Live links") and here.
+2. ~~Upload demo v3.~~ Done: https://youtu.be/EO7JNopEtFY (2:57), linked in README and here.
 3. **Post on X** tagging @coingecko_api and @superteam (the listing's "build in public"), with the
    video and the called-shot result.
 4. **Submit** through "Submit Now" on the listing, with the answers below.
@@ -44,7 +43,7 @@ scores it in public at every reopen.
 
 **GitHub repo:** https://github.com/Adityaakr/unfreeze-market
 
-**Demo video:** https://youtu.be/WzVMaI3DSFE (v2, 2:56; swap in `{v3 video link}` once uploaded)
+**Demo video:** https://youtu.be/EO7JNopEtFY (2:57)
 
 **Tweet / X post:** `{post link}`
 
@@ -98,7 +97,7 @@ or 14 Dec 2026, inside the 1-15 Dec build window.
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Live app link                                            | Pass: https://unfreeze-market.vercel.app; all 10 app screens load (1440×900 sweep, 13 Dec 10:40 UTC)            |
 | Public GitHub repo                                       | Pass: public (checked 15 Dec)                                                                                   |
-| Demo video, 3 minutes at most, viewable by link          | Pass with v2 (2:56, https://youtu.be/WzVMaI3DSFE); v3 waits for upload                                          |
+| Demo video, 3 minutes at most, viewable by link          | Pass: 2:57, https://youtu.be/EO7JNopEtFY                                                                        |
 | README: setup steps and `.env.example` with no real keys | Pass: README "Quick start" and "Environment"; `.env.example` holds names only                                   |
 | README: "How CoinGecko API is used"                      | Pass: one row per endpoint                                                                                      |
 | README: "How Solana is used"                             | Pass                                                                                                            |
