@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://unfreeze-market.vercel.app"><img src="docs/diagrams/banner.svg" alt="Unfreeze: the weekend risk desk for stock-backed loans on Solana" width="100%"></a>
+  <a href="https://unfreeze-market.vercel.app"><img src="docs/diagrams/banner.svg" alt="Unfreeze: the 24/7 price layer for tokenized stocks" width="100%"></a>
 </p>
 
 <p align="center">
@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <b>Lending markets hold Friday's stock price all weekend. The tokens and the perps do not.</b><br>
-  Unfreeze shows each loan the price it cannot see, projects it to the moment pricing resumes,<br>
-  and builds the one-signature fix before the move lands.
+  <b>The 24/7 price layer for tokenized stocks.</b><br>
+  Tokenized stocks trade around the clock, but lending markets price them at Friday's close all weekend.<br>
+  Unfreeze delivers a live weekend price with a confidence grade, and scores it in public at every reopen.
 </p>
 
 <p align="center">

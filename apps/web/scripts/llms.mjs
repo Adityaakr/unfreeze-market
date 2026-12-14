@@ -81,9 +81,11 @@ const docLinks = docs.map(
 
 const llms = `# Unfreeze
 
-> Weekend risk desk for stock-backed loans on Solana. Kamino and Jupiter Lend hold Friday's stock
-> price all weekend while tokenized stocks (xStocks) and equity perps keep trading. Unfreeze builds
-> a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 20:00
+> The 24/7 price layer for tokenized stocks. Tokenized stocks trade around the clock, but lending
+> markets price them at Friday's close all weekend. Unfreeze delivers a live weekend price with a
+> confidence grade, and scores it in public at every reopen. On Solana it covers Kamino and Jupiter
+> Lend loans backed by tokenized stocks (xStocks): it builds a live shadow price from CoinGecko API
+> data (perps, exchange tickers, onchain pools), projects each loan to the unfreeze (T1 Sunday 20:00
 > ET, T2 Monday 09:30 ET; Kamino stays frozen to T2), builds a one-signature fix as an unsigned,
 > simulated mainnet transaction, sends alerts with a Solana Action (Blink) link, and prices weekend
 > gap cover. Market data is live mainnet; actions in Portfolio and Cover (open a loan, fix it, buy

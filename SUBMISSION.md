@@ -35,8 +35,11 @@ listing's "What to submit" names. Paste the ones the form asks for.
 
 **Project name:** Unfreeze
 
-**One line:** A weekend risk desk for stock-backed loans on Solana: the price the lending oracle
-cannot see, each loan at the unfreeze, and a one-signature fix.
+**One line:** The 24/7 price layer for tokenized stocks.
+
+**Short description:** Tokenized stocks trade around the clock, but lending markets price them at
+Friday's close all weekend. Unfreeze delivers a live weekend price with a confidence grade, and
+scores it in public at every reopen.
 
 **Link to the live app:** https://unfreeze-market.vercel.app
 

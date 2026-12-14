@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,14 +41,13 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 320, damping: 50, mass: 1 }}
             >
-              See the weekend move before it lands on your loan.
+              The 24/7 price layer for tokenized stocks.
             </motion.h1>
             <Reveal delay={0.1}>
               <p className="t-body-lg mx-auto max-w-[660px] text-pretty text-ink/80">
-                Kamino and Jupiter Lend price tokenized stocks at Friday&rsquo;s close until Sunday
-                20:00 ET, while the same stocks keep trading onchain. Unfreeze prices the gap live
-                from CoinGecko data, projects your loan at the unfreeze, and builds the fix before
-                pricing resumes.
+                Tokenized stocks trade around the clock, but lending markets price them at
+                Friday&rsquo;s close all weekend. Unfreeze delivers a live weekend price with a
+                confidence grade, and scores it in public at every reopen.
               </p>
             </Reveal>
           </div>
@@ -63,6 +63,20 @@ export function Hero() {
               </Button>
             </Reveal>
           </div>
+          <Reveal delay={0.35}>
+            {/* research/out/called-shot-2026-12-14.json: forecastCloser 4 of 4, median miss
+                0.003634 vs frozen 0.005580 */}
+            <p className="t-body mx-auto max-w-[560px] text-ink/70">
+              This weekend: <span className="font-medium text-ink">4 for 4</span>. Our sealed call
+              beat the frozen oracle on every Jupiter Lend market, median miss 0.36% vs 0.56%.{" "}
+              <Link
+                href="/app/called-shot"
+                className="font-medium whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+              >
+                See the called shot&nbsp;&rarr;
+              </Link>
+            </p>
+          </Reveal>
         </div>
 
         <motion.div

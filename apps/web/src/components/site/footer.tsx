@@ -37,8 +37,7 @@ export function SiteFooter() {
               Unfreeze
             </span>
             <p className="t-body max-w-[300px]">
-              The weekend risk desk for stock-backed loans on Solana. Built for the Long Tail
-              hackathon.
+              The 24/7 price layer for tokenized stocks. Built for the Long Tail hackathon.
             </p>
             <Button href="/app/desk">Launch app</Button>
           </div>
