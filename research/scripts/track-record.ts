@@ -609,20 +609,23 @@ interface ForecastFileLike {
   stocks: ForecastStock[];
   loans?: Array<{ account: string; protocol: string; marketName: string; debtUsd: string }>;
 }
+type ReconRowLike = {
+  asset: string;
+  protocol: string;
+  market: string;
+  marketName: string;
+  frozen: string;
+  forecast: string;
+  print: string | null;
+  printAt: string | null;
+  noCall: string | null;
+  bandLow: string;
+  bandHigh: string;
+};
+/** /api/forecast/reconcile and research/out/called-shot-<date>.json keep the rows under summary. */
 interface ReconLike {
-  rows?: Array<{
-    asset: string;
-    protocol: string;
-    market: string;
-    marketName: string;
-    frozen: string;
-    forecast: string;
-    print: string | null;
-    printAt: string | null;
-    noCall: string | null;
-    bandLow: string;
-    bandHigh: string;
-  }>;
+  summary?: { rows?: ReconRowLike[] };
+  rows?: ReconRowLike[];
 }
 
 async function getJson<T>(path: string): Promise<T | null> {
@@ -784,7 +787,7 @@ async function tonight(history: Row[]) {
       (s.forecast as { minute?: string | null }).minute ?? fc.cutoff,
     );
     for (const o of s.oracles) {
-      const r = recon?.rows?.find(
+      const r = (recon?.summary?.rows ?? recon?.rows)?.find(
         (x) => x.asset === s.asset && x.protocol === o.protocol && x.market === o.market,
       );
       const frozen = Number(o.frozen);
@@ -1192,24 +1195,40 @@ async function main() {
  * liquidationThreshold, per mille; the USDC vault when there are several).
  */
 async function marketLtvs(rows: Row[]) {
-  const out: Record<string, Record<string, { maxLtv: number; liqLtv: number; source: string }>> = {};
+  const out: Record<
+    string,
+    Record<string, { maxLtv: number; liqLtv: number; source: string }>
+  > = {};
   for (const r of rows) {
     const name = KAMINO_MARKETS[r.market].name;
-    (out[r.ticker] ??= {})[name] = { maxLtv: r.maxLtv, liqLtv: r.liqLtv, source: `Kamino reserve history, weekend of ${r.close}` };
+    (out[r.ticker] ??= {})[name] = {
+      maxLtv: r.maxLtv,
+      liqLtv: r.liqLtv,
+      source: `Kamino reserve history, weekend of ${r.close}`,
+    };
   }
   const day = new Date().toISOString().slice(0, 10);
   try {
-    const vaults = await fetchJsonCached<Array<{ id: number; supplyToken?: { symbol?: string }; borrowToken?: { symbol?: string }; collateralFactor: number; liquidationThreshold: number }>>(
-      "https://api.jup.ag/lend/v1/borrow/vaults",
-      { cacheKey: `jup/vaults-${day}` },
-    );
+    const vaults = await fetchJsonCached<
+      Array<{
+        id: number;
+        supplyToken?: { symbol?: string };
+        borrowToken?: { symbol?: string };
+        collateralFactor: number;
+        liquidationThreshold: number;
+      }>
+    >("https://api.jup.ag/lend/v1/borrow/vaults", { cacheKey: `jup/vaults-${day}` });
     for (const v of vaults.sort((a, b) => a.id - b.id)) {
       const sym = v.supplyToken?.symbol ?? "";
       const t = sym.endsWith("x") ? sym.slice(0, -1) : null;
       if (!t || !RESERVES[t]) continue;
       const cur = out[t]?.["Jupiter Lend"];
       if (cur && v.borrowToken?.symbol !== "USDC") continue;
-      (out[t] ??= {})["Jupiter Lend"] = { maxLtv: v.collateralFactor / 1000, liqLtv: v.liquidationThreshold / 1000, source: `api.jup.ag/lend/v1/borrow/vaults, vault ${v.id} (${sym}/${v.borrowToken?.symbol ?? "?"}), ${day}` };
+      (out[t] ??= {})["Jupiter Lend"] = {
+        maxLtv: v.collateralFactor / 1000,
+        liqLtv: v.liquidationThreshold / 1000,
+        source: `api.jup.ag/lend/v1/borrow/vaults, vault ${v.id} (${sym}/${v.borrowToken?.symbol ?? "?"}), ${day}`,
+      };
     }
   } catch (err) {
     console.warn(`Jupiter vaults not read: ${(err as Error).message}`);
