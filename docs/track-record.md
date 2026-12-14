@@ -127,6 +127,21 @@ pre-open error history; Kamino prints at T2, about 14 hours later, so its rows u
 the forecast file's own source band (weighted 10th-90th percentile of quotes), CRPS, and the loan
 check. Tonight's numbers never enter the history. Kamino rows fill in after T2 (Mon 14 Dec 09:30 ET).
 
+Weekend of 12-13 Dec, Jupiter Lend (first prints 01:10-01:13 UTC, `research/out/called-shot-2026-12-14.json`):
+
+| Stock | Frozen | Locked (shadow) | Perp-only | First print | Miss, shadow | Miss, Friday close | 95% band (history) | Quote band in the file |
+| ----- | ------ | --------------- | --------- | ----------- | ------------ | ------------------ | ------------------ | ---------------------- |
+| NVDA  | 128.14 | 128.27          | 128.27    | 129.01      | 0.58%        | 0.68%              | 124.17-133.21, in  | 128.15-128.30, out     |
+| TSLA  | 351.30 | 351.98          | 351.98    | 353.61      | 0.46%        | 0.66%              | 339.96-366.48, in  | out                    |
+| SPY   | 708.09 | 709.47          | 709.47    | 710.49      | 0.14%        | 0.34%              | 700.79-719.69, in  | out                    |
+| QQQ   | 642.28 | 643.54          | 643.54    | 645.27      | 0.27%        | 0.46%              | 634.62-654.06, in  | out                    |
+
+The locked price was closer than the Friday close on 4 of 4 and tied perp-only on 4 of 4 (it was 98%
+perps by weight, so the weighted medians coincide). All four prints landed inside the history's 95%
+band and above the file's quote band (the 10th-90th percentile spread of quotes at the lock), which
+measures disagreement between venues, not forecast error. Four rows from one evening; they do not
+change the backtest verdict. Kamino rows print at T2.
+
 ## Caveats
 
 - **Sample.** 73 weekends; observations within a weekend move together (one market), so the

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T10:38:04.381Z",
+  "generatedAt": "2026-12-14T02:46:55.288Z",
   "script": "research/scripts/track-record.ts",
   "dataset": "research/out/track-record.json",
   "market": "Kamino xStocks Market",
@@ -475,7 +475,7 @@
       "Jupiter Lend": {
         "maxLtv": 0.65,
         "liqLtv": 0.75,
-        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 80 (NVDAx/USDC), 2026-12-13"
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 80 (NVDAx/USDC), 2026-12-14"
       }
     },
     "QQQ": {
@@ -492,7 +492,7 @@
       "Jupiter Lend": {
         "maxLtv": 0.75,
         "liqLtv": 0.85,
-        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 79 (QQQx/USDC), 2026-12-13"
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 79 (QQQx/USDC), 2026-12-14"
       }
     },
     "SPY": {
@@ -509,7 +509,7 @@
       "Jupiter Lend": {
         "maxLtv": 0.75,
         "liqLtv": 0.85,
-        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 78 (SPYx/USDC), 2026-12-13"
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 78 (SPYx/USDC), 2026-12-14"
       }
     },
     "TSLA": {
@@ -521,7 +521,7 @@
       "Jupiter Lend": {
         "maxLtv": 0.65,
         "liqLtv": 0.75,
-        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 77 (TSLAx/USDC), 2026-12-13"
+        "source": "api.jup.ag/lend/v1/borrow/vaults, vault 77 (TSLAx/USDC), 2026-12-14"
       }
     },
     "META": {
@@ -736,6 +736,1138 @@
     }
   ],
   "tonight": {
-    "status": "no forecast locked yet"
+    "status": "partial: some markets have not printed",
+    "cutoff": "2026-12-14T00:15:00Z",
+    "rehearsal": false,
+    "source": "research/out/forecast-2026-12-14.json",
+    "reconcile": "research/out/called-shot-2026-12-14.json",
+    "rows": [
+      {
+        "asset": "NVDA",
+        "protocol": "jupiter",
+        "marketId": "jupiter-lend",
+        "market": "Jupiter Lend",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 128.1417,
+        "forecast": 128.27,
+        "perpOnly": 128.27,
+        "print": 129.01,
+        "printAt": "2026-12-14T01:11:00.000Z",
+        "errorPct": {
+          "shadow": 0.57525,
+          "fridayClose": 0.675324,
+          "perpOnly": 0.57525
+        },
+        "band95": {
+          "lo": 124.168054,
+          "hi": 133.206684
+        },
+        "inBand95": true,
+        "sourceBand": {
+          "lo": 128.15,
+          "hi": 128.3
+        },
+        "inSourceBand": false,
+        "crpsPct": 0.450878,
+        "safeLtvFull": {
+          "bandLowRatio": 0.96899
+        }
+      },
+      {
+        "asset": "NVDA",
+        "protocol": "kamino",
+        "marketId": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+        "market": "Kamino Sentora xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 127.47,
+        "forecast": 128.27,
+        "perpOnly": 128.27,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 122.62744,
+          "hi": 135.275181
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 128.15,
+          "hi": 128.3
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.96201
+        }
+      },
+      {
+        "asset": "NVDA",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 127.47,
+        "forecast": 128.27,
+        "perpOnly": 128.27,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 122.62744,
+          "hi": 135.275181
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 128.15,
+          "hi": 128.3
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.96201
+        }
+      },
+      {
+        "asset": "TSLA",
+        "protocol": "jupiter",
+        "marketId": "jupiter-lend",
+        "market": "Jupiter Lend",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 351.295,
+        "forecast": 351.98,
+        "perpOnly": 351.98,
+        "print": 353.605,
+        "printAt": "2026-12-14T01:12:00.000Z",
+        "errorPct": {
+          "shadow": 0.460612,
+          "fridayClose": 0.655414,
+          "perpOnly": 0.460612
+        },
+        "band95": {
+          "lo": 339.962528,
+          "hi": 366.478058
+        },
+        "inBand95": true,
+        "sourceBand": {
+          "lo": 351.53,
+          "hi": 352.02
+        },
+        "inSourceBand": false,
+        "crpsPct": 0.445269,
+        "safeLtvFull": {
+          "bandLowRatio": 0.967741
+        }
+      },
+      {
+        "asset": "TSLA",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 349.27,
+        "forecast": 351.98,
+        "perpOnly": 351.98,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 335.455999,
+          "hi": 372.563908
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 351.53,
+          "hi": 352.02
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.960449
+        }
+      },
+      {
+        "asset": "SPY",
+        "protocol": "jupiter",
+        "marketId": "jupiter-lend",
+        "market": "Jupiter Lend",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 708.085,
+        "forecast": 709.47,
+        "perpOnly": 709.47,
+        "print": 710.485,
+        "printAt": "2026-12-14T01:13:00.000Z",
+        "errorPct": {
+          "shadow": 0.142962,
+          "fridayClose": 0.338369,
+          "perpOnly": 0.142962
+        },
+        "band95": {
+          "lo": 700.789477,
+          "hi": 719.691316
+        },
+        "inBand95": true,
+        "sourceBand": {
+          "lo": 708.99,
+          "hi": 709.63
+        },
+        "inSourceBand": false,
+        "crpsPct": 0.153662,
+        "safeLtvFull": {
+          "bandLowRatio": 0.989697
+        }
+      },
+      {
+        "asset": "SPY",
+        "protocol": "kamino",
+        "marketId": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+        "market": "Kamino Sentora xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 705.85,
+        "forecast": 709.47,
+        "perpOnly": 709.47,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 697.483252,
+          "hi": 723.904126
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 708.99,
+          "hi": 709.63
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.988147
+        }
+      },
+      {
+        "asset": "SPY",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 705.85,
+        "forecast": 709.47,
+        "perpOnly": 709.47,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 697.483252,
+          "hi": 723.904126
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 708.99,
+          "hi": 709.63
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.988147
+        }
+      },
+      {
+        "asset": "QQQ",
+        "protocol": "jupiter",
+        "marketId": "jupiter-lend",
+        "market": "Jupiter Lend",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 642.28,
+        "forecast": 643.54,
+        "perpOnly": 643.54,
+        "print": 645.265,
+        "printAt": "2026-12-14T01:10:00.000Z",
+        "errorPct": {
+          "shadow": 0.26769,
+          "fridayClose": 0.463674,
+          "perpOnly": 0.26769
+        },
+        "band95": {
+          "lo": 634.618886,
+          "hi": 654.063358
+        },
+        "inBand95": true,
+        "sourceBand": {
+          "lo": 642.95,
+          "hi": 643.63
+        },
+        "inSourceBand": false,
+        "crpsPct": 0.199422,
+        "safeLtvFull": {
+          "bandLowRatio": 0.988072
+        }
+      },
+      {
+        "asset": "QQQ",
+        "protocol": "kamino",
+        "marketId": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+        "market": "Kamino Sentora xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 640.77,
+        "forecast": 643.54,
+        "perpOnly": 643.54,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 631.224906,
+          "hi": 658.406501
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 642.95,
+          "hi": 643.63
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.985104
+        }
+      },
+      {
+        "asset": "QQQ",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 640.77,
+        "forecast": 643.54,
+        "perpOnly": 643.54,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 631.224906,
+          "hi": 658.406501
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 642.95,
+          "hi": 643.63
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.985104
+        }
+      },
+      {
+        "asset": "AAPL",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 338.66,
+        "forecast": 339.74,
+        "perpOnly": 339.74,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 331.072213,
+          "hi": 350.278327
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 339.13,
+          "hi": 339.78
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.977595
+        }
+      },
+      {
+        "asset": "GOOGL",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 268.835,
+        "forecast": 270.85,
+        "perpOnly": 270.85,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 264.726901,
+          "hi": 278.270323
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 270.52,
+          "hi": 270.93
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.984719
+        }
+      },
+      {
+        "asset": "META",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 687.34,
+        "forecast": 690.92,
+        "perpOnly": 690.92,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 674.669917,
+          "hi": 710.632878
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 689.39,
+          "hi": 691.02
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.981566
+        }
+      },
+      {
+        "asset": "HOOD",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 67.145,
+        "forecast": 68.25,
+        "perpOnly": 68.25,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 64.958405,
+          "hi": 72.356369
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 68.14,
+          "hi": 68.26
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.967435
+        }
+      },
+      {
+        "asset": "CRCL",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 44.1,
+        "forecast": 45.36,
+        "perpOnly": 45.36,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 42.158557,
+          "hi": 49.458995
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 45.3,
+          "hi": 45.37
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.955976
+        }
+      },
+      {
+        "asset": "MSTR",
+        "protocol": "kamino",
+        "marketId": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+        "market": "Kamino xStocks",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 60.19,
+        "forecast": 62.09,
+        "perpOnly": 62.09,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 58.049622,
+          "hi": 67.229836
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 62.03,
+          "hi": 62.12
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.96444
+        }
+      },
+      {
+        "asset": "FWDI",
+        "protocol": "kamino",
+        "marketId": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+        "market": "Kamino Superstate Opening Bell",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 2.64,
+        "forecast": 2.73,
+        "perpOnly": 2.73,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": {
+          "lo": 2.517307,
+          "hi": 3.004691
+        },
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 2.72,
+          "hi": 2.73
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": {
+          "bandLowRatio": 0.953526
+        }
+      },
+      {
+        "asset": "GLXY",
+        "protocol": "kamino",
+        "marketId": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+        "market": "Kamino Superstate Opening Bell",
+        "grade": "B",
+        "noCall": null,
+        "frozen": 9.325,
+        "forecast": 9.26,
+        "perpOnly": 9.26,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": null,
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 9.26,
+          "hi": 9.26
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": null
+      },
+      {
+        "asset": "STRC",
+        "protocol": "kamino",
+        "marketId": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
+        "market": "Kamino STRCx",
+        "grade": "A",
+        "noCall": null,
+        "frozen": 92,
+        "forecast": 92.6,
+        "perpOnly": 92.6,
+        "print": null,
+        "printAt": null,
+        "errorPct": {
+          "shadow": null,
+          "fridayClose": null,
+          "perpOnly": null
+        },
+        "band95": null,
+        "inBand95": null,
+        "sourceBand": {
+          "lo": 92.43,
+          "hi": 92.64
+        },
+        "inSourceBand": null,
+        "crpsPct": null,
+        "safeLtvFull": null
+      }
+    ],
+    "summary": {
+      "n": 4,
+      "medianAbsErrorPct": {
+        "shadow": 0.364151,
+        "fridayClose": 0.559544,
+        "perpOnly": 0.364151
+      },
+      "beatsFridayClose": 1,
+      "beatsPerpOnly": 0,
+      "band95": {
+        "n": 4,
+        "covered": 4,
+        "coverage": 1
+      },
+      "sourceBand": {
+        "n": 4,
+        "covered": 0
+      },
+      "verdict": {
+        "beatRate": 1,
+        "coverage": 1,
+        "beatPass": true,
+        "coveragePass": false,
+        "pass": false
+      }
+    },
+    "loans": {
+      "snapshot": "research/.cache/track/loans/2026-12-14T001233Z.json (recorder /api/loans, saved 2026-12-14T00:12:33.192Z)",
+      "loanMinutes": {
+        "kamino": "2026-12-14T00:11:00.000Z",
+        "jupiter": "2026-12-13T23:53:00.000Z"
+      },
+      "byMarket": {
+        "Superstate Opening Bell": {
+          "loans": 2,
+          "debtUsd": 2520901.037482,
+          "pending": 2,
+          "overSafe": {
+            "loans": 1,
+            "debtUsd": 20942.138511
+          },
+          "liquidatable": {
+            "loans": 0,
+            "debtUsd": 0,
+            "avoidedLoans": 0,
+            "avoidedDebtUsd": 0
+          },
+          "badDebtUsd": 0,
+          "badDebtAvoidedUsd": 0
+        },
+        "xStocks": {
+          "loans": 1403,
+          "debtUsd": 5808766.199623,
+          "pending": 1403,
+          "overSafe": {
+            "loans": 32,
+            "debtUsd": 188523.338558
+          },
+          "liquidatable": {
+            "loans": 0,
+            "debtUsd": 0,
+            "avoidedLoans": 0,
+            "avoidedDebtUsd": 0
+          },
+          "badDebtUsd": 0,
+          "badDebtAvoidedUsd": 0
+        },
+        "Sentora xStocks": {
+          "loans": 68,
+          "debtUsd": 4593532.414617,
+          "pending": 68,
+          "overSafe": {
+            "loans": 0,
+            "debtUsd": 0
+          },
+          "liquidatable": {
+            "loans": 0,
+            "debtUsd": 0,
+            "avoidedLoans": 0,
+            "avoidedDebtUsd": 0
+          },
+          "badDebtUsd": 0,
+          "badDebtAvoidedUsd": 0
+        },
+        "STRCx": {
+          "loans": 108,
+          "debtUsd": 83218.064828,
+          "pending": 108,
+          "overSafe": {
+            "loans": 0,
+            "debtUsd": 0
+          },
+          "liquidatable": {
+            "loans": 0,
+            "debtUsd": 0,
+            "avoidedLoans": 0,
+            "avoidedDebtUsd": 0
+          },
+          "badDebtUsd": 0,
+          "badDebtAvoidedUsd": 0
+        },
+        "Jupiter Lend": {
+          "loans": 1420,
+          "debtUsd": 2757872.071145,
+          "pending": 0,
+          "overSafe": {
+            "loans": 1,
+            "debtUsd": 30383.272263
+          },
+          "liquidatable": {
+            "loans": 0,
+            "debtUsd": 0,
+            "avoidedLoans": 0,
+            "avoidedDebtUsd": 0
+          },
+          "badDebtUsd": 0,
+          "badDebtAvoidedUsd": 0
+        }
+      },
+      "accounts": [
+        {
+          "account": "4pWuvMHVJCaVEUf8h3EWxPPYp4QgkunD4WWyWcj9ffqV",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 175769.731016,
+          "healthNow": 1.010964,
+          "healthAtBandEdge": 0.995229,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "jup:77:661",
+          "protocol": "jupiter",
+          "market": "Jupiter Lend",
+          "debtUsd": 30383.272263,
+          "healthNow": 1.033234,
+          "healthAtBandEdge": 0.999902,
+          "healthAtPrint": 1.040028,
+          "liquidatable": false,
+          "avoided": false
+        },
+        {
+          "account": "fL52BWYRvUsB2XMdmmcTfWBmCnncBAsZpq6AwjXeNn2",
+          "protocol": "kamino",
+          "market": "Superstate Opening Bell",
+          "debtUsd": 20942.138511,
+          "healthNow": 1.00079,
+          "healthAtBandEdge": 0.954279,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "65SFeX3ohoYYf6KQnAPHbnZoMe25mXVd9Dj2uenzgUEN",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 2982.19851,
+          "healthNow": 1.03318,
+          "healthAtBandEdge": 0.997629,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "AWgiGumJ2d45jeAcRiAUD5Xqg6846heeLfn4gmJGNnZW",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 2066.593605,
+          "healthNow": 1.014496,
+          "healthAtBandEdge": 0.979498,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "Dq5hddLppmtN4YdHDeb7Qji9Sh4Z9z7PCeHSMmrYSLLp",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 1970.787126,
+          "healthNow": 1.0366,
+          "healthAtBandEdge": 0.990965,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "7LQkXEV81SGAaMXwKbNs3QMpVpgbhWtR9cMgCXysAVb",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 1575.114029,
+          "healthNow": 1.022334,
+          "healthAtBandEdge": 0.995406,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "3qLMw6me5hLrwVe8VMupiVCj9gCPh97EU6Y743FGN1Xe",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 1238.824626,
+          "healthNow": 1.026992,
+          "healthAtBandEdge": 0.998517,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "53eTCc5YcKYFiS1ZuWqXc4LXYsRVos6qrvs8x1LdqZeN",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 663.01179,
+          "healthNow": 1.01922,
+          "healthAtBandEdge": 0.990788,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "9LoRV6pZtfCLMmVDB4RzugJgFXfeH8dBAPXTp3j99v34",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 517.871184,
+          "healthNow": 0.872271,
+          "healthAtBandEdge": 0.852873,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "HZZxwMomKp38YU6MjPVtCgQXkgpSdDvwtwAtBSjGYSz7",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 407.261148,
+          "healthNow": 1.03586,
+          "healthAtBandEdge": 0.999024,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "C39NnEswoL1mgaPJhQiWgtE51CudvbE3749DqnDqSdm5",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 310.380978,
+          "healthNow": 1.029539,
+          "healthAtBandEdge": 0.953728,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "CGCGCzovW4ncNKYrJQT9KGsCzTt4WnbVgkWSK61KK35n",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 242.661671,
+          "healthNow": 1.036036,
+          "healthAtBandEdge": 0.998398,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "HpAQMFgpSJ3XZWEXtSQgJmuL3Fd8QepJSG79csgq3hoB",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 236.981897,
+          "healthNow": 1.015092,
+          "healthAtBandEdge": 0.99074,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "JD5eXhASy5JHD1hPtoW961SNJimZMjdy39to2hYUPsZ3",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 131.515914,
+          "healthNow": 1.016835,
+          "healthAtBandEdge": 0.955043,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "42i7NqH2NisEkQNXcsiDTeqJKLJ1KRzDgyoJpBgYy3Wh",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 121.87199,
+          "healthNow": 1.018907,
+          "healthAtBandEdge": 0.98163,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "7z3w9xkDuAzSaP4kxH1zX47SJQCgQ5i2MLtBEFX1tPSf",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 56.674376,
+          "healthNow": 1.03455,
+          "healthAtBandEdge": 0.995248,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "EhkH5Y6sK6SsTX7T54g9XPoPSVQY9gaATPk7Zi8iDaaL",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 47.412348,
+          "healthNow": 1.020202,
+          "healthAtBandEdge": 0.983923,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "kd9nkMnpFcjgZ7czBwemRvzATx7pDCEPh7HbtQtiQbv",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 36.372613,
+          "healthNow": 1.026202,
+          "healthAtBandEdge": 0.987217,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "Dh9EBisAvJUGoK9x7biKXZPtp8iejTUhERnufSK3fJBz",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 32.996559,
+          "healthNow": 1.003571,
+          "healthAtBandEdge": 0.988439,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "82jSVAhKgyQxwA6WN1gs5Y24viQqXemtTncwRDQHRQWs",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 26.122877,
+          "healthNow": 1.006426,
+          "healthAtBandEdge": 0.986136,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "6HZMdRZTAz7M3BTS4yyjwx4CuxBjvU5b93wyArQ9zv31",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 20.568413,
+          "healthNow": 1.023809,
+          "healthAtBandEdge": 0.984176,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "5G1cinTxsLeRbUTUxwjP87TgqSVDysfFcR1NW698tn7q",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 16.622953,
+          "healthNow": 1.00836,
+          "healthAtBandEdge": 0.972502,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "5xL3hVD7PJnX2ZN2r94mqq1Xub3Hz1VTH5KD8u6JxcL9",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 16.300847,
+          "healthNow": 1.035141,
+          "healthAtBandEdge": 0.995816,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "3V7r5UYzdY7iheP7kVDYwwH66aZy9hLZRPVtaWaARKhe",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 13.90642,
+          "healthNow": 0.883915,
+          "healthAtBandEdge": 0.850335,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "47JhkW2SSKBQWQpExhokuCegcHPhshwYcpZWpzqaSjsM",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 8.218461,
+          "healthNow": 1.03594,
+          "healthAtBandEdge": 0.996585,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "CYpdGG9f7RUc4Ug3hinY8J7sBUWokx1aw6K7iijohQ3J",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 5.700582,
+          "healthNow": 0.458576,
+          "healthAtBandEdge": 0.424817,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "9vNXJYuQSbs4BmfDZmTkH94CXfnnnVo3DKF3rDXpDoiC",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 3.275843,
+          "healthNow": 1.016492,
+          "healthAtBandEdge": 0.997954,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "9J1WorTPy4MhfrJN98MXLqWN5ULqesqPe2UaUapdubUp",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 3.114114,
+          "healthNow": 1.012962,
+          "healthAtBandEdge": 0.999391,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "CXzSK2f6FM5k9RZ4nXUDx2ytDjSunwwfhsab2FKVHZTY",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 1.161612,
+          "healthNow": 0.91511,
+          "healthAtBandEdge": 0.880345,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "5Qey67bcPDA5pJf1JczXpnQxLci1Aknz9k6Ukn168xpx",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 0.081107,
+          "healthNow": 0.99552,
+          "healthAtBandEdge": 0.956146,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "6Dn83kjGRxBghh1zkw6iZyqcvzpmdMjf9TLUY3U1iSGw",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 0.003739,
+          "healthNow": 0.901576,
+          "healthAtBandEdge": 0.890889,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "HgqBgFkB3M6UzJssKD4bTcB9MF1TJbRvEwxSHBsz3gcf",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 0.000128,
+          "healthNow": 0.980515,
+          "healthAtBandEdge": 0.941735,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        },
+        {
+          "account": "6AdjYXbXfmgmkerqD2EWYgkBRvtKGdF1tjmMtU4GnAkK",
+          "protocol": "kamino",
+          "market": "xStocks",
+          "debtUsd": 0.000082,
+          "healthNow": 0.991656,
+          "healthAtBandEdge": 0.952435,
+          "healthAtPrint": null,
+          "liquidatable": null,
+          "avoided": null
+        }
+      ]
+    }
   }
 }
