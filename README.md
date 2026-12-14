@@ -142,7 +142,8 @@ Every source above was opened and quoted word for word; ids, URLs and dates are 
   open, none during the freeze ([docs/research.md](docs/research.md)). A borrower who knew on
   Sunday could have repaid; one who did not found out from the liquidator.
 - **Nobody else measures it on Solana.** The published analysis covers Morpho and Aave; the one
-  proposal for weekend cover has "no backtest and no live product" ([above](#who-has-written-about-it)).
+  proposal for weekend cover, from Dec 2, has no backtest and no live product
+  ([above](#who-has-written-about-it)).
 
 **Who uses it.** Borrowers see the price their loan cannot see and sign a fix before the step.
 Lenders and risk curators see debt at risk and stale-price borrowing across the whole book.
