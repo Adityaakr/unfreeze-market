@@ -181,8 +181,8 @@ screencast of the live app; `edit.mjs`: caption cards and the ffmpeg cut).
 locked call (timestamped on Bitcoin through OpenTimestamps), the reopen and result, the weekend
 price and grade, the track record, the fix and CoinGecko data, then a 36-second animated closing (an HTML page rendered frame by frame, synced to the
 narration's word timings; `scripts/close-anim.html`, `scripts/render-anim.mjs` beside the video), opening on an animated
-mark (`scripts/title-anim.html`; the symbol is `brand/unfreeze-mark.svg`, a frozen snowflake with the
-price line snapping up out of it) and ending on a silent end card with the URL. Every segment is
+mark (`scripts/title-anim.html`; the symbol is `brand/unfreeze-mark.svg`, three indigo quarter-discs, the
+frozen markets, and one live purple-to-blue circle, the price that keeps trading) and ending on a silent end card with the URL. Every segment is
 normalised to TV-range BT.709 before the join, so screencast and clip footage share one colour range: what Unfreeze
 does, the market size ($2.71B of tokenized stocks, weekend volume 42% of weekdays, per CoinGecko;
 $15.8M borrowed across 3,002 loans on Kamino and Jupiter Lend) and who uses it. The voice is Kokoro-82M
