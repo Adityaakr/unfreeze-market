@@ -179,7 +179,8 @@ screencast of the live app; `edit.mjs`: caption cards and the ffmpeg cut).
 `firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4`, 2:57, with the narration script in
 `unfreeze-demo-vo.txt` beside it. It reorders the same footage as problem, 7-8 Nov replay, the
 locked call (timestamped on Bitcoin through OpenTimestamps), the reopen and result, the weekend
-price and grade, the track record, the fix and CoinGecko data, then a closing over the Markets page: what Unfreeze
+price and grade, the track record, the fix and CoinGecko data, then a 36-second animated closing (an HTML page rendered frame by frame, synced to the
+narration's word timings; `scripts/close-anim.html`, `scripts/render-anim.mjs` beside the video): what Unfreeze
 does, the market size ($2.71B of tokenized stocks, weekend volume 42% of weekdays, per CoinGecko;
 $15.8M borrowed across 3,002 loans on Kamino and Jupiter Lend) and who uses it. The voice is Kokoro-82M
 `af_heart`, run locally, one sentence per take; captions are the spoken sentences. The mix is
