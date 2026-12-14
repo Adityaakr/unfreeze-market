@@ -1230,6 +1230,29 @@ sha256 c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb
 unfreeze-market.vercel.app/app/called-shot
 ```
 
+## The result (Mon 14 Dec)
+
+At 02:30 UTC the recorder released the file; its bytes hash to the locked sha256
+(`node research/scripts/forecast.ts verify`), saved as
+[`research/out/forecast-2026-12-14.json`](../research/out/forecast-2026-12-14.json). The
+reconciliation is [`research/out/called-shot-2026-12-14.json`](../research/out/called-shot-2026-12-14.json)
+(`node research/scripts/forecast.ts reconcile`).
+
+Jupiter Lend's feed came back later than last week: the first changed prices are in the recorder's
+01:10 to 01:13 UTC minutes (06:40 to 06:43 IST, about 20:10 ET), against 20:00:58 ET on 6 Dec.
+
+| Stock | Frozen | Our call | First print (UTC) | Our miss | Frozen miss |
+| ----- | ------ | -------- | ----------------- | -------- | ----------- |
+| NVDA  | 128.14 | 128.27   | 129.01 (01:11)    | 0.57%    | 0.67%       |
+| TSLA  | 351.30 | 351.98   | 353.61 (01:12)    | 0.46%    | 0.65%       |
+| SPY   | 708.09 | 709.47   | 710.49 (01:13)    | 0.14%    | 0.34%       |
+| QQQ   | 642.28 | 643.54   | 645.27 (01:10)    | 0.27%    | 0.46%       |
+
+The call was closer than the frozen price on 4 of 4 Jupiter Lend markets: median miss 0.36%
+against 0.56%. None of the four prints fell inside the 10 to 90 band; every stock rose further than
+the call. The Kamino rows and the four watch-list loans (all Kamino xStocks, $2,102 of debt, health
+1.03 to 1.15 at the call) are scored at T2, Mon 14:30 UTC.
+
 ## How it runs
 
 1. **Cut-off (automatic).** The recorder (`apps/recorder/src/forecast.ts`, `maybeForecast`) checks
@@ -1773,6 +1796,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-13 web: oracle readings come from the recorder's minute series by default (mode and last change read off the last 40 minutes); the per-instance chain read (~15 s of SDK decoding) is opt-in with ORACLE_SOURCE=chain; it was most of the web server's CPU.
 - 2026-12-13 web: the Cloudflare build swaps @unfreeze/lending for a stub (the SDKs are 3x the worker size limit); wallet loans there come from the recorder's Kamino snapshot and fix transactions are unavailable.
 - 2026-12-13 web: no server-side image work: next/image is unoptimized (logos load from CoinGecko's CDN), the social card is a static public/og.png, and the Blink icon is plain SVG.
+- 2026-12-14 called-shot: T1 stays Sun 20:00 ET although tonight Jupiter Lend's first changed prices came at 01:10-01:13 UTC (about 20:10 ET; 20:00:58 ET on 6 Dec); the cut-off is 45 min before 20:00 either way and the reveal at 21:30 ET is after both, so a late feed only moves the first-print minute, which the reconciliation measures.
 
 
 ---

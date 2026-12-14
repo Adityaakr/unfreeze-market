@@ -77,6 +77,29 @@ sha256 c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb
 unfreeze-market.vercel.app/app/called-shot
 ```
 
+## The result (Mon 14 Dec)
+
+At 02:30 UTC the recorder released the file; its bytes hash to the locked sha256
+(`node research/scripts/forecast.ts verify`), saved as
+[`research/out/forecast-2026-12-14.json`](../research/out/forecast-2026-12-14.json). The
+reconciliation is [`research/out/called-shot-2026-12-14.json`](../research/out/called-shot-2026-12-14.json)
+(`node research/scripts/forecast.ts reconcile`).
+
+Jupiter Lend's feed came back later than last week: the first changed prices are in the recorder's
+01:10 to 01:13 UTC minutes (06:40 to 06:43 IST, about 20:10 ET), against 20:00:58 ET on 6 Dec.
+
+| Stock | Frozen | Our call | First print (UTC) | Our miss | Frozen miss |
+| ----- | ------ | -------- | ----------------- | -------- | ----------- |
+| NVDA  | 128.14 | 128.27   | 129.01 (01:11)    | 0.57%    | 0.67%       |
+| TSLA  | 351.30 | 351.98   | 353.61 (01:12)    | 0.46%    | 0.65%       |
+| SPY   | 708.09 | 709.47   | 710.49 (01:13)    | 0.14%    | 0.34%       |
+| QQQ   | 642.28 | 643.54   | 645.27 (01:10)    | 0.27%    | 0.46%       |
+
+The call was closer than the frozen price on 4 of 4 Jupiter Lend markets: median miss 0.36%
+against 0.56%. None of the four prints fell inside the 10 to 90 band; every stock rose further than
+the call. The Kamino rows and the four watch-list loans (all Kamino xStocks, $2,102 of debt, health
+1.03 to 1.15 at the call) are scored at T2, Mon 14:30 UTC.
+
 ## How it runs
 
 1. **Cut-off (automatic).** The recorder (`apps/recorder/src/forecast.ts`, `maybeForecast`) checks
