@@ -4,26 +4,25 @@
 - **Listing:** https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data
 - **Deadline:** 15 Dec 2026, 23:59 UTC (16 Dec, 05:29 IST). Results on 22 Dec.
 - **Read on:** 13 Dec 2026, from the listing and https://superteam.fun/earn/hackathon/long-tail.
+- **Updated:** 15 Dec 2026, against `main` and the live app.
 
 ## Status
 
-| Item                                 | State                                                                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                                           |
-| Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                                            |
-| README sections the listing asks for | Present (see the checklist below)                                                                                                                    |
-| Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                                              |
-| Demo video                           | Uploaded: https://youtu.be/WzVMaI3DSFE (2:56, voiceover cut, viewable by link)                                                                       |
-| Called shot, Mon 14 Dec              | Locked 05:45 IST, revealed and reconciled ([docs/called-shot.md](docs/called-shot.md#the-result-mon-14-dec)). No memo transaction or X post was made |
-| Submission form                      | Not submitted. The owner submits it.                                                                                                                 |
+| Item                                 | State                                                                                                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live app                             | https://unfreeze-market.vercel.app, works without a wallet                                                                                                                             |
+| Repo                                 | https://github.com/Adityaakr/unfreeze-market, public                                                                                                                                   |
+| README sections the listing asks for | Present (see the checklist below)                                                                                                                                                      |
+| Screenshots                          | 4 under README "Screens" (retaken 15 Dec at 1440 px from the live app), plus the called shot and Portfolio, in `docs/screenshots/`                                                     |
+| Demo video                           | v2 uploaded: https://youtu.be/WzVMaI3DSFE (2:56). v3 is cut but not uploaded: `{v3 video link}`                                                                                        |
+| Called shot, Mon 14 Dec              | Locked 05:45 IST and scored at both reopens: Jupiter Lend 4 of 4 closer, Kamino 4 of 13 ([README](README.md#this-weekend-live-11-14-dec-2026)). No memo transaction or X post was made |
+| Submission form                      | Not submitted. The owner submits it.                                                                                                                                                   |
 
 ## Owner steps, in order
 
-1. **Make the repo public.** The listing asks for "a public GitHub repo". Run
-   `gh repo edit Adityaakr/unfreeze-market --visibility public --accept-visibility-change-consequences`,
-   or use GitHub settings. The history passed a secret scan on 13 Dec (below).
-2. **Upload the video** (YouTube unlisted, Loom or X, viewable by anyone with the link):
-   `firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4`. Paste the link into README and the form.
+1. ~~Make the repo public.~~ Done: the repo is public.
+2. **Upload demo v3** (YouTube unlisted, Loom or X, viewable by anyone with the link), then replace
+   the v2 link (https://youtu.be/WzVMaI3DSFE) in README (top links and "Live links") and here.
 3. **Post on X** tagging @coingecko_api and @superteam (the listing's "build in public"), with the
    video and the called-shot result.
 4. **Submit** through "Submit Now" on the listing, with the answers below.
@@ -45,7 +44,7 @@ scores it in public at every reopen.
 
 **GitHub repo:** https://github.com/Adityaakr/unfreeze-market
 
-**Demo video:** `{video link}`
+**Demo video:** https://youtu.be/WzVMaI3DSFE (v2, 2:56; swap in `{v3 video link}` once uploaded)
 
 **Tweet / X post:** `{post link}`
 
@@ -61,7 +60,9 @@ scores it in public at every reopen.
 > for the owner's wallet to sign, including as a Blink. Lenders get market-wide debt at risk.
 > Every number has a drawer with its formula, inputs and sources. A minute recorder has run
 > since 12 Dec, three November weekends replay on the same screens, and before tonight's reopen
-> the forecast is hashed, timestamped on Bitcoin through OpenTimestamps and then scored against the first print.
+> the forecast was hashed and timestamped on Bitcoin through OpenTimestamps, then scored against each
+> oracle's first print: closer than the frozen price on 4 of 4 Jupiter Lend markets at the Sunday
+> reopen, and on 4 of 13 Kamino stocks at the Monday print, both published as they came out.
 
 **How CoinGecko API is used (short):** Every shadow-price input comes from CoinGecko: equity perps
 (`/derivatives`), exchange tickers for the xStock wrappers, and Solana pools and trades
@@ -73,35 +74,36 @@ https://unfreeze-market.vercel.app/app/coingecko
 **How Solana is used (short):** It reads Kamino obligations and Jupiter Lend positions, and both
 markets' oracles, from mainnet. Token-2022 Scaled UI multipliers convert prices to per share. Fix
 transactions are built and simulated on mainnet, then signed by the user's wallet in the app or
-through a Solana Action (Blink). An SPL Memo stamps the forecast hash. An Anchor gap-cover
-program runs on devnet. [README → How Solana is used](README.md#how-solana-is-used)
+through a Solana Action (Blink). Two Anchor programs run on devnet: gap cover, and a lending
+program where anyone can open a loan, fix it and buy cover with their own wallet. The called-shot
+page can stamp the forecast hash with an SPL Memo from the owner's wallet. [README → How Solana is used](README.md#how-solana-is-used)
 
-**Built during the hackathon:** Yes. It is a new project; every commit is dated 13 Dec 2026, inside
-the 1-15 Dec build window.
+**Built during the hackathon:** Yes. It is a new project; all 173 commits on `main` are dated 13
+or 14 Dec 2026, inside the 1-15 Dec build window.
 
 ## What judges look for, and where Unfreeze answers it
 
-| Criterion (listing)                                                 | Where Unfreeze answers it                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Usefulness:** a real problem for a specific user, used next week  | Borrowers and lenders on Kamino and Jupiter Lend stock markets, every weekend: 3,005 stock-backed loans and $15.73M of debt on 13 Dec 10:49 UTC (`/api/lender?market=all`). Next freeze: Fri 18 Dec 20:00 ET. Position, Fix, Alerts and Lender are built for that user.                                                                                                |
-| **CoinGecko data at work:** the data drives the product, used well  | The shadow price exists only because of CoinGecko: on 13 Dec NVDA used 141 live quotes (63 perps, 80 venues, 1 pool), with 49 dropped and the reason shown for each. Per-share units are checked (docs/data-checks.md). Endpoint catalog with call budget at `/app/coingecko`. Attribution on every panel.                                                             |
-| **Execution:** works end to end, a judge can run it from the README | Live app with paste-address and recorded-snapshot modes, no wallet needed. README Quick start plus `.env.example`. `pnpm test` (vitest in 7 packages) and 13 Rust tests. Playwright on production: 53 passed on desktop, 51 on phone, and 5/5 wallet specs (docs/qa-e2e.md). `node scripts/smoke.mjs`: 43/43.                                                          |
-| **Solana integration:** onchain data, wallets, programs, Actions    | Mainnet reads of Kamino and Jupiter Lend loans and oracles, reconciled to the protocols within 0.003%. Token-2022 multipliers. Fix transactions simulated on mainnet and signed by the user's wallet. Solana Action / Blink at `/api/actions/fix`. SPL Memo for the forecast hash. Anchor program on devnet `8drrAqAg…XXYc`.                                           |
-| **Design and demo:** clear UX and a clear 3-minute story            | One design system (docs/design-system.md) and risk colours only through `<RiskBadge>`. The video is the called shot: the forecast is published and hashed before the reopen, then scored on camera (docs/submission/shot-list.md).                                                                                                                                     |
-| **Track lens:** are the numbers right, and is the risk handled?     | Every figure opens a provenance drawer. Loans reconcile with each protocol (README → Evidence). Calibration over 75 weekends: shadow 0.38% median error in the last hour against 0.95% frozen. Track record and band coverage are published even where they miss the pass bar (docs/decisions.md, 13 Dec). Grade C gives no advice. Nothing signs mainnet server-side. |
+| Criterion (listing)                                                 | Where Unfreeze answers it                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Usefulness:** a real problem for a specific user, used next week  | Borrowers and lenders on Kamino and Jupiter Lend stock markets, every weekend: 3,005 stock-backed loans and $15.73M of debt on 13 Dec 10:49 UTC (`/api/lender?market=all`). Next freeze: Fri 18 Dec 20:00 ET. Position, Fix, Alerts and Lender are built for that user.                                                                                                                                   |
+| **CoinGecko data at work:** the data drives the product, used well  | The shadow price exists only because of CoinGecko: on 13 Dec NVDA used 141 live quotes (63 perps, 80 venues, 1 pool), with 49 dropped and the reason shown for each. Per-share units are checked (docs/data-checks.md). Endpoint catalog with call budget at `/app/coingecko`. Attribution on every panel.                                                                                                |
+| **Execution:** works end to end, a judge can run it from the README | Live app with paste-address and recorded-snapshot modes, no wallet needed. README Quick start plus `.env.example`. `pnpm test` (266 vitest tests in 7 packages) and 29 Rust tests (two programs). Playwright on production: 53 passed on desktop, 51 on phone, and 5/5 wallet specs (docs/qa-e2e.md). `node scripts/smoke.mjs`: 43/43.                                                                    |
+| **Solana integration:** onchain data, wallets, programs, Actions    | Mainnet reads of Kamino and Jupiter Lend loans and oracles, reconciled to the protocols within 0.003%. Token-2022 multipliers. Fix transactions simulated on mainnet and signed by the user's wallet. Solana Action / Blink at `/api/actions/fix`. Two Anchor programs on devnet: gap cover `8drrAqAg…XXYc` and lending `CSdZJzEJ…Vb7h`, with every Portfolio and Cover flow signed in the user's wallet. |
+| **Design and demo:** clear UX and a clear 3-minute story            | One design system (docs/design-system.md) and risk colours only through `<RiskBadge>`. The video is the called shot: the forecast is published and hashed before the reopen, then scored on camera (docs/submission/shot-list.md).                                                                                                                                                                        |
+| **Track lens:** are the numbers right, and is the risk handled?     | Every figure opens a provenance drawer. Loans reconcile with each protocol (README → Evidence). Calibration over 75 weekends: shadow 0.38% median error in the last hour against 0.95% frozen. Track record and band coverage are published even where they miss the pass bar (docs/decisions.md, 13 Dec). Grade C gives no advice. Nothing signs mainnet server-side.                                    |
 
 ## Rules checklist (checked 13 Dec 2026)
 
 | Rule                                                     | Result                                                                                                          |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Live app link                                            | Pass: https://unfreeze-market.vercel.app; all 10 app screens load (1440×900 sweep, 13 Dec 10:40 UTC)            |
-| Public GitHub repo                                       | **Open: private.** Owner step 1                                                                                 |
-| Demo video, 3 minutes at most, viewable by link          | Cut (2:52); open until the owner uploads it                                                                     |
+| Public GitHub repo                                       | Pass: public (checked 15 Dec)                                                                                   |
+| Demo video, 3 minutes at most, viewable by link          | Pass with v2 (2:56, https://youtu.be/WzVMaI3DSFE); v3 waits for upload                                          |
 | README: setup steps and `.env.example` with no real keys | Pass: README "Quick start" and "Environment"; `.env.example` holds names only                                   |
 | README: "How CoinGecko API is used"                      | Pass: one row per endpoint                                                                                      |
 | README: "How Solana is used"                             | Pass                                                                                                            |
 | README: two to four screenshots or GIFs                  | Pass: 4 (Markets, Asset, Position, Replay)                                                                      |
-| Built during the hackathon                               | Pass: 141 commits on `origin/main`, every author and committer date 2026-12-13                                  |
+| Built during the hackathon                               | Pass: 173 commits on `origin/main`, every author and committer date 2026-12-13 or 2026-12-14                    |
 | CoinGecko data is core                                   | Pass: the shadow price, asset pages and recorder all run on it                                                  |
 | Uses Solana                                              | Pass: see the criteria table                                                                                    |
 | CoinGecko attribution wherever data is shown             | Pass: "Data by CoinGecko API" on all 10 screens swept; "not financial advice" on each                           |

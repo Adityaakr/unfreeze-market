@@ -104,8 +104,16 @@ Jupiter Lend's feed came back later than last week: the first changed prices are
 
 The call was closer than the frozen price on 4 of 4 Jupiter Lend markets: median miss 0.36%
 against 0.56%. None of the four prints fell inside the 10 to 90 band; every stock rose further than
-the call. The Kamino rows and the four watch-list loans (all Kamino xStocks, $2,102 of debt, health
-1.03 to 1.15 at the call) are scored at T2, Mon 14:30 UTC.
+the call.
+
+At T2 Kamino printed (most stocks 14:27 to 14:33 UTC; AAPL at 13:08, FWDI at 10:39 and GLXY at
+09:00). There the call lost: closer than the frozen price on 4 of 13 stocks (TSLA, GOOGL, FWDI,
+STRC), median miss 0.54% against 0.32%, counting NVDA, SPY and QQQ once although two Kamino markets
+list them. Most stocks were back near Friday's close by the Monday print. Over all 20 market rows
+the recorder's summary is 8 of 20 closer, median miss 0.50% against 0.33%. The four watch-list loans
+(all Kamino xStocks, $2,102 of debt, health 1.03 to 1.15 at the call) stayed above health 1 at the
+print, the lowest at 1.009. Per-row figures: [`research/out/called-shot-2026-12-14.json`](../research/out/called-shot-2026-12-14.json)
+(`node research/scripts/forecast.ts reconcile 2026-12-14T00:15:00Z`, rerun after T2) and the README.
 
 ## How it runs
 

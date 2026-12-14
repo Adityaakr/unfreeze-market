@@ -2,14 +2,14 @@
   "meta": {
     "script": "research/scripts/forecast.ts",
     "recorder": "https://recorder-production-0e34e716.up.railway.app",
-    "generatedAt": "2026-12-14T02:30:34.591Z"
+    "generatedAt": "2026-12-14T19:11:56.326Z"
   },
   "cutoff": "2026-12-14T00:15:00.000Z",
   "t1": "2026-12-14T01:00:00.000Z",
   "t2": "2026-12-14T14:30:00.000Z",
   "sha256": "c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb",
   "revealed": true,
-  "asOf": "2026-12-14T02:30:35.184Z",
+  "asOf": "2026-12-14T17:30:00.000Z",
   "prints": [
     {
       "asset": "NVDA",
@@ -19,11 +19,32 @@
       "at": "2026-12-14T01:11:00.000Z"
     },
     {
+      "asset": "NVDA",
+      "protocol": "kamino",
+      "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+      "price": "127.48",
+      "at": "2026-12-14T14:28:00.000Z"
+    },
+    {
+      "asset": "NVDA",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "127.48",
+      "at": "2026-12-14T14:28:00.000Z"
+    },
+    {
       "asset": "TSLA",
       "protocol": "jupiter",
       "market": "jupiter-lend",
       "price": "353.605",
       "at": "2026-12-14T01:12:00.000Z"
+    },
+    {
+      "asset": "TSLA",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "357.1",
+      "at": "2026-12-14T14:31:00.000Z"
     },
     {
       "asset": "SPY",
@@ -33,11 +54,102 @@
       "at": "2026-12-14T01:13:00.000Z"
     },
     {
+      "asset": "SPY",
+      "protocol": "kamino",
+      "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+      "price": "707.095",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
+      "asset": "SPY",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "707.095",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
       "asset": "QQQ",
       "protocol": "jupiter",
       "market": "jupiter-lend",
       "price": "645.2650000000001",
       "at": "2026-12-14T01:10:00.000Z"
+    },
+    {
+      "asset": "QQQ",
+      "protocol": "kamino",
+      "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+      "price": "641.61",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
+      "asset": "QQQ",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "641.61",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
+      "asset": "AAPL",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "338.705",
+      "at": "2026-12-14T13:08:00.000Z"
+    },
+    {
+      "asset": "GOOGL",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "270.215",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
+      "asset": "META",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "687.6750000000001",
+      "at": "2026-12-14T14:27:00.000Z"
+    },
+    {
+      "asset": "HOOD",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "67.36",
+      "at": "2026-12-14T14:32:00.000Z"
+    },
+    {
+      "asset": "CRCL",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "44.67",
+      "at": "2026-12-14T14:31:00.000Z"
+    },
+    {
+      "asset": "MSTR",
+      "protocol": "kamino",
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "price": "60.665",
+      "at": "2026-12-14T14:31:00.000Z"
+    },
+    {
+      "asset": "FWDI",
+      "protocol": "kamino",
+      "market": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+      "price": "2.705",
+      "at": "2026-12-14T10:39:00.000Z"
+    },
+    {
+      "asset": "GLXY",
+      "protocol": "kamino",
+      "market": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+      "price": "9.31001",
+      "at": "2026-12-14T09:00:00.000Z"
+    },
+    {
+      "asset": "STRC",
+      "protocol": "kamino",
+      "market": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
+      "price": "93.09085",
+      "at": "2026-12-14T14:33:00.000Z"
     }
   ],
   "summary": {
@@ -69,11 +181,11 @@
         "bandLow": "128.1500",
         "bandHigh": "128.3000",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "127.4800",
+        "printAt": "2026-12-14T14:28:00.000Z",
+        "forecastError": "0.006197",
+        "frozenError": "-0.000078",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -86,11 +198,11 @@
         "bandLow": "128.1500",
         "bandHigh": "128.3000",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "127.4800",
+        "printAt": "2026-12-14T14:28:00.000Z",
+        "forecastError": "0.006197",
+        "frozenError": "-0.000078",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -120,11 +232,11 @@
         "bandLow": "351.5300",
         "bandHigh": "352.0200",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "357.1000",
+        "printAt": "2026-12-14T14:31:00.000Z",
+        "forecastError": "-0.014338",
+        "frozenError": "-0.021927",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -154,11 +266,11 @@
         "bandLow": "708.9900",
         "bandHigh": "709.6300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "707.0950",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.003359",
+        "frozenError": "-0.001761",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -171,11 +283,11 @@
         "bandLow": "708.9900",
         "bandHigh": "709.6300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "707.0950",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.003359",
+        "frozenError": "-0.001761",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -205,11 +317,11 @@
         "bandLow": "642.9500",
         "bandHigh": "643.6300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "641.6100",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.003008",
+        "frozenError": "-0.001309",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -222,11 +334,11 @@
         "bandLow": "642.9500",
         "bandHigh": "643.6300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "641.6100",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.003008",
+        "frozenError": "-0.001309",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -239,11 +351,11 @@
         "bandLow": "339.1300",
         "bandHigh": "339.7800",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "338.7050",
+        "printAt": "2026-12-14T13:08:00.000Z",
+        "forecastError": "0.003056",
+        "frozenError": "-0.000133",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -256,11 +368,11 @@
         "bandLow": "270.5200",
         "bandHigh": "270.9300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "270.2150",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.002350",
+        "frozenError": "-0.005107",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -273,11 +385,11 @@
         "bandLow": "689.3900",
         "bandHigh": "691.0200",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "687.6750",
+        "printAt": "2026-12-14T14:27:00.000Z",
+        "forecastError": "0.004719",
+        "frozenError": "-0.000487",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -290,11 +402,11 @@
         "bandLow": "68.1400",
         "bandHigh": "68.2600",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "67.3600",
+        "printAt": "2026-12-14T14:32:00.000Z",
+        "forecastError": "0.013213",
+        "frozenError": "-0.003192",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -307,11 +419,11 @@
         "bandLow": "45.3000",
         "bandHigh": "45.3700",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "44.6700",
+        "printAt": "2026-12-14T14:31:00.000Z",
+        "forecastError": "0.015447",
+        "frozenError": "-0.012760",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -324,11 +436,11 @@
         "bandLow": "62.0300",
         "bandHigh": "62.1200",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "60.6650",
+        "printAt": "2026-12-14T14:31:00.000Z",
+        "forecastError": "0.023490",
+        "frozenError": "-0.007830",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -341,11 +453,11 @@
         "bandLow": "2.7200",
         "bandHigh": "2.7300",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "2.7050",
+        "printAt": "2026-12-14T10:39:00.000Z",
+        "forecastError": "0.009242",
+        "frozenError": "-0.024030",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -358,11 +470,11 @@
         "bandLow": "9.2600",
         "bandHigh": "9.2600",
         "grade": "B",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "9.3100",
+        "printAt": "2026-12-14T09:00:00.000Z",
+        "forecastError": "-0.005372",
+        "frozenError": "0.001610",
+        "inBand": false,
         "noCall": null
       },
       {
@@ -375,20 +487,20 @@
         "bandLow": "92.4300",
         "bandHigh": "92.6400",
         "grade": "A",
-        "print": null,
-        "printAt": null,
-        "forecastError": null,
-        "frozenError": null,
-        "inBand": null,
+        "print": "93.0908",
+        "printAt": "2026-12-14T14:33:00.000Z",
+        "forecastError": "-0.005273",
+        "frozenError": "-0.011718",
+        "inBand": false,
         "noCall": null
       }
     ],
-    "printed": 4,
-    "called": 4,
-    "medianAbsForecastError": "0.003634",
-    "medianAbsFrozenError": "0.005580",
+    "printed": 20,
+    "called": 20,
+    "medianAbsForecastError": "0.004996",
+    "medianAbsFrozenError": "0.003285",
     "inBand": 0,
-    "forecastCloser": 4
+    "forecastCloser": 8
   },
   "loans": [
     {
@@ -398,9 +510,9 @@
       "debtUsd": "137.95",
       "healthNow": "1.0295",
       "healthForecast": "1.0269",
-      "healthAtPrint": null,
+      "healthAtPrint": "1.0087",
       "verdict": "watch",
-      "belowOneAtPrint": null
+      "belowOneAtPrint": false
     },
     {
       "account": "4Ur8h9hoD246yYvzf2uEsAbA8Wcq8eTwCQQXaj6f3usD",
@@ -409,9 +521,9 @@
       "debtUsd": "1557.31",
       "healthNow": "1.0483",
       "healthForecast": "1.0476",
-      "healthAtPrint": null,
+      "healthAtPrint": "1.0473",
       "verdict": "watch",
-      "belowOneAtPrint": null
+      "belowOneAtPrint": false
     },
     {
       "account": "DT7UJNjX25Wbn1SKK9MedYPb8dApJPUVM9vZjy1PHRSS",
@@ -420,9 +532,9 @@
       "debtUsd": "295.88",
       "healthNow": "1.1106",
       "healthForecast": "1.1049",
-      "healthAtPrint": null,
+      "healthAtPrint": "1.1086",
       "verdict": "watch",
-      "belowOneAtPrint": null
+      "belowOneAtPrint": false
     },
     {
       "account": "4nXWDaFJ8ncGSVdGQqE3f8eHJYfG2xJtsHvLoE8KANPU",
@@ -431,9 +543,9 @@
       "debtUsd": "111.01",
       "healthNow": "1.1463",
       "healthForecast": "1.1454",
-      "healthAtPrint": null,
+      "healthAtPrint": "1.1458",
       "verdict": "watch",
-      "belowOneAtPrint": null
+      "belowOneAtPrint": false
     }
   ],
   "attribution": "Data by CoinGecko API"

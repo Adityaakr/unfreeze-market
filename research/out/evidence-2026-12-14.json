@@ -2,7 +2,7 @@
   "meta": {
     "what": "Every claim Unfreeze makes about the weekend of 11-14 Dec 2026, with its value, its source and a command that checks it. Machine-readable twin of README.md#this-weekend-live-11-14-dec-2026.",
     "generatedAt": "2026-12-14T06:20:00Z",
-    "status": "T1 scored; Kamino rows are scored at T2 (Mon 14 Dec 14:30 UTC)",
+    "status": "T1 and T2 scored (Kamino rows added 15 Dec 2026 from the recorder's reconcile route via research/scripts/forecast.ts reconcile)",
     "recorder": "https://recorder-production-0e34e716.up.railway.app",
     "app": "https://unfreeze-market.vercel.app/app/called-shot",
     "disclaimer": "Unfreeze measures risk. It is not financial advice. Shadow price, band, grade and verdicts are Unfreeze's computations, not CoinGecko fields."
@@ -89,11 +89,18 @@
       "verify": "node --env-file=.env research/scripts/track-record.ts"
     },
     {
-      "id": "kamino-pending",
-      "claim": "Kamino prints at T2. Its 9 stock rows and the 4 watch-list loans are scored after Mon 14 Dec 14:30 UTC.",
-      "value": null,
-      "source": "https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z",
-      "verify": "same as call-vs-frozen, after T2"
+      "id": "kamino-t2",
+      "claim": "At Kamino's first print (T2, Mon 14 Dec, mostly 14:27 to 14:33 UTC) the call was closer than the frozen oracle on 4 of 13 stocks (TSLA, GOOGL, FWDI, STRC): median miss 0.54% against 0.32%. NVDA, SPY and QQQ are listed in two Kamino markets with the same print and are counted once. Over all 20 market rows: 8 of 20 closer, median miss 0.50% against 0.33%. The 4 watch-list loans ($2,102 of debt) stayed above health 1 at the print (lowest 1.009).",
+      "value": {
+        "stocks": 13,
+        "forecastCloser": 4,
+        "medianCallMissPct": 0.54,
+        "medianFrozenMissPct": 0.32,
+        "allRows": { "printed": 20, "forecastCloser": 8, "medianCallMissPct": 0.5, "medianFrozenMissPct": 0.33 },
+        "watchListLoans": { "count": 4, "debtUsd": 2102.15, "belowOneAtPrint": 0, "lowestHealthAtPrint": 1.0087 }
+      },
+      "source": "research/out/called-shot-2026-12-14.json; live: https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z",
+      "verify": "curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z' | jq '(.summary | {printed, forecastCloser, medianAbsForecastError, medianAbsFrozenError}), [.summary.rows[] | select(.protocol == \"kamino\") | {asset, marketName, frozen, forecast, print, forecastError, frozenError}], [.loans[] | {debtUsd, healthAtPrint}]'"
     }
   ]
 }
