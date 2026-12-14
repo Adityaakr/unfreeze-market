@@ -13,7 +13,7 @@
 | Repo                                 | https://github.com/Adityaakr/unfreeze-market, **private: make it public**                                                                                          |
 | README sections the listing asks for | Present (see the checklist below)                                                                                                                                  |
 | Screenshots                          | 4, in `docs/screenshots/`, shown under README "Screens"                                                                                                            |
-| Demo video                           | Voiceover cut, 2:33: `firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4` (script beside it). Silent 2:52 cut kept as `unfreeze-demo.mp4`. Waiting for upload |
+| Demo video                           | Voiceover cut, 2:57: `firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4` (script beside it). Silent 2:52 cut kept as `unfreeze-demo.mp4`. Waiting for upload |
 | Called shot, Mon 14 Dec              | Locked 05:45 IST, revealed and reconciled ([docs/called-shot.md](docs/called-shot.md#the-result-mon-14-dec)). No memo transaction or X post was made               |
 | Submission form                      | Not submitted. The owner submits it.                                                                                                                               |
 

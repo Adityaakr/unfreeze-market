@@ -176,10 +176,12 @@ screencast of the live app; `edit.mjs`: caption cards and the ffmpeg cut).
 
 ## Voiceover cut (14 Dec 2026)
 
-`firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4`, 2:33, with the narration script in
+`firstmate/data/uf-submission/video/unfreeze-demo-vo.mp4`, 2:57, with the narration script in
 `unfreeze-demo-vo.txt` beside it. It reorders the same footage as problem, 7-8 Nov replay, the
 locked call (timestamped on Bitcoin through OpenTimestamps), the reopen and result, the weekend
-price and grade, the track record, the fix, lenders and CoinGecko data. The voice is Kokoro-82M
+price and grade, the track record, the fix and CoinGecko data, then a closing over the Markets page: what Unfreeze
+does, the market size ($2.71B of tokenized stocks, weekend volume 42% of weekdays, per CoinGecko;
+$15.8M borrowed across 3,002 loans on Kamino and Jupiter Lend) and who uses it. The voice is Kokoro-82M
 `af_heart`, run locally, one sentence per take; captions are the spoken sentences. The mix is
-loudness-normalised to -16 LUFS with a peak of -4.4 dBFS. A whisper transcript of the voice track
+loudness-normalised to -16 LUFS with a peak of -4.1 dBFS. A whisper transcript of the voice track
 matched the script.
