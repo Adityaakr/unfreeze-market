@@ -2,7 +2,7 @@
 
 > Weekend risk desk for stock-backed loans on Solana. Kamino and Jupiter Lend hold Friday's stock
 > price all weekend while tokenized stocks (xStocks) and equity perps keep trading. Unfreeze builds
-> a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 21:00
+> a live shadow price from CoinGecko API data, projects each loan to the unfreeze (T1 Sunday 20:00
 > ET, T2 Monday 09:30 ET; Kamino stays frozen to T2), builds a one-signature fix as an unsigned,
 > simulated mainnet transaction, sends alerts with a Solana Action (Blink) link, and prices weekend
 > gap cover. Market data is live mainnet; actions in Portfolio and Cover (open a loan, fix it, buy
@@ -35,6 +35,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - Shadow price and its sources: https://unfreeze-market.vercel.app/api/desk/NVDA?mode=demo (read .row.prov.shadow and .sources)
 - A real Kamino loan projected to the unfreeze: https://unfreeze-market.vercel.app/api/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo
 - Weekend gap cover price: https://unfreeze-market.vercel.app/api/cover?stock=NVDA
+- This weekend's called shot, proved and scored: https://github.com/Adityaakr/unfreeze-market/blob/main/research/out/evidence-2026-12-14.json lists every claim with its value, source and a check command; live score at https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z; Bitcoin timestamp proof at https://github.com/Adityaakr/unfreeze-market/blob/main/research/out/forecast-2026-12-14.json.ots
 
 ## Docs
 

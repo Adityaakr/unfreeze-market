@@ -38,7 +38,7 @@ Read from chain and Kamino's price history on 13 Dec:
 
 ## This weekend's call (locked Mon 14 Dec 00:15 UTC, 05:45 IST)
 
-The recorder stored the forecast at 00:15:45 UTC: sha256
+The recorder stored the forecast at 00:15:07 UTC (`createdAt` in `/api/forecast`): sha256
 `c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb`.
 `/api/forecast/preview?at=2026-12-14T00:15:00Z` rebuilds the same hash from the recorder's data for
 that minute. Public part:
@@ -84,6 +84,13 @@ At 02:30 UTC the recorder released the file; its bytes hash to the locked sha256
 [`research/out/forecast-2026-12-14.json`](../research/out/forecast-2026-12-14.json). The
 reconciliation is [`research/out/called-shot-2026-12-14.json`](../research/out/called-shot-2026-12-14.json)
 (`node research/scripts/forecast.ts reconcile`).
+
+The hash was also submitted to OpenTimestamps at 00:15:46 UTC and is committed in Bitcoin block
+980059 (mined 00:22:13 UTC, before T1): proof
+[`research/out/forecast-2026-12-14.json.ots`](../research/out/forecast-2026-12-14.json.ots), block
+and merkle root in [`forecast-2026-12-14.ots.json`](../research/out/forecast-2026-12-14.ots.json).
+No Solana memo was sent this weekend. Every claim with a check command:
+[`research/out/evidence-2026-12-14.json`](../research/out/evidence-2026-12-14.json).
 
 Jupiter Lend's feed came back later than last week: the first changed prices are in the recorder's
 01:10 to 01:13 UTC minutes (06:40 to 06:43 IST, about 20:10 ET), against 20:00:58 ET on 6 Dec.

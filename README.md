@@ -17,6 +17,14 @@
 </p>
 
 <p align="center">
+  <b>Called in advance, this weekend:</b> at 19:15 ET on Sun 13 Dec we locked the price each oracle
+  would print, hashed it and anchored the hash in Bitcoin block 980059 (00:22 UTC).<br>
+  At the reopen our call beat the frozen price on <b>4 of 4</b> Jupiter Lend markets: median miss
+  <b>0.36%</b> against 0.56%. <a href="#this-weekend-live-11-14-dec-2026">Evidence</a> ·
+  <a href="research/out/evidence-2026-12-14.json">as JSON</a>
+</p>
+
+<p align="center">
   <a href="https://unfreeze-market.vercel.app/app/desk?mode=demo">Open the Desk</a> ·
   <a href="https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR&mode=demo">See a real loan</a> ·
   <a href="https://unfreeze-market.vercel.app/app/cover?stock=NVDA&mode=demo">Price weekend cover</a> ·
@@ -36,11 +44,13 @@
 | Gap-cover program on Solana devnet                         | [`8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc`](https://explorer.solana.com/address/8drrAqAg5nXsNYAXkKJVdbE9ac82wNQsaQz5rZuvXXYc?cluster=devnet)                                                                                                                                           |
 | First devnet policy (NVDA, 10,000 USDC notional)           | [transaction](https://explorer.solana.com/tx/2yM6Y1F5GA8ZcMA3isx3wituyvgHhScfPBUrQAQGR7NGcmdshCHiMkWnLTSyktt5c57ZJF7ugkKo9qxefXAgPhdy?cluster=devnet)                                                                                                                                       |
 | Settlement keeper                                          | [status](https://cover-keeper-production.up.railway.app/)                                                                                                                                                                                                                                   |
+| Called shot, this weekend (call, reopen, track record)     | [`/app/called-shot`](https://unfreeze-market.vercel.app/app/called-shot) · [`/api/forecast/reconcile`](https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z) · [evidence JSON](research/out/evidence-2026-12-14.json)                     |
 | Alerts service and Solana Action (Blink)                   | [`/app/alerts`](https://unfreeze-market.vercel.app/app/alerts) · [service health](https://alerts-production-49a20eb9.up.railway.app/health) · [`/actions.json`](https://unfreeze-market.vercel.app/actions.json) · [`/api/actions/fix`](https://unfreeze-market.vercel.app/api/actions/fix) |
 
 ## Contents
 
-[The problem](#the-problem) · [What Unfreeze does](#what-unfreeze-does) · [Screens](#screens) ·
+[The problem](#the-problem) · [Why it matters](#why-it-matters) · [What Unfreeze does](#what-unfreeze-does) ·
+[Screens](#screens) · [This weekend, live](#this-weekend-live-11-14-dec-2026) ·
 [How CoinGecko API is used](#how-coingecko-api-is-used) · [How Solana is used](#how-solana-is-used) ·
 [Architecture](#architecture) · [Evidence](#data-and-evidence) · [Quick start](#quick-start) ·
 [Repo map](#repo-map) · [Tests](#tests) · [Security and trust](#security-model-and-stated-trust) ·
@@ -62,9 +72,9 @@ deteriorated on a Friday afternoon is the Sunday evening reopen" ([R13a](docs/re
 
 <p align="center"><img src="docs/diagrams/weekend-gap.svg" alt="Kamino's NVDAx oracle held $187.22 from Friday 16:00 to Monday 09:00 ET while the token market fell; at T1 the shadow price was $182.24 (-2.7%), and the oracle stepped -5.7% at once" width="100%"></p>
 
-<sub>Real data: Kamino xStocks oracle and the NVDAx token market, hourly, from
+Real data: Kamino xStocks oracle and the NVDAx token market, hourly, from
 [`research/out/replay-2026-11-07-drop.json`](research/out/replay-2026-11-07-drop.json), drawn by
-[`docs/diagrams/author.mjs`](docs/diagrams/author.mjs).</sub>
+[`docs/diagrams/author.mjs`](docs/diagrams/author.mjs).
 
 ### It already happened, in November 2026
 
@@ -117,6 +127,28 @@ did** ([docs/research.md](docs/research.md)):
 Every source above was opened and quoted word for word; ids, URLs and dates are in
 [docs/references.md](docs/references.md).
 
+## Why it matters
+
+- **The collateral is growing and trades all weekend.** Tokenized stocks "more than doubled to
+  $2.71 billion between 1 July and 21 October 2026", and "weekend volume is 42% of the weekday
+  level" (CoinGecko, [R12a](docs/references.md)). The lending oracles that price them are open "120
+  of the 168 hours in a week" (LlamaRisk, [R13b](docs/references.md)).
+- **Solana is where the loans are.** Of stock collateral in DeFi, "over half of it is xStocks on
+  Kamino and Jupiter Lend ($43.8 million)" ([R8a](docs/references.md)). At this weekend's call the
+  recorder read 3,095 stock-backed loans on those two protocols, $15.8M of debt
+  ([`loanSummary`](research/out/forecast-2026-12-14.json)).
+- **The loss arrives in one step, on a schedule.** On 7-9 Nov Kamino's oracle held $187.22 for 65
+  hours and then stepped -5.7% at once; all 5 NVDAx liquidations in that window came at or after the
+  open, none during the freeze ([docs/research.md](docs/research.md)). A borrower who knew on
+  Sunday could have repaid; one who did not found out from the liquidator.
+- **Nobody else measures it on Solana.** The published analysis covers Morpho and Aave; the one
+  proposal for weekend cover has "no backtest and no live product" ([above](#who-has-written-about-it)).
+
+**Who uses it.** Borrowers see the price their loan cannot see and sign a fix before the step.
+Lenders and risk curators see debt at risk and stale-price borrowing across the whole book.
+Protocols and agents read the same numbers from an open JSON API, alerts and a Solana Action, each
+with its formula and sources.
+
 ## What Unfreeze does
 
 Five jobs, and an alert that calls you back, for one risk: the moment a frozen price starts moving
@@ -140,12 +172,12 @@ price is shown grey and never produces advice.
 
 <table>
   <tr>
-    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk"><img src="docs/screenshots/markets.png" alt="Markets: 13 stocks, frozen oracle against the live shadow price, gap, grade and loans at shadow"></a><br><sub><b>Markets</b> during the freeze, 13 Dec 2026: frozen oracle against the shadow price, gap, grade and loans at the shadow price.</sub></td>
-    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk/NVDA"><img src="docs/screenshots/asset.png" alt="NVDA asset page: shadow price 128.18 grade A against the frozen oracle 127.47, with 141 CoinGecko sources"></a><br><sub><b>Asset</b>: NVDA's shadow price from 141 live CoinGecko quotes (perps, venues, Solana pools) against the frozen oracle.</sub></td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk"><img src="docs/screenshots/markets.png" alt="Markets: 13 stocks, frozen oracle against the live shadow price, gap, grade and loans at shadow"></a><br><b>Markets</b> during the freeze, 13 Dec 2026: frozen oracle against the shadow price, gap, grade and loans at the shadow price.</td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/desk/NVDA"><img src="docs/screenshots/asset.png" alt="NVDA asset page: shadow price 128.18 grade A against the frozen oracle 127.47, with 141 CoinGecko sources"></a><br><b>Asset</b>: NVDA's shadow price from 141 live CoinGecko quotes (perps, venues, Solana pools) against the frozen oracle.</td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR"><img src="docs/screenshots/position.png" alt="Position: a real Kamino NVDAx loan with health now, at shadow, band low, liquidation odds by T2 and cost if liquidated"></a><br><sub><b>Position</b>: a real Kamino NVDAx loan restated at the shadow price and projected to T1 and T2.</sub></td>
-    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/replay"><img src="docs/screenshots/replay.png" alt="Replay of 7-8 Nov 2026: the Kamino oracle flat at Friday's price while the shadow price falls, then the step at the open"></a><br><sub><b>Replay</b>, 7-8 Nov 2026: Kamino's oracle held $187.22 for 65 hours while the shadow price fell; at T2 the shadow was 0.20% from the open.</sub></td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/position?wallet=UnsfpGYSj9aBBtvE4Bvn7XHMmv8C258rJr28pKuuSYR"><img src="docs/screenshots/position.png" alt="Position: a real Kamino NVDAx loan with health now, at shadow, band low, liquidation odds by T2 and cost if liquidated"></a><br><b>Position</b>: a real Kamino NVDAx loan restated at the shadow price and projected to T1 and T2.</td>
+    <td width="50%"><a href="https://unfreeze-market.vercel.app/app/replay"><img src="docs/screenshots/replay.png" alt="Replay of 7-8 Nov 2026: the Kamino oracle flat at Friday's price while the shadow price falls, then the step at the open"></a><br><b>Replay</b>, 7-8 Nov 2026: Kamino's oracle held $187.22 for 65 hours while the shadow price fell; at T2 the shadow was 0.20% from the open.</td>
   </tr>
 </table>
 
@@ -164,6 +196,76 @@ price is shown grey and never produces advice.
 Every screen reads live data. `?mode=demo` loads a snapshot recorded mid-freeze on Sat 12 Dec 2026
 instead, for screenshots and tests; the screen then says "Recorded snapshot" with a link back to
 live.
+
+## This weekend, live (11-14 Dec 2026)
+
+A forecast is only worth something if it is made before the answer exists. So this weekend
+Unfreeze locked its prediction of each oracle's first print 45 minutes before the reopen, proved
+when it was made, and scored it against the chain. Every line below has a file or a URL;
+[`research/out/evidence-2026-12-14.json`](research/out/evidence-2026-12-14.json) is the same list
+as JSON, with a command per claim.
+
+| When (UTC)       | What happened                                                                                                                                              | Evidence                                                                                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fri 11 Dec 21:00 | Friday close. Oracles freeze from Sat 01:00 (20:00 ET).                                                                                                    | [`docs/called-shot.md`](docs/called-shot.md#timeline-weekend-of-11-14-dec-2026)                                                                                                              |
+| Sat 12 Dec 21:06 | Recorder's first minute. From here to the reopen, Jupiter Lend's NVDAx, TSLAx, SPYx and QQQx oracles did not change once (1,683 to 1,686 minutes each).    | [`live-2026-12-11.json`](research/out/live-2026-12-11.json) `.assets[].oracles[].longestUnchanged`                                                                                           |
+| Mon 14 Dec 00:15 | **Cut-off (19:15 ET).** The recorder builds the forecast from that minute's quotes, oracles and 3,095 loans and stores its sha256 `c6b92aac…cb5bb`.        | [`/api/forecast`](https://recorder-production-0e34e716.up.railway.app/api/forecast?cutoff=2026-12-14T00:15:00Z)                                                                              |
+| 00:15:46         | Hash submitted to four OpenTimestamps calendars.                                                                                                           | [`forecast-2026-12-14.ots.json`](research/out/forecast-2026-12-14.ots.json)                                                                                                                  |
+| **00:22:13**     | **Bitcoin block 980059** commits the hash (merkle root checked against the block header). The forecast provably existed 48 minutes before the first print. | [`forecast-2026-12-14.json.ots`](research/out/forecast-2026-12-14.json.ots), [block](https://blockstream.info/block/000000000000000000008d5ced6dcc5ca66e791b0cfceff17b798848dcccfaf0)        |
+| 01:00            | T1: Jupiter Lend's feed is due back (20:00 ET).                                                                                                            |                                                                                                                                                                                              |
+| 01:10 to 01:13   | **First prints.** NVDA 129.01, TSLA 353.61, SPY 710.49, QQQ 645.27.                                                                                        | [`/api/forecast/reconcile`](https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z)                                                          |
+| 02:30            | Reveal. The released bytes hash to the locked sha256; committed byte-identical.                                                                            | [`forecast-2026-12-14.json`](research/out/forecast-2026-12-14.json), [`/api/forecast/raw`](https://recorder-production-0e34e716.up.railway.app/api/forecast/raw?cutoff=2026-12-14T00:15:00Z) |
+| 14:30            | T2: Kamino prints; its 9 stocks and 4 watch-list loans are scored then.                                                                                    | same reconcile route                                                                                                                                                                         |
+
+**The result at the Jupiter Lend reopen** ([`called-shot-2026-12-14.json`](research/out/called-shot-2026-12-14.json)):
+
+| Stock | Frozen oracle | Our call | First print (UTC) | Our miss  | Frozen miss |
+| ----- | ------------- | -------- | ----------------- | --------- | ----------- |
+| NVDA  | 128.14        | 128.27   | 129.01 (01:11)    | **0.57%** | 0.67%       |
+| TSLA  | 351.30        | 351.98   | 353.61 (01:12)    | **0.46%** | 0.65%       |
+| SPY   | 708.09        | 709.47   | 710.49 (01:13)    | **0.14%** | 0.34%       |
+| QQQ   | 642.28        | 643.54   | 645.27 (01:10)    | **0.27%** | 0.46%       |
+
+Closer than the frozen price on 4 of 4; median miss 0.36% against 0.56%. What did not go right:
+every stock rose further than the call, so 0 of 4 prints fell inside the narrow source band (the
+spread of live quotes at the cut-off), though all 4 fell inside the 95% band from weekend-gap
+history. Four markets is a small sample, so it is scored next to the full history below rather than
+on its own.
+
+<p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-snap.png" alt="NVDA from Sun 16:15 to 22:00 ET: the Jupiter Lend oracle flat at Friday's price, then snapping to the shadow price after the reopen" width="100%"></a><br><b>The snap</b>, NVDA from the recorder's minutes: the Jupiter Lend oracle (black) holds Friday's price past the forecast lock and the reopen, then steps onto the shadow price (purple).</p>
+
+<p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-call.png" alt="The call on the live page: frozen oracle, our call, first print and miss for NVDA, TSLA, SPY and QQQ on Jupiter Lend; AAPL on Kamino waits for Monday" width="100%"></a><br><b>The call</b>, scored live on the page: the four Jupiter Lend rows have printed; the nine Kamino rows wait for T2.</p>
+
+**Track record** ([`track-record.json`](research/out/track-record.json),
+[docs/track-record.md](docs/track-record.md)). The same forecast, scored against Kamino xStocks'
+own first print on every weekend since July 2025, with the bars set before the backtest:
+
+| Price taken                   | Stock-weekends | Our median miss | Friday close miss | Closer than Friday    | In 95% band             |
+| ----------------------------- | -------------- | --------------- | ----------------- | --------------------- | ----------------------- |
+| At the lock, Sun 19:15 ET     | 661            | 1.16%           | 1.18%             | 54% (bar 80%: missed) | 90.3% (bar 90-97%: met) |
+| Before the open, Mon 09:00 ET | 664            | 0.69%           | 1.19%             | 68%                   | 93.1%                   |
+| This weekend, held out        | 4              | 0.36%           | 0.56%             | 100%                  | 100%                    |
+
+<p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-track.png" alt="Track record panel: 54% closer than Friday's close over 661 stock-weekends; bar 80% missed, 95% band held 90.3%, bar met" width="85%"></a></p>
+
+The history is token-only (CoinGecko has no perp history), and it misses the 80% bar; the page and
+this README publish the real number. The live price adds equity perps, and this weekend is the
+first held-out test of that.
+
+**Check it yourself** (no key, no clone needed for the first three):
+
+```sh
+# 1. the locked hash, and the released bytes hash to it
+curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast?cutoff=2026-12-14T00:15:00Z' | jq '{sha256, createdAt, revealed}'
+curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast/raw?cutoff=2026-12-14T00:15:00Z' | shasum -a 256
+# 2. the Bitcoin block the proof points to: its merkle root is 042b6af3...ec33, as in the .ots file
+curl -s https://blockstream.info/api/block/000000000000000000008d5ced6dcc5ca66e791b0cfceff17b798848dcccfaf0 | jq '{height, merkle_root, timestamp}'
+# 3. the score, recomputed by the recorder from its own minute readings
+curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z' | jq '.summary | {printed, forecastCloser, medianAbsForecastError, medianAbsFrozenError}'
+# 4. in a clone: the committed file is the hashed file; the proof parses
+shasum -a 256 research/out/forecast-2026-12-14.json
+ots info research/out/forecast-2026-12-14.json.ots
+```
 
 ## How CoinGecko API is used
 
@@ -347,9 +449,11 @@ add-collateral was refused correctly for a wallet without the token.
 59.17 USDC priced from 523 weekend gaps (P(any payout) 2.3%),
 [policy transaction](https://explorer.solana.com/tx/2yM6Y1F5GA8ZcMA3isx3wituyvgHhScfPBUrQAQGR7NGcmdshCHiMkWnLTSyktt5c57ZJF7ugkKo9qxefXAgPhdy?cluster=devnet).
 
-**Live weekend, 11-14 Dec 2026.** T1 is Mon 14 Dec 01:00 UTC and T2 14:30 UTC.
-[`research/scripts/live-weekend.ts`](research/scripts/live-weekend.ts) turns the recorder's data
-into the outcome report after T2.
+**Live weekend, 11-14 Dec 2026.** The called shot, its Bitcoin timestamp and the score at the
+Jupiter Lend reopen are in [This weekend, live](#this-weekend-live-11-14-dec-2026).
+[`research/scripts/live-weekend.ts`](research/scripts/live-weekend.ts) writes the full report
+([`live-2026-12-11.json`](research/out/live-2026-12-11.json), interim after T1) and reruns after
+T2.
 
 ## Quick start
 
@@ -476,6 +580,11 @@ This repository and the live app are built to be read by agents as well as peopl
 - [`/openapi.json`](https://unfreeze-market.vercel.app/openapi.json) and [docs/api.md](docs/api.md):
   the public JSON API. No key; every figure carries its formula, inputs and sources.
 - [docs/architecture.md](docs/architecture.md#where-each-formula-lives): where every formula lives.
+- [`research/out/evidence-2026-12-14.json`](research/out/evidence-2026-12-14.json): every claim
+  about this weekend with its value, source and a command that checks it. Start there to audit the
+  called shot; the [check-it-yourself block](#this-weekend-live-11-14-dec-2026) runs with `curl`
+  and `jq` alone.
+- Each `research/out/*.json` names the script that wrote it in `meta.script`; rerun it and diff.
 
 ## Credits and references
 

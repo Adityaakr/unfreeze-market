@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "what": "Every claim Unfreeze makes about the weekend of 11-14 Dec 2026, with its value, its source and a command that checks it. Machine-readable twin of README.md#this-weekend-live-11-14-dec-2026.",
+    "generatedAt": "2026-12-14T06:20:00Z",
+    "status": "T1 scored; Kamino rows are scored at T2 (Mon 14 Dec 14:30 UTC)",
+    "recorder": "https://recorder-production-0e34e716.up.railway.app",
+    "app": "https://unfreeze-market.vercel.app/app/called-shot",
+    "disclaimer": "Unfreeze measures risk. It is not financial advice. Shadow price, band, grade and verdicts are Unfreeze's computations, not CoinGecko fields."
+  },
+  "timeline": {
+    "fridayClose": "2026-12-11T21:00:00Z",
+    "freezeStart": "2026-12-12T01:00:00Z",
+    "recorderFirstMinute": "2026-12-12T21:06:00Z",
+    "cutoff": "2026-12-14T00:15:00Z",
+    "recorderForecastRowCreatedAt": "2026-12-14T00:15:07.597Z",
+    "otsSubmittedAt": "2026-12-14T00:15:46Z",
+    "bitcoinBlock980059": "2026-12-14T00:22:13Z",
+    "t1": "2026-12-14T01:00:00Z",
+    "firstJupiterPrints": "2026-12-14T01:10:00Z to 2026-12-14T01:13:00Z",
+    "reveal": "2026-12-14T02:30:00Z",
+    "t2": "2026-12-14T14:30:00Z"
+  },
+  "claims": [
+    {
+      "id": "freeze-held",
+      "claim": "Jupiter Lend's NVDAx, TSLAx, SPYx and QQQx oracles did not change once from the recorder's first minute until the reopen.",
+      "value": { "unchangedMinutes": { "NVDA": 1684, "TSLA": 1685, "SPY": 1686, "QQQ": 1683 } },
+      "source": "research/out/live-2026-12-11.json (.assets[].oracles[].longestUnchanged, .changesDuringFreeze)",
+      "verify": "node --env-file=.env research/scripts/live-weekend.ts"
+    },
+    {
+      "id": "forecast-hash",
+      "claim": "The forecast was locked at the 19:15 ET cut-off and its bytes hash to this sha256.",
+      "value": "c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb",
+      "source": "https://recorder-production-0e34e716.up.railway.app/api/forecast?cutoff=2026-12-14T00:15:00Z",
+      "verify": "curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast/raw?cutoff=2026-12-14T00:15:00Z' | shasum -a 256"
+    },
+    {
+      "id": "file-in-git",
+      "claim": "The committed file is byte-identical to the hashed file.",
+      "value": "c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb",
+      "source": "research/out/forecast-2026-12-14.json",
+      "verify": "shasum -a 256 research/out/forecast-2026-12-14.json"
+    },
+    {
+      "id": "bitcoin-timestamp",
+      "claim": "The hash is committed in Bitcoin block 980059, mined 38 minutes before T1 and 48 minutes before the first oracle print.",
+      "value": { "block": 980059, "blockTime": "2026-12-14T00:22:13Z" },
+      "source": "research/out/forecast-2026-12-14.json.ots, research/out/forecast-2026-12-14.ots.json",
+      "verify": "ots info research/out/forecast-2026-12-14.json.ots; curl -s https://blockstream.info/api/block/000000000000000000008d5ced6dcc5ca66e791b0cfceff17b798848dcccfaf0 | jq .merkle_root"
+    },
+    {
+      "id": "call-vs-frozen",
+      "claim": "The call was closer to the first print than the frozen oracle on 4 of 4 Jupiter Lend markets.",
+      "value": {
+        "rows": [
+          { "asset": "NVDA", "frozen": 128.14, "call": 128.27, "print": 129.01, "printAt": "2026-12-14T01:11:00Z", "callMissPct": 0.57, "frozenMissPct": 0.67 },
+          { "asset": "TSLA", "frozen": 351.30, "call": 351.98, "print": 353.61, "printAt": "2026-12-14T01:12:00Z", "callMissPct": 0.46, "frozenMissPct": 0.65 },
+          { "asset": "SPY", "frozen": 708.09, "call": 709.47, "print": 710.49, "printAt": "2026-12-14T01:13:00Z", "callMissPct": 0.14, "frozenMissPct": 0.34 },
+          { "asset": "QQQ", "frozen": 642.28, "call": 643.54, "print": 645.27, "printAt": "2026-12-14T01:10:00Z", "callMissPct": 0.27, "frozenMissPct": 0.46 }
+        ],
+        "forecastCloser": 4,
+        "printed": 4,
+        "medianCallMissPct": 0.36,
+        "medianFrozenMissPct": 0.56
+      },
+      "source": "research/out/called-shot-2026-12-14.json; live: https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z",
+      "verify": "curl -s 'https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z' | jq '.summary | {printed, forecastCloser, medianAbsForecastError, medianAbsFrozenError, inBand}'"
+    },
+    {
+      "id": "misses",
+      "claim": "Every stock rose further than the call: 0 of 4 prints fell inside the narrow source band (spread of live quotes at the cut-off); 4 of 4 fell inside the 95% band from weekend-gap history.",
+      "value": { "inSourceBand": 0, "in95Band": 4 },
+      "source": "research/out/called-shot-2026-12-14.json (.summary.rows[].inBand); research/out/track-record.json (.tonight.rows[].inBand95)",
+      "verify": "jq '.tonight.rows[] | select(.print != null) | {asset, inBand95, inSourceBand}' research/out/track-record.json"
+    },
+    {
+      "id": "loans-at-call",
+      "claim": "At the call the recorder had read 3,095 stock-backed loans with $15.78M of debt; the call pushed none below health 1 and put 4 on the watch list.",
+      "value": { "loansRead": 3095, "debtReadUsd": "15776220.41", "liquidatable": 0, "watch": 4, "debtWatchUsd": "2102.15" },
+      "source": "research/out/forecast-2026-12-14.json (.loanSummary)",
+      "verify": "jq .loanSummary research/out/forecast-2026-12-14.json"
+    },
+    {
+      "id": "track-record",
+      "claim": "Over 661 past stock-weekends on Kamino xStocks (July 2025 on), the price locked at 19:15 ET was closer to the oracle's first print than Friday's close 54% of the time (bar 80%: missed); 68% with the price taken Monday 09:00 ET; the 95% band held 90.3% (bar 90-97%: met).",
+      "value": { "n": 661, "beatsFridayCloseAtLock": 0.5401, "beatsFridayClosePreopen": 0.6837, "band95Coverage": 0.9029 },
+      "source": "research/out/track-record.json (.headline)",
+      "verify": "node --env-file=.env research/scripts/track-record.ts"
+    },
+    {
+      "id": "kamino-pending",
+      "claim": "Kamino prints at T2. Its 9 stock rows and the 4 watch-list loans are scored after Mon 14 Dec 14:30 UTC.",
+      "value": null,
+      "source": "https://recorder-production-0e34e716.up.railway.app/api/forecast/reconcile?cutoff=2026-12-14T00:15:00Z",
+      "verify": "same as call-vs-frozen, after T2"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "what": "OpenTimestamps proof that the called-shot forecast file existed before the oracles reopened",
+    "tool": "opentimestamps-client (ots stamp, ots upgrade); block headers read from https://blockstream.info/api",
+    "generatedAt": "2026-12-14T06:20:00Z"
+  },
+  "file": "research/out/forecast-2026-12-14.json",
+  "proof": "research/out/forecast-2026-12-14.json.ots",
+  "sha256": "c6b92aac94edfa3b7a8232fabb50ef54040e84a5404954925f8fae1def9cb5bb",
+  "submittedAt": "2026-12-14T00:15:46Z",
+  "calendars": [
+    "https://a.pool.opentimestamps.org",
+    "https://b.pool.opentimestamps.org",
+    "https://a.pool.eternitywall.com",
+    "https://ots.btc.catallaxy.com"
+  ],
+  "bitcoin": [
+    {
+      "block": 980059,
+      "blockHash": "000000000000000000008d5ced6dcc5ca66e791b0cfceff17b798848dcccfaf0",
+      "merkleRoot": "042b6af3eb64ca00f496618c3fc53d2d81a0615d3f001ef30965ddc1477aec33",
+      "blockTime": "2026-12-14T00:22:13Z",
+      "merkleRootMatchesHeader": true
+    },
+    {
+      "block": 980062,
+      "blockHash": "00000000000000000001ac89b413695edaf77578e568307c08bdb833ac237243",
+      "merkleRoot": "9e0152f9af301cb88b7f49e31b9aaaed684014d0bcda0d4328015294b0cfd868",
+      "blockTime": "2026-12-14T00:39:52Z",
+      "merkleRootMatchesHeader": true
+    }
+  ],
+  "earliestProof": "2026-12-14T00:22:13Z",
+  "firstOraclePrint": "2026-12-14T01:10:00Z",
+  "verify": [
+    "shasum -a 256 research/out/forecast-2026-12-14.json  # c6b92aac...cb5bb",
+    "ots verify -f research/out/forecast-2026-12-14.json research/out/forecast-2026-12-14.json.ots  # needs a Bitcoin node, or:",
+    "ots info research/out/forecast-2026-12-14.json.ots  # then compare each attested merkle root with https://blockstream.info/api/block-height/980059 -> /api/block/<hash>"
+  ]
+}
