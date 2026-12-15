@@ -20,7 +20,7 @@
 
 ## Owner steps left
 
-1. **Submit** through "Submit Now" on the listing, with the answers below.
+1. **Submit** through "Submit Now" on the listing, with the answers below. Done: submitted 15 Dec 2026.
 2. **Post on X** tagging @coingecko_api and @superteam (the listing's "build in public"), with the
    video and the called-shot result.
 
