@@ -27,6 +27,12 @@ test.describe("Called shot", () => {
     await expect(page.getByTestId("call-table")).not.toContainText("$0.00");
     await expect(page.getByTestId("reopen-chart")).toBeVisible();
     await expect(page.getByTestId("kamino-call")).toContainText("10:00 ET");
+    // The record shows the bar it misses, the live result, and labels its example as picked.
+    await expect(page.getByTestId("bar-beat")).toContainText("missed");
+    await expect(page.getByTestId("bar-band")).toContainText("met");
+    await expect(page.getByTestId("track-tonight")).toContainText("Latest call, live");
+    await expect(page.getByTestId("past-weekends")).toContainText("picked as an example");
+    await expect(page.getByTestId("example-weekend").locator("tbody tr")).toHaveCount(10);
     const scrub = page.getByTestId("scrubber");
     await scrub.focus();
     await page.keyboard.press("Home");

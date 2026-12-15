@@ -83,9 +83,6 @@ export const TRACK = raw as unknown as TrackData;
 export { PASS_BAR };
 
 const DOC = "docs/track-record.md";
-const JUDGE =
-  "Kamino reserve history (api.kamino.finance /kamino-market/{market}/reserves/{reserve}/metrics/history, hourly price the reserve used)";
-const POOLS = "CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv/hour";
 
 /** 95% band around a forecast from the history's standardized errors (cut-off or pre-open). */
 export function band95(
@@ -97,44 +94,6 @@ export function band95(
   const q = TRACK.errorQuantiles[horizon];
   if (!s || q.q025 === null || q.q975 === null || !(price > 0)) return null;
   return { lo: price * Math.exp(s * q.q025), hi: price * Math.exp(s * q.q975) };
-}
-
-export function horizonProv(h: TrackHorizon, what: string): Provenance {
-  const x = TRACK.headline[h];
-  return {
-    label: `${what} (${h === "cutoff" ? "at the lock" : "before the open"})`,
-    formula:
-      "error = ln(first print / forecast); closer = |shadow error| < |Friday close error|\n95% band = forecast x exp(sigma x z at 2.5% and 97.5%), z from earlier weekends only",
-    inputs: [
-      {
-        name: "Stock-weekends",
-        value: String(x.n),
-        note: `${x.weekends} weekends, ${TRACK.market}`,
-      },
-      {
-        name: "Median miss, shadow",
-        value: fmtPct((x.medianAbsErrorPct.shadow ?? NaN) / 100, 2, false),
-      },
-      {
-        name: "Median miss, Friday close",
-        value: fmtPct((x.medianAbsErrorPct.fridayClose ?? NaN) / 100, 2, false),
-      },
-      { name: "Shadow closer", value: fmtPct(x.beatsFridayClose, 1, false) },
-      {
-        name: "95% band held",
-        value: `${x.band95.covered} of ${x.band95.n}`,
-        note: fmtPct(x.band95.coverage, 1, false),
-      },
-      {
-        name: "CRPS, shadow / Friday close",
-        value: `${x.crpsPct.shadow?.toFixed(2) ?? "—"} / ${x.crpsPct.fridayClosePoint?.toFixed(2) ?? "—"}`,
-        note: "% log points, lower is better",
-      },
-    ],
-    sources: [JUDGE, POOLS, `${TRACK.dataset} (${TRACK.script})`, DOC],
-    asOf: TRACK.generatedAt,
-    note: "History is token markets only (perps have no history before 12 Dec). The shadow price and its scores are Unfreeze's computations, not CoinGecko fields.",
-  };
 }
 
 export interface TonightScore {
