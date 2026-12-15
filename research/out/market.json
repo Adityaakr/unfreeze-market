@@ -1,0 +1,93 @@
+{
+ "meta": {"script": "research/scripts/market.ts", "generatedAt": "2026-12-15T21:01:24.608Z", "note": "Measured and cited figures carry a source and a date. estimates.* are computed from them and from assumptions.*"},
+ "measured": {
+  "tokens": {"listed": 2211, "marketCapUsd": 3496591558.718041, "source": "CoinGecko categories Tokenized Stocks and Tokenized ETFs, deduplicated by id"},
+  "rwa": {
+   "asOf": "2026-12-15T20:57:36.347Z",
+   "valueUsd": 3470000000,
+   "change30d": -7.18,
+   "monthlyTransferUsd": 91680000000,
+   "holders": 5180000,
+   "platforms": [
+    {"name": "bStocks", "valueUsd": 1200000000},
+    {"name": "Ondo", "valueUsd": 890200000},
+    {"name": "xStocks", "valueUsd": 706900000},
+    {"name": "Reality", "valueUsd": 201300000},
+    {"name": "Securitize", "valueUsd": 152900000},
+    {"name": "Robinhood", "valueUsd": 139700000},
+    {"name": "Coinbase Global", "valueUsd": 64600000},
+    {"name": "Figure", "valueUsd": 59800000},
+    {"name": "WisdomTree", "valueUsd": 26300000},
+    {"name": "Superstate Opening Bell", "valueUsd": 18800000}
+   ]
+  },
+  "loans": {
+   "asOf": "2026-12-15T20:57:36.189Z",
+   "debtUsd": 31262479.648386,
+   "collateralUsd": 73847674.571217,
+   "solanaDebtUsd": 15499468.995139,
+   "chains": 5,
+   "protocols": 4,
+   "books": [
+    {"protocol": "Kamino", "chain": "Solana", "debtUsd": 12776683.795508, "collateralUsd": 31278162.011703, "loans": 1580, "markets": 4, "source": "Unfreeze recorder: every open obligation and vault position (/api/lender)", "opened": null},
+    {"protocol": "Aave V4", "chain": "Base", "debtUsd": 9952251.9886, "collateralUsd": 22657460.0205, "markets": 8, "loans": null, "source": "Aave V4 API, spokes whose every collateral is a tokenized stock", "opened": "2026-09-25"},
+    {"protocol": "Morpho", "chain": "X Layer", "debtUsd": 4192528.329726, "collateralUsd": 10224880.795091, "markets": 19, "loans": null, "source": "Morpho API, markets whose collateral address is a tokenized stock or ETF", "opened": "2026-11-18"},
+    {"protocol": "Jupiter Lend", "chain": "Solana", "debtUsd": 2722785.199632, "collateralUsd": 5359874.711539, "loans": 1414, "markets": 8, "source": "Unfreeze recorder: every open obligation and vault position (/api/lender)", "opened": null},
+    {"protocol": "Morpho", "chain": "Robinhood Chain", "debtUsd": 1576882.724554, "collateralUsd": 3772415.988055, "markets": 235, "loans": null, "source": "Morpho API, markets whose collateral address is a tokenized stock or ETF", "opened": null},
+    {"protocol": "Morpho", "chain": "Base", "debtUsd": 25790.209966, "collateralUsd": 83119.20509, "markets": 33, "loans": null, "source": "Morpho API, markets whose collateral address is a tokenized stock or ETF", "opened": null},
+    {"protocol": "Morpho", "chain": "Ethereum", "debtUsd": 15557.4004, "collateralUsd": 471761.839239, "markets": 28, "loans": null, "source": "Morpho API, markets whose collateral address is a tokenized stock or ETF", "opened": null}
+   ]
+  },
+  "hyperliquid": {
+   "asOf": "2026-12-15T21:00:47.161Z",
+   "markets": 153,
+   "openInterestUsd": 3543732418.45576,
+   "volume24hUsd": 2902366888.433866,
+   "weekendVolumeUsd": {"2026-11-28": 1679323185.706507, "2026-12-05": 2154768452.755816, "2026-12-12": 886031256.652021}
+  },
+  "venues": {"asOf": "2026-12-15T21:00:00.000Z", "perpVenues": 76, "spotVenues": 79, "stocks": 13},
+  "spend": {"asOf": "2026-12-15T21:00:59.826Z", "chainlink1yUsd": 61809419, "pythPro1yUsd": 6142185.67, "pythProLatestMonthUsd": 1224608, "otherOracles1yUsd": 6448698.1, "curatorRevenue1yUsd": 16061676.09, "insurance1yUsd": 4660558.2, "total1yUsd": 88980351.39, "nexusMutual1yUsd": 2886267.33},
+  "cover": {
+   "asOf": "2026-12-15T21:01:24.208Z",
+   "quotes": [
+    {"stock": "NVDA", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 59.27, "expectedPayoutUsd": 10.110139},
+    {"stock": "TSLA", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 51.34, "expectedPayoutUsd": 8.757749},
+    {"stock": "SPY", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 8.86, "expectedPayoutUsd": 1.510186},
+    {"stock": "QQQ", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 7.63, "expectedPayoutUsd": 1.300959},
+    {"stock": "AAPL", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 20.1, "expectedPayoutUsd": 3.427475},
+    {"stock": "GOOGL", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 10.06, "expectedPayoutUsd": 1.71483},
+    {"stock": "MSTR", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 86.23, "expectedPayoutUsd": 14.537273},
+    {"stock": "META", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 10.57, "expectedPayoutUsd": 1.802868}
+   ],
+   "meanPremiumRate": 0.003176
+  },
+  "recorder": {"cgCalls24h": 12163, "stocks": 13}
+ },
+ "cited": {
+  "marginDebt": {"value": 1360714000000, "date": "2026-11-30", "checked": "2026-12-15", "source": "FINRA, Margin Statistics (debit balances in customers' securities margin accounts, Nov 2026)", "url": "https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics", "quote": "Nov-26 1,360,714 ($ millions)"},
+  "marketDataSpend": {"value": 49200000000, "date": "2025-12-31", "checked": "2026-12-15", "source": "TRG Screen, citing Burton-Taylor (TP ICAP), 2025 spend", "url": "https://www.trgscreen.com/market-data-spend-hits-another-record-as-complexity-grows", "quote": "$49.2 billion in 2025, up 6.5%"},
+  "citiEquities2030": {"value": 2600000000000, "date": "2026-06-01", "checked": "2026-12-15", "source": "Citi Institute, Tokenization 2030 (base case), via The Asian Banker", "url": "https://www.theasianbanker.com/updates-and-articles/citi-institute-projects-5-5t-tokenised-asset-market-by-2030-as-dtcc-nyse-and-nasdaq-embed-tokenisation-in-core-infrastructure", "quote": "equivalent to $2.6 trillion in tokenised US equities alone"},
+  "usEquityMarket": {"value": 86000000000000, "date": "2026-06-01", "checked": "2026-12-15", "source": "Citi Institute, via The Asian Banker", "url": "https://www.theasianbanker.com/updates-and-articles/citi-institute-projects-5-5t-tokenised-asset-market-by-2030-as-dtcc-nyse-and-nasdaq-embed-tokenisation-in-core-infrastructure", "quote": "approximately 3% of the US public equity market, a $86 trillion total addressable market"},
+  "stockPerpVolumeNov": {"value": 915700000000, "date": "2026-11-30", "checked": "2026-12-15", "source": "TokenPost, 12 Dec 2026", "url": "https://www.tokenpost.com/news/investing/73720", "quote": "stock-linked $915.7 billion, up 68.9% on the month"},
+  "weekendPerpVolumeNov": {"value": 83400000000, "date": "2026-11-30", "checked": "2026-12-15", "source": "TokenPost, 12 Dec 2026 (stocks, commodities and indices together)", "url": "https://www.tokenpost.com/news/investing/73720", "quote": "$83.4 billion, 7.1% of the monthly total, up 85.8% from October"},
+  "tokenizedStocksJan": {"value": 678000000, "date": "2026-01-31", "checked": "2026-12-15", "source": "Tokenizedpedia, citing rwa.xyz", "url": "https://tokenizedpedia.com/", "quote": "$678M (Jan 2026 row)"},
+  "pythPlan": {"value": 5000, "date": "2026-08-15", "checked": "2026-12-15", "source": "Solana Compass on Pyth Pro's July report", "url": "https://solanacompass.com/news/pyth-pro-reaches-749m-arr-in-july-with-22-monthly-growth-and-3501-market-feeds", "quote": "a US Equities plan at $5,000 per month and an All Asset Classes plan at $10,000 per month"},
+  "llamaRisk": {"value": 3000000, "date": "2026-05-04", "checked": "2026-12-15", "source": "Aave governance, LlamaRisk epoch 4 (final ask, GHO; plus 5,000 AAVE)", "url": "https://governance.aave.com/t/arfc-renew-llamarisk-as-risk-service-provider-epoch-4/24446", "quote": "1.5M GHO payment (immediate); 1.5M GHO stream over 12 months"},
+  "chaosLabs": {"value": 3000000, "date": "2025-06-12", "checked": "2026-12-15", "source": "Aave governance, Chaos Labs renewal, Jul 2025 to Jul 2026", "url": "https://governance.aave.com/t/chaos-labs-x-aave-dao-early-renewal-proposal/22346", "quote": "Annual Contract Value: $3,000,000 USD"},
+  "gauntlet": {"value": 450000, "date": "2026-10-15", "checked": "2026-12-15", "source": "Compound forum, Gauntlet Year 6 proposal (was $2.3M; vote result not confirmed)", "url": "https://www.comp.xyz/t/compound-x-gauntlet-year-6-renewal/8181", "quote": "falls from $2.3M (with insolvency fund) to $450,000"},
+  "gmxShare": {"value": 0.012, "date": "2023-04-05", "checked": "2026-12-15", "source": "GMX governance, Chainlink low-latency feeds", "url": "https://gov.gmx.io/t/gmx-v2-new-low-latency-chainlink-feeds/2050", "quote": "an allocation of 1.2% of protocol fees generated by the GMX Protocol"},
+  "coingeckoPlan": {"value": 129, "date": "2026-12-15", "checked": "2026-12-15", "source": "CoinGecko API pricing, Analyst: 500k credits a month; resale of API access needs Enterprise", "url": "https://www.coingecko.com/en/api/pricing.md", "quote": "$129/month"}
+ },
+ "assumptions": {"priceApiMonthlyUsd": 2500, "riskDeskMinMonthlyUsd": 1500, "riskDeskBpsPerYear": 5, "coverFeeShare": 0.2, "dataBudgetMonthlyUsd": 2000, "infraBudgetMonthlyUsd": 150, "year3PriceApiAccounts": 20, "year3RiskDeskAccounts": 5, "year3CollateralMultiple": 10, "coverAttachPerWeekend": 0.02, "scenarioPriceApiAccounts": 200},
+ "estimates": {
+  "year3": {"priceApiUsd": 600000, "riskDeskUsd": 90000, "coverUsd": 487805.245241, "totalUsd": 1177805.245241},
+  "scenario2030": {"marginRatio": 0.015822, "stockBackedDebtUsd": 41137865116.27907, "collateralUsd": 97175134852.69736, "priceApiUsd": 6000000, "riskDeskUsd": 20568932.55814, "coverUsd": 64189618.377758, "totalUsd": 90758550.935898},
+  "unit": {
+   "dataCreditsPerStockMonth": 28068.461538,
+   "dataCostPerStockMonthUsd": 7.241663,
+   "priceApiMarginAt10": 0.914,
+   "breakevenAccounts": 1,
+   "coverPolicy": {"stock": "NVDA", "notionalUsd": 10000, "strikeBps": 500, "widthBps": 1000, "premiumUsd": 59.27, "expectedPayoutUsd": 10.110139, "feeUsd": 11.854, "underwriterUsd": 47.416}
+  }
+ }
+}
