@@ -16,7 +16,7 @@
 | Screenshots                          | 4 under README "Screens" (retaken 15 Dec at 1440 px from the live app), plus the called shot and Portfolio, in `docs/screenshots/`                                                     |
 | Demo video                           | v3 uploaded: https://youtu.be/EO7JNopEtFY (2:57)                                                                                                                                       |
 | Called shot, Mon 14 Dec              | Locked 05:45 IST and scored at both reopens: Jupiter Lend 4 of 4 closer, Kamino 4 of 13 ([README](README.md#this-weekend-live-11-14-dec-2026)). No memo transaction or X post was made |
-| Submission form                      | Not submitted. The owner submits it.                                                                                                                                                   |
+| Submission form                      | Submitted by the owner on 15 Dec 2026, before the 23:59 UTC deadline.                                                                                                                  |
 
 ## Owner steps left
 
