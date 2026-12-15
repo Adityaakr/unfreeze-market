@@ -61,7 +61,8 @@
 ## Contents
 
 [Results](#results) · [This weekend, live](#this-weekend-live-11-14-dec-2026) · [The problem](#the-problem) ·
-[Why it matters](#why-it-matters) · [What Unfreeze does](#what-unfreeze-does) · [Screens](#screens) ·
+[Why it matters](#why-it-matters) · [Market and business](#market-and-business) ·
+[What Unfreeze does](#what-unfreeze-does) · [Screens](#screens) ·
 [How CoinGecko API is used](#how-coingecko-api-is-used) · [How Solana is used](#how-solana-is-used) ·
 [Quick start](#quick-start) · [Architecture](#architecture) · [Evidence](#data-and-evidence) ·
 [Repo map](#repo-map) · [Tests](#tests) · [Security and trust](#security-model-and-stated-trust) ·
@@ -305,6 +306,32 @@ Every source above was opened and quoted word for word; ids, URLs and dates are 
 Lenders and risk curators see debt at risk and stale-price borrowing across the whole book.
 Protocols and agents read the same numbers from an open JSON API, alerts and a Solana Action, each
 with its formula and sources.
+
+## Market and business
+
+Solana is where Unfreeze started. The same gap exists on every chain where a stock trades while its
+exchange is closed, so we measured all of them on 15 Dec 2026. The [market page](https://unfreeze-market.08quant.workers.dev/market) shows the
+formula and source behind each number, and [docs/market.md](docs/market.md) has the full method.
+
+| The market                                     | Size                                 | Source                                 |
+| ---------------------------------------------- | ------------------------------------ | -------------------------------------- |
+| Borrowed against stocks in US margin accounts  | $1.36T, Nov 2026                     | FINRA                                  |
+| Stock perps traded in November                 | $915.7B                              | TokenPost                              |
+| Tokenized stocks, all chains                   | $3.47B, 5.1× January                 | rwa.xyz                                |
+| Borrowed against them on chain                 | $31.3M on 5 chains, 50% of it Solana | Our recorder, the Aave and Morpho APIs |
+| **TAM:** market data spending worldwide        | $49.2B a year                        | Burton-Taylor, via TRG Screen          |
+| **SAM:** prices, risk work and cover, on chain | $89.0M in the last 12 months         | DefiLlama                              |
+| **SOM:** our year-three target                 | $1.2M a year                         | Our estimate, from the prices below    |
+
+| What we would sell   | Who pays                                    | Planned price       | Set against                                    |
+| -------------------- | ------------------------------------------- | ------------------- | ---------------------------------------------- |
+| **Price API**        | Perp venues, exchanges, wallets, data sites | $2,500 a month      | Pyth Pro's US equities plan: $5,000 a month    |
+| **Lender risk desk** | Lending protocols and curators              | From $1,500 a month | Gauntlet for Compound: $450K a year proposed   |
+| **Weekend cover**    | Borrowers and lenders                       | 20% of each premium | Nexus Mutual: $2.9M of cover fees in 12 months |
+
+Data for one more stock costs about $7 a month, and one Price API customer covers the data and
+hosting budget. Unfreeze has no customers, revenue or design partners yet, and cover runs on devnet
+only. Everything is free today.
 
 ## What Unfreeze does
 

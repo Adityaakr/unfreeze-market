@@ -57,6 +57,7 @@ transaction. Built for Long Tail (CoinGecko API x Superteam, Trading & Financial
 - [docs/fix-cover.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/fix-cover.md): Fix and Cover screens: sizing, build, simulation, signing, quotes
 - [docs/lender.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lender.md): /app/lender restates a whole lending market at the shadow price and ranks what could go wrong at the unfreeze.
 - [docs/lending.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/lending.md): Kamino and Jupiter Lend readers, oracle states, fix builders, reconciliation against each protocol
+- [docs/market.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/market.md): market size on every chain, TAM, SAM and SOM, planned prices, unit economics, comparables and what is not proved
 - [docs/qa-design.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/qa-design.md): design QA of the homepage and app screens against the Framer template: method, fixes, open items
 - [docs/qa-e2e.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/qa-e2e.md): end-to-end QA checklist with evidence: suites, smoke, numbers against CoinGecko and the protocols, fix, cover, secrets
 - [docs/recorder.md](https://github.com/Adityaakr/unfreeze-market/blob/main/docs/recorder.md): the minute recorder: what it stores, units, schema, read API, call budget

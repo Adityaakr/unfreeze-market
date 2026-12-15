@@ -141,3 +141,6 @@ One line per decision: date, area, decision, why.
 - 2026-12-16 shadow: shrinking toward Friday's price and adding Nasdaq-100 futures were tested walk-forward and not adopted; neither lowered the average miss.
 - 2026-12-16 track-record: 23 Nov 2026 is shown as a worked example, labelled as picked after the fact, beside every weekend's outcome; the 14 Dec live result stays where it was.
 - 2026-12-16 deploy: main 36aee95 (results first, the perp record) went to Cloudflare only (version 56706500, after 69ad852b); smoke 43/43. Vercel still serves the older panel until the owner asks for a release there.
+- 2026-12-15 market: the market is measured on every chain by token address (Aave V4 on Base, Morpho on X Layer and Robinhood Chain, Kamino, Jupiter Lend), because Solana is only half of the $31.3M borrowed against tokenized stocks; measured, cited and estimated figures stay apart in research/out/market.json.
+- 2026-12-15 business: planned prices are $2,500 a month for the price API (half of Pyth Pro's US equities plan), from $1,500 a month or 5 bps of debt for the lender risk desk, and 20% of cover premiums; the page says there are no customers yet.
+- 2026-12-15 web: /market is prerendered and served from Cloudflare's static assets like the landing page, so it costs no Worker CPU.

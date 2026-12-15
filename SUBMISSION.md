@@ -86,6 +86,21 @@ page can stamp the forecast hash with an SPL Memo from the owner's wallet. [READ
 | **Design and demo:** clear UX and a clear 3-minute story            | One design system (docs/design-system.md) and risk colours only through `<RiskBadge>`. The video is the called shot: the forecast is published and hashed before the reopen, then scored on camera (docs/submission/shot-list.md).                                                                                                                                                                                             |
 | **Track lens:** are the numbers right, and is the risk handled?     | Every figure opens a provenance drawer. Loans reconcile with each protocol (README → Evidence). Calibration over 75 weekends: shadow 0.38% median error in the last hour against 0.95% frozen. Track record and band coverage are published even where they miss the pass bar (docs/decisions.md, 13 Dec). Grade C gives no advice. Nothing signs mainnet server-side.                                                         |
 
+## Market and business
+
+Measured on 15 Dec 2026 across every chain we could read. Sources and method:
+[docs/market.md](docs/market.md). Page: https://unfreeze-market.08quant.workers.dev/market (on the Cloudflare copy; the Vercel link does not have it
+until its next release).
+
+- **Market:** $3.47B of tokenized stocks on chain, $915.7B of stock perps traded in November, and
+  $31.3M borrowed against tokenized stocks on 5 chains (Kamino, Aave, Morpho, Jupiter Lend). US
+  margin accounts hold $1.36T of loans against stocks.
+- **TAM, SAM, SOM, per year:** $49.2B of market data spending; $89.0M already paid on chain for
+  prices, risk work and cover; $1.2M as our year-three target.
+- **Business model:** a price API at $2,500 a month, a lender risk desk from $1,500 a month, and 20%
+  of weekend cover premiums. These are planned prices.
+- **Not proved:** no customers, revenue or design partners yet, and cover is on devnet.
+
 ## Rules checklist (checked 13 Dec 2026)
 
 | Rule                                                     | Result                                                                                                                                                |

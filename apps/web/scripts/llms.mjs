@@ -44,6 +44,8 @@ function blurb(rel) {
 
 /** One line per doc; a new doc without an entry falls back to its first sentence. */
 const ABOUT = {
+  "market.md":
+    "market size on every chain, TAM, SAM and SOM, planned prices, unit economics, comparables and what is not proved",
   "alerts.md":
     "alert rules, the evaluator, Telegram and webhooks, and the Solana Action (Blink) for fixes",
   "api.md": "every public JSON route of the web app and the recorder, with a worked example",
