@@ -81,4 +81,20 @@ Any change to these rules after the run is listed below with its reason.
 
 ## Changes after the run
 
-None yet.
+Every figure the rules above ask for is unchanged since the first run. Four things differ from the
+text or were added:
+
+1. **Warning time is counted from the second of the two hours**, not the first, because nobody can
+   act on an alarm before it is confirmed. This shortens every warning by an hour. It was coded this
+   way before the first run.
+2. **The 10:00 ET judge cannot be read from this history.** Kamino's hourly value is not taken at a
+   fixed minute: on 14 and 15 Dec most values match the recorder's :45 reading
+   (`node research/scripts/kamino-sample-minute.ts`), and earlier months fit other minutes. On 172
+   of the 364 stock-weekends where the print moved 1% or more, the value labelled 09:00 ET was still
+   the frozen price. The result is published anyway, and it is bad: 41.6% closer before the open,
+   33.1% at the Sunday lock. Live Kamino calls are scored from minute readings instead.
+3. **A third judge was added after seeing the second fail:** the stock's official opening price,
+   which does not depend on when Kamino samples. `track-record.ts` already reported it for the
+   token-only history. Read it as a check on the primary result, not as a pre-registered one.
+4. **One loan was traced hour by hour**, the NVDAx loan liquidated on 9 Nov 2026 that
+   [research.md](research.md) already described. It is one example, picked because it was liquidated.

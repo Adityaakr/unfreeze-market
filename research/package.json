@@ -10,6 +10,7 @@
     "kamino-loans": "node research/scripts/kamino-loans.ts",
     "live": "node --env-file=.env research/scripts/live-weekend.ts",
     "track-record": "node --env-file-if-exists=.env research/scripts/track-record.ts",
+    "perp-record": "node --env-file-if-exists=.env research/scripts/perp-record.ts",
     "track-record:loans": "node research/scripts/track-record.ts snapshot-loans"
   }
 }

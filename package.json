@@ -13,7 +13,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "track-record": "node --env-file-if-exists=.env research/scripts/track-record.ts"
+    "track-record": "node --env-file-if-exists=.env research/scripts/track-record.ts",
+    "results:check": "node research/scripts/perp-record.ts check"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

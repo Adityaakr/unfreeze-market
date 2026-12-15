@@ -97,7 +97,7 @@ interface Row {
   event: string | null;
   frozenRaw: number; // the price the reserve held (USD per token)
   printRaw: number; // first different price after the freeze
-  printAt: string; // Kamino hourly bucket label (UTC); the value is the bucket's last snapshot
+  printAt: string; // Kamino hourly bucket label (UTC); the value is read once inside the hour
   printHoursAfterT2: number;
   /** print / frozen: the move the oracle printed. */
   y: number;
@@ -166,7 +166,7 @@ const PRINT_TOL = 0.003;
  * The reserve's freeze over one closure and its first print after the open.
  * Frozen: the Saturday-noon value, with every hourly value from Saturday 00:00 ET to the cut-off
  * within 0.25% of it. Print: the first hourly sample that ends after the 09:30 ET open (Kamino's
- * bucket label is the hour's start, its value the last snapshot inside the hour): the 09:00 ET
+ * bucket label is the hour's start, its value one reading inside the hour): the 09:00 ET
  * sample if it has left the frozen price by more than 0.3%, else the 10:00 ET sample (or the next
  * one present, up to 12:00 ET). Weekends that fail either test are reported, not scored.
  */
