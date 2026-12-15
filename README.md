@@ -499,7 +499,7 @@ pnpm dev                                  # http://localhost:3000, then open /ap
 Check everything:
 
 ```sh
-pnpm typecheck && pnpm lint && pnpm test  # 271 vitest tests across 7 packages
+pnpm typecheck && pnpm lint && pnpm test  # 271 vitest tests across 7 packages, 5 node:test in apps/web
 pnpm build                                # apps/web production build (webpack)
 node scripts/smoke.mjs http://localhost:3000   # every page and GET route, plus no-wallet paths
 ```

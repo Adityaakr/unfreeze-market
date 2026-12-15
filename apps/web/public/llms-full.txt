@@ -506,7 +506,7 @@ pnpm dev                                  # http://localhost:3000, then open /ap
 Check everything:
 
 ```sh
-pnpm typecheck && pnpm lint && pnpm test  # 271 vitest tests across 7 packages
+pnpm typecheck && pnpm lint && pnpm test  # 271 vitest tests across 7 packages, 5 node:test in apps/web
 pnpm build                                # apps/web production build (webpack)
 node scripts/smoke.mjs http://localhost:3000   # every page and GET route, plus no-wallet paths
 ```
@@ -816,7 +816,7 @@ pnpm install                         # Node 22, pnpm 10 (packageManager pins 10.
 pnpm build                           # every package that has a build (apps/web: next build --webpack)
 pnpm typecheck                       # tsc --noEmit in every package
 pnpm lint                            # eslint in every package
-pnpm test                            # vitest in engine, coingecko, lending, recorder, alerts, cover-client
+pnpm test                            # vitest in engine, coingecko, lending, recorder, alerts, cover-client; node:test in web
 pnpm dev                             # apps/web on http://localhost:3000
 ```
 
@@ -843,7 +843,7 @@ node apps/web/scripts/llms.mjs                                       # rebuild p
 ```
 
 Test counts on 15 Dec 2026: engine 94, coingecko 61, replica-client 34, cover-client 27, lending 22,
-recorder 21, alerts 12 (271 vitest), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
+recorder 21, alerts 12 (271 vitest), web 5 (node:test), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
 program tests skip until `programs/gap-cover/target/deploy/gap_cover.so` is built (`cargo build-sbf
 --arch v3`).
 
@@ -1116,7 +1116,7 @@ sources, asOf, note}`: the formula, its inputs, the endpoint or program each inp
 | `GET /api/replay/{id}`       | `id` (`2026-11-07-drop`, `2026-11-14-rally`, `2026-11-23-preopen`, or `live` with `asset` and `mode`)                                | A past weekend (5-minute oracle and shadow, freeze per market, loans with hourly health at both prices, liquidations, freeze-time draws), or this weekend from the recorder with checkpoints and loans                                                                                                       | `src/app/api/replay/[id]/route.ts`, `src/lib/replay/server.ts`           |
 | `GET /api/fix`               | `wallet`, `loan`, `target` (1.05 to 2.00, default 1.25), `mode`, `fresh=1`                                                           | `FixPlan`: the three fixes sized at the conservative shadow price, health after at every price. No transaction                                                                                                                                                                                               | `src/app/api/fix/route.ts`, `src/lib/fix/server.ts`                      |
 | `POST /api/fix/build`        | `{wallet, loan, kind, target}`; `kind` is `repay-from-wallet`, `repay-with-collateral` or `add-collateral`                           | `FixBuildResult`: plain-English simulation result, guards (50 bps slippage, 2% impact, 1.5% from shadow, 20 s quote age), Jupiter route, preview (fee payer, instructions, size, compute, programs, logs) and the unsigned base64 v0 transaction. 409 in demo mode, 422 when the fix cannot reach the target | `src/app/api/fix/build/route.ts`                                         |
-| `GET /api/fix/confirm`       | `sig`                                                                                                                                | `{status: confirmed, failed or pending}` for a mainnet signature                                                                                                                                                                                                                                             | `src/app/api/fix/confirm/route.ts`                                       |
+| `GET /api/fix/confirm`       | `sig`                                                                                                                                | `{status: confirmed, failed or pending}` for a mainnet signature. Each RPC gets 4 s, then a second public RPC is asked; 502 `{status: pending, error}` when neither answers, so ask again                                                                                                                    | `src/app/api/fix/confirm/route.ts`, `src/lib/fix/confirm.ts`             |
 | `GET /api/cover`             | `stock` (NVDA, TSLA, SPY, QQQ, AAPL, GOOGL, MSTR, META), `strike` and `width` (basis points of drop), `notional` (USDC), `mode`      | `CoverView`: premium, fair value, stress term, load, P(any payout), expected and max payout; the devnet series on sale and its reference close; pool capacity; payout curve; the stock's weekend gap histogram and three largest drops                                                                       | `src/app/api/cover/route.ts`, `src/lib/cover/server.ts`                  |
 | `GET /api/cover/policies`    | `buyer` (devnet wallet)                                                                                                              | The wallet's policies on devnet and its demo balances                                                                                                                                                                                                                                                        | `src/app/api/cover/policies/route.ts`                                    |
 | `POST /api/cover/quote`      | `{stock, strike, width, notional, buyer}`                                                                                            | A quote signed by the pool's quote signer (90 s expiry) and the unsigned devnet `buy_cover` transaction                                                                                                                                                                                                      | `src/app/api/cover/quote/route.ts`                                       |
@@ -2140,6 +2140,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-15 business: planned prices are $2,500 a month for the price API (half of Pyth Pro's US equities plan), from $1,500 a month or 5 bps of debt for the lender risk desk, and 20% of cover premiums; the page says there are no customers yet.
 - 2026-12-15 web: /market is prerendered and served from Cloudflare's static assets like the landing page, so it costs no Worker CPU.
 - 2026-12-16 deploy: main 8adc839 (market and business page) went to Cloudflare only (version aaf79cc5). Local smoke 44/44; Cloudflare smoke 42/44, then 24/44 on a rerun straight after more test traffic, from the free plan's CPU limit (docs/deploy.md); a slow pass of 15 routes, one every 15 seconds, still had two failures (a 500 and a 503), so Cloudflare fails now and then even at low traffic, while `/` and `/market` are static and always answered 200. Vercel does not have /market until the owner asks for a release there.
+- 2026-12-16 fix: `/api/fix/confirm` gives each RPC 4 s and then asks a second public RPC, answering 502 with a reason when neither replies; the call had no time limit, so a public RPC that accepted it and never answered hung the route (seen on Vercel, where the configured RPC is api.mainnet-beta.solana.com). Its test runs on node:test because adding vitest to apps/web re-resolves the Solana SDKs' optional peers in the lockfile.
 
 
 ---
@@ -2946,7 +2947,7 @@ Linked from Position as `/app/fix?wallet=<owner>&loan=<loan id>` (optional `&tar
 | Health after | The change is applied to the engine loan (repay: debt down; add: shares up; repay with collateral: shares sold and debt down by the proceeds after `c`) and restated with `viewLoan`: at oracle, at shadow, at band low. |
 | Build + simulate | `POST /api/fix/build` re-reads the loan from chain and calls `@unfreeze/lending` `buildFix` with the sized amount (repay in debt tokens rounded up; add collateral in protocol units = shares / Scaled UI multiplier; repay-with-collateral repays the sale proceeds). The shadow price is passed for grade A/B, which turns on the 1.5% guard. The result: plain-English simulation message, guards (50 bps slippage, 2% impact, 1.5% vs shadow, 20 s quote age), the Jupiter route, and a preview (fee payer, instruction count, size, compute, blockhash, programs called, raw base64 and logs). |
 | Sign | Only when the simulation passed, the connected wallet is the loan owner, and the build is fresh (20 s for a swap quote, 60 s otherwise; else "Build again"). The wallet adapter's `sendTransaction` asks the user's wallet to sign and send. The server never signs. |
-| After | `GET /api/fix/confirm?sig=` polls the mainnet signature; on confirmation the loan is re-read with the cache dropped (`/api/fix?...&fresh=1`) and shown before/after with the signature (Solscan), plus a link to price gap cover on what is left. |
+| After | `GET /api/fix/confirm?sig=` polls the mainnet signature (`src/lib/fix/confirm.ts`: 4 s per RPC, the configured one and then `solana-rpc.publicnode.com`; a poll that fails is asked again for 90 s); on confirmation the loan is re-read with the cache dropped (`/api/fix?...&fresh=1`) and shown before/after with the signature (Solscan), plus a link to price gap cover on what is left. |
 
 Expected loss of waiting (by the binding checkpoint, from Position) sits next to the cost of acting.
 Demo mode sizes the recorded loan and never builds a transaction.

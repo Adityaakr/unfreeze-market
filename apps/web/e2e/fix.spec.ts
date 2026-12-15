@@ -69,6 +69,12 @@ test.describe("Fix · API", () => {
     expect((await request.get("/api/fix/confirm?sig=x")).status()).toBe(400);
   });
 
+  test("signature status answers within its time limit", async ({ request }) => {
+    const r = await request.get(`/api/fix/confirm?sig=${"1".repeat(64)}`, { timeout: 12_000 });
+    expect([200, 502]).toContain(r.status());
+    expect((await r.json()).status).toBe("pending");
+  });
+
   test("demo plan reaches the target at the band low", async ({ request }) => {
     const r = await request.get(`/api/fix?wallet=${KAMINO}&target=1.6&mode=demo`);
     expect(r.ok()).toBeTruthy();

@@ -46,7 +46,7 @@ pnpm install                         # Node 22, pnpm 10 (packageManager pins 10.
 pnpm build                           # every package that has a build (apps/web: next build --webpack)
 pnpm typecheck                       # tsc --noEmit in every package
 pnpm lint                            # eslint in every package
-pnpm test                            # vitest in engine, coingecko, lending, recorder, alerts, cover-client
+pnpm test                            # vitest in engine, coingecko, lending, recorder, alerts, cover-client; node:test in web
 pnpm dev                             # apps/web on http://localhost:3000
 ```
 
@@ -73,7 +73,7 @@ node apps/web/scripts/llms.mjs                                       # rebuild p
 ```
 
 Test counts on 15 Dec 2026: engine 94, coingecko 61, replica-client 34, cover-client 27, lending 22,
-recorder 21, alerts 12 (271 vitest), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
+recorder 21, alerts 12 (271 vitest), web 5 (node:test), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
 program tests skip until `programs/gap-cover/target/deploy/gap_cover.so` is built (`cargo build-sbf
 --arch v3`).
 

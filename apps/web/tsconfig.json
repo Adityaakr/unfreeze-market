@@ -4,6 +4,7 @@
     "lib": ["dom", "dom.iterable", "ES2022"],
     "allowJs": false,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "incremental": true,
     "plugins": [{ "name": "next" }],

@@ -344,6 +344,9 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "description": "No Solana RPC answered in time: `status` is pending and `error` says why; ask again"
           }
         }
       }

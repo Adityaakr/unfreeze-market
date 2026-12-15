@@ -783,7 +783,13 @@ function SignBar({
       const until = Date.now() + 90_000;
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 2_000));
-        const s = await fetch(`/api/fix/confirm?sig=${sig}`).then((r) => r.json());
+        // The transaction is already sent, so one failed poll is not an answer: ask again.
+        const s = await fetch(`/api/fix/confirm?sig=${sig}`, {
+          signal: AbortSignal.timeout(15_000),
+        })
+          .then((r) => r.json())
+          .catch(() => null);
+        if (!s) continue;
         if (s.status === "failed") throw new Error(`The transaction failed on chain: ${s.err}`);
         if (s.status === "confirmed") {
           const p = await fetch(

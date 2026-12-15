@@ -11,6 +11,7 @@
     "deploy:cf": "pnpm build:cf && opennextjs-cloudflare deploy",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --conditions=react-server --experimental-strip-types --no-warnings --test test/*.test.ts",
     "demo:snapshot": "node scripts/demo-snapshot.mjs",
     "test:e2e": "playwright test",
     "logos": "node scripts/token-logos.mjs",
