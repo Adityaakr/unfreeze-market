@@ -16,7 +16,76 @@ app reads ([`apps/web/src/data/track-record.json`](../apps/web/src/data/track-re
 [`packages/engine/src/track.ts`](../packages/engine/src/track.ts) (tests in
 `packages/engine/test/track.test.ts`). The CoinGecko key is needed only on a cache miss.
 
-## Pass bar and result
+## With perps: the record of the price we publish
+
+The live price is mostly perps. The exchanges serve their own hourly candles, so past weekends can be
+rescored with the price the product publishes. The rules were pushed to GitHub before the first run
+(commit `639d372`, [results-protocol.md](results-protocol.md)).
+
+```sh
+pnpm results:check      # recomputes every figure below from the committed rows, no network, no key
+node --env-file-if-exists=.env research/scripts/perp-record.ts      # rebuilds the rows from source
+```
+
+Dataset: [`research/out/perp-record.json`](../research/out/perp-record.json). Judge: Kamino's first
+print, as below. Rows: stock-weekends with at least one perp venue. Brackets are 95% intervals that
+resample whole weekends.
+
+| Price taken before the open (Mon 09:00 ET) | Stock-weekends | Closer than Friday's price | Average miss, ours / Friday | 95% band held |
+| ------------------------------------------ | -------------- | -------------------------- | --------------------------- | ------------- |
+| **Our price has moved 1% or more**         | 288            | **81.6%** (76-87%)         | **1.32% / 2.83%**           | 90.9%         |
+| Every stock-weekend                        | 588            | 71.3% (66-76%)             | 1.11% / 1.92%               | 92.3%         |
+
+| Price taken at the Sunday lock (19:15 ET) | Stock-weekends | Closer than Friday's price | Average miss, ours / Friday | 95% band held |
+| ----------------------------------------- | -------------- | -------------------------- | --------------------------- | ------------- |
+| Our price has moved 1% or more            | 157            | 61.8% (52-72%)             | 2.42% / 2.98%               | 88.5%         |
+| Every stock-weekend                       | 493            | 59.0% (53-65%)             | 1.73% / 1.94%               | 90.5%         |
+
+- **The 80% bar is still missed** on every stock-weekend, at both times. The 95% band meets its bar
+  at both. The first row is above 80%, but the bar was set for all rows, so it is not a pass.
+- **"Our price has moved 1% or more" is known before the print.** It is the rule a user would act on.
+  At 0.5%, 2% and 3% the share closer before the open is 77%, 85% and 87%.
+- **Known only afterwards:** when the print itself moved 1% or more, our price was closer on 87.1% of
+  349 stock-weekends before the open, and 65.2% of 293 at the Sunday lock.
+- **Dollars.** Each reserve's deposits times the price error, added up over the 588 rows: $15.4M with
+  Friday's price, $7.7M with ours. This is mispriced collateral value, not losses.
+- **Against the official open** (added after the run): 81.8% closer (78-85%), median miss 0.26%
+  against 0.99%.
+- **Weekends:** closer on most stocks in 53 of 73, tied in 9, behind in 11. This counts all rows,
+  including the first weekends, which have pool prices only.
+- **Perps helped a little.** On the same rows the token-only price is closer on 70.4% before the open
+  and 56.5% at the lock.
+- **Two ideas did not help and are not used:** shrinking the price toward Friday's, and adding
+  Nasdaq-100 futures. Neither beat the plain venue median on average miss at either time.
+- **As an alarm it is noisy.** The price crossed 1% for two hours running on 396 stock-weekends and
+  was right on 209 (53%). It warned of 60% of the 349 moves of 1% or more, a median 28.5 hours early.
+
+**Example weekends, picked after the fact.** Best and worst by the rule in the protocol:
+
+| Reopened    | Stocks closer | Median miss, ours / Friday |
+| ----------- | ------------- | -------------------------- |
+| 23 Nov 2026 | **10 of 10**  | 0.64% / 8.05%              |
+| 27 Oct 2025 | **8 of 8**    | 0.56% / 2.17%              |
+| 4 Aug 2025  | **8 of 8**    | 1.15% / 1.92% (pools only) |
+| 25 Aug 2025 | 2 of 8        | 0.70% / 0.56%              |
+| 30 Mar 2026 | 2 of 10       | 0.67% / 0.44%              |
+| 12 Jan 2026 | 1 of 8        | 0.61% / 0.47%              |
+
+The best weekends had large moves. The worst had small ones, and there the median miss was 0.14 to
+0.23 points worse than Friday's price.
+
+**One loan, hour by hour.** Kamino loan `H3PyTc8j...` ($2,854 of debt) was liquidated at 09:30:02 ET
+on 9 Nov 2026. At the frozen price its health read 1.03 all weekend. At our price it first fell under
+1 on Sunday at 19:00 ET, and stayed under from 22:00 ET, 11.5 hours before the liquidation.
+
+Limits: perp weights use each venue's recent daily volume, because open interest has no history. Pool
+weights use today's reserves. Binance and Bybit join only in 2026, and SPY's perps start in February 2026. The bands on the app's live rows still come from the token-only errors below.
+
+## The token-only history (published 13 Dec 2026)
+
+The rest of this page is the first version of the record, from Solana pool prices only.
+
+### Pass bar and result
 
 Set before the backtest: the shadow price beats the Friday close on at least 80% of stock-weekends,
 and its 95% band covers between 90% and 97% of prints (`PASS_BAR`).
@@ -35,8 +104,8 @@ distribution scores better than the Friday close with ten years of gap history (
 because it moves on the weekends that move. On a quiet weekend the Friday close is as good a guess.
 
 Judged by the official regular-session open instead of the oracle print, the same rows give 49.6% at
-the cut-off and 73.0% before the open (`judgeOfficialOpen`). Kamino's hourly sample lands up to an
-hour after the open, so part of each error is the first hour of trading, which neither forecast saw.
+the cut-off and 73.0% before the open (`judgeOfficialOpen`). Kamino's hourly sample can land up
+to 90 minutes after the open, so part of each error is early trading, which neither forecast saw.
 
 Sentora xStocks (3 stocks, 14 weekends, a robustness check): 73.8% at the cut-off (band 78.6%,
 33/42), 90.5% before the open (band 42/42).
@@ -51,7 +120,7 @@ Sentora xStocks (3 stocks, 14 weekends, a robustness check): 73.8% at the cut-of
   hourly `assetPriceUSD`, the price the reserve used). Frozen price = the Saturday-noon value, with
   every value from Saturday 00:00 ET to the cut-off within 0.25% of it (Kamino's own refreshes
   wobble by up to 0.1%). Print = the first sample that ends after the 09:30 ET open: the 09:00 ET
-  sample (Kamino labels the hour's start and keeps its last snapshot) if it has left the frozen
+  sample (Kamino labels the hour's start; the value is read once inside it, near :45 in December 2026) if it has left the frozen
   price by more than 0.3%, else the 10:00 ET sample. The 08:00 ET sample drifts by up to 0.2% before
   the open; taking the first value that differs at all picked those drifts, not the reopen.
 - **Ratios.** Every price is divided by the frozen price (`y = print / frozen`), so the Token-2022
@@ -148,8 +217,8 @@ change the backtest verdict. Kamino rows print at T2.
   effective sample is closer to 73 than to 661. Per-stock coverage rests on 42-59 weekends.
 - **Token-only history.** The history scores the token-market proxy; the live shadow price is 90%+
   perps by weight since the recorder started. Tonight is the first weekend scored with perps.
-- **Hourly judge.** Kamino's history is hourly, so the print is the price up to an hour after the
-  open. Jupiter Lend's feed (T1, Sunday 20:00 ET) has no history before 6 Dec; only tonight scores it.
+- **Hourly judge.** Kamino's history is hourly, so the print is the price up to 90 minutes after
+  the open. Jupiter Lend's feed (T1, Sunday 20:00 ET) has no history before 6 Dec; only tonight scores it.
 - **Kamino only, two markets.** Opening Bell (FWDI) and Jupiter Lend vaults are not in the history.
 - **Loans.** Per-loan history exists only for NVDAx-backed Kamino loans in the three November
   windows; other stocks' loans before 12 Dec are not recorded.

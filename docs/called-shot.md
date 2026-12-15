@@ -7,6 +7,9 @@ print. The page is `/app/called-shot`; when markets are open `/app` opens on it 
 reopen, with a scrubber and a countdown to the next freeze), and while the oracles are frozen
 `/app` opens the live Desk.
 
+This page is the live half of the evidence. Every past weekend, rebuilt and scored, is in
+[track-record.md](track-record.md).
+
 ## Timeline (weekend of 11-14 Dec 2026)
 
 | Event                               | ET               | UTC              | IST       |
@@ -140,8 +143,12 @@ the 14 Dec result stands as published.
 **Rehearsal, not a result.** The same code run afterwards on the recorder's 14 Dec minutes
 (`/api/forecast/preview?at=2026-12-14T14:00:00Z` against `/api/oracle` at 15:00 UTC) is closer on 11 of
 13 stocks, median miss 0.38% against 0.99%. The rule was chosen after seeing that weekend and
-nothing was sealed, so it counts for nothing in the record. The history before the open, 68% closer
-over 664 stock-weekends, is the better guide to what to expect.
+nothing was sealed, so it counts for nothing in the record. The history is the
+better guide to what to expect: taken at 09:00 ET and rebuilt with perps, our price was closer to
+Kamino's first print on 71% of 588 stock-weekends, and on 82% of the 288 where it had moved 1% or more
+([track-record.md](track-record.md)). Kamino's hourly history cannot test the 10:00 ET rule itself
+([results-protocol.md](results-protocol.md#changes-after-the-run)), so the first real test of it is
+21 Dec.
 
 Code: `forecastCutoffT2` and `scoringPrint` (`packages/engine/src/forecast.ts`), `dueForecast`
 (`apps/recorder/src/forecast.ts`), the page's section

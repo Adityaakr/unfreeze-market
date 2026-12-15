@@ -18,12 +18,13 @@
 </p>
 
 <p align="center">
-  <b>Called in advance, this weekend:</b> at 19:15 ET on Sun 13 Dec we locked the price each oracle
-  would print, hashed it and anchored the hash in Bitcoin block 980059 (00:22 UTC).<br>
-  At the Sunday reopen our call beat the frozen price on <b>4 of 4</b> Jupiter Lend markets: median miss
-  <b>0.36%</b> against 0.56%.<br>
-  At Kamino's Monday print it did not: closer on 4 of 13 stocks, median miss 0.54% against 0.32%.
-  <a href="#this-weekend-live-11-14-dec-2026">Evidence</a> ·
+  <b>Past weekends, rebuilt and scored:</b> when our price moved 1% or more from Friday's, it was closer
+  to the lending oracle's next print <b>82%</b> of the time (235 of 288), and the average miss fell
+  from 2.83% to <b>1.32%</b>. Over every stock-weekend it was closer 71% of the time.<br>
+  <b>Live, sealed before the reopen on 13 Dec:</b> closer on <b>4 of 4</b> Jupiter Lend markets, and on
+  4 of 13 Kamino stocks, where the call was 14 hours old by the print.<br>
+  <a href="#results">Results</a> ·
+  <a href="#this-weekend-live-11-14-dec-2026">Live evidence</a> ·
   <a href="research/out/evidence-2026-12-14.json">as JSON</a>
 </p>
 
@@ -59,12 +60,63 @@
 
 ## Contents
 
-[This weekend, live](#this-weekend-live-11-14-dec-2026) · [The problem](#the-problem) ·
+[Results](#results) · [This weekend, live](#this-weekend-live-11-14-dec-2026) · [The problem](#the-problem) ·
 [Why it matters](#why-it-matters) · [What Unfreeze does](#what-unfreeze-does) · [Screens](#screens) ·
 [How CoinGecko API is used](#how-coingecko-api-is-used) · [How Solana is used](#how-solana-is-used) ·
 [Quick start](#quick-start) · [Architecture](#architecture) · [Evidence](#data-and-evidence) ·
 [Repo map](#repo-map) · [Tests](#tests) · [Security and trust](#security-model-and-stated-trust) ·
 [Limitations](#limitations) · [Roadmap](#roadmap) · [For agents](#for-agents) · [Credits](#credits-and-references)
+
+## Results
+
+Two kinds of evidence: a backtest over every weekend since July 2025, and a live call sealed before
+the answer existed. The backtest rebuilds the price we publish, perps included, from the exchanges'
+own candles. Its rules went to GitHub before it ran
+([docs/results-protocol.md](docs/results-protocol.md), commit `639d372`).
+
+| Price taken Mon 09:00 ET, against Kamino's first print | Stock-weekends | Closer than Friday's price | Average miss, ours | Average miss, Friday's price |
+| ------------------------------------------------------ | -------------- | -------------------------- | ------------------ | ---------------------------- |
+| **When our price has moved 1% or more**                | 288            | **82%**                    | **1.32%**          | 2.83%                        |
+| Every stock-weekend with perp prices                   | 588            | 71%                        | 1.11%              | 1.92%                        |
+
+- **It matters in dollars.** Added up over those weekends, Friday's price misvalued the stock deposits in
+  Kamino's xStocks reserves by $15.4M. Our price misvalued it by $7.7M, half as much.
+- **It wins most weekends.** Closer on most stocks in 53 of 73 weekends, tied in 9, behind in 11.
+- **It flagged a real liquidation early.** On 9 Nov 2026 Kamino liquidated an NVDAx loan at the open. The
+  frozen price still showed health 1.03. Our price had it below 1 for the last 11.5 hours.
+- **The 95% band held** on 92% of prints (our bar: 90 to 97%).
+- **Where it falls short.** Our bar was 80% closer on every stock-weekend, and 71% misses it. Priced
+  on Sunday evening instead of Monday morning, it is closer 59% of the time. When the print moved
+  less than 1%, it was a coin flip (closer on 115 of 239).
+
+**What a big weekend looks like.** This is our best weekend, picked as an example. On 23 Nov 2026
+Kamino reopened Nvidia 25% higher, and our price was closer on 10 of 10 stocks, with a median miss of 0.64%
+against 8.05%:
+
+| Stock | Our price, Mon 09:00 ET | Kamino printed | Our miss  | Friday's miss |
+| ----- | ----------------------- | -------------- | --------- | ------------- |
+| NVDA  | +26.7%                  | +25.4%         | **1.02%** | 22.66%        |
+| MSTR  | +14.3%                  | +13.1%         | **1.07%** | 12.34%        |
+| TSLA  | +4.7%                   | +12.0%         | **6.78%** | 11.35%        |
+| HOOD  | +9.6%                   | +11.2%         | **1.48%** | 10.66%        |
+| CRCL  | +11.3%                  | +11.0%         | **0.26%** | 10.46%        |
+| QQQ   | +6.1%                   | +5.8%          | **0.26%** | 5.63%         |
+| META  | +4.8%                   | +4.9%          | **0.16%** | 4.82%         |
+| GOOGL | +5.8%                   | +4.7%          | **1.03%** | 4.58%         |
+| SPY   | +3.6%                   | +3.7%          | **0.11%** | 3.68%         |
+| AAPL  | +1.1%                   | +1.2%          | **0.10%** | 1.17%         |
+
+Check it yourself from a clone, with no install, no key and no network:
+
+```sh
+node research/scripts/perp-record.ts check     # recomputes every figure above from the committed rows
+jq '.results.primary.preopen, .results.weekends.best_pickedAfterTheFact[0]' research/out/perp-record.json
+```
+
+The worst weekends, the ideas that did not help, and a second judge that went against us are in
+[docs/track-record.md](docs/track-record.md) and [docs/results-protocol.md](docs/results-protocol.md).
+
+<p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-track.png" alt="Track record panel: 82% closer than Friday's price when ours moves 1% or more, 71% over all stock-weekends against a bar of 80%, 53 of 73 weekends won, and the 23 Nov 2026 example stock by stock" width="100%"></a></p>
 
 ## This weekend, live (11-14 Dec 2026)
 
@@ -133,22 +185,7 @@ scored next to the full history below rather than on their own.
 
 <p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-call.png" alt="The call on the live page: frozen oracle, our call, first print and miss for four Jupiter Lend stocks at T1 and nine more Kamino stocks at T2" width="100%"></a><br><b>The call</b>, scored live on the page after both reopens: four Jupiter Lend rows at T1, then the Kamino rows at T2.</p>
 
-**Track record** ([`track-record.json`](research/out/track-record.json),
-[docs/track-record.md](docs/track-record.md)). The same forecast, scored against Kamino xStocks'
-own first print on every weekend since July 2025, with the bars set before the backtest:
-
-| Price taken                   | Stock-weekends | Our median miss | Friday close miss | Closer than Friday    | In 95% band             |
-| ----------------------------- | -------------- | --------------- | ----------------- | --------------------- | ----------------------- |
-| At the lock, Sun 19:15 ET     | 661            | 1.16%           | 1.18%             | 54% (bar 80%: missed) | 90.3% (bar 90-97%: met) |
-| Before the open, Mon 09:00 ET | 664            | 0.69%           | 1.19%             | 68%                   | 93.1%                   |
-| This weekend, held out        | 20             | 0.50%           | 0.33%             | 40%                   | 100%                    |
-
-<p align="center"><a href="https://unfreeze-market.vercel.app/app/called-shot"><img src="docs/screenshots/called-shot-track.png" alt="Track record panel: 54% closer than Friday's close over 661 stock-weekends; bar 80% missed, 95% band held 90.3%, bar met; this weekend 20 prints, 40% closer" width="85%"></a></p>
-
-The history is token-only (CoinGecko has no perp history), and it misses the 80% bar; the page and
-this README publish the real number. The live price adds equity perps, and this weekend is the
-first held-out test of that: it beat the frozen price at the Sunday reopen and lost to it at the
-Monday print.
+Every past weekend, rebuilt with perps and scored the same way, is under [Results](#results).
 
 **From next weekend, Kamino gets its own call.** It locks at 09:00 ET on the reopening day, because
 Kamino holds its price to the 09:30 open and the Sunday call is 14 hours old by then. The judge is
@@ -529,7 +566,7 @@ On a typical weekend the token-only shadow price is level with the frozen price 
 pre-market and halves the error in the final hours; on a large weekend it is the only price that
 moves. The probabilities are calibrated: events
 predicted at 10% happened 10.2% of the time at T2 (90% interval 7.8-12.9%), leave-one-weekend-out.
-The live shadow price adds equity perps, which the history lacks.
+The live shadow price adds equity perps; [Results](#results) scores past weekends with them.
 
 **Ten years of weekend gaps** ([`research/scripts/gaps.ts`](research/scripts/gaps.ts)) price
 the cover. Out of sample (448 weekends before the xStocks launch predicting the 75 after), the
@@ -633,8 +670,9 @@ carries a CoinGecko key. Counts as of 15 Dec 2026.
 
 ## Limitations
 
-- **History is token-only.** CoinGecko serves no history for equity perps, so calibration and
-  replays use Solana pool prices; the live shadow price includes perps from the recorder onward.
+- **Two histories.** The [results](#results) use perp candles read from the exchanges. The
+  calibration, the replays and the 95% bands on live rows still use Solana pool prices only, because
+  CoinGecko serves no history for equity perps.
 - **T1 reference is a proxy** in the calibration: the token price in the first hour after Sunday
   20:00 ET, because historical overnight-session prints are not available.
 - **Small samples where they are small.** CRCL has under 100 weekends and is marked low sample;
