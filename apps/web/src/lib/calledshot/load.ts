@@ -3,7 +3,9 @@ import {
   checkpoints,
   currentOrNextFreeze,
   forecastCutoff,
+  forecastCutoffT2,
   forecastRevealAt,
+  FORECAST_T2_SCORE_AFTER_SEC,
   type ForecastFile,
   type LoanOutcome,
   type OraclePrint,
@@ -21,6 +23,8 @@ import stamps from "@/data/called-shot.json";
 export type PublicFile = Omit<ForecastFile, "loans"> & { loans: ForecastFile["loans"] | null };
 
 export interface StoredView {
+  /** T1: the Sunday call. T2: the Kamino call. Absent from recorders older than the Kamino call. */
+  checkpoint?: "T1" | "T2";
   cutoff: string;
   t1: string;
   t2: string;
@@ -68,6 +72,15 @@ export interface Stamp {
   xPost: string | null;
 }
 
+/** The Kamino call: locked 09:00 ET on the reopening day, scored on the 10:00 ET oracle reading. */
+export interface KaminoCall {
+  lockAt: string;
+  scoreAt: string;
+  /** null until it locks. */
+  forecast: StoredView | null;
+  recon: ReconView | null;
+}
+
 export interface CalledShot {
   /** official: the stored forecast; preview: what the cut-off would hold now (before the first one). */
   kind: "official" | "preview";
@@ -78,6 +91,7 @@ export interface CalledShot {
   forecast: StoredView | null;
   preview: { sha256: string; file: PublicFile } | null;
   recon: ReconView | null;
+  kamino: KaminoCall;
   memo: { tx: string; verified: boolean | null } | null;
   xPost: string | null;
   timeline: Timeline | null;
@@ -200,6 +214,36 @@ async function verifyMemo(sig: string, sha256: string): Promise<boolean | null> 
   }
 }
 
+/**
+ * The stored Kamino call, or the times of the coming one. It follows the Sunday call's rule: last
+ * weekend's stays up through the week and the section turns to the coming call at the next freeze.
+ */
+async function loadKaminoCall(
+  nowSec: number,
+  nextW: ReturnType<typeof currentOrNextFreeze>,
+): Promise<KaminoCall> {
+  const lock = forecastCutoffT2(nextW);
+  const coming: KaminoCall = {
+    lockAt: iso(lock),
+    scoreAt: iso(nextW.t2 + FORECAST_T2_SCORE_AFTER_SEC),
+    forecast: null,
+    recon: null,
+  };
+  const f = await get<StoredView>("/api/forecast?checkpoint=T2").catch(() => null);
+  // A recorder without the Kamino call ignores the parameter and answers with the Sunday call.
+  if (f?.checkpoint !== "T2") return coming;
+  if (Date.parse(f.cutoff) / 1000 < lock && nowSec >= nextW.freezeStart) return coming;
+  return {
+    lockAt: f.cutoff,
+    scoreAt: iso(Date.parse(f.t2) / 1000 + FORECAST_T2_SCORE_AFTER_SEC),
+    forecast: f,
+    recon: await get<ReconView>(
+      `/api/forecast/reconcile?cutoff=${encodeURIComponent(f.cutoff)}`,
+      25_000,
+    ).catch(() => null),
+  };
+}
+
 const STAMPS = stamps as Record<string, Stamp>;
 
 /**
@@ -218,6 +262,7 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
     revealAt: iso(forecastRevealAt(nextW)),
     t2: iso(nextW.t2),
   };
+  const kamino = loadKaminoCall(nowSec, nextW);
   const out: CalledShot = {
     kind: "official",
     now: now.toISOString(),
@@ -226,6 +271,7 @@ export async function loadCalledShot(asset: string, now = new Date()): Promise<C
     forecast: null,
     preview: null,
     recon: null,
+    kamino: await kamino,
     memo: null,
     xPost: null,
     timeline: null,

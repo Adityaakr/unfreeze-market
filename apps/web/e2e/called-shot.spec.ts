@@ -26,6 +26,7 @@ test.describe("Called shot", () => {
     expect(await page.getByTestId("call-row").count()).toBeGreaterThan(3);
     await expect(page.getByTestId("call-table")).not.toContainText("$0.00");
     await expect(page.getByTestId("reopen-chart")).toBeVisible();
+    await expect(page.getByTestId("kamino-call")).toContainText("10:00 ET");
     const scrub = page.getByTestId("scrubber");
     await scrub.focus();
     await page.keyboard.press("Home");

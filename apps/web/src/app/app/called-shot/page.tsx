@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero, SectionHead } from "@/components/app/screen";
+import { KaminoCallSection } from "@/components/calledshot/kamino-call";
 import { ReopenChart } from "@/components/calledshot/reopen-chart";
 import { ProofRow } from "@/components/calledshot/proof";
 import { CalledShotStatus } from "@/components/calledshot/status";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { DASH, fmtPct, fmtUsd } from "@/lib/format";
 import type { Provenance } from "@/lib/provenance";
 import { RECORDER_URL } from "@/lib/desk/recorder";
+import { band95 } from "@/lib/track";
 
 export const metadata: Metadata = {
   title: "Called shot",
@@ -26,16 +28,27 @@ const FEATURED = ["NVDA", "TSLA", "SPY", "QQQ"];
 type Stock = PublicFile["stocks"][number];
 
 function forecastProv(s: Stock, f: PublicFile): Provenance {
+  const b = band95(
+    s.asset,
+    Number(s.forecast.price),
+    lead(s)?.protocol === "jupiter" ? "preopen" : "cutoff",
+  );
   return {
     label: `${s.asset} forecast (shadow price at the cut-off)`,
     formula:
       s.forecast.method === "engine"
-        ? "S = weighted median of per-share quotes (perps, tickers, Solana pools), band = weighted 10th-90th percentile"
+        ? "S = weighted median of per-share quotes (perps, tickers, Solana pools)\n95% band = S x exp(sigma x z at 2.5% and 97.5%), z from past weekends' errors\nquote spread = weighted 10th-90th percentile of the quotes"
         : "recorder-v1 shadow (thin or treasury-model asset)",
     inputs: [
       { name: "Forecast", value: fmtUsd(Number(s.forecast.price)) },
       {
-        name: "Band",
+        name: "95% band",
+        value: b ? `${fmtUsd(b.lo)} – ${fmtUsd(b.hi)}` : DASH,
+        note: "where the print should land, from past weekends",
+      },
+      {
+        name: "Quote spread",
+        note: "how far venues disagree now, not a forecast range",
         value: `${fmtUsd(Number(s.forecast.bandLow))} – ${fmtUsd(Number(s.forecast.bandHigh))}`,
       },
       { name: "Grade", value: s.forecast.grade },
@@ -209,6 +222,8 @@ export default async function Page({
           )}
         </div>
       </section>
+
+      <KaminoCallSection call={data.kamino} />
 
       <TrackRecord data={data} />
 

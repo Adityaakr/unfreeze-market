@@ -153,8 +153,11 @@ const median = (xs: number[]): number | null => {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
 
-/** This weekend's rows that have printed, scored the same way as the history (held out). */
-export function scoreTonight(rows: readonly ReconRow[]): TonightScore {
+/**
+ * This weekend's rows that have printed, scored the same way as the history (held out). `horizon`
+ * picks the error history behind the 95% band; by default each row's own (Sunday call).
+ */
+export function scoreTonight(rows: readonly ReconRow[], horizon?: TrackHorizon): TonightScore {
   const scored = rows.filter((r) => r.print !== null && r.noCall === null);
   let closer = 0;
   let inBand = 0;
@@ -168,7 +171,11 @@ export function scoreTonight(rows: readonly ReconRow[]): TonightScore {
     ours.push(eo);
     frozen.push(ef);
     if (eo < ef) closer++;
-    const b = band95(r.asset, Number(r.forecast), r.protocol === "jupiter" ? "preopen" : "cutoff");
+    const b = band95(
+      r.asset,
+      Number(r.forecast),
+      horizon ?? (r.protocol === "jupiter" ? "preopen" : "cutoff"),
+    );
     if (b) {
       banded++;
       if (print >= b.lo && print <= b.hi) inBand++;
