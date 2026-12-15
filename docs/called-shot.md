@@ -115,6 +115,38 @@ the recorder's summary is 8 of 20 closer, median miss 0.50% against 0.33%. The f
 print, the lowest at 1.009. Per-row figures: [`research/out/called-shot-2026-12-14.json`](../research/out/called-shot-2026-12-14.json)
 (`node research/scripts/forecast.ts reconcile 2026-12-14T00:15:00Z`, rerun after T2) and the README.
 
+## Two calls a weekend (from 18-21 Dec 2026)
+
+The 14 Dec result showed two faults in how Kamino was called, not only in the price:
+
+- **The call was 14 hours old.** It locked Sunday 19:15 ET; Kamino holds its price to the regular
+  open. The calibration puts the median error at 0.76% with 8 to 16 hours to go and 0.38% in the
+  last hour ([research.md](research.md)).
+- **Drift was read as the reopen.** "First price that differs" scored NVDA and AAPL on moves of
+  0.01%, minutes to hours before the open. [track-record.md](track-record.md) had already dropped
+  that rule for the history.
+
+| Call       | Locks                           | Covers                           | Judge                                                                    |
+| ---------- | ------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| Sunday     | 19:15 ET, the day before reopen | every oracle; Jupiter Lend at T1 | first price that differs from the frozen one (unchanged)                 |
+| **Kamino** | 09:00 ET, the reopening day     | Kamino oracles and loans only    | the oracle's price at **10:00 ET**, moved or not, at most 10 minutes old |
+
+The Kamino call's baseline is the price the oracle held at the lock. Each stock counts once, on the
+Kamino xStocks market where it is listed there. These rules are written into the file
+(`method.scoring`), so the hash seals them with the prices; the loans open at 10:05 ET. First one:
+Mon 21 Dec 2026, 09:00 ET (14:00 UTC). The Sunday call still scores its Kamino rows as before, and
+the 14 Dec result stands as published.
+
+**Rehearsal, not a result.** The same code run afterwards on the recorder's 14 Dec minutes
+(`/api/forecast/preview?at=2026-12-14T14:00:00Z` against `/api/oracle` at 15:00 UTC) is closer on 11 of
+13 stocks, median miss 0.38% against 0.99%. The rule was chosen after seeing that weekend and
+nothing was sealed, so it counts for nothing in the record. The history before the open, 68% closer
+over 664 stock-weekends, is the better guide to what to expect.
+
+Code: `forecastCutoffT2` and `scoringPrint` (`packages/engine/src/forecast.ts`), `dueForecast`
+(`apps/recorder/src/forecast.ts`), the page's section
+(`apps/web/src/components/calledshot/kamino-call.tsx`).
+
 ## How it runs
 
 1. **Cut-off (automatic).** The recorder (`apps/recorder/src/forecast.ts`, `maybeForecast`) checks
@@ -157,13 +189,14 @@ adjusted debt as each protocol reports it.
 
 ## API (recorder, read-only)
 
-| Route                             | Returns                                                                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/forecast?cutoff=`           | latest (or given) forecast: hash, times, `revealed`, the file without `loans` until revealed                                          |
-| `/api/forecast/raw?cutoff=`       | the exact hashed bytes, after the reveal (403 before); header `x-sha256`                                                              |
-| `/api/forecast/reconcile?cutoff=` | first prints, per-row errors, summary; per-loan outcome after the reveal                                                              |
-| `/api/forecast/preview?at=`       | rehearsal: the file as it would be built at `at` (public part and hash). At the official cut-off minute it reproduces the stored hash |
-| `/api/forecasts`                  | every stored cut-off with its hash                                                                                                    |
+| Route                                | Returns                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/forecast?cutoff=`              | latest (or given) forecast: hash, times, `revealed`, the file without `loans` until revealed                                          |
+| `/api/forecast/raw?cutoff=`          | the exact hashed bytes, after the reveal (403 before); header `x-sha256`                                                              |
+| `/api/forecast/reconcile?cutoff=`    | first prints, per-row errors, summary; per-loan outcome after the reveal                                                              |
+| `/api/forecast/preview?at=`          | rehearsal: the file as it would be built at `at` (public part and hash). At the official cut-off minute it reproduces the stored hash |
+| `?checkpoint=T2` on the routes above | the Kamino call instead of the Sunday call (`forecast`, `reconcile`, `preview`; a `cutoff` picks either)                              |
+| `/api/forecasts`                     | every stored cut-off with its hash                                                                                                    |
 
 Verify a hash: `curl -s "$RECORDER/api/forecast/raw?cutoff=2026-12-14T00:15:00.000Z" | shasum -a 256`.
 

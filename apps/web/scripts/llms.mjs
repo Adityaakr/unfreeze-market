@@ -138,7 +138,7 @@ function plain(md) {
       "[Image: $1]",
     )
     .replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, "$1")
-    .replace(/<\/?(p|a|b|br|sub)( [^>]*)?\/?>/g, "");
+    .replace(/<\/?(p|a|b|br|sub|details|summary)( [^>]*)?\/?>/g, "");
 }
 
 const parts = [

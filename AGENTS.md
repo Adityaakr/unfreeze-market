@@ -72,8 +72,8 @@ node docs/diagrams/author.mjs && node docs/diagrams/render.mjs       # diagrams
 node apps/web/scripts/llms.mjs                                       # rebuild public/llms-full.txt
 ```
 
-Test counts on 15 Dec 2026: engine 91, coingecko 61, replica-client 34, cover-client 27, lending 22,
-recorder 19, alerts 12 (266 vitest), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
+Test counts on 15 Dec 2026: engine 94, coingecko 61, replica-client 34, cover-client 27, lending 22,
+recorder 21, alerts 12 (271 vitest), 13 + 16 Rust tests (gap-cover, replica-lending), plus the Playwright suites in `apps/web/e2e`. The 3 cover-client
 program tests skip until `programs/gap-cover/target/deploy/gap_cover.so` is built (`cargo build-sbf
 --arch v3`).
 

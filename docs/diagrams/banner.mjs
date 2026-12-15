@@ -70,14 +70,15 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" v
 </style>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8f8fc"/><stop offset="1" stop-color="#efeaff"/></linearGradient>
 <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7350ff" stop-opacity=".18"/><stop offset="1" stop-color="#7350ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f72ff"/><stop offset="1" stop-color="#3d7bff"/></linearGradient>
 </defs>
 <rect width="1280" height="420" rx="28" fill="url(#bg)"/>
-<g transform="translate(72 70) scale(2.25)">
-<rect width="32" height="32" rx="9" fill="#7350FF"/><path d="M9 9v8a7 7 0 0 0 14 0V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 5v6M13.5 7.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<g transform="translate(72 70) scale(0.75)">
+<path fill="#1b1446" d="M0 0H44A44 44 0 0 1 0 44Z"/><path fill="#1b1446" d="M96 0V44A44 44 0 0 1 52 0Z"/><path fill="#1b1446" d="M0 96V52A44 44 0 0 1 44 96Z"/><circle cx="74" cy="74" r="20" fill="url(#mark)"/>
 </g>
 <text x="162" y="130" class="b" font-size="76" letter-spacing="-2.5" fill="#0c0c0c">Unfreeze</text>
-<text x="72" y="196" class="b" font-size="36" letter-spacing="-0.9" fill="#0c0c0c">The weekend risk desk for</text>
-<text x="72" y="238" class="b" font-size="36" letter-spacing="-0.9" fill="#0c0c0c">stock-backed loans on Solana</text>
+<text x="72" y="196" class="b" font-size="36" letter-spacing="-0.9" fill="#0c0c0c">The 24/7 price layer</text>
+<text x="72" y="238" class="b" font-size="36" letter-spacing="-0.9" fill="#0c0c0c">for tokenized stocks</text>
 <text x="72" y="280" class="m" font-size="18" fill="#3d3d3d">Lending oracles hold Friday's stock price all weekend. Unfreeze shows</text>
 <text x="72" y="305" class="m" font-size="18" fill="#3d3d3d">the price they cannot see and fixes the loan before the move lands.</text>
 ${chipSvg}
