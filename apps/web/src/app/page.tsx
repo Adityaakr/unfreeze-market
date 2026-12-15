@@ -7,6 +7,7 @@ import { Evidence } from "@/components/site/evidence";
 import { FixOptions } from "@/components/site/fix-options";
 import { DataSources } from "@/components/site/data-sources";
 import { November } from "@/components/site/november";
+import { MarketBusiness } from "@/components/site/market";
 import { Faq } from "@/components/site/faq";
 import { Screens } from "@/components/site/screens";
 import { Cta } from "@/components/site/cta";
@@ -25,6 +26,7 @@ export default function Home() {
         <FixOptions />
         <DataSources />
         <November />
+        <MarketBusiness />
         <Faq />
         <Screens />
         <Cta />

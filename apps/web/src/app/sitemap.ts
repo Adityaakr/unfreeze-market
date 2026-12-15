@@ -4,6 +4,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://unfreeze-market.vercel
 
 const PATHS = [
   "/",
+  "/market",
   "/app/desk",
   "/app/position",
   "/app/fix",

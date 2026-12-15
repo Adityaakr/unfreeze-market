@@ -12,6 +12,7 @@ const COLS = [
       { href: "/#jobs", label: "Five jobs" },
       { href: "/#how", label: "How it works" },
       { href: "/#evidence", label: "Evidence" },
+      { href: "/market", label: "Market and business" },
       { href: "/#faq", label: "FAQ" },
     ],
   },
