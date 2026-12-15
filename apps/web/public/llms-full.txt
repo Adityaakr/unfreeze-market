@@ -2143,6 +2143,7 @@ One line per decision: date, area, decision, why.
 - 2026-12-16 fix: `/api/fix/confirm` gives each RPC 4 s and then asks a second public RPC, answering 502 with a reason when neither replies; the call had no time limit, so a public RPC that accepted it and never answered hung the route (seen on Vercel, where the configured RPC is api.mainnet-beta.solana.com). Its test runs on node:test because adding vitest to apps/web re-resolves the Solana SDKs' optional peers in the lockfile.
 - 2026-12-16 deploy: the Cloudflare build has its own webpack cache, because Next's cache key misses the `@unfreeze/lending` alias: `build:cf` after `pnpm build` shipped the real lending SDKs (27.5 MiB instead of 11.4 MiB; versions aaf79cc5 and 2a63ee27), and one such upload was refused for startup CPU (code 10021).
 - 2026-12-16 deploy: main c341a02 (time limit on the fix confirmation, own build cache) went to Cloudflare only (version ac35c89b; roll back to 56706500, the last release before the oversized ones). Cloudflare smoke 44/44 twice. Vercel still runs the old route until the owner asks for a release there.
+- 2026-12-16 deploy: main 8137409 (time limit on the fix confirmation) went to Vercel production at the owner's request, from a `git archive` with the CLI (deployment unfreeze-i44it3xvx, `dpl_96XhgDuoBQqWAvuiPGCFq9zrksiC`; roll back to unfreeze-a20f2tqqq). Vercel smoke 44/44; `/api/fix/confirm` answered an unknown signature in 4.6 to 4.7 s (three tries) and a confirmed one in under 1 s.
 
 
 ---
@@ -2152,10 +2153,10 @@ One line per decision: date, area, decision, why.
 # Deploy
 
 Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
-submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It was
-redeployed by hand on 14 Dec 2026 from `main` at 3a3e2aa (the Account redesign and the cover claim fix), after b7f9ad9 and
-307dad5 earlier that day (a `git archive` of `main`, linked to the `unfreeze` project, production
-deploy from the CLI; smoke 43/43). Releases go to Cloudflare, and to Vercel only by a deliberate
+submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It is
+redeployed by hand from `main`: a `git archive` of `main`, linked to the `unfreeze` project,
+production deploy from the CLI (for example 8137409 on 16 Dec 2026, smoke 44/44; releases are
+logged in `docs/decisions.md`). Releases go to Cloudflare, and to Vercel only by a deliberate
 manual deploy like that one.
 
 ## Cloudflare Workers (free plan)

@@ -1,10 +1,10 @@
 # Deploy
 
 Live: **https://unfreeze-market.08quant.workers.dev** (Cloudflare Workers, free plan). The
-submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It was
-redeployed by hand on 14 Dec 2026 from `main` at 3a3e2aa (the Account redesign and the cover claim fix), after b7f9ad9 and
-307dad5 earlier that day (a `git archive` of `main`, linked to the `unfreeze` project, production
-deploy from the CLI; smoke 43/43). Releases go to Cloudflare, and to Vercel only by a deliberate
+submitted **https://unfreeze-market.vercel.app** has git deploys off (`vercel.json`). It is
+redeployed by hand from `main`: a `git archive` of `main`, linked to the `unfreeze` project,
+production deploy from the CLI (for example 8137409 on 16 Dec 2026, smoke 44/44; releases are
+logged in `docs/decisions.md`). Releases go to Cloudflare, and to Vercel only by a deliberate
 manual deploy like that one.
 
 ## Cloudflare Workers (free plan)
