@@ -140,3 +140,4 @@ One line per decision: date, area, decision, why.
 - 2026-12-16 track-record: the results lead with stock-weekends where our own price moved 1% or more (82% closer, known before the print) and show the all-weekends figure (71%) and the missed 80% bar beside it; the split a user can act on is the fair headline, and the bar was set for every row.
 - 2026-12-16 shadow: shrinking toward Friday's price and adding Nasdaq-100 futures were tested walk-forward and not adopted; neither lowered the average miss.
 - 2026-12-16 track-record: 23 Nov 2026 is shown as a worked example, labelled as picked after the fact, beside every weekend's outcome; the 14 Dec live result stays where it was.
+- 2026-12-16 deploy: main 36aee95 (results first, the perp record) went to Cloudflare only (version 56706500, after 69ad852b); smoke 43/43. Vercel still serves the older panel until the owner asks for a release there.
