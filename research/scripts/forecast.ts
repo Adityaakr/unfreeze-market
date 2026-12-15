@@ -5,6 +5,7 @@
 //                                                       after: forecast-<date>.json, byte-identical
 //                                                       to the hashed file (sha256 checked)
 //   node research/scripts/forecast.ts reconcile [cutoff] called-shot-<date>.json (first prints, errors)
+//   A cut-off of "kamino" means the latest Kamino call (T2); its files end in -kamino.json.
 // No key needed: everything comes from the recorder's read API.
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -24,6 +25,7 @@ async function get(path: string): Promise<Response> {
 }
 
 interface View {
+  checkpoint?: "T1" | "T2";
   cutoff: string;
   t1: string;
   sha256: string;
@@ -34,7 +36,12 @@ interface View {
 
 // The date of the reopen (T1) in UTC names the file: forecast-2026-12-14.json.
 const dateOf = (iso: string) => iso.slice(0, 10);
-const q = cutoffArg ? `?cutoff=${encodeURIComponent(cutoffArg)}` : "";
+const q =
+  cutoffArg === "kamino"
+    ? "?checkpoint=T2"
+    : cutoffArg
+      ? `?cutoff=${encodeURIComponent(cutoffArg)}`
+      : "";
 
 async function main() {
   ensureDir(OUT_DIR);
@@ -55,7 +62,11 @@ async function main() {
   }
   if (!res.ok) throw new Error(`HTTP ${res.status} /api/forecast`);
   const v = (await res.json()) as View;
-  const date = dateOf(v.t1);
+  if (cutoffArg === "kamino" && v.checkpoint !== "T2") {
+    console.log("no Kamino call stored yet: it locks at 09:00 ET on the reopening day");
+    return;
+  }
+  const date = `${dateOf(v.t1)}${v.checkpoint === "T2" ? "-kamino" : ""}`;
   if (cmd === "verify") {
     if (!v.revealed) {
       const out = join(OUT_DIR, `forecast-${date}.public.json`);

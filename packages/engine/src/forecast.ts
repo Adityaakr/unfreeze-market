@@ -41,6 +41,29 @@ export const FORECAST_CUTOFF_ET_MINUTES = 19 * 60 + 15;
  */
 export const FORECAST_REVEAL_ET_MINUTES = 21 * 60 + 30;
 
+/**
+ * The Monday call (checkpoint T2): Kamino holds its price to the regular open, so its call locks at
+ * 09:00 ET on the reopening day, 30 minutes before T2, the pre-open horizon of docs/track-record.md.
+ */
+export const FORECAST_T2_CUTOFF_ET_MINUTES = 9 * 60;
+/** The Monday call is scored on the oracle's reading this long after T2 (10:00 ET), moved or not. */
+export const FORECAST_T2_SCORE_AFTER_SEC = 30 * 60;
+/** A scoring reading older than this at the scoring time is a recorder gap, not a score. */
+export const FORECAST_T2_SCORE_MAX_AGE_SEC = 10 * 60;
+/** The Monday call's per-loan table is revealed five minutes after the scoring time. */
+export const FORECAST_T2_REVEAL_AFTER_SEC = 35 * 60;
+
+/** T1: the Sunday call, every oracle. T2: the Monday call, Kamino only. */
+export type ForecastCheckpoint = "T1" | "T2";
+
+export function forecastCutoffT2(w: FreezeWindow): number {
+  return etToUnix(w.nextTradingDay, FORECAST_T2_CUTOFF_ET_MINUTES);
+}
+
+export function forecastRevealAtT2(w: FreezeWindow): number {
+  return w.t2 + FORECAST_T2_REVEAL_AFTER_SEC;
+}
+
 export function forecastCutoff(w: FreezeWindow): number {
   return etToUnix(addDays(w.nextTradingDay, -1), FORECAST_CUTOFF_ET_MINUTES);
 }
@@ -172,6 +195,8 @@ export interface ForecastInput {
   source: Record<string, string>;
   /** Assets to forecast, in display order. Default: every asset with an oracle. */
   assets?: string[];
+  /** T2 keeps only the oracles and loans that reprice at the regular open (Kamino). Default T1. */
+  checkpoint?: ForecastCheckpoint;
 }
 
 // ---------------------------------------------------------------- shadow from recorder quotes
@@ -352,6 +377,8 @@ export interface ForecastLoan {
 export interface ForecastFile {
   kind: typeof FORECAST_KIND;
   version: typeof FORECAST_VERSION;
+  /** "T2" on the Monday call; absent on the Sunday call, whose bytes predate the field. */
+  checkpoint?: "T2";
   window: { lastTradingDay: string; freezeStart: string; t1: string; t2: string };
   cutoff: string;
   method: Record<string, string>;
@@ -412,8 +439,11 @@ export const printsAtOf = (protocol: "kamino" | "jupiter"): "T1" | "T2" =>
 
 export function buildForecast(input: ForecastInput): ForecastFile {
   const names = input.marketNames ?? {};
+  const monday = input.checkpoint === "T2";
+  const inScope = (protocol: "kamino" | "jupiter") => !monday || printsAtOf(protocol) === "T2";
   const byAsset = new Map<string, OracleInput[]>();
   for (const o of input.oracles) {
+    if (!inScope(o.protocol)) continue;
     const list = byAsset.get(o.asset) ?? [];
     // One reading per market (Jupiter has one oracle account per vault, same price).
     if (!list.some((x) => x.protocol === o.protocol && x.market === o.market)) list.push(o);
@@ -476,6 +506,7 @@ export function buildForecast(input: ForecastInput): ForecastFile {
   let dust = 0;
   const snapshot: Record<string, string> = {};
   for (const l of input.loans) {
+    if (!inScope(l.protocol)) continue;
     const debt = num(l.bf_adjusted_debt_usd) ?? num(l.debt_value_usd);
     const liq = num(l.liquidation_borrow_usd);
     if (!debt || !debt.gt(0) || !liq || !liq.gt(0)) continue;
@@ -559,6 +590,7 @@ export function buildForecast(input: ForecastInput): ForecastFile {
   return {
     kind: FORECAST_KIND,
     version: FORECAST_VERSION,
+    ...(monday ? { checkpoint: "T2" as const } : {}),
     window: {
       lastTradingDay: input.window.lastTradingDay,
       freezeStart: iso(input.window.freezeStart),
@@ -567,13 +599,20 @@ export function buildForecast(input: ForecastInput): ForecastFile {
     },
     cutoff: iso(input.cutoff),
     method: {
-      forecast:
-        "Expected first oracle print at reopen = the shadow price at the cut-off: @unfreeze/engine computeShadowPrice over the recorder's quotes at the cut-off minute (perps, tickers, Solana pools; ticker depth capped at $2M), weighted median with the weighted 10-90% band and grade; recorder-v1 when the market weight is under $250k.",
+      forecast: monday
+        ? "Expected Kamino oracle price at 10:00 ET = the shadow price at the cut-off (09:00 ET): @unfreeze/engine computeShadowPrice over the recorder's quotes at the cut-off minute (perps, tickers, Solana pools; ticker depth capped at $2M), weighted median with the weighted 10-90% band and grade; recorder-v1 when the market weight is under $250k."
+        : "Expected first oracle print at reopen = the shadow price at the cut-off: @unfreeze/engine computeShadowPrice over the recorder's quotes at the cut-off minute (perps, tickers, Solana pools; ticker depth capped at $2M), weighted median with the weighted 10-90% band and grade; recorder-v1 when the market weight is under $250k.",
       oracle:
         "Frozen price per share = the oracle's raw-token price / the mint's Scaled UI multiplier, per lending market, at the cut-off minute. Jupiter Lend prints at T1 (the overnight reopen); Kamino at T2 (the Monday open).",
       health:
         "Health = liquidation borrow limit / borrow-factor-adjusted debt (the protocol's own figures, latest recorder snapshot). Health at forecast scales each stock leg by forecast / frozen price of the loan's own market: H_f = H_now x (sum of collateral legs x ratio / collateral) / (sum of debt legs x ratio / debt). Listed: H_now at least 1, H_f below 1.15 and below H_now, debt at least $10.",
       hash: "SHA-256 of canonicalJson(this file): keys sorted, no whitespace, UTF-8.",
+      ...(monday
+        ? {
+            scoring:
+              "Judge: each Kamino reserve's price per share at 10:00 ET, 30 minutes after the regular open: the last recorder reading at or before that minute and at most 10 minutes older, whether or not it has moved. Baseline: the price the same oracle held at the cut-off. Closer = |forecast / judge - 1| < |baseline / judge - 1|, strict. Each stock counts once, on the Kamino xStocks market where it is listed there. Every call made is scored and published, win or lose.",
+          }
+        : {}),
     },
     stocks,
     loans,
@@ -771,4 +810,22 @@ export function firstPrint(
     if (dec(r.price).div(fr).minus(1).abs().gt(dec(tol))) return r;
   }
   return null;
+}
+
+/**
+ * The Monday call's judge: the oracle's per-share price at the scoring time (T2 + 30 minutes), the
+ * last reading at or before it. No threshold, so a drift before the open is never taken for the
+ * reopen and an oracle that did not move scores as unmoved. null on a recorder gap.
+ */
+export function scoringPrint(
+  series: ReadonlyArray<{ at: string; price: string }>,
+  t2Sec: number,
+): { at: string; price: string } | null {
+  const scoreAt = t2Sec + FORECAST_T2_SCORE_AFTER_SEC;
+  let last: { at: string; price: string } | null = null;
+  for (const r of series) {
+    const t = new Date(r.at).getTime() / 1000;
+    if (t <= scoreAt && t >= scoreAt - FORECAST_T2_SCORE_MAX_AGE_SEC) last = r;
+  }
+  return last;
 }

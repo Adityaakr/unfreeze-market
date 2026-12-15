@@ -4,12 +4,17 @@ import {
   canonicalJson,
   currentOrNextFreeze,
   forecastCutoff,
+  forecastCutoffT2,
   forecastRevealAt,
+  forecastRevealAtT2,
   forecastWindow,
   publicForecast,
   firstPrint,
   reconcileForecast,
   reconcileLoans,
+  scoringPrint,
+  FORECAST_T2_SCORE_AFTER_SEC,
+  type ForecastCheckpoint,
   type ForecastFile,
   type FreezeWindow,
   type LoanInput,
@@ -39,6 +44,7 @@ export async function loadForecastFile(
   db: Db,
   w: FreezeWindow,
   cutoff: number,
+  checkpoint: ForecastCheckpoint = "T1",
 ): Promise<ForecastFile> {
   const at = new Date(cutoff * 1000);
   const quotes: Record<string, { minute: string | null; rows: RecorderQuote[] }> = {};
@@ -133,6 +139,7 @@ export async function loadForecastFile(
     loans,
     marketNames,
     assets: ASSETS.map((a) => a.asset),
+    checkpoint,
     source: {
       recorder: RECORDER_PUBLIC_URL,
       tables:
@@ -143,6 +150,7 @@ export async function loadForecastFile(
 }
 
 export interface StoredForecast {
+  checkpoint: ForecastCheckpoint;
   cutoff: Date;
   t1: Date;
   t2: Date;
@@ -153,17 +161,34 @@ export interface StoredForecast {
 }
 
 /**
- * Store the forecast for the current freeze once its cut-off minute has been recorded. Runs from the
- * recorder loop; a forecast is written once per cut-off (unique), never rewritten.
+ * The call that is due at `nowSec`, if any: the Sunday call from its cut-off to T1, the Monday call
+ * (Kamino) from 09:00 ET to T2. A call is never made once its checkpoint has passed.
+ */
+export function dueForecast(
+  nowSec: number,
+): { checkpoint: ForecastCheckpoint; w: FreezeWindow; cutoff: number; revealAt: number } | null {
+  const w = currentOrNextFreeze(nowSec);
+  const sunday = forecastCutoff(w);
+  if (nowSec >= sunday && nowSec < w.t1)
+    return { checkpoint: "T1", w, cutoff: sunday, revealAt: forecastRevealAt(w) };
+  const monday = forecastCutoffT2(w);
+  if (nowSec >= monday && nowSec < w.t2)
+    return { checkpoint: "T2", w, cutoff: monday, revealAt: forecastRevealAtT2(w) };
+  return null;
+}
+
+/**
+ * Store the call that is due once its cut-off minute has been recorded. Runs from the recorder loop;
+ * a forecast is written once per cut-off (unique), never rewritten.
  */
 export async function maybeForecast(
   db: Db,
   now: Date,
-): Promise<{ cutoff: string; sha256: string } | null> {
+): Promise<{ checkpoint: ForecastCheckpoint; cutoff: string; sha256: string } | null> {
   const nowSec = Math.floor(now.getTime() / 1000);
-  const w = currentOrNextFreeze(nowSec);
-  const cutoff = forecastCutoff(w);
-  if (nowSec < cutoff || nowSec >= w.t1) return null;
+  const due = dueForecast(nowSec);
+  if (!due) return null;
+  const { checkpoint, w, cutoff, revealAt } = due;
   const done = await db.query("select 1 from forecasts where cutoff = $1", [
     new Date(cutoff * 1000),
   ]);
@@ -174,21 +199,22 @@ export async function maybeForecast(
     [new Date(cutoff * 1000)],
   );
   if (!tick.rowCount && nowSec < cutoff + 180) return null;
-  const file = await loadForecastFile(db, w, cutoff);
+  const file = await loadForecastFile(db, w, cutoff, checkpoint);
   const body = canonicalJson(file);
   const sha256 = sha256Hex(body);
   await db.query(
-    "insert into forecasts (cutoff, t1, t2, reveal_at, sha256, body) values ($1, $2, $3, $4, $5, $6) on conflict (cutoff) do nothing",
+    "insert into forecasts (cutoff, t1, t2, reveal_at, sha256, body, checkpoint) values ($1, $2, $3, $4, $5, $6, $7) on conflict (cutoff) do nothing",
     [
       new Date(cutoff * 1000),
       new Date(w.t1 * 1000),
       new Date(w.t2 * 1000),
-      new Date(forecastRevealAt(w) * 1000),
+      new Date(revealAt * 1000),
       sha256,
       body,
+      checkpoint,
     ],
   );
-  return { cutoff: new Date(cutoff * 1000).toISOString(), sha256 };
+  return { checkpoint, cutoff: new Date(cutoff * 1000).toISOString(), sha256 };
 }
 
 /** What /api/forecast serves: the public part before the reveal, everything after. */
@@ -196,6 +222,7 @@ export function forecastView(f: StoredForecast, now: Date) {
   const revealed = now >= f.reveal_at;
   const file = JSON.parse(f.body) as ForecastFile;
   return {
+    checkpoint: f.checkpoint,
     cutoff: f.cutoff,
     t1: f.t1,
     t2: f.t2,
@@ -213,11 +240,16 @@ export function forecastView(f: StoredForecast, now: Date) {
 
 /**
  * Forecast against the first print of each oracle after the cut-off (recorder minutes, per share at
- * the multiplier stored in the forecast). The per-loan outcome is served only once revealed.
+ * the multiplier stored in the forecast). The Monday call (T2) is scored on the oracle's reading at
+ * 10:00 ET instead, the rule sealed in its file. The per-loan outcome is served only once revealed.
  */
 export async function reconcileStored(db: Db, f: StoredForecast, now: Date) {
   const file = JSON.parse(f.body) as ForecastFile;
   const cutoffSec = Math.floor(f.cutoff.getTime() / 1000);
+  const monday = f.checkpoint === "T2";
+  const t2Sec = Math.floor(f.t2.getTime() / 1000);
+  // Two minutes of grace, so the 10:00 ET minute has been recorded before it is scored.
+  const scored = now.getTime() / 1000 >= t2Sec + FORECAST_T2_SCORE_AFTER_SEC + 120;
   const until = new Date(Math.min(now.getTime(), f.t2.getTime() + 3 * 3600_000));
   const prints: OraclePrint[] = [];
   for (const s of file.stocks) {
@@ -232,7 +264,11 @@ export async function reconcileStored(db: Db, f: StoredForecast, now: Date) {
         at: new Date(x.minute).toISOString(),
         price: (Number(x.price) / Number(o.multiplier)).toString(),
       }));
-      const fp = firstPrint(series, o.frozen, cutoffSec);
+      const fp = monday
+        ? scored
+          ? scoringPrint(series, t2Sec)
+          : null
+        : firstPrint(series, o.frozen, cutoffSec);
       if (fp)
         prints.push({
           asset: s.asset,
@@ -245,6 +281,7 @@ export async function reconcileStored(db: Db, f: StoredForecast, now: Date) {
   }
   const revealed = now >= f.reveal_at;
   return {
+    checkpoint: f.checkpoint,
     cutoff: f.cutoff,
     t1: f.t1,
     t2: f.t2,

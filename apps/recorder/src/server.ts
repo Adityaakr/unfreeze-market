@@ -21,6 +21,9 @@ function parseTime(v: string | null, fallback: Date): Date {
   return Number.isNaN(d.getTime()) ? fallback : d;
 }
 
+/** `?checkpoint=T2` asks for the Kamino call (locked at 09:00 ET); anything else is the Sunday call. */
+const checkpointOf = (u: URL): "T1" | "T2" => (u.searchParams.get("checkpoint") === "T2" ? "T2" : "T1");
+
 /** Read-only HTTP API over the recorded data. Every row carries "Data by CoinGecko API" where it applies. */
 export function startServer(db: Db, recorder: Recorder, port: number): void {
   const routes: Record<string, (u: URL) => Promise<unknown>> = {
@@ -108,7 +111,7 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const c = u.searchParams.get("cutoff");
       const r = c
         ? await db.query<StoredForecast>("select * from forecasts where cutoff = $1", [parseTime(c, new Date(0))])
-        : await db.query<StoredForecast>("select * from forecasts order by cutoff desc limit 1");
+        : await db.query<StoredForecast>("select * from forecasts where checkpoint = $1 order by cutoff desc limit 1", [checkpointOf(u)]);
       const f = r.rows[0];
       if (!f) throw new HttpError(404, "no forecast stored yet");
       return forecastView(f, new Date());
@@ -117,20 +120,20 @@ export function startServer(db: Db, recorder: Recorder, port: number): void {
       const c = u.searchParams.get("cutoff");
       const r = c
         ? await db.query<StoredForecast>("select * from forecasts where cutoff = $1", [parseTime(c, new Date(0))])
-        : await db.query<StoredForecast>("select * from forecasts order by cutoff desc limit 1");
+        : await db.query<StoredForecast>("select * from forecasts where checkpoint = $1 order by cutoff desc limit 1", [checkpointOf(u)]);
       const f = r.rows[0];
       if (!f) throw new HttpError(404, "no forecast stored yet");
       return reconcileStored(db, f, new Date());
     },
     "/api/forecasts": async () => {
-      const r = await db.query("select cutoff, t1, t2, reveal_at, sha256, created_at from forecasts order by cutoff desc limit 100");
+      const r = await db.query("select checkpoint, cutoff, t1, t2, reveal_at, sha256, created_at from forecasts order by cutoff desc limit 100");
       return { rows: r.rows };
     },
     "/api/forecast/preview": async (u) => {
       // A rehearsal: the forecast as it would be built at `at` (default now). Public part only.
       const at = parseTime(u.searchParams.get("at"), new Date());
       const sec = Math.floor(at.getTime() / 60_000) * 60;
-      const file = await loadForecastFile(db, currentOrNextFreeze(sec), sec);
+      const file = await loadForecastFile(db, currentOrNextFreeze(sec), sec, checkpointOf(u));
       return { preview: true, sha256: sha256Hex(canonicalJson(file)), file: publicForecast(file), attribution: "Data by CoinGecko API" };
     },
     "/api/ticks": async (u) => {

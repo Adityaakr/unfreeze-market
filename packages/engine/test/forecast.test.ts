@@ -6,11 +6,14 @@ import {
   currentOrNextFreeze,
   firstPrint,
   forecastCutoff,
+  forecastCutoffT2,
   forecastRevealAt,
+  forecastRevealAtT2,
   forecastShadow,
   publicForecast,
   reconcileForecast,
   reconcileLoans,
+  scoringPrint,
   type ForecastInput,
   type RecorderQuote,
 } from "../src";
@@ -150,6 +153,45 @@ describe("cut-off and reveal", () => {
     const w = currentOrNextFreeze(Date.parse("2026-12-13T08:00:00Z") / 1000);
     expect(new Date(forecastCutoff(w) * 1000).toISOString()).toBe("2026-12-14T00:15:00.000Z");
     expect(new Date(forecastRevealAt(w) * 1000).toISOString()).toBe("2026-12-14T02:30:00.000Z");
+  });
+});
+
+describe("the Kamino call (T2)", () => {
+  const t2 = Date.parse("2026-12-14T14:30:00Z") / 1000;
+
+  it("locks at 09:00 ET on the reopening day and reveals after the 10:00 ET score", () => {
+    const w = currentOrNextFreeze(Date.parse("2026-12-13T08:00:00Z") / 1000);
+    expect(new Date(forecastCutoffT2(w) * 1000).toISOString()).toBe("2026-12-14T14:00:00.000Z");
+    expect(new Date(forecastRevealAtT2(w) * 1000).toISOString()).toBe("2026-12-14T15:05:00.000Z");
+    // A long weekend reopens on Tuesday (Martin Luther King Jr. Day, Mon 18 Jan 2027).
+    const mlk = currentOrNextFreeze(Date.parse("2027-01-17T12:00:00Z") / 1000);
+    expect(new Date(forecastCutoffT2(mlk) * 1000).toISOString()).toBe("2027-01-19T14:00:00.000Z");
+  });
+
+  it("keeps Kamino only and seals its scoring rule; the Sunday file is unchanged", () => {
+    const f = buildForecast(input({ checkpoint: "T2" }));
+    expect(f.checkpoint).toBe("T2");
+    expect(f.stocks[0]!.oracles.map((o) => o.protocol)).toEqual(["kamino"]);
+    expect(f.loans.every((l) => l.protocol === "kamino")).toBe(true);
+    expect(f.method.scoring).toMatch(/10:00 ET/);
+    const sunday = buildForecast(input({ checkpoint: "T1" }));
+    expect(canonicalJson(sunday)).toBe(canonicalJson(buildForecast(input())));
+    expect("checkpoint" in sunday).toBe(false);
+    expect("scoring" in sunday.method).toBe(false);
+  });
+
+  it("scores the 10:00 ET reading, not the first drift, and leaves a recorder gap unscored", () => {
+    const series = [
+      { at: "2026-12-14T14:28:00Z", price: "127.48" },
+      { at: "2026-12-14T14:45:00Z", price: "128.90" },
+      { at: "2026-12-14T14:58:00Z", price: "128.10" },
+      { at: "2026-12-14T15:01:00Z", price: "129.50" },
+    ];
+    expect(scoringPrint(series, t2)).toEqual(series[2]);
+    expect(scoringPrint(series.slice(0, 2), t2)).toBeNull();
+    // An oracle that never moved is still scored, at its frozen price.
+    const still = [{ at: "2026-12-14T15:00:00Z", price: "127.47" }];
+    expect(scoringPrint(still, t2)).toEqual(still[0]);
   });
 });
 
