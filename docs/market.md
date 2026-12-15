@@ -28,6 +28,10 @@ node research/scripts/market.ts     # no key, about seven minutes; writes resear
 - **Matching:** a market counts only if its collateral's contract address is on CoinGecko's
   Tokenized Stocks or Tokenized ETFs list, or is an xStocks wrapper. Tickers are never used, because
   anyone can name a token NVDA.
+- **Opening dates:** Aave's market [launched on 25 Sep 2026](https://theblock.co/news/defi/2026-09-25-aave-v4-on-base-adds-coinbase-tokenized-stocks-as-collateral-for-usdc-loans-416372).
+  Morpho [reached X Layer on 18 Nov 2026](https://cryptobriefing.com/morpho-launches-okx-x-layer-usdc-vaults/),
+  with $350,000 of OKX Wallet rewards: $200,000 for stock collateral, $100,000 for lenders and $50,000
+  for borrowers. That book may shrink when the rewards end.
 - **Cross-check:** DefiLlama shows $9.95M borrowed on Aave V4 on Base, the same as our read.
 - **Not counted:** loans inside exchanges, which are not public. Binance and Kraken both take
   tokenized stocks as margin. Also left out are Venus, Frankencoin, Poppie, Arrow, Own and smaller

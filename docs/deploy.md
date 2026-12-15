@@ -41,7 +41,10 @@ upload 11.0 MiB, **2.27 MiB gzip** (limit 3 MiB; 5.29 MiB before the SDK swap an
 free plan's 10 ms CPU limit is enforced with a burst allowance: the landing page now costs nothing,
 cached views take tens of ms, and a cold isolate building the Lender view or a wallet's loans takes
 200 to 700 ms (it parses the recorder's 4 MB loan snapshot), so a burst of those can still answer
-503 (`exceededCpu`). Requests to static assets do not count against the 100,000 requests a day.
+503 (`exceededCpu`). On 15 Dec 2026, under repeated test traffic, `/app/fix` also answered 500 twice
+with `Cannot read properties of undefined (reading 'react-rsc')`, an error inside Next's runtime. It
+came between CPU stops and cleared on the next request, so the likely cause is an isolate stopped
+while loading; that is not proved. Requests to static assets do not count against the 100,000 requests a day.
 
 Solana's public RPC (`api.mainnet-beta.solana.com`, `api.devnet.solana.com`) refuses requests from
 Workers ("Your IP or provider is blocked"). Mainnet reads use `https://solana-rpc.publicnode.com`.
