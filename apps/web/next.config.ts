@@ -8,6 +8,7 @@ type ExternalFn = (
 type WebpackConfig = {
   resolve: { extensionAlias?: Record<string, string[]>; alias?: Record<string, unknown> };
   externals?: unknown;
+  cache?: boolean | { type?: string; version?: string };
 };
 
 /**
@@ -72,6 +73,10 @@ const nextConfig: NextConfig = {
       ...config.resolve.extensionAlias,
       ".js": [".ts", ".tsx", ".js"],
     };
+    // Next's cache key does not see the alias below. Without a cache per host, `build:cf` after a
+    // plain `build` reuses modules bound to the real SDKs (27.5 MiB worker, not 11.3 MiB).
+    if (CLOUDFLARE && typeof config.cache === "object" && config.cache.type === "filesystem")
+      config.cache = { ...config.cache, version: `${config.cache.version ?? ""}|cloudflare` };
     if (isServer && CLOUDFLARE) {
       config.resolve.alias = {
         ...config.resolve.alias,

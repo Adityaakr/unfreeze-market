@@ -9,11 +9,15 @@ export interface SignatureStatus {
 /** Longest wait for one RPC, headers and body. Public RPCs sometimes accept a call and never answer. */
 export const RPC_TIMEOUT_MS = 4_000;
 
-/** Asked when the configured RPC stalls, throttles or errors. Keyless; it also answers Cloudflare Workers. */
+/**
+ * Asked when the configured RPC stalls, throttles or errors. Keyless, and it answers Cloudflare
+ * Workers. Where it is also the configured RPC (Cloudflare), this is a second try.
+ */
 const FALLBACK_RPC = "https://solana-rpc.publicnode.com";
 
 const rpcUrls = () => [
-  ...new Set([process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com", FALLBACK_RPC]),
+  process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
+  FALLBACK_RPC,
 ];
 
 async function askRpc(url: string, signature: string, timeoutMs: number): Promise<SignatureStatus> {

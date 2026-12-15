@@ -25,6 +25,11 @@ node scripts/smoke.mjs https://unfreeze-market.08quant.workers.dev
 `apps/web/scripts/cf-static.mjs` copies the prerendered landing page, `robots.txt` and
 `sitemap.xml` into the static assets so they are served without running the Worker.
 
+The Cloudflare build keeps its own webpack cache (`next.config.ts`). Before 16 Dec 2026 it shared one
+with the normal build, so a `build:cf` after a `pnpm build` in the same checkout could ship the real
+Kamino and Jupiter SDKs. Check `Total Upload` in the deploy output: about 11.4 MiB (2.3 MiB gzip) is
+right, about 27.5 MiB means the SDKs are in the worker.
+
 What the Cloudflare build changes (`next.config.ts`, `NEXT_PUBLIC_UNFREEZE_HOST=cloudflare`):
 
 | Area                | Vercel build                                                        | Cloudflare build                                                                                                                                                                                                       |
