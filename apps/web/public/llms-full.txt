@@ -317,7 +317,7 @@ with its formula and sources.
 ## Market and business
 
 Solana is where Unfreeze started. The same gap exists on every chain where a stock trades while its
-exchange is closed, so we measured all of them on 15 Dec 2026. The [market page](https://unfreeze-market.08quant.workers.dev/market) shows the
+exchange is closed, so we measured all of them on 15 Dec 2026. The [market page](https://unfreeze-market.vercel.app/market) shows the
 formula and source behind each number, and [docs/market.md](docs/market.md) has the full method.
 
 | The market                                     | Size                                 | Source                                 |

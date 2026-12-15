@@ -89,8 +89,7 @@ page can stamp the forecast hash with an SPL Memo from the owner's wallet. [READ
 ## Market and business
 
 Measured on 15 Dec 2026 across every chain we could read. Sources and method:
-[docs/market.md](docs/market.md). Page: https://unfreeze-market.08quant.workers.dev/market (on the Cloudflare copy; the Vercel link does not have it
-until its next release).
+[docs/market.md](docs/market.md). Page: https://unfreeze-market.vercel.app/market
 
 - **Market:** $3.47B of tokenized stocks on chain, $915.7B of stock perps traded in November, and
   $31.3M borrowed against tokenized stocks on 5 chains (Kamino, Aave, Morpho, Jupiter Lend). US
