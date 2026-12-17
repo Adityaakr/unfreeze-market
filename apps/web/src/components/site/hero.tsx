@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
@@ -63,21 +62,6 @@ export function Hero() {
               </Button>
             </Reveal>
           </div>
-          <Reveal delay={0.35}>
-            {/* research/out/called-shot-2026-12-14.json: Jupiter Lend closer on 4 of 4,
-                Kamino on 4 of 13 stocks (each counted once, docs/called-shot.md) */}
-            <p className="t-body mx-auto max-w-[560px] text-ink/70">
-              Last weekend&rsquo;s sealed call beat the frozen oracle on{" "}
-              <span className="font-medium text-ink">4 of 4</span> Jupiter Lend markets and{" "}
-              <span className="font-medium text-ink">4 of 13</span> stocks on Kamino.{" "}
-              <Link
-                href="/app/called-shot"
-                className="font-medium whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-              >
-                See every call&nbsp;&rarr;
-              </Link>
-            </p>
-          </Reveal>
         </div>
 
         <motion.div
