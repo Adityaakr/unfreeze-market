@@ -1,3 +1,4 @@
+import { PublisherLogo } from "@/components/site/publisher-logo";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeader } from "@/components/ui/section";
 
@@ -10,21 +11,25 @@ const EVENTS = [
     date: "Nov 7–8",
     text: "Nvidia fell 7.3%. Feeds on Morpho and Aave held Friday’s price for about 50 hours, while tokens had priced 80–88% of the drop at their lows.",
     source: "The Defiant",
+    logo: "/logos/the-defiant.png",
   },
   {
     date: "Nov 14–15",
     text: "Lending feeds missed a weekend rally, then stepped up just before it reversed.",
     source: "The Defiant",
+    logo: "/logos/the-defiant.png",
   },
   {
     date: "Nov 23",
     text: "NVDAx moved from about $136 to about $158 in five minutes before the Nasdaq open.",
     source: "Solana Compass",
+    logo: "/logos/solana-compass.svg",
   },
   {
     date: "Late Sep",
     text: "$43.8M of xStocks sat on Kamino and Jupiter Lend, and $25.4M of tokenized Forward Industries shares sat in Kamino’s Opening Bell market.",
     source: "RedStone",
+    logo: "/logos/redstone.png",
   },
 ];
 
@@ -54,13 +59,7 @@ export function November() {
                 {e.text}
               </p>
               <div className="mt-auto flex items-center gap-4">
-                <span className="grid size-[60px] place-items-center rounded-full bg-white text-[13px] font-bold text-ink shadow-tag">
-                  {e.source
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 2)}
-                </span>
+                <PublisherLogo name={e.source} src={e.logo} />
                 <div className="flex flex-col">
                   <span className="text-[17px] font-bold text-ink">{e.source}</span>
                   <span className="text-[15px] text-body">Published report, 2026</span>

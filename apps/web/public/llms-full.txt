@@ -2460,6 +2460,15 @@ artwork in full colour, unaltered except where noted. Solana and CoinGecko forbi
 | `xstocks.svg`   | xStocks symbol                 | https://xstocks.fi/favicon.svg (the gradient symbol of the xstocks.fi header logo); `viewBox` added so it scales                                                           |
 | `anchor.svg`    | Anchor mark                    | Mark path from https://github.com/solana-foundation/anchor/blob/master/docs-v2/public/favicon.svg (light variant, `#4B5169`), unwrapped from the favicon generator wrapper |
 
+The same folder holds the site icons of the publishers cited in the homepage evidence cards
+(`PublisherLogo`, a 60px circle; initials if the image fails). They name the source of a report only.
+
+| File                 | Source                                                                          |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `the-defiant.png`    | https://thedefiant.io/favicon.ico, scaled to 180px                              |
+| `solana-compass.svg` | https://solanacompass.com/favicon.svg                                           |
+| `redstone.png`       | https://www.redstone.finance/images/android-chrome-512x512.png, scaled to 180px |
+
 Jupiter Lend and Jupiter Swap share `jupiter.svg`. Render them with `next/image` (SVGs are served
 unoptimized automatically) in a fixed square slot with `object-contain`, so marks of different aspect
 keep their proportions.
